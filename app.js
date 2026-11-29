@@ -98,7 +98,21 @@ function resize() {
   if (cv.width !== nw) cv.width = nw; if (cv.height !== nh) cv.height = nh;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ox = cw / 2 - 2.5 * ts; oy = 40;
+  TS0 = ts; OX0 = cw / 2 - 2.5 * ts; OY0 = 40;
+  layout();
+}
+/* normal view: pinch / double-tap zoom with one-finger pan, clamped to the map; fit view has nothing to pan */
+let TS0 = 8, OX0 = 0, OY0 = 0, VZ = 1, panX = 0, panY = 0;
+function layout() {
+  if (FS) VZ = 1;
+  const cx = cw / 2, cy = ch / 2;
+  const bx0 = OX0 - 23.5 * TS0, bx1 = OX0 + 28.5 * TS0, by0 = OY0 - 2 * TS0, by1 = OY0 + 30 * TS0;
+  const L = cx + (bx0 - cx) * VZ, R = cx + (bx1 - cx) * VZ, T = cy + (by0 - cy) * VZ, B = cy + (by1 - cy) * VZ;
+  panX = R - L <= cw ? 0 : Math.min(-L, Math.max(cw - R, panX));
+  panY = B - T <= ch ? 0 : Math.min(-T, Math.max(ch - B, panY));
+  if (VZ <= 1.001) { VZ = 1; panX = 0; panY = 0; }
+  ts = TS0 * VZ; ox = cx + (OX0 - cx) * VZ + panX; oy = cy + (OY0 - cy) * VZ + panY;
+  if (!FS) cv.style.touchAction = VZ > 1.02 ? 'none' : 'pan-y'; // zoomed in: finger pans the map; fit: finger scrolls the page
 }
 let lastW = 0;
 window.addEventListener('resize', () => { if (!FS && cv.clientWidth !== lastW) { lastW = cv.clientWidth; resize(); } }); // ignore mobile URL-bar height jitter
@@ -721,14 +735,19 @@ function loop(ms) {
   lastDraw = ms;
   const t = ms / 1000, dt = Math.min(0.05, t - last || 0.016);
   last = t;
-  updateAgents(dt);
+  updateAgents(dt); stepInertia(dt);
   draw(t);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 /* ---------- full-screen map ---------- */
 const mapwrap = document.getElementById('mapwrap');
-function applyFs() { cv.style.width = Math.round(window.innerWidth * ZOOM) + 'px'; resize(); }
+function applyFs() {
+  cv.style.width = Math.round(window.innerWidth * ZOOM) + 'px'; resize();
+  const fit = ZOOM <= 1.02; // at the fitted view the map is locked: no scrolling or dragging at all
+  mapwrap.classList.toggle('fit', fit);
+  if (fit) mapwrap.scrollTo(0, 0);
+}
 function openFs() { if (FS) return; FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.style.overflow = 'hidden'; applyFs(); mapwrap.scrollTo(0, 0); try { history.pushState({ fs: 1 }, ''); } catch (e) {} }
 function closeFs(fromPop) { if (!FS) return; FS = false; mapwrap.classList.remove('fs'); document.body.style.overflow = ''; cv.style.width = ''; resize(); lastW = cv.clientWidth; if (!fromPop && history.state && history.state.fs) { try { history.back(); } catch (e) {} } }
 window.addEventListener('popstate', () => { if (FS) closeFs(true); }); // Android back button closes the expanded map
@@ -760,6 +779,29 @@ window.addEventListener('resize', () => { if (FS) applyFs(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { if (FS) applyFs(); }, 250));
 let pz = null, multi = 0;
 const tdist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+let pz2 = null, inertia = null;
+function stepInertia(dt) { // light glide after a flick, stops at the map edge
+  if (!inertia || pd) return;
+  const bx = panX, by = panY;
+  panX += inertia[0] * dt * 1000; panY += inertia[1] * dt * 1000; layout();
+  if (panX === bx) inertia[0] = 0; if (panY === by) inertia[1] = 0;
+  const k = Math.pow(0.04, dt); inertia[0] *= k; inertia[1] *= k;
+  if (Math.hypot(inertia[0], inertia[1]) < 0.02) inertia = null;
+}
+cv.addEventListener('touchstart', e => { if (!FS && e.touches.length === 2) pz2 = [tdist(e), VZ]; }, { passive: true });
+cv.addEventListener('touchmove', e => {
+  if (FS || !pz2 || e.touches.length !== 2) return;
+  e.preventDefault();
+  const r = cv.getBoundingClientRect(), fx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, fy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+  setViewZoom(pz2[1] * tdist(e) / pz2[0], fx, fy);
+}, { passive: false });
+cv.addEventListener('touchend', e => { if (e.touches.length < 2) pz2 = null; }, { passive: true });
+function setViewZoom(nz, fx, fy) {
+  nz = Math.min(3.2, Math.max(1, nz));
+  const cx = cw / 2, cy = ch / 2, bx = (fx - cx - panX) / VZ + cx, by = (fy - cy - panY) / VZ + cy;
+  VZ = nz; panX = fx - cx - (bx - cx) * VZ; panY = fy - cy - (by - cy) * VZ;
+  layout();
+}
 mapwrap.addEventListener('touchstart', e => { if (e.touches.length > 1) multi = 1; if (FS && e.touches.length === 2) pz = [tdist(e), ZOOM]; }, { passive: true });
 mapwrap.addEventListener('touchmove', e => {
   if (!FS || !pz || e.touches.length !== 2) return;
@@ -773,12 +815,14 @@ mapwrap.addEventListener('wheel', e => { // desktop: ctrl/cmd + wheel or trackpa
   zoomTo(ZOOM * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
 }, { passive: false });
 /* ---------- interaction ---------- */
-let pd = null, moved = 0, mpan = null, lastTap = null, roomT = 0;
-cv.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY]; moved = 0; mpan = (FS && e.pointerType === 'mouse') ? [mapwrap.scrollLeft, mapwrap.scrollTop] : null; });
+let pd = null, moved = 0, mpan = null, lastTap = null, roomT = 0, lastP = null;
+cv.addEventListener('pointerdown', e => { inertia = null; pd = [e.clientX, e.clientY]; lastP = [e.clientX, e.clientY]; moved = 0; mpan = (FS && e.pointerType === 'mouse') ? [mapwrap.scrollLeft, mapwrap.scrollTop] : null; });
 cv.addEventListener('pointermove', e => {
   if (!pd) return;
   const dx = e.clientX - pd[0], dy = e.clientY - pd[1];
   if (Math.abs(dx) + Math.abs(dy) > 12) moved = 1; // finger jitter is not a drag
+  if (moved && !FS && VZ > 1.02 && !pz2 && !multi) { const dxm = e.clientX - lastP[0], dym = e.clientY - lastP[1], tn = performance.now(), dtm = Math.max(1, tn - (lastP[2] || tn - 16)); panX += dxm; panY += dym; layout(); inertia = [dxm / dtm * 0.6 + (inertia ? inertia[0] * 0.4 : 0), dym / dtm * 0.6 + (inertia ? inertia[1] * 0.4 : 0)]; lastP[2] = tn; lastP[0] = e.clientX; lastP[1] = e.clientY; return; }
+  lastP = [e.clientX, e.clientY];
   if (moved && mpan) { mapwrap.scrollLeft = mpan[0] - dx; mapwrap.scrollTop = mpan[1] - dy; } // mouse drag-pan on desktop
 });
 cv.addEventListener('pointercancel', () => { pd = null; mpan = null; });
@@ -798,12 +842,12 @@ cv.addEventListener('pointerup', e => {
   if (best) { lastTap = null; clearTimeout(roomT); return openAgent(best); } // agent taps stay instant
   const g = INV(sx, sy);
   const room = ROOMS.find(rm => g[0] >= rm.x && g[0] <= rm.x + rm.w && g[1] >= rm.y && g[1] <= rm.y + rm.h);
-  if (!FS) { if (room) openRoom(room); return; }
-  // expanded map: double tap on empty map zooms back out; a single room tap waits ~260ms to tell the two apart
   const now = Date.now();
   if (lastTap && now - lastTap[0] < 320 && Math.hypot(e.clientX - lastTap[1], e.clientY - lastTap[2]) < 40) {
     lastTap = null; clearTimeout(roomT);
-    if (ZOOM > 1.02) zoomTo(1, e.clientX, e.clientY);
+    if (FS) { if (ZOOM > 1.02) zoomTo(1, e.clientX, e.clientY); }
+    else if (VZ > 1.02) setViewZoom(1, sx, sy); // double tap: back to the fitted view
+    else setViewZoom(2, sx, sy);                // double tap at fit: zoom in there
     return;
   }
   lastTap = [now, e.clientX, e.clientY];
