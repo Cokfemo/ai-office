@@ -157,7 +157,7 @@ function desk(gx, gy, color, big) {
     isoSlab(gx + 0.5, gy + 0.18, w - 1.0, d - 0.36, topH + th * 1.4, topH + th * 1.55, '#2b3140', '#222733', '#1b1f29');
     [0.3, 0.52].forEach(f => { const q = P(gx + 0.35, gy + d - 0.08 + 0 * f); });
   } else
-  isoSlab(gx, gy, w, d, topH, topH + th, '#a06a42', '#7d5233', '#66422a');
+  isoSlab(gx, gy, w, d, topH, topH + th, '#7b4b2b', '#5d3a21', '#47291a');
   // monitor: dark frame, bright green screen facing the room
   const m = P(gx + w / 2, gy + d * 0.28);
   const mw = ts * 1.15, mh = ts * 0.8, baseY = m[1] - topH - th;
@@ -187,16 +187,16 @@ function desk(gx, gy, color, big) {
   ctx.restore();
 }
 function wchair(cx, cy, back) {
-    const top = '#c08a52', l = '#9a6a3a', r = '#7c542d', lg = ['#7c542d', '#5e3f20', '#4a3118'];
+    const top = '#94653a', l = '#734a2a', r = '#573820', lg = ['#573820', '#432b18', '#33200f'];
   [[0.04, 0.04], [0.56, 0.04], [0.04, 0.56], [0.56, 0.56]].forEach(o => isoBox(cx + o[0], cy + o[1], 0.1, 0.1, ts * 0.3, lg[0], lg[1], lg[2]));
   isoSlab(cx, cy, 0.7, 0.7, ts * 0.3, ts * 0.42, top, l, r);
   const bh = ts * 1.0;
-  if (back === 'w') isoSlab(cx, cy, 0.1, 0.7, ts * 0.42, bh, '#b47d48', l, r);
-  if (back === 'e') isoSlab(cx + 0.6, cy, 0.1, 0.7, ts * 0.42, bh, '#b47d48', l, r);
-  if (back === 'n') isoSlab(cx, cy, 0.7, 0.1, ts * 0.42, bh, '#b47d48', l, r);
-  if (back === 's') isoSlab(cx, cy + 0.6, 0.7, 0.1, ts * 0.42, bh, '#b47d48', l, r);
+  if (back === 'w') isoSlab(cx, cy, 0.1, 0.7, ts * 0.42, bh, '#85582f', l, r);
+  if (back === 'e') isoSlab(cx + 0.6, cy, 0.1, 0.7, ts * 0.42, bh, '#85582f', l, r);
+  if (back === 'n') isoSlab(cx, cy, 0.7, 0.1, ts * 0.42, bh, '#85582f', l, r);
+  if (back === 's') isoSlab(cx, cy + 0.6, 0.7, 0.1, ts * 0.42, bh, '#85582f', l, r);
 }
-function chair(gx, gy) { isoBox(gx, gy, 0.7, 0.7, ts * 0.45, '#232c42', '#1a2133', '#141a28'); }
+function chair(gx, gy, back) { wchair(gx, gy, back || 'n'); }
 function plant(gx, gy) {
   isoBox(gx, gy, 0.5, 0.5, ts * 0.4, '#5a4430', '#3e2f20', '#33261a');
   const p = P(gx + 0.25, gy + 0.25);
@@ -205,7 +205,14 @@ function plant(gx, gy) {
   ctx.fillStyle = '#5fd67d';
   ctx.beginPath(); ctx.arc(p[0] - ts * 0.15, p[1] - ts * 0.85, ts * 0.24, 0, 7); ctx.fill();
 }
-function sofa(gx, gy, color) {
+function sofa(gx, gy, color, flip) {
+  if (flip) { // backrest on the south side, seat facing north
+    isoBox(gx, gy, 1.9, 0.85, ts * 0.38, shade(color, 1.0), shade(color, 0.8), shade(color, 0.65));
+    isoBox(gx, gy, 0.2, 0.85, ts * 0.58, shade(color, 1.02), shade(color, 0.82), shade(color, 0.68));
+    isoBox(gx + 1.7, gy, 0.2, 0.85, ts * 0.58, shade(color, 1.02), shade(color, 0.82), shade(color, 0.68));
+    isoBox(gx, gy + 0.63, 1.9, 0.22, ts * 0.8, shade(color, 1.05), shade(color, 0.85), shade(color, 0.7));
+    return;
+  }
   // low sofa: backrest, seat, armrests
   isoBox(gx, gy, 1.9, 0.22, ts * 0.8, shade(color, 1.05), shade(color, 0.85), shade(color, 0.7));
   isoBox(gx, gy, 1.9, 0.85, ts * 0.38, shade(color, 1.0), shade(color, 0.8), shade(color, 0.65));
@@ -301,7 +308,7 @@ function progOf(a) { return (STATUS.agents[a.id] || {}).progress || 0; }
 /* ---------- pathfinding: walls and furniture block, door gaps are the only way through ---------- */
 const WALLRECTS = []; let WALLS_DONE = false, PATHGRID = null;
 const FURN = [[3.4, .7, 1.5, .8], [7.9, .7, 1.5, .8], [15, .7, 1.5, .8], [18.2, .7, 1.5, .8], [22, .7, 1.5, .8], [.9, 6.7, 1.5, .8], [4.2, 6.7, 1.5, .8], [22, 6.7, 1.5, .8], [25.3, 6.7, 1.5, .8], [7.9, 13.7, 1.5, .8], [11.2, 13.7, 1.5, .8],
-  [16.3, 23, 2.4, 1.05], [25.35, 9.6, 2.3, 1.3], [4.9, 4.7, 1.9, .85], [7.6, 17.7, 1.9, .85], [18.9, 3.0, 1.5, .6], [1.5, 14.5, 2.4, 1.3], [14.8, 14.6, 2.2, .8], [16.3, 28.6, 1.4, 7.0]];
+  [16.3, 23, 2.4, 1.05], [25.35, 9.6, 2.3, 1.3], [4.9, 4.7, 1.9, .85], [7.6, 18.7, 1.9, .85], [18.9, 3.0, 1.5, .6], [1.5, 14.5, 2.4, 1.3], [14.8, 14.6, 2.2, .8], [16.3, 28.6, 1.4, 7.0]];
 const NOTCHES = [[25.2, -0.2, 28.3, 3.2], [-0.3, 16.8, 3.2, 20.3], [24.8, 16.8, 28.3, 20.3], [-0.3, -0.2, 2.6, 1.6]];
 const PR = 0.22, GRES = 0.5, GOX = -1, GOY = -1, GNX = 62, GNY = 82;
 function inFloor(x, y) {
@@ -579,11 +586,11 @@ function draw(t) {
   [[2.5, 3.4], [10.2, 3.6], [25.6, 3.4], [3.2, 9.8], [24.6, 10.6], [3.2, 17.2], [12.4, 17.6], [19.6, 16.4], [25.6, 17.2]]
     .forEach(p => F(p[0] + p[1] + 0.1, () => plant(p[0], p[1])));
   // varied setups: sofa / guest chairs / big screen / pool table, mixed per zone
-  F(4.9 + 4.7 + 0.4, () => sofa(4.9, 4.7, '#6a7fa8'));          // research lounge sofa
+  F(4.9 + 4.7 + 0.9, () => sofa(4.9, 4.7, '#6a7fa8', true));          // research lounge sofa
   F(8.3 + 3.9 + 0.35, () => { chair(8.3, 3.9); chair(9.4, 3.9); }); // front office guest chairs
   F(18.9 + 3.0 + 0.5, () => tv(18.9, 3.0));                     // command deck big screen
   F(25.35 + 9.6 + 0.6, () => pooltable(25.35, 9.6));            // ops room pool table
-  F(7.6 + 17.7 + 0.4, () => sofa(7.6, 17.7, '#a8825a'));        // growth studio sofa
+  F(7.6 + 18.7 + 0.9, () => sofa(7.6, 18.7, '#a8825a', true));        // growth studio sofa
   F(22.6 + 3.0 + 0.35, () => { chair(22.6, 3.0); chair(23.7, 3.0); }); // writers' guest chairs
   // 12 desks along zone edges, one agent each, open floor between them
   const DK = (gx, gy, color, big) => F(gx + gy + (big ? 1.05 : 0.8), () => desk(gx, gy, color, big));
@@ -664,9 +671,9 @@ function draw(t) {
       }
       if (seat) { // small chair back peeking behind the sprite
         const cp = P(dx, dyy);
-        ctx.fillStyle = '#2e3852';
+        ctx.fillStyle = '#6a4427';
         ctx.fillRect(cp[0] - ts * 0.55, cp[1] - ts * 1.6, ts * 1.1, ts * 1.1);
-        ctx.fillStyle = '#232b42';
+        ctx.fillStyle = '#4a2f1b';
         ctx.fillRect(cp[0] - ts * 0.55, cp[1] - ts * 0.6, ts * 1.1, ts * 0.14);
       }
       const pose = moving ? 'walk' : (st === 'working' ? 'type' : 'stand');
