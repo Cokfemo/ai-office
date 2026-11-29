@@ -773,7 +773,7 @@ mapwrap.addEventListener('wheel', e => { // desktop: ctrl/cmd + wheel or trackpa
   zoomTo(ZOOM * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
 }, { passive: false });
 /* ---------- interaction ---------- */
-let pd = null, moved = 0, mpan = null;
+let pd = null, moved = 0, mpan = null, lastTap = null, roomT = 0;
 cv.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY]; moved = 0; mpan = (FS && e.pointerType === 'mouse') ? [mapwrap.scrollLeft, mapwrap.scrollTop] : null; });
 cv.addEventListener('pointermove', e => {
   if (!pd) return;
@@ -795,10 +795,20 @@ cv.addEventListener('pointerup', e => {
     const d = dx + Math.abs(rel + ts * 1.6) * 0.5;
     if (d < bd) { bd = d; best = a; }
   });
-  if (best) return openAgent(best);
+  if (best) { lastTap = null; clearTimeout(roomT); return openAgent(best); } // agent taps stay instant
   const g = INV(sx, sy);
   const room = ROOMS.find(rm => g[0] >= rm.x && g[0] <= rm.x + rm.w && g[1] >= rm.y && g[1] <= rm.y + rm.h);
-  if (room) openRoom(room);
+  if (!FS) { if (room) openRoom(room); return; }
+  // expanded map: double tap on empty map zooms back out; a single room tap waits ~260ms to tell the two apart
+  const now = Date.now();
+  if (lastTap && now - lastTap[0] < 320 && Math.hypot(e.clientX - lastTap[1], e.clientY - lastTap[2]) < 40) {
+    lastTap = null; clearTimeout(roomT);
+    if (ZOOM > 1.02) zoomTo(1, e.clientX, e.clientY);
+    return;
+  }
+  lastTap = [now, e.clientX, e.clientY];
+  clearTimeout(roomT);
+  if (room) roomT = setTimeout(() => { if (lastTap) openRoom(room); lastTap = null; }, 260);
 });
 const sheet = document.getElementById('sheet'), sheetBody = document.getElementById('sheetBody'), overlay = document.getElementById('overlay');
 function openSheet(html) { sheetBody.innerHTML = html; sheet.classList.add('open'); overlay.classList.add('on'); }
