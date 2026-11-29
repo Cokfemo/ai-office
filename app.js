@@ -15,8 +15,8 @@ const ROOMS = [
   { id: 'growth',   name: 'GROWTH STUDIO',x: 7,  y: 13, w: 7,  h: 7, color: '#5da9ff', desc: 'Views, subscribers and reach' },
   { id: 'pantry',   name: 'PANTRY',       x: 14, y: 13, w: 7,  h: 7, color: '#ffd35d', desc: 'Coffee and snacks' },
   { id: 'nap',      name: 'DORM',         x: 21, y: 13, w: 7,  h: 7, color: '#c9a0ff', lx: 24.5, ly: 12.6, desc: 'Beds - agents not working sleep here' },
-  { id: 'ceooffice', name: 'CEO OFFICE', x: 14, y: 20, w: 7, h: 3.25, color: '#ffb35d', lx: 17.5, ly: 22.6, desc: 'The boss office - big desk' },
-  { id: 'meeting', name: 'MEETING ROOM', x: 14, y: 23.25, w: 7, h: 4.75, color: '#3a62b8', lx: 17.5, ly: 25.55, desc: 'Team meetings around the big table' }
+  { id: 'ceooffice', name: 'CEO OFFICE', x: 14, y: 20, w: 7, h: 7.25, color: '#ffb35d', lx: 17.5, ly: 26.8, desc: 'The boss office - big desk' },
+  { id: 'meeting', name: 'MEETING ROOM', x: 14, y: 27.25, w: 7, h: 9.75, color: '#3a62b8', lx: 17.5, ly: 25.55, desc: 'Team meetings around the big table' }
 ];
 const roomById = id => ROOMS.find(r => r.id === id);
 /* ---------- agents ---------- */
@@ -46,7 +46,7 @@ const agentById = id => AGENTS.find(a => a.id === id);
 /* desk seats: where each agent sits (behind their desk, reel-style) */
 const SEATS = {
   jack: [4.15, 0.25], emma: [8.65, 0.25], max: [15.75, 0.25], ruby: [18.95, 0.25],
-  mia: [22.75, 0.25], leo: [1.65, 6.25], theo: [4.95, 6.25], femo: [17.7, 20.65],
+  mia: [22.75, 0.25], leo: [1.65, 6.25], theo: [4.95, 6.25], femo: [17.7, 22.55],
   owen: [22.75, 6.25], finn: [26.05, 6.25], lily: [8.65, 13.25], hazel: [11.95, 13.25]
 };
 /* ---------- default live status (status.json overrides) ---------- */
@@ -89,14 +89,14 @@ let ts = 8, ox = 0, oy = 0, cw = 0, ch = 0;
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cw = cv.clientWidth; 
-  ts = Math.max(8, Math.floor((cw - 14) / (W + H))); // big floor, readable tiles; pan to explore
-  if (FS && ZOOM === 1) ts = Math.max(8, Math.min(ts, Math.floor((window.innerHeight - 56) / 26)));
-  ch = Math.round((W + H) * ts * 0.5) + 84;
+  ts = Math.max(6, Math.floor((cw - 14) / (W + H + 5))); // big floor, readable tiles; pan to explore
+  if (FS && ZOOM === 1) ts = Math.max(6, Math.min(ts, Math.floor((window.innerHeight - 56) / 32)));
+  ch = Math.round(31 * ts) + 50;
   cv.style.height = ch + 'px';
   cv.width = cw * dpr; cv.height = ch * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ox = cw / 2 - (W - H) * ts / 2; oy = 40;
+  ox = cw / 2 - 2.5 * ts; oy = 40;
 }
 window.addEventListener('resize', resize);
 resize();
@@ -149,6 +149,14 @@ function desk(gx, gy, color, big) {
   const lw = 0.09;
   [[gx + 0.08, gy + 0.08], [gx + w - lw - 0.08, gy + 0.08], [gx + 0.08, gy + d - lw - 0.08], [gx + w - lw - 0.08, gy + d - lw - 0.08]]
     .forEach(l => isoBox(l[0], l[1], lw, lw, topH, '#2b3040', '#20242f', '#181c26'));
+  if (big) {
+    // executive desk: walnut pedestals with drawers, thick top, leather pad
+    isoBox(gx + 0.05, gy + 0.08, 0.6, d - 0.16, topH, '#4e301b', '#3d2415', '#2e1a0f');
+    isoBox(gx + w - 0.65, gy + 0.08, 0.6, d - 0.16, topH, '#4e301b', '#3d2415', '#2e1a0f');
+    isoSlab(gx - 0.08, gy - 0.06, w + 0.16, d + 0.12, topH, topH + th * 1.4, '#7a4a2a', '#5e3820', '#4a2a16');
+    isoSlab(gx + 0.5, gy + 0.18, w - 1.0, d - 0.36, topH + th * 1.4, topH + th * 1.55, '#2b3140', '#222733', '#1b1f29');
+    [0.3, 0.52].forEach(f => { const q = P(gx + 0.35, gy + d - 0.08 + 0 * f); });
+  } else
   isoSlab(gx, gy, w, d, topH, topH + th, '#a06a42', '#7d5233', '#66422a');
   // monitor: dark frame, bright green screen facing the room
   const m = P(gx + w / 2, gy + d * 0.28);
@@ -177,6 +185,16 @@ function desk(gx, gy, color, big) {
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.arc(m[0], baseY - mh, ts * 2.4, 0, 7); ctx.fill();
   ctx.restore();
+}
+function wchair(cx, cy, back) {
+    const top = '#c08a52', l = '#9a6a3a', r = '#7c542d', lg = ['#7c542d', '#5e3f20', '#4a3118'];
+  [[0.04, 0.04], [0.56, 0.04], [0.04, 0.56], [0.56, 0.56]].forEach(o => isoBox(cx + o[0], cy + o[1], 0.1, 0.1, ts * 0.3, lg[0], lg[1], lg[2]));
+  isoSlab(cx, cy, 0.7, 0.7, ts * 0.3, ts * 0.42, top, l, r);
+  const bh = ts * 1.0;
+  if (back === 'w') isoSlab(cx, cy, 0.1, 0.7, ts * 0.42, bh, '#b47d48', l, r);
+  if (back === 'e') isoSlab(cx + 0.6, cy, 0.1, 0.7, ts * 0.42, bh, '#b47d48', l, r);
+  if (back === 'n') isoSlab(cx, cy, 0.7, 0.1, ts * 0.42, bh, '#b47d48', l, r);
+  if (back === 's') isoSlab(cx, cy + 0.6, 0.7, 0.1, ts * 0.42, bh, '#b47d48', l, r);
 }
 function chair(gx, gy) { isoBox(gx, gy, 0.7, 0.7, ts * 0.45, '#232c42', '#1a2133', '#141a28'); }
 function plant(gx, gy) {
@@ -274,8 +292,84 @@ AGENTS.forEach((a, i) => {
 function statusOf(a) { return (STATUS.agents[a.id] || {}).status || 'idle'; }
 function taskOf(a) { return (STATUS.agents[a.id] || {}).task || ''; }
 function progOf(a) { return (STATUS.agents[a.id] || {}).progress || 0; }
+/* ---------- pathfinding: walls and furniture block, door gaps are the only way through ---------- */
+const WALLRECTS = []; let WALLS_DONE = false, PATHGRID = null;
+const FURN = [[3.4, .7, 1.5, .8], [7.9, .7, 1.5, .8], [15, .7, 1.5, .8], [18.2, .7, 1.5, .8], [22, .7, 1.5, .8], [.9, 6.7, 1.5, .8], [4.2, 6.7, 1.5, .8], [22, 6.7, 1.5, .8], [25.3, 6.7, 1.5, .8], [7.9, 13.7, 1.5, .8], [11.2, 13.7, 1.5, .8],
+  [16.3, 23, 2.4, 1.05], [25.35, 9.6, 2.3, 1.3], [4.9, 4.7, 1.9, .85], [7.6, 17.7, 1.9, .85], [18.9, 3.0, 1.5, .6], [1.5, 14.5, 2.4, 1.3], [14.8, 14.6, 2.2, .8], [16.3, 28.6, 1.4, 7.0]];
+const NOTCHES = [[25.2, -0.2, 28.3, 3.2], [-0.3, 16.8, 3.2, 20.3], [24.8, 16.8, 28.3, 20.3], [-0.3, -0.2, 2.6, 1.6]];
+const PR = 0.22, GRES = 0.5, GOX = -1, GOY = -1, GNX = 62, GNY = 82;
+function inFloor(x, y) {
+  const m = 0.25;
+  const main = x > m && x < 28 - m && y > m && y < 20 - m;
+  const wing = x > 14 + m && x < 21 - m && y >= 19 && y < 37 - m;
+  if (!main && !wing) return false;
+  if (main && !wing && NOTCHES.some(n => x > n[0] - m && x < n[2] + m && y > n[1] - m && y < n[3] + m)) return false;
+  return true;
+}
+function freeAt(x, y) {
+  if (!inFloor(x, y)) return false;
+  for (const r of WALLRECTS) if (x > r[0] - PR && x < r[2] + PR && y > r[1] - PR && y < r[3] + PR) return false;
+  for (const f of FURN) if (x > f[0] - 0.15 && x < f[0] + f[2] + 0.15 && y > f[1] - 0.15 && y < f[1] + f[3] + 0.15) return false;
+  return true;
+}
+function segFree(a, b) {
+  const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.2));
+  for (let i = 1; i <= n; i++) if (!freeAt(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false;
+  return true;
+}
+function buildGrid() {
+  PATHGRID = new Uint8Array(GNX * GNY);
+  for (let j = 0; j < GNY; j++) for (let i = 0; i < GNX; i++) PATHGRID[j * GNX + i] = freeAt(GOX + i * GRES, GOY + j * GRES) ? 1 : 0;
+}
+function nearestFree(x, y) {
+  const ci = Math.round((x - GOX) / GRES), cj = Math.round((y - GOY) / GRES);
+  let best = null, bd = 1e9;
+  for (let r = 0; r <= 8 && !best; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+    const i = ci + di, j = cj + dj;
+    if (i < 0 || j < 0 || i >= GNX || j >= GNY || !PATHGRID[j * GNX + i]) continue;
+    const d = Math.hypot(GOX + i * GRES - x, GOY + j * GRES - y);
+    if (d < bd) { bd = d; best = [i, j]; }
+  }
+  return best;
+}
+function findPath(sx, sy, gx, gy) {
+  if (!WALLS_DONE) return [[gx, gy]];
+  if (!PATHGRID) buildGrid();
+  const s0 = nearestFree(sx, sy), g0 = nearestFree(gx, gy);
+  if (!s0 || !g0) return [[gx, gy]];
+  const key = (i, j) => j * GNX + i, gS = new Float32Array(GNX * GNY).fill(1e9), from = new Int32Array(GNX * GNY).fill(-1), closed = new Uint8Array(GNX * GNY);
+  const h = (i, j) => Math.hypot(i - g0[0], j - g0[1]);
+  let open = [[h(s0[0], s0[1]), s0[0], s0[1]]]; gS[key(s0[0], s0[1])] = 0;
+  let found = false;
+  while (open.length) {
+    let bi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[bi][0]) bi = k;
+    const [, ci, cj] = open.splice(bi, 1)[0];
+    const ck = key(ci, cj); if (closed[ck]) continue; closed[ck] = 1;
+    if (ci === g0[0] && cj === g0[1]) { found = true; break; }
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const ni = ci + di, nj = cj + dj;
+      if (ni < 0 || nj < 0 || ni >= GNX || nj >= GNY || !PATHGRID[key(ni, nj)]) continue;
+      if (di && dj && (!PATHGRID[key(ci + di, cj)] || !PATHGRID[key(ci, cj + dj)])) continue;
+      const ng = gS[ck] + (di && dj ? 1.414 : 1), nk = key(ni, nj);
+      if (ng < gS[nk]) { gS[nk] = ng; from[nk] = ck; open.push([ng + h(ni, nj), ni, nj]); }
+    }
+  }
+  if (!found) return [[gx, gy]];
+  const cells = []; let k = key(g0[0], g0[1]);
+  while (k >= 0) { cells.push([GOX + (k % GNX) * GRES, GOY + Math.floor(k / GNX) * GRES]); k = from[k]; }
+  cells.reverse();
+  const pts = [[sx, sy]].concat(cells), out = []; let a = 0;
+  while (a < pts.length - 1) {
+    let b = pts.length - 1;
+    while (b > a + 1 && !segFree(pts[a], pts[b])) b--;
+    out.push(pts[b]); a = b;
+  }
+  out.push(freeAt(gx, gy) ? [gx, gy] : [GOX + g0[0] * GRES, GOY + g0[1] * GRES]);
+  return out;
+}
 function sendTo(a, gx, gy, then) {
-  a.path = [[gx, gy]]; // one continuous floor: straight-line walking anywhere
+  a.path = findPath(a.gx, a.gy, gx, gy);
   a.then = then || null;
 }
 /* open-floor wander targets + little helper bots (reel look) */
@@ -373,10 +467,15 @@ function drawSprite(id, gx, gy, o) {
   ctx.restore();
 }
 function drawSleepSprite(id, gx, gy) {
+  // lie along the bed: head on the pillow (south end), feet toward the north end
   if (!atlasReady) return;
   const c = CELLS[id]; if (!c) return;
-  const p = P(gx, gy), w = ts * 2.3, h = w * 160 / 280;
-  ctx.drawImage(atlas, c[0], c[1] + 260, 280, 160, p[0] - w / 2, p[1] - ts * 0.55 - h * 0.78, w, h);
+  const p = P(gx, gy + 0.2), w = ts * 2.2, h = w * 160 / 280;
+  ctx.save();
+  ctx.translate(p[0], p[1] - ts * 0.72);
+  ctx.rotate(-0.46);
+  ctx.drawImage(atlas, c[0], c[1] + 260, 280, 160, -w * 0.5, -h * 0.72, w, h);
+  ctx.restore();
 }
 function draw(t) {
   LABELS.length = 0;
@@ -384,7 +483,7 @@ function draw(t) {
   // base slab
   const c0 = P(0, 0), c1 = P(W, 0), c2 = P(W, H), c3 = P(0, H);
   poly([c0, c1, c2, c3], '#12162a', '#1c2440', 1.5);
-  poly([P(14, 20), P(21, 20), P(21, 28), P(14, 28)], '#12162a', '#1c2440', 1.5); // CEO office wing
+  poly([P(14, 20), P(21, 20), P(21, 37), P(14, 37)], '#12162a', '#1c2440', 1.5); // CEO office wing
   // corridor tile lines
   ctx.strokeStyle = 'rgba(120,140,190,.06)'; ctx.lineWidth = 1;
   for (let i = 0; i <= W; i += 2) { const a = P(i, 0), b = P(i, H); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
@@ -436,8 +535,8 @@ function draw(t) {
   });
   const WC = ['#2b3450', '#1f2537', '#171c2b'];
   const ridge = (a, b, col) => { if (col) poly([[a[0], a[1] - ts * 0.95], [b[0], b[1] - ts * 0.95]], null, col, 1.4, 4); };
-  const wallX = (x, y0, y1, col) => { isoBox(x + 0.08, y0, 0.34, y1 - y0, ts * 0.95, WC[0], WC[1], WC[2]); ridge(P(x + 0.25, y0), P(x + 0.25, y1), col); };
-  const wallY = (y, x0, x1, col) => { isoBox(x0, y + 0.08, x1 - x0, 0.34, ts * 0.95, WC[0], WC[1], WC[2]); ridge(P(x0, y + 0.25), P(x1, y + 0.25), col); };
+  const wallX = (x, y0, y1, col) => { if (!WALLS_DONE) WALLRECTS.push([x + 0.08, y0, x + 0.42, y1]); isoBox(x + 0.08, y0, 0.34, y1 - y0, ts * 0.95, WC[0], WC[1], WC[2]); ridge(P(x + 0.25, y0), P(x + 0.25, y1), col); };
+  const wallY = (y, x0, x1, col) => { if (!WALLS_DONE) WALLRECTS.push([x0, y + 0.08, x1, y + 0.42]); isoBox(x0, y + 0.08, x1 - x0, 0.34, ts * 0.95, WC[0], WC[1], WC[2]); ridge(P(x0, y + 0.25), P(x1, y + 0.25), col); };
   wallY(-0.5, 2.6, 25.2, 'rgba(77,227,194,.45)');                                   // back wall between top notches
   wallX(28, 3.2, 16.8, 'rgba(77,227,194,.45)');                                     // east wall between right notches
   wallX(25.2, -0.2, 3.2, 'rgba(77,227,194,.3)'); wallY(3.2, 25.2, 28.3, 'rgba(77,227,194,.3)');           // notch: top-right step
@@ -450,10 +549,16 @@ function draw(t) {
   wallY(12.75, 14, 17, 'rgba(255,211,93,.5)'); wallY(12.75, 19, 21, 'rgba(255,211,93,.5)');               // pantry north, door gap
   wallX(13.75, 13, 15.5, 'rgba(255,211,93,.5)'); wallX(13.75, 17, 20, 'rgba(255,211,93,.5)');             // pantry west, door gap
   wallY(19.75, 14, 16.5, 'rgba(255,179,93,.6)'); wallY(19.75, 18.5, 21, 'rgba(255,179,93,.6)');           // CEO office north wall, door gap
-  wallX(13.75, 20, 28, 'rgba(255,179,93,.6)'); wallX(20.75, 20, 23.2, 'rgba(255,179,93,.6)');               // CEO wing side walls
+  wallX(13.75, 20, 37, 'rgba(255,179,93,.6)'); wallX(20.75, 20, 27.2, 'rgba(255,179,93,.6)');               // CEO wing side walls
+  // walls drawn by Femo (round 2, left side)
+  wallX(-0.25, 4.3, 16.8, 'rgba(255,93,143,.65)');
+  wallY(12.75, 0, 3, 'rgba(255,93,143,.65)'); wallY(12.75, 4.4, 7, 'rgba(255,93,143,.65)');
+  wallX(6.75, 6, 9.6, 'rgba(46,230,200,.65)'); wallX(6.75, 10.9, 13, 'rgba(46,230,200,.65)');
+  wallX(6.75, 13, 15.4, 'rgba(93,169,255,.65)'); wallX(6.75, 16.7, 20, 'rgba(93,169,255,.65)');
+  wallY(19.75, 3.2, 14, 'rgba(93,169,255,.65)');
   // walls drawn by Femo: zone boundary line along y=6 and the verticals between the top rooms
-  wallY(5.75, 0, 7, 'rgba(93,216,255,.65)');
-  wallY(5.75, 7, 14, 'rgba(46,230,200,.65)');
+  wallY(5.75, 0, 3.2, 'rgba(93,216,255,.65)'); wallY(5.75, 4.6, 7, 'rgba(93,216,255,.65)');
+  wallY(5.75, 7, 9.7, 'rgba(46,230,200,.65)'); wallY(5.75, 11.1, 14, 'rgba(46,230,200,.65)');
   wallY(5.75, 14, 16.8, 'rgba(255,140,66,.65)'); wallY(5.75, 18.2, 21, 'rgba(255,140,66,.65)');
   wallX(6.75, 0, 6, 'rgba(46,230,200,.65)');
   wallX(13.75, 0, 6, 'rgba(255,140,66,.65)');
@@ -483,15 +588,23 @@ function draw(t) {
   DK(22.0, 0.7, '#b06bff');           // writers - mia
   DK(0.9, 6.7, '#ff5d8f');            // edit - leo
   DK(4.2, 6.7, '#ff5d8f');            // edit - theo
-  DK(16.3, 21.1, '#ffb35d', true);    // boss desk in the CEO office - femo
-  F(39.9, () => { wallY(23.05, 14, 16.5, 'rgba(130,170,230,.6)'); wallY(23.05, 18.5, 21, 'rgba(130,170,230,.6)'); }); // meeting room divider, door gap
-  F(40.0, () => { table(14.4, 25.05, 6.2, 1.1); [0,1,2,3,4,5,6].forEach(i => { const cx = 14.5 + i * 0.88; [24.3, 26.2].forEach(cy => isoBox(cx, cy, 0.7, 0.7, ts * 0.5, '#8fa6d6', '#6a80b0', '#52668f')); }); }); // long meeting table + 14 chairs, fully visible
-  F(40.1, () => { // low front walls (south + east) so the room stays visible; lit ridge in navy-blue
+  F(41.6, () => { wchair(16.6, 24.75, 's'); wchair(18.2, 24.75, 's'); }); // visitor chairs facing the desk
+  DK(16.3, 23.0, '#ffb35d', true);    // boss desk in the CEO office - femo
+  F(45.9, () => { wallY(27.05, 14, 16.5, 'rgba(130,170,230,.6)'); wallY(27.05, 18.5, 21, 'rgba(130,170,230,.6)'); }); // meeting room divider, door gap
+  F(48.0, () => {
+    const ys = [0, 1, 2, 3, 4, 5, 6].map(i => 28.75 + i * 0.95);
+    wchair(17.2, 27.5, 'n');                           // head of the table
+    ys.forEach(y => wchair(15.9, y, 'w'));            // west side
+    table(16.9, 28.5, 1.1, 6.9);                       // long wooden table (runs lengthwise)
+    ys.forEach(y => wchair(18.3, y, 'e'));            // east side
+    wchair(17.2, 35.6, 's');                           // foot of the table
+  }); // long room: table + 16 wooden chairs (7 per side + head + foot)
+  F(49.0, () => { // low front walls (south + east) keep the room visible
     const lowH = ts * 0.28, col = 'rgba(110,150,230,.8)';
-    isoBox(14, 27.6, 7, 0.3, lowH, '#1a2133', '#12182a', '#0d1220');
-    poly([[P(14, 27.75)[0], P(14, 27.75)[1] - lowH], [P(21, 27.75)[0], P(21, 27.75)[1] - lowH]], null, col, 1.4, 4);
-    isoBox(20.75, 23.3, 0.3, 4.6, lowH, '#1a2133', '#12182a', '#0d1220');
-    poly([[P(20.9, 23.3)[0], P(20.9, 23.3)[1] - lowH], [P(20.9, 27.9)[0], P(20.9, 27.9)[1] - lowH]], null, col, 1.4, 4);
+    isoBox(14, 36.7, 7, 0.3, lowH, '#1a2133', '#12182a', '#0d1220');
+    poly([[P(14, 36.85)[0], P(14, 36.85)[1] - lowH], [P(21, 36.85)[0], P(21, 36.85)[1] - lowH]], null, col, 1.4, 4);
+    isoBox(20.75, 27.3, 0.3, 9.7, lowH, '#1a2133', '#12182a', '#0d1220');
+    poly([[P(20.9, 27.3)[0], P(20.9, 27.3)[1] - lowH], [P(20.9, 37)[0], P(20.9, 37)[1] - lowH]], null, col, 1.4, 4);
   });
   DK(22.0, 6.7, '#9d7bff');           // ops - owen
   DK(25.3, 6.7, '#9d7bff');           // ops - finn
@@ -553,7 +666,7 @@ function draw(t) {
       const pose = moving ? 'walk' : (st === 'working' ? 'type' : 'stand');
       const ceo = a.id === 'femo';
       const hh = seat ? ts * (ceo ? 3.2 : 2.3) : ts * (ceo ? 2.85 : 2.3);
-      drawSprite(a.spr, dx, dyy, { pose, phase: a.phase, dir: a.dir || 1, h: hh, seated: !!seat, wsc: ceo ? 1.22 : 1, bigHead: ceo });
+      drawSprite(a.spr, dx, dyy, { pose, phase: a.phase, dir: a.dir || 1, h: hh, seated: !!seat, wsc: ceo ? 1.42 : 1, bigHead: ceo });
       const p = P(dx, dyy);
       const by = p[1] - ts * 2.9;
       if (st === 'working' && !moving) {
@@ -569,6 +682,7 @@ function draw(t) {
     });
   });
   items.sort((x, y) => x.depth - y.depth).forEach(i => i.fn());
+  if (!WALLS_DONE) { WALLRECTS.push([14, 36.7, 21, 37], [20.75, 27.3, 21.05, 37]); WALLS_DONE = true; PATHGRID = null; }
   // task labels last, nudged up so none overlap
   ctx.save(); ctx.font = '6px Verdana'; ctx.textAlign = 'center';
   const placed = [];
