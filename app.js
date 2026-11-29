@@ -242,7 +242,7 @@ function bedH(gx, gy, color, dd) {
   isoBox(gx, gy, 1.1, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
   isoSlab(gx + 0.06, gy + d / 2, 0.98, d / 2 - 0.06, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
   isoSlab(gx + 0.06, gy + 0.06, 0.98, d / 2 - 0.06, ts * 0.4, ts * 0.52, '#dfe5ef', '#c6cddb', '#b4bccc');
-  isoSlab(gx + 0.22, gy + 0.14, 0.66, 0.45, ts * 0.52, ts * 0.66, '#f5f8fd', '#dde3ec', '#ccd3df');
+  isoSlab(gx + 0.22, gy + d - 0.6, 0.66, 0.45, ts * 0.52, ts * 0.66, '#f5f8fd', '#dde3ec', '#ccd3df');
 }
 function pingpong(gx, gy) {
   isoBox(gx, gy, 2.4, 1.3, ts * 0.7, '#2b6cb0', '#1d4e84', '#173d68');
@@ -480,7 +480,7 @@ function draw(t) {
   DK(4.2, 6.7, '#ff5d8f');            // edit - theo
   DK(16.3, 21.1, '#ffb35d', true);    // boss desk in the CEO office - femo
   F(39.9, () => { wallY(23.05, 14, 16.5, 'rgba(130,170,230,.6)'); wallY(23.05, 18.5, 21, 'rgba(130,170,230,.6)'); }); // meeting room divider, door gap
-  F(40.0, () => { table(14.9, 24.05, 3.6, 1.1); [15.2, 16.55, 17.9].forEach(cx => { chair(cx, 23.55); chair(cx, 25.2); }); }); // long meeting table + 6 chairs
+  F(40.0, () => { table(14.4, 24.05, 6.2, 1.1); [0,1,2,3,4,5,6].forEach(i => { const cx = 14.5 + i * 0.88; chair(cx, 23.45); chair(cx, 25.2); }); }); // long meeting table + 14 chairs
   F(40.1, () => { wallY(25.95, 14, 21, 'rgba(130,170,230,.6)'); }); // meeting room south wall
   DK(22.0, 6.7, '#9d7bff');           // ops - owen
   DK(25.3, 6.7, '#9d7bff');           // ops - finn
