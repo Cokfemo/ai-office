@@ -258,7 +258,7 @@ const CELLS = {femo:[0,0],max:[280,0],ruby:[560,0],mia:[840,0],leo:[1120,0],theo
 const CELLW = 280, CELLH = 420;
 
 /* ===== tools ===== */
-var ZONES=[['Research','#5dd8ff'],['Front','#2ee6c8'],['Command','#ff8c42'],['Writers','#b06bff'],['Edit bay','#ff5d8f'],['Ops','#9d7bff'],['Game','#ff5de1'],['Growth','#5da9ff'],['Pantry','#ffd35d'],['Dorm','#c9a0ff'],['Boss','#ffb35d'],['Meeting','#3a62b8']];
+var ZONES=[['Basic','#9aa3b8'],['Research','#5dd8ff'],['Front','#2ee6c8'],['Command','#ff8c42'],['Writers','#b06bff'],['Edit bay','#ff5d8f'],['Ops','#9d7bff'],['Game','#ff5de1'],['Growth','#5da9ff'],['Pantry','#ffd35d'],['Dorm','#c9a0ff'],['Boss','#ffb35d'],['Meeting','#3a62b8']];
 var ITEMS=[], BY={};
 function add(it){ITEMS.push(it);BY[it.id]=it;}
 ZONES.forEach(function(z){add({id:'f_'+z[0],n:z[0],g:'Rooms (6x6, auto walls and doors)',room:true,color:z[1]});});
