@@ -172,12 +172,17 @@ function wchair(cx, cy, back) {
 }
 function chair(gx, gy, back) { wchair(gx, gy, back || 'n'); }
 function plant(gx, gy) {
-  isoBox(gx, gy, 0.5, 0.5, ts * 0.4, '#5a4430', '#3e2f20', '#33261a');
-  const p = P(gx + 0.25, gy + 0.25);
-  ctx.fillStyle = '#3fae5a';
-  ctx.beginPath(); ctx.arc(p[0], p[1] - ts * 0.7, ts * 0.42, 0, 7); ctx.fill();
-  ctx.fillStyle = '#5fd67d';
-  ctx.beginPath(); ctx.arc(p[0] - ts * 0.15, p[1] - ts * 0.85, ts * 0.24, 0, 7); ctx.fill();
+  // small pixel tree: trunk + blocky leafy crown (drawn in pixel blocks, no outlines)
+  const p = P(gx + 0.25, gy + 0.25), u = Math.max(1, Math.round(ts * 0.11));
+  const X = p[0], Y = p[1];
+  function r(c, x, y, w, h) { ctx.fillStyle = c; ctx.fillRect(Math.round(X + x * u), Math.round(Y + y * u), Math.round(w * u), Math.round(h * u)); }
+  ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(X, Y + u * 0.5, u * 3.2, u * 1.4, 0, 0, 7); ctx.fill(); ctx.restore();
+  r('#5a3b22', -1, -4, 2, 4.5); r('#3e2815', 0.4, -4, 0.8, 4.5); // trunk
+  r('#2a7a43', -3, -9, 6, 5);                                    // lower crown
+  r('#2a7a43', -4, -8, 8, 3);
+  r('#36a055', -2, -12, 4, 4); r('#36a055', -3, -11, 6, 3);       // upper crown
+  r('#5fd67d', -3, -11, 2, 2); r('#5fd67d', -4, -8, 2, 1);        // light spots
+  r('#1d5a32', 1, -7, 3, 2); r('#1d5a32', 2, -9, 2, 1);           // shade side
 }
 function sofa(gx, gy, color, flip) {
   if (flip) { // backrest on the south side, seat facing north
