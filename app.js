@@ -744,6 +744,17 @@ function loop(ms) {
 requestAnimationFrame(loop);
 /* ---------- full-screen map ---------- */
 const mapwrap = document.getElementById('mapwrap');
+/* re-render at full sharpness only once nothing is touching or gliding, so it never interrupts a pan */
+let tcount = 0, glide = 0, settleT = 0;
+function scheduleSettle() { clearTimeout(settleT); settleT = setTimeout(trySettle, 220); }
+function trySettle() {
+  if (!GESTURE) return;
+  if (tcount > 0 || glide) { scheduleSettle(); return; }
+  const W1 = cv.clientWidth, H1 = cv.clientHeight, sx = (mapwrap.scrollLeft + mapwrap.clientWidth / 2 - cv.offsetLeft) / W1, sy = (mapwrap.scrollTop + mapwrap.clientHeight / 2 - cv.offsetTop) / H1;
+  applyFs(); GESTURE = false;
+  mapwrap.scrollLeft = sx * cv.clientWidth + cv.offsetLeft - mapwrap.clientWidth / 2;
+  mapwrap.scrollTop = sy * cv.clientHeight + cv.offsetTop - mapwrap.clientHeight / 2;
+}
 function cssZoom() {
   const w = Math.round(window.innerWidth * ZOOM);
   cv.style.width = w + 'px'; cv.style.height = Math.round(ch * w / cw) + 'px';
@@ -778,13 +789,7 @@ function zoomTo(nz, cx, cy) {
     cssZoom(); // gesture frames only rescale the existing bitmap on the GPU: no canvas reallocation, no re-render
     mapwrap.scrollLeft = ux * cv.clientWidth + cv.offsetLeft - fx;
     mapwrap.scrollTop = uy * cv.clientHeight + cv.offsetTop - fy;
-    clearTimeout(zoomTo.settle);
-    zoomTo.settle = setTimeout(() => { // gesture over: render once at the right resolution
-      const W1 = cv.clientWidth, H1 = cv.clientHeight, sx = (mapwrap.scrollLeft + mapwrap.clientWidth / 2 - cv.offsetLeft) / W1, sy = (mapwrap.scrollTop + mapwrap.clientHeight / 2 - cv.offsetTop) / H1;
-      applyFs(); GESTURE = false;
-      mapwrap.scrollLeft = sx * cv.clientWidth + cv.offsetLeft - mapwrap.clientWidth / 2;
-      mapwrap.scrollTop = sy * cv.clientHeight + cv.offsetTop - mapwrap.clientHeight / 2;
-    }, 220);
+    scheduleSettle();
   };
   requestAnimationFrame(run); setTimeout(run, 40);
 }
@@ -793,7 +798,20 @@ document.getElementById('fsPlus').onclick = () => { const c = vc(); zoomTo((zWan
 document.getElementById('fsMinus').onclick = () => { const c = vc(); zoomTo((zWant || ZOOM) / 1.35, c[0], c[1]); };
 window.addEventListener('resize', () => { if (FS) applyFs(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { if (FS) applyFs(); }, 250));
-let pz = null, multi = 0;
+let pz = null, multi = 0, pan1 = null, pv = [0, 0];
+function startGlide() { // light momentum after a flick
+  if (!FS || Math.hypot(pv[0], pv[1]) < 0.15) return;
+  const id = glide = Date.now(); let lt = performance.now();
+  (function step(n) {
+    if (glide !== id) return;
+    const dt = Math.min(40, n - lt); lt = n;
+    const bx = mapwrap.scrollLeft, by = mapwrap.scrollTop;
+    mapwrap.scrollLeft -= pv[0] * dt; mapwrap.scrollTop -= pv[1] * dt;
+    const k = Math.pow(0.0025, dt / 1000); pv[0] *= k; pv[1] *= k;
+    if ((mapwrap.scrollLeft === bx && mapwrap.scrollTop === by) || Math.hypot(pv[0], pv[1]) < 0.02) { glide = 0; return; }
+    requestAnimationFrame(step);
+  })(lt);
+}
 const tdist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 let pz2 = null, inertia = null;
 function stepInertia(dt) { // light glide after a flick, stops at the map edge
@@ -818,13 +836,24 @@ function setViewZoom(nz, fx, fy) {
   VZ = nz; panX = fx - cx - (bx - cx) * VZ; panY = fy - cy - (by - cy) * VZ;
   layout();
 }
-mapwrap.addEventListener('touchstart', e => { if (e.touches.length > 1) multi = 1; if (FS && e.touches.length === 2) pz = [tdist(e), ZOOM]; }, { passive: true });
+mapwrap.addEventListener('touchcancel', () => { tcount = 0; pan1 = null; pz = null; }, { passive: true });
+mapwrap.addEventListener('touchstart', e => { tcount = e.touches.length; glide = 0; if (e.touches.length === 1) { pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()]; pv = [0, 0]; } else pan1 = null; if (e.touches.length > 1) multi = 1; if (FS && e.touches.length === 2) pz = [tdist(e), ZOOM]; }, { passive: true });
 mapwrap.addEventListener('touchmove', e => {
+  if (FS && e.touches.length === 1 && ZOOM > 1.02) { // one finger pans immediately, even right after a pinch
+    e.preventDefault();
+    if (!pan1) pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()];
+    const tx = e.touches[0].clientX, ty = e.touches[0].clientY, tn = performance.now(), dtm = Math.max(1, tn - pan1[2]);
+    mapwrap.scrollLeft -= tx - pan1[0]; mapwrap.scrollTop -= ty - pan1[1];
+    pv = [(tx - pan1[0]) / dtm * 0.6 + pv[0] * 0.4, (ty - pan1[1]) / dtm * 0.6 + pv[1] * 0.4];
+    pan1 = [tx, ty, tn];
+    if (GESTURE) scheduleSettle();
+    return;
+  }
   if (!FS || !pz || e.touches.length !== 2) return;
   e.preventDefault();
   zoomTo(pz[1] * tdist(e) / pz[0], (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
 }, { passive: false });
-mapwrap.addEventListener('touchend', e => { if (e.touches.length < 2) pz = null; if (!e.touches.length) setTimeout(() => { multi = 0; }, 80); }, { passive: true });
+mapwrap.addEventListener('touchend', e => { tcount = e.touches.length; if (e.touches.length === 1) pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()]; else if (!e.touches.length) { pan1 = null; startGlide(); } if (e.touches.length < 2) pz = null; if (!e.touches.length) setTimeout(() => { multi = 0; }, 80); }, { passive: true });
 mapwrap.addEventListener('wheel', e => { // desktop: ctrl/cmd + wheel or trackpad pinch zooms the expanded map
   if (!FS || !(e.ctrlKey || e.metaKey)) return;
   e.preventDefault();
