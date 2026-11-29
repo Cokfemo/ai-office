@@ -14,13 +14,14 @@ const ROOMS = [
   { id: 'game',     name: 'GAME ROOM',    x: 0,  y: 13, w: 7,  h: 7, color: '#ff5de1', desc: 'Breaks and ping-pong' },
   { id: 'growth',   name: 'GROWTH STUDIO',x: 7,  y: 13, w: 7,  h: 7, color: '#5da9ff', desc: 'Views, subscribers and reach' },
   { id: 'pantry',   name: 'PANTRY',       x: 14, y: 13, w: 7,  h: 7, color: '#ffd35d', desc: 'Coffee and snacks' },
-  { id: 'nap',      name: 'NAP ROOM',     x: 21, y: 13, w: 7,  h: 7, color: '#c9a0ff', desc: 'Recharge zone' }
+  { id: 'nap',      name: 'NAP ROOM',     x: 21, y: 13, w: 7,  h: 7, color: '#c9a0ff', desc: 'Recharge zone' },
+  { id: 'ceooffice', name: 'CEO OFFICE', x: 14, y: 20, w: 7, h: 6, color: '#ffb35d', lx: 17.5, ly: 25.4, desc: 'The boss office - big desk and meeting table' }
 ];
 const roomById = id => ROOMS.find(r => r.id === id);
 /* ---------- agents ---------- */
 // home: room + position behind desk. shirt drives chip color.
 const AGENTS = [
-  { id: 'femo',   name: 'Femo',   role: 'CEO',            spr: 'femo',   shirt: '#ff8c42', room: 'brain',   home: [5.7, 0.95] },
+  { id: 'femo',   name: 'Femo',   role: 'CEO',            spr: 'femo',   shirt: '#ff8c42', room: 'ceooffice', home: [3.5, 3.0] },
   { id: 'zeyad',  name: 'Zeyad',  role: 'Chief of Staff', spr: 'zeyad',  shirt: '#2b4c8c', room: 'command', home: [1.25, 0.65] },
   { id: 'dalia',  name: 'Dalia',  role: 'Planning',       spr: 'dalia',  shirt: '#c0ff5d', room: 'command', home: [2.65, 1.55] },
   { id: 'mona',   name: 'Mona',   role: 'Writing',        spr: 'mona',   shirt: '#5da9ff', room: 'writers', home: [1.25, 0.65] },
@@ -44,7 +45,7 @@ const agentById = id => AGENTS.find(a => a.id === id);
 /* desk seats: where each agent sits (behind their desk, reel-style) */
 const SEATS = {
   tarek: [4.15, 0.25], malak: [8.65, 0.25], zeyad: [15.75, 0.25], dalia: [18.95, 0.25],
-  mona: [22.75, 0.25], karim: [1.65, 6.25], adel: [4.95, 6.25], femo: [12.7, 6.95],
+  mona: [22.75, 0.25], karim: [1.65, 6.25], adel: [4.95, 6.25], femo: [17.7, 21.15],
   samy: [22.75, 6.25], fady: [26.05, 6.25], laila: [8.65, 13.25], hoda: [11.95, 13.25]
 };
 /* ---------- default live status (status.json overrides) ---------- */
@@ -132,6 +133,12 @@ function isoSlab(gx, gy, w, d, h0, h1, cTop, cLeft, cRight) {
 function desk(gx, gy, color, big) {
   // reel style: slim warm-wood top on thin dark legs, green glowing monitor
   const w = big ? 2.4 : 1.5, d = big ? 1.05 : 0.8;
+  // low cubicle walls around the desk pod (opening faces the room)
+  const CC = ['#2b3450', '#1f2537', '#171c2b'], cwT = 0.3, cwH = ts * 1.05;
+  const sideY0 = gy > 1.2 ? gy - 1.2 : 0.1, sideLen = gy + 0.45 - sideY0;
+  if (gy > 1.2) isoBox(gx - 0.45, gy - 1.2, w + 0.9, cwT, cwH, CC[0], CC[1], CC[2]);
+  isoBox(gx - 0.45, sideY0, cwT, sideLen, cwH, CC[0], CC[1], CC[2]);
+  isoBox(gx + w + 0.15, sideY0, cwT, sideLen, cwH, CC[0], CC[1], CC[2]);
   const topH = ts * 0.62, th = ts * 0.15;
   const lw = 0.09;
   [[gx + 0.08, gy + 0.08], [gx + w - lw - 0.08, gy + 0.08], [gx + 0.08, gy + d - lw - 0.08], [gx + w - lw - 0.08, gy + d - lw - 0.08]]
@@ -154,6 +161,16 @@ function desk(gx, gy, color, big) {
   ctx.fillRect(m[0] - mw / 2 + 2, baseY - mh + 9.5, mw * 0.45, 1.2);
   ctx.fillStyle = 'rgba(255,255,255,.75)';
   ctx.fillRect(m[0] - mw / 2, baseY - mh - 1.5, mw, 1.2);
+  // soft dim light pooling over the desk
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(m[0], baseY - mh, 2, m[0], baseY - mh, ts * 2.4);
+  g.addColorStop(0, 'rgba(255,224,170,.20)');
+  g.addColorStop(0.55, 'rgba(255,224,170,.08)');
+  g.addColorStop(1, 'rgba(255,224,170,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(m[0], baseY - mh, ts * 2.4, 0, 7); ctx.fill();
+  ctx.restore();
 }
 function chair(gx, gy) { isoBox(gx, gy, 0.7, 0.7, ts * 0.45, '#232c42', '#1a2133', '#141a28'); }
 function plant(gx, gy) {
@@ -320,6 +337,7 @@ function draw(t) {
   // base slab
   const c0 = P(0, 0), c1 = P(W, 0), c2 = P(W, H), c3 = P(0, H);
   poly([c0, c1, c2, c3], '#12162a', '#1c2440', 1.5);
+  poly([P(14, 20), P(21, 20), P(21, 26), P(14, 26)], '#12162a', '#1c2440', 1.5); // CEO office wing
   // corridor tile lines
   ctx.strokeStyle = 'rgba(120,140,190,.06)'; ctx.lineWidth = 1;
   for (let i = 0; i <= W; i += 2) { const a = P(i, 0), b = P(i, H); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
@@ -351,6 +369,13 @@ function draw(t) {
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(e[0], e[1]); ctx.closePath();
     ctx.clip(); ctx.clearRect(minX, minY, maxX - minX, maxY - minY); ctx.restore();
   });
+  /* passages connecting the sections (through the door gaps) */
+  const PASS = [[17.05, 0.5, 17.9, 21.4], [0.5, 9.6, 27.5, 10.9], [7.5, 15.4, 14.8, 16.7], [24.3, 10.0, 25.6, 13.5]];
+  PASS.forEach(pz => {
+    const a = P(pz[0], pz[1]), b = P(pz[2], pz[1]), c = P(pz[2], pz[3]), e = P(pz[0], pz[3]);
+    poly([a, b, c, e], 'rgba(160,190,255,.09)');
+    poly([a, b, c, e], null, 'rgba(160,190,255,.14)', 1);
+  });
   const WC = ['#2b3450', '#1f2537', '#171c2b'];
   const wallX = (x, y0, y1) => isoBox(x + 0.08, y0, 0.34, y1 - y0, ts * 0.95, WC[0], WC[1], WC[2]);
   const wallY = (y, x0, x1) => isoBox(x0, y + 0.08, x1 - x0, 0.34, ts * 0.95, WC[0], WC[1], WC[2]);
@@ -365,7 +390,10 @@ function draw(t) {
   wallY(12.75, 21, 24); wallY(12.75, 26, 28);               // nap room north, door gap
   wallY(12.75, 14, 17); wallY(12.75, 19, 21);               // pantry north, door gap
   wallX(13.75, 13, 15.5); wallX(13.75, 17, 20);             // pantry west, door gap
-  poly([P(3.2, H), P(24.8, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
+  wallY(19.75, 14, 16.5); wallY(19.75, 18.5, 21);           // CEO office north wall, door gap
+  wallX(13.75, 20, 26); wallX(20.75, 20, 26);               // CEO wing side walls
+  poly([P(3.2, H), P(14, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
+  poly([P(21, H), P(24.8, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
   poly([P(0, 1.6), P(0, 16.8)], null, 'rgba(77,227,194,.5)', 1.6, 3);
   /* furniture + agents, depth sorted */
   const items = [];
@@ -382,7 +410,8 @@ function draw(t) {
   DK(22.0, 0.7, '#b06bff');           // writers - mona
   DK(0.9, 6.7, '#ff5d8f');            // edit - karim
   DK(4.2, 6.7, '#ff5d8f');            // edit - adel
-  DK(11.5, 7.4, '#2ee6c8', true);     // CEO desk beside the brain - femo
+  DK(16.3, 21.6, '#ffb35d', true);    // boss desk in the CEO office - femo
+  F(40.0, () => { table(15.3, 23.6, 2.6, 1.1); chair(15.6, 23.05); chair(17.0, 23.05); chair(15.6, 24.95); chair(17.0, 24.95); }); // meeting table
   DK(22.0, 6.7, '#9d7bff');           // ops - samy
   DK(25.3, 6.7, '#9d7bff');           // ops - fady
   DK(7.9, 13.7, '#5da9ff');           // growth - laila
@@ -416,7 +445,7 @@ function draw(t) {
   // GAME ROOM: ping-pong + beanbags
   F(17.3, () => { pingpong(1.5, 14.5); isoBox(4.9, 16.6, 0.8, 0.8, ts * 0.5, '#ff5d8f', '#c9477a', '#a53a66'); isoBox(4.4, 15.3, 0.7, 0.7, ts * 0.45, '#5da9ff', '#4a87cc', '#3a6ca8'); });
   // PANTRY: counter + stools
-  F(30.9, () => { isoBox(15.5, 14.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(15.8, 14.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(16.0, 16.0); chair(17.2, 16.0); });
+  F(30.9, () => { isoBox(14.8, 14.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(15.1, 14.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(15.0, 16.0); chair(16.2, 16.0); });
   // NAP ROOM beds along the top edge
   F(38.4, () => { bed(22.3, 14.0, '#c9a0ff'); bed(24.5, 14.0, '#5da9ff'); bed(23.4, 15.6, '#ff8c42'); });
   // agents
