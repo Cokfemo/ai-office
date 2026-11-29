@@ -31,16 +31,9 @@ const AGENTS = [
   { id: 'owen',   name: 'Owen',   role: 'Operations',     spr: 'owen',   shirt: '#2ee6c8', room: 'ops',     home: [1.25, 0.65] },
   { id: 'finn',   name: 'Finn',   role: 'Data',           spr: 'finn',   shirt: '#8c9eff', room: 'ops',     home: [2.85, 1.55] },
   { id: 'lily',  name: 'Lily',  role: 'Growth',         spr: 'lily',  shirt: '#ff5d8f', room: 'growth',  home: [1.15, 0.65] },
-  { id: 'nora',   name: 'Nora',   role: 'Design',         spr: 'nora',   shirt: '#ff6b6b', room: 'growth',  home: [2.5, 3.5] },
   { id: 'hazel',   name: 'Hazel',   role: 'Social Media',   spr: 'hazel',   shirt: '#ff5de1', room: 'growth',  home: [2.05, 1.55] },
-  { id: 'ivy',   name: 'Ivy',   role: 'Quality',        spr: 'ivy',   shirt: '#7dff8a', room: 'ops',     home: [2.5, 3.5] },
-  { id: 'oscar',   name: 'Oscar',   role: 'Testing',        spr: 'oscar',   shirt: '#5dffe0', room: 'ops',     home: [4.5, 4.5] },
   { id: 'jack',  name: 'Jack',  role: 'Research',       spr: 'jack',  shirt: '#ffd35d', room: 'research',home: [1.35, 0.85] },
   { id: 'emma',  name: 'Emma',  role: 'Front Desk',     spr: 'emma',  shirt: '#4de3c2', room: 'front',   home: [1.8, 0.65] },
-  { id: 'sam',  name: 'Sam',  role: 'Pantry',         spr: 'sam',  shirt: '#f2f2f2', room: 'pantry',  home: [1.7, 1.3] },
-  { id: 'ben',   name: 'Ben',   role: 'Intern',         spr: 'ben',   shirt: '#ffb35d', room: 'growth',  home: [5.0, 3.0] },
-  { id: 'zoe',   name: 'Zoe',   role: 'Rest',           spr: 'zoe',   shirt: '#c9a0ff', room: 'nap',     home: [1.5, 1.5] },
-  { id: 'sofia',  name: 'Sofia',  role: 'Security',       spr: 'sofia',  shirt: '#9aa7c7', room: 'front',   home: [3.5, 4.5] }
 ];
 const agentById = id => AGENTS.find(a => a.id === id);
 /* desk seats: where each agent sits (behind their desk, reel-style) */
@@ -309,9 +302,9 @@ function whiteboard(gx, gy) {
 }
 /* ---------- agent runtime state ---------- */
 /* DORM: 12 beds (4x3) + 7 floor spots; idle agents walk in and sleep */
-const DORM_BXS = [21.3, 22.65, 24.0, 25.35, 26.7], DORM_BYS = [13.3, 14.92, 16.54, 18.16]; // 5x4 grid, beds 0.95 x 1.3 with clear gaps; one bed per agent
+const DORM_BXS = [21.4, 23.02, 24.64, 26.26], DORM_BYS = [13.45, 15.55, 17.65]; // 4x3 grid = 12 beds, one per agent, full-size beds with wide gaps
 const DORM_SLOTS = [];
-DORM_BYS.forEach(by => DORM_BXS.forEach(bx => { if (DORM_SLOTS.length < AGENTS.length) DORM_SLOTS.push({ gx: bx + 0.475, gy: by + 0.55, spr: (DORM_SLOTS.length % 2 ? 'sleep1' : 'sleep2') }); }));
+DORM_BYS.forEach(by => DORM_BXS.forEach(bx => { if (DORM_SLOTS.length < AGENTS.length) DORM_SLOTS.push({ gx: bx + 0.55, gy: by + 0.55, spr: (DORM_SLOTS.length % 2 ? 'sleep1' : 'sleep2') }); }));
 AGENTS.forEach((a, i) => {
   a.dormIdx = i;
   const r = roomById(a.room);
@@ -673,7 +666,7 @@ function draw(t) {
   // PANTRY: counter + stools
   F(30.9, () => { isoBox(14.8, 14.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(15.1, 14.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(15.0, 16.0); chair(16.2, 16.0); });
   // NAP ROOM beds along the top edge
-  DORM_SLOTS.forEach(sl => F(sl.gx - 0.55 + sl.gy - 0.55 + 0.9, () => bedH(sl.gx - 0.475, sl.gy - 0.55, '#c9a0ff', 1.3, 0.95)));
+  DORM_SLOTS.forEach(sl => F(sl.gx - 0.55 + sl.gy - 0.55 + 0.9, () => bedH(sl.gx - 0.55, sl.gy - 0.55, '#c9a0ff', 1.5)));
   // agents
   AGENTS.forEach(a => {
     const st = statusOf(a);
