@@ -2,23 +2,23 @@
 (function () {
 'use strict';
 /* ---------- grid & rooms ---------- */
-const W = 24, H = 18;
+const W = 28, H = 20;
 const ROOMS = [
-  { id: 'research', name: 'RESEARCH',     x: 0,    y: 0,   w: 5.5, h: 4.5, color: '#5dd8ff', desc: 'Digging into topics and sources' },
-  { id: 'ceo',      name: 'CEO OFFICE',   x: 5.5,  y: 0,   w: 6.5, h: 4.5, color: '#2ee6c8', desc: 'Femo — the boss. Everything reports here' },
-  { id: 'command',  name: 'COMMAND',      x: 12,   y: 0,   w: 6,   h: 4.5, color: '#ff8c42', desc: 'Planning and priorities' },
-  { id: 'writers',  name: 'WRITERS',      x: 18,   y: 0,   w: 6,   h: 4.5, color: '#b06bff', desc: 'Scripts, posts and copy' },
-  { id: 'front',    name: 'FRONT DESK',   x: 0,    y: 4.5, w: 4.5, h: 5,   color: '#ffb35d', desc: 'First point of contact' },
-  { id: 'edit',     name: 'EDIT BAY',     x: 4.5,  y: 4.5, w: 4.5, h: 5,   color: '#ff5d8f', desc: 'Video editing and reels' },
-  { id: 'ops',      name: 'OPS ROOM',     x: 9,    y: 4.5, w: 5,   h: 5,   color: '#9d7bff', desc: 'Operations and automation' },
-  { id: 'growth',   name: 'GROWTH',       x: 14,   y: 4.5, w: 5,   h: 5,   color: '#5da9ff', desc: 'Views, subscribers and reach' },
-  { id: 'qa',       name: 'QA DESK',      x: 19,   y: 4.5, w: 5,   h: 5,   color: '#7dff8a', desc: 'Testing and quality checks' },
-  { id: 'game',     name: 'GAME ROOM',    x: 0,    y: 9.5, w: 6,   h: 4.5, color: '#ff5de1', desc: 'Breaks and ping-pong' },
-  { id: 'pantry',   name: 'PANTRY',       x: 6,    y: 9.5, w: 4,   h: 4.5, color: '#ffd35d', desc: 'Coffee and snacks' },
-  { id: 'intern',   name: 'INTERN',       x: 10,   y: 9.5, w: 3.5, h: 4.5, color: '#c0ff5d', desc: "The intern's corner" },
-  { id: 'nap',      name: 'NAP ROOM',     x: 13.5, y: 9.5, w: 5,   h: 4.5, color: '#c9a0ff', desc: 'Recharge zone' },
-  { id: 'meeting',  name: 'MEETING',      x: 18.5, y: 9.5, w: 5.5, h: 4.5, color: '#9aa7c7', desc: 'Where the team aligns' },
-  { id: 'human',    name: 'HUMAN STUDIO', x: 7,    y: 14,  w: 8,   h: 4,   color: '#4de3c2', desc: "The humans' studio" }
+  { id: 'research', name: 'RESEARCH',     x: 0,    y: 0,   w: 6.5, h: 5,    color: '#5dd8ff', desc: 'Digging into topics and sources' },
+  { id: 'ceo',      name: 'CEO OFFICE',   x: 6.5,  y: 0,   w: 7.5, h: 5,    color: '#2ee6c8', desc: 'Femo — the boss. Everything reports here' },
+  { id: 'command',  name: 'COMMAND',      x: 14,   y: 0,   w: 6.5, h: 5,    color: '#ff8c42', desc: 'Planning and priorities' },
+  { id: 'writers',  name: 'WRITERS',      x: 20.5, y: 0,   w: 7.5, h: 5,    color: '#b06bff', desc: 'Scripts, posts and copy' },
+  { id: 'front',    name: 'FRONT DESK',   x: 0,    y: 5,   w: 4.7, h: 6,    color: '#ffb35d', desc: 'First point of contact' },
+  { id: 'edit',     name: 'EDIT BAY',     x: 4.7,  y: 5,   w: 5,   h: 6,    color: '#ff5d8f', desc: 'Video editing and reels' },
+  { id: 'ops',      name: 'OPS ROOM',     x: 9.7,  y: 5,   w: 5.3, h: 6,    color: '#9d7bff', desc: 'Operations and automation' },
+  { id: 'growth',   name: 'GROWTH',       x: 15,   y: 5,   w: 6,   h: 6,    color: '#5da9ff', desc: 'Views, subscribers and reach' },
+  { id: 'qa',       name: 'QA DESK',      x: 21,   y: 5,   w: 7,   h: 6,    color: '#7dff8a', desc: 'Testing and quality checks' },
+  { id: 'game',     name: 'GAME ROOM',    x: 0,    y: 11,  w: 6.5, h: 4.8,  color: '#ff5de1', desc: 'Breaks and ping-pong' },
+  { id: 'pantry',   name: 'PANTRY',       x: 6.5,  y: 11,  w: 4.5, h: 4.8,  color: '#ffd35d', desc: 'Coffee and snacks' },
+  { id: 'intern',   name: 'INTERN',       x: 11,   y: 11,  w: 3.5, h: 4.8,  color: '#c0ff5d', desc: "The intern's corner" },
+  { id: 'nap',      name: 'NAP ROOM',     x: 14.5, y: 11,  w: 6,   h: 4.8,  color: '#c9a0ff', desc: 'Recharge zone' },
+  { id: 'meeting',  name: 'MEETING',      x: 20.5, y: 11,  w: 7.5, h: 4.8,  color: '#9aa7c7', desc: 'Where the team aligns' },
+  { id: 'human',    name: 'HUMAN STUDIO', x: 8,    y: 15.8,w: 10,  h: 4.2,  color: '#4de3c2', desc: "The humans' studio" }
 ];
 const roomById = id => ROOMS.find(r => r.id === id);
 /* ---------- agents ---------- */
@@ -39,18 +39,18 @@ const AGENTS = [
   { id: 'omar',   name: 'Omar',   role: 'Testing',        spr: 'omar',   shirt: '#5dffe0', room: 'qa',      home: [2.05, 1.55] },
   { id: 'tarek',  name: 'Tarek',  role: 'Research',       spr: 'tarek',  shirt: '#ffd35d', room: 'research',home: [1.35, 0.85] },
   { id: 'malak',  name: 'Malak',  role: 'Front Desk',     spr: 'malak',  shirt: '#4de3c2', room: 'front',   home: [1.8, 0.65] },
-  { id: 'selim',  name: 'Selim',  role: 'Pantry',         spr: 'selim',  shirt: '#f2f2f2', room: 'pantry',  home: [1.4, 0.45] },
+  { id: 'selim',  name: 'Selim',  role: 'Pantry',         spr: 'selim',  shirt: '#f2f2f2', room: 'pantry',  home: [1.2, 0.7] },
   { id: 'badr',   name: 'Badr',   role: 'Intern',         spr: 'badr',   shirt: '#ffb35d', room: 'intern',  home: [1.15, 0.65] },
   { id: 'yara',   name: 'Yara',   role: 'Rest',           spr: 'yara',   shirt: '#c9a0ff', room: 'nap',     home: [1.05, 1.0] },
-  { id: 'salma',  name: 'Salma',  role: 'Security',       spr: 'salma',  shirt: '#9aa7c7', room: 'front',   home: [3.35, 2.45] }
+  { id: 'salma',  name: 'Salma',  role: 'Security',       spr: 'salma',  shirt: '#9aa7c7', room: 'front',   home: [3.8, 4.6] }
 ];
 const agentById = id => AGENTS.find(a => a.id === id);
 /* desk seats: where each agent sits (behind their desk, reel-style) */
 const SEATS = {
-  femo:  [9.5, 1.1],   zeyad: [13.45, 0.6], dalia: [15.25, 0.6], mona: [19.45, 0.6],
-  malak: [2.5, 5.3],   karim: [5.85, 5.1],  adel:  [7.65, 5.1],  samy: [10.45, 5.1],
-  fady:  [12.25, 5.1], laila: [15.25, 5.1], rana:  [16.95, 5.1], hoda: [18.65, 5.1],
-  nour:  [20.65, 5.1], omar:  [22.45, 5.1], tarek: [1.45, 0.4],  badr: [11.45, 10.1]
+  femo:  [10.3, 0.9],  zeyad: [15.85, 0.7], dalia: [18.95, 0.7], mona: [22.35, 0.7],
+  malak: [2.9, 6.3],   karim: [6.25, 6.3],  adel:  [8.95, 6.3],  samy: [11.35, 6.3],
+  fady:  [14.05, 6.3], laila: [16.65, 6.3], rana:  [19.25, 6.3], hoda: [17.95, 8.6],
+  nour:  [22.85, 6.3], omar:  [26.05, 6.3], tarek: [1.65, 0.7],  badr: [12.65, 12.1]
 };
 /* ---------- default live status (status.json overrides) ---------- */
 const DEFAULT_STATUS = {
@@ -90,13 +90,13 @@ let ts = 8, ox = 0, oy = 0, cw = 0, ch = 0;
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cw = cv.clientWidth; 
-  ts = Math.max(5, Math.floor((cw - 14) / (W + H)));
+  ts = Math.max(8, Math.floor((cw - 14) / (W + H))); // big floor, readable tiles; pan to explore
   ch = Math.round((W + H) * ts * 0.5) + 120;
   cv.style.height = ch + 'px';
   cv.width = cw * dpr; cv.height = ch * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ox = cw / 2; oy = 62;
+  ox = cw / 2 - (W - H) * ts / 2; oy = 56;
 }
 window.addEventListener('resize', resize);
 resize();
@@ -182,8 +182,8 @@ function whiteboard(gx, gy) {
   ctx.fillStyle = '#ff5d8f'; ctx.fillRect(p[0] - 6, p[1] - 11, 6, 1.3);
 }
 /* ---------- agent runtime state ---------- */
-const SLEEP_BEDS = { yara: { gx: 14.55, gy: 10.55, spr: 'sleep2' } };
-const SPARE_BEDS = [ { gx: 16.35, gy: 10.55, spr: 'sleep1' }, { gx: 15.45, gy: 12.05, spr: 'sleep2' } ];
+const SLEEP_BEDS = { yara: { gx: 15.85, gy: 12.35, spr: 'sleep2' } };
+const SPARE_BEDS = [ { gx: 17.85, gy: 12.35, spr: 'sleep1' }, { gx: 16.85, gy: 13.85, spr: 'sleep2' } ];
 AGENTS.forEach(a => {
   const r = roomById(a.room);
   const st0 = SEATS[a.id];
@@ -199,7 +199,7 @@ function sendTo(a, gx, gy, then) {
   a.then = then || null;
 }
 /* rest wander targets */
-const REST_SPOTS = [ [3, 7], [8, 7.8], [12.5, 7.5], [20, 12.5], [4, 12], [10, 15.5], [17, 16], [21.5, 16] ];
+const REST_SPOTS = [ [3, 8.5], [7, 9.5], [12.5, 9.0], [23, 14.5], [4, 13.5], [10, 18], [16, 18.5], [23.5, 18] ];
 setInterval(() => {
   AGENTS.forEach(a => {
     const st = statusOf(a);
@@ -291,7 +291,7 @@ function draw(t) {
   for (let i = 0; i <= W; i += 2) { const a = P(i, 0), b = P(i, H); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
   for (let j = 0; j <= H; j += 2) { const a = P(0, j), b = P(W, j); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
   ctx.fillStyle = '#566284'; ctx.font = '7px Verdana'; ctx.textAlign = 'center';
-  const com = P(3.5, 16.8); ctx.fillText('C O M M O N S', com[0], com[1]);
+  const com = P(4, 18.2); ctx.fillText('C O M M O N S', com[0], com[1]);
   // colored zones on one continuous floor (reel look)
   ROOMS.forEach(r => {
     const a = P(r.x, r.y), b = P(r.x + r.w, r.y), c = P(r.x + r.w, r.y + r.h), e = P(r.x, r.y + r.h);
@@ -312,16 +312,16 @@ function draw(t) {
   /* furniture + agents, depth sorted */
   const items = [];
   const F = (depth, fn) => items.push({ depth, fn });
-  // plants along the walls and zone corners
-  [[0.3, 3.9], [5.9, 3.9], [11.7, 0.3], [17.7, 0.3], [23.7, 4.8], [0.3, 4.8], [13.7, 13.2], [18.2, 9.8], [6.6, 14.3], [15.3, 14.3]]
+  // plants along walls and in open corners
+  [[0.3, 4.4], [6.2, 4.4], [13.6, 0.4], [20.2, 0.4], [27.6, 5.4], [0.3, 10.5], [14.2, 15.3], [20.2, 11.4], [7.6, 16.2], [18.6, 16.2]]
     .forEach(p => F(p[0] + p[1] + 0.1, () => plant(p[0], p[1])));
-  // RESEARCH: 3 desks
-  F(3.6, () => { desk(0.6, 0.7, '#5dd8ff'); desk(2.5, 0.7, '#5dd8ff'); desk(4.4, 0.7, '#5dd8ff'); });
+  // RESEARCH: 2 desks, wide apart
+  F(7.3, () => { desk(0.8, 1.0, '#5dd8ff'); desk(4.3, 1.0, '#5dd8ff'); });
   // CEO: big desk + holo orb
-  F(11.6, () => { desk(8.2, 1.4, '#2ee6c8', true); });
-  F(13.2, () => {
-    const p = P(9.9, 3.1), pulse = 1 + Math.sin(t * 2.4) * 0.12;
-    isoBox(9.55, 2.75, 0.7, 0.7, ts * 0.5, '#39415c', '#262e47', '#1d2338');
+  F(13.1, () => { desk(9.0, 1.2, '#2ee6c8', true); });
+  F(16.2, () => {
+    const p = P(12.6, 3.4), pulse = 1 + Math.sin(t * 2.4) * 0.12;
+    isoBox(12.25, 3.05, 0.7, 0.7, ts * 0.5, '#39415c', '#262e47', '#1d2338');
     ctx.save();
     ctx.shadowColor = '#2ee6c8'; ctx.shadowBlur = 14;
     ctx.fillStyle = '#2ee6c8';
@@ -330,36 +330,35 @@ function draw(t) {
     ctx.strokeStyle = 'rgba(46,230,200,.45)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.ellipse(p[0], p[1] - ts * 1.7, ts * 0.95 * pulse, ts * 0.4 * pulse, 0, 0, 7); ctx.stroke();
   });
-  // COMMAND: 3 desks
-  F(18.6, () => { desk(12.6, 0.9, '#ff8c42'); desk(14.4, 0.9, '#ff8c42'); desk(16.2, 0.9, '#ff8c42'); });
-  // WRITERS: 3 desks
-  F(22.6, () => { desk(18.6, 0.9, '#b06bff'); desk(20.4, 0.9, '#b06bff'); desk(22.2, 0.9, '#b06bff'); });
+  // COMMAND: 2 desks
+  F(21.1, () => { desk(15.0, 1.0, '#ff8c42'); desk(18.1, 1.0, '#ff8c42'); });
+  // WRITERS: 2 desks
+  F(27.7, () => { desk(21.5, 1.0, '#b06bff'); desk(24.7, 1.0, '#b06bff'); });
   // FRONT DESK: big desk
-  F(9.0, () => { desk(1.2, 5.6, '#ffb35d', true); });
-  // EDIT BAY: 3 desks
-  F(13.6, () => { desk(5.0, 5.4, '#ff5d8f'); desk(6.8, 5.4, '#ff5d8f'); });
-  F(15.9, () => { desk(5.9, 7.0, '#ff5d8f'); });
-  // OPS: 3 desks
-  F(18.9, () => { desk(9.6, 5.4, '#9d7bff'); desk(11.4, 5.4, '#9d7bff'); desk(13.2, 5.4, '#9d7bff'); });
-  // GROWTH: 3 desks
-  F(25.4, () => { desk(14.4, 5.4, '#5da9ff'); desk(16.1, 5.4, '#5da9ff'); desk(17.8, 5.4, '#5da9ff'); });
-  // QA: 3 desks
-  F(29.6, () => { desk(19.8, 5.4, '#7dff8a'); desk(21.6, 5.4, '#7dff8a'); });
-  F(30.0, () => { desk(22.4, 7.0, '#7dff8a'); });
+  F(11.1, () => { desk(1.6, 6.6, '#ffb35d', true); });
+  // EDIT BAY: 2 desks
+  F(16.7, () => { desk(5.4, 6.6, '#ff5d8f'); desk(8.1, 6.6, '#ff5d8f'); });
+  // OPS: 2 desks
+  F(21.8, () => { desk(10.5, 6.6, '#9d7bff'); desk(13.2, 6.6, '#9d7bff'); });
+  // GROWTH: 3 desks, one staggered
+  F(27.0, () => { desk(15.8, 6.6, '#5da9ff'); desk(18.4, 6.6, '#5da9ff'); });
+  F(28.0, () => { desk(17.1, 8.9, '#5da9ff'); });
+  // QA: 2 desks
+  F(33.8, () => { desk(22.0, 6.6, '#7dff8a'); desk(25.2, 6.6, '#7dff8a'); });
   // GAME: ping-pong + beanbags
-  F(14.6, () => { pingpong(1.2, 10.6); isoBox(4.6, 12.0, 0.8, 0.8, ts * 0.5, '#ff5d8f', '#c9477a', '#a53a66'); isoBox(4.1, 10.7, 0.7, 0.7, ts * 0.45, '#5da9ff', '#4a87cc', '#3a6ca8'); });
+  F(19.3, () => { pingpong(1.2, 12.2); isoBox(4.8, 13.4, 0.8, 0.8, ts * 0.5, '#ff5d8f', '#c9477a', '#a53a66'); isoBox(4.3, 12.1, 0.7, 0.7, ts * 0.45, '#5da9ff', '#4a87cc', '#3a6ca8'); });
   // PANTRY: counter + stools
-  F(19.9, () => { isoBox(6.5, 10.2, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(6.8, 10.3, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(7.0, 11.6); chair(8.0, 11.6); });
+  F(22.2, () => { isoBox(7.3, 12.4, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(7.6, 12.5, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(7.8, 13.8); chair(8.8, 13.8); });
   // INTERN desk
-  F(23.0, () => { desk(10.6, 10.4, '#c0ff5d'); });
+  F(26.2, () => { desk(11.8, 12.4, '#c0ff5d'); });
   // NAP beds
-  F(25.6, () => { bed(14.0, 10.0, '#c9a0ff'); bed(15.8, 10.0, '#5da9ff'); bed(14.9, 11.5, '#ff8c42'); });
+  F(32.0, () => { bed(15.3, 11.8, '#c9a0ff'); bed(17.3, 11.8, '#5da9ff'); bed(16.3, 13.3, '#ff8c42'); });
   // MEETING table + chairs
-  F(33.2, () => { table(20.2, 10.4, 2.6, 1.1); chair(20.5, 9.8); chair(21.9, 9.8); chair(20.5, 11.7); chair(21.9, 11.7); });
+  F(39.8, () => { table(23.4, 12.4, 2.6, 1.1); chair(23.7, 11.8); chair(25.1, 11.8); chair(23.7, 13.7); chair(25.1, 13.7); });
   // HUMAN STUDIO
-  F(24.6, () => { desk(7.8, 15.0, '#4de3c2'); whiteboard(13.5, 14.6); });
-  F(26.7, () => { drawSprite('human1', 10.6, 16.0, { pose: 'stand', phase: t, dir: 1, h: ts * 2.3 }); });
-  F(27.1, () => { drawSprite('human2', 11.5, 16.4, { pose: 'stand', phase: t + 2, dir: -1, h: ts * 2.3 }); });
+  F(28.6, () => { desk(9.8, 16.8, '#4de3c2'); whiteboard(15.5, 16.4); });
+  F(30.8, () => { drawSprite('human1', 12.5, 17.8, { pose: 'stand', phase: t, dir: 1, h: ts * 2.3 }); });
+  F(32.2, () => { drawSprite('human2', 13.5, 18.2, { pose: 'stand', phase: t + 2, dir: -1, h: ts * 2.3 }); });
   // agents
   AGENTS.forEach(a => {
     const st = statusOf(a);
