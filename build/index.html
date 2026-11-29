@@ -307,7 +307,7 @@ var menu=false,rooms=[],objs=[],undo=[],mode='build',sel=null,selObj=null,selRoo
 var TS=18,PX=0,PY=0,occ=[],slotMap=[],walls=[],doors=[];
 function preset(){
   rooms=[{id:'room',sc:4,sr:4,col:'#ffb35d'}];
-  objs=[{id:'bigdesk',c:25,r:24,rot:0},{id:'a_femo',c:28,r:24,rot:0},{id:'orb',c:25,r:26,rot:0}];
+  objs=[{id:'bigdesk',c:25,r:24,rot:0},{id:'a_femo',c:28,r:24,rot:0}];
 }
 function rebuild(){
   var i;occ=new Array(W*W);slotMap=new Array(SLOTS*SLOTS);
@@ -347,7 +347,7 @@ function snapshot(){undo.push(JSON.stringify({r:rooms,o:objs}));if(undo.length>6
 var saveBtn=document.getElementById('save');
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:3,r:rooms,o:objs}));saveBtn.textContent='Saved \u2713';saveBtn.className='ok';}catch(e){saveBtn.textContent='Not saved';saveBtn.className='';}}
 function changed(){saveBtn.textContent='Save';saveBtn.className='';persist();rebuild();draw();}
-function load(){var ok=false;try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.r&&d.o){rooms=d.r.map(function(r){if(ZMAP[r.id]){return {id:'room',sc:r.sc,sr:r.sr,col:ZMAP[r.id]};}return r;}).filter(function(r){return r.id==='room';});objs=d.o.filter(function(o){return BY[o.id];});ok=true;}}catch(e){}if(!ok)preset();rebuild();}
+function load(){var ok=false;try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.r&&d.o){rooms=d.r.map(function(r){if(ZMAP[r.id]){return {id:'room',sc:r.sc,sr:r.sr,col:ZMAP[r.id]};}return r;}).filter(function(r){return r.id==='room';});objs=d.o.filter(function(o){return BY[o.id];});if(rooms.length===1&&objs.length===3&&objs.some(function(o){return o.id==='orb'&&o.rot===0&&((o.c===25&&o.r===26)||(o.c===24&&o.r===26));}))objs=objs.filter(function(o){return o.id!=='orb';});ok=true;}}catch(e){}if(!ok)preset();rebuild();}
 /* ===== view ===== */
 var VW=300,VH=400,dpr=1;
 function toWorld(x,y){var a=(x-PX)/TS,b=(y-PY)/(TS/2);return [(a+b)/2,(b-a)/2];}
@@ -604,8 +604,12 @@ function badgeAct(k){
   if(!selObj)return;
   if(k==='rem'){snapshot();objs.splice(objs.indexOf(selObj),1);selObj=null;menu=false;changed();setHint();return;}
   var it=BY[selObj.id],n=nrot(it),nr=(selObj.rot+1)%n;
-  if(!canPlace(it,selObj.c,selObj.r,nr,selObj)){hint.innerHTML='No room to rotate here';return;}
-  snapshot();selObj.rot=nr;menu=false;changed();setHint();
+  var f0=fpOf(it,selObj.rot),f1=fpOf(it,nr),cc=selObj.c+f0[0]/2,rr=selObj.r+f0[1]/2;
+  var bc=Math.round(cc-f1[0]/2),br=Math.round(rr-f1[1]/2),cand=[[selObj.c,selObj.r],[bc,br]],dd=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+  dd.forEach(function(d){cand.push([bc+d[0],br+d[1]]);cand.push([selObj.c+d[0],selObj.r+d[1]]);});
+  var hit=null;for(var i=0;i<cand.length&&!hit;i++){if(canPlace(it,cand[i][0],cand[i][1],nr,selObj))hit=cand[i];}
+  if(!hit){hint.innerHTML='No room to rotate here';return;}
+  snapshot();selObj.rot=nr;selObj.c=hit[0];selObj.r=hit[1];menu=false;changed();setHint();
 }
 function tapObj(o){menu=false;
   if(mode==='build'&&sel==='erase'){snapshot();objs.splice(objs.indexOf(o),1);selObj=null;changed();setHint();return;}
