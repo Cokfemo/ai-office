@@ -27,9 +27,9 @@
   #fsBar,#fsHint{display:none}
   #mapwrap.fs{position:fixed;inset:0;z-index:60;background:#0a0d18;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;touch-action:pan-x pan-y;overscroll-behavior:contain}
   #mapwrap.fs #map{margin:auto;border:0;border-radius:0;flex:none}
-  #mapwrap.fs{touch-action:none}
   #mapwrap.fs.fit{overflow:hidden;touch-action:none}
-  #mapwrap.fs #map,#mapwrap.fs.fit #map{touch-action:none}
+  #mapwrap.fs #map{touch-action:pan-x pan-y}
+  #mapwrap.fs.fit #map{touch-action:none}
   #mapwrap.fs #fsOpen{display:none}
   #mapwrap.fs #fsBar{display:flex;position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;justify-content:space-between;padding:0 12px;gap:8px;z-index:61;pointer-events:none}
   #mapwrap.fs #fsBar button{pointer-events:auto;height:42px;min-width:46px;padding:0 14px;border-radius:12px;border:1px solid #3a4670;background:rgba(13,17,32,.92);color:#fff;font-size:17px;font-weight:600}
