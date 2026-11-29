@@ -276,13 +276,14 @@ function bed(gx, gy, color) {
   ctx.fillRect(p[0] - ts * 0.5, p[1] - ts * 0.75, ts, ts * 0.5);
   isoBox(gx, gy + 1.0, 1.1, 1.1, ts * 0.45, shade(color, 0.8), shade(color, 0.6), shade(color, 0.5));
 }
-function bedH(gx, gy, color, dd) {
+function bedH(gx, gy, color, dd, wd) {
+  const bw = wd || 1.1, ws = bw / 1.1;
   // made bed: dark frame, white sheet, white pillow
   const d = dd || 2.1;
-  isoBox(gx, gy, 1.1, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
-  isoSlab(gx + 0.06, gy + 0.06, 0.98, d - 0.12, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
+  isoBox(gx, gy, bw, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
+  isoSlab(gx + 0.06, gy + 0.06, bw - 0.12, d - 0.12, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
   // soft rounded pillow at the head end, aligned with the bed axes (rounded rectangle in grid space)
-  const pcx = gx + 0.55, pcy = gy + d - 0.42, hx = 0.38, hy = 0.24, base = ts * 0.52;
+  const pcx = gx + bw / 2, pcy = gy + d - 0.38, hx = 0.38 * ws, hy = 0.22, base = ts * 0.52;
   const ring = (lift, k) => { const pts = []; for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t);
     const x = Math.sign(c) * Math.pow(Math.abs(c), 0.3) * hx * k, y = Math.sign(sn) * Math.pow(Math.abs(sn), 0.3) * hy * k; const q = P(pcx + x, pcy + y); pts.push([q[0], q[1] - lift]); } return pts; };
   poly(ring(base, 1.04), '#b9c2d6', null, 0);
@@ -308,9 +309,9 @@ function whiteboard(gx, gy) {
 }
 /* ---------- agent runtime state ---------- */
 /* DORM: 12 beds (4x3) + 7 floor spots; idle agents walk in and sleep */
-const DORM_BXS = [21.15, 22.57, 23.99, 25.41, 26.83], DORM_BYS = [13.25, 14.95, 16.65, 18.35];
+const DORM_BXS = [21.3, 22.65, 24.0, 25.35, 26.7], DORM_BYS = [13.3, 14.92, 16.54, 18.16]; // 5x4 grid, beds 0.95 x 1.3 with clear gaps; one bed per agent
 const DORM_SLOTS = [];
-DORM_BYS.forEach(by => DORM_BXS.forEach(bx => { if (DORM_SLOTS.length < AGENTS.length) DORM_SLOTS.push({ gx: bx + 0.55, gy: by + 0.55, spr: (DORM_SLOTS.length % 2 ? 'sleep1' : 'sleep2') }); }));
+DORM_BYS.forEach(by => DORM_BXS.forEach(bx => { if (DORM_SLOTS.length < AGENTS.length) DORM_SLOTS.push({ gx: bx + 0.475, gy: by + 0.55, spr: (DORM_SLOTS.length % 2 ? 'sleep1' : 'sleep2') }); }));
 AGENTS.forEach((a, i) => {
   a.dormIdx = i;
   const r = roomById(a.room);
@@ -601,7 +602,7 @@ function draw(t) {
   const items = [];
   const F = (depth, fn) => items.push({ depth, fn });
   // plants scattered in open corners (reel look)
-  [[2.5, 3.4], [10.2, 3.6], [25.6, 3.4], [3.2, 9.8], [24.6, 10.6], [3.2, 17.2], [12.4, 17.6], [19.6, 16.4], [25.6, 17.2]]
+  [[2.5, 3.4], [10.2, 3.6], [25.6, 3.4], [3.2, 9.8], [24.6, 10.6], [3.2, 17.2], [12.4, 17.6], [19.6, 16.4]]
     .forEach(p => F(p[0] + p[1] + 0.1, () => plant(p[0], p[1])));
   // varied setups: sofa / guest chairs / big screen / pool table, mixed per zone
   F(4.9 + 4.7 + 0.9, () => sofa(4.9, 4.7, '#6a7fa8', true));          // research lounge sofa
@@ -672,7 +673,7 @@ function draw(t) {
   // PANTRY: counter + stools
   F(30.9, () => { isoBox(14.8, 14.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(15.1, 14.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(15.0, 16.0); chair(16.2, 16.0); });
   // NAP ROOM beds along the top edge
-  DORM_SLOTS.forEach(sl => F(sl.gx - 0.55 + sl.gy - 0.55 + 0.9, () => bedH(sl.gx - 0.55, sl.gy - 0.55, '#c9a0ff', 1.5)));
+  DORM_SLOTS.forEach(sl => F(sl.gx - 0.55 + sl.gy - 0.55 + 0.9, () => bedH(sl.gx - 0.475, sl.gy - 0.55, '#c9a0ff', 1.3, 0.95)));
   // agents
   AGENTS.forEach(a => {
     const st = statusOf(a);
