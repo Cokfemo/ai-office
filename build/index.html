@@ -7,7 +7,7 @@
 <title>FEMO HQ - Build your office</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:#e8ecf4;font-family:Verdana,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;color:#e8ecf4;font-family:Verdana,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
 #top{height:50px;display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid #151a2e}
 #top h1{font-size:13px;white-space:nowrap}#top h1 b{color:#ff8c42}
 #top .sp{flex:1}
@@ -15,11 +15,11 @@ html,body{height:100%;background:#000;color:#e8ecf4;font-family:Verdana,Arial,sa
 #top button,#top a{white-space:nowrap;touch-action:manipulation;background:#10141f;border:1px solid #232c44;color:#c9d4f2;border-radius:9px;padding:8px 9px;font-size:11px;font-family:inherit;text-decoration:none}
 #tBuild.on,#tEdit.on{background:#ff8c42;color:#1a1208;border-color:#ff8c42;font-weight:bold}
 #save.ok{color:#7dff8a;border-color:#2f7a45}
-#main{display:flex;height:calc(100% - 50px - 44px)}
-#tools{width:92px;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#05070c;border-right:1px solid #151a2e;padding:6px 5px 20px;touch-action:pan-y}
-#tools h2{font-size:9px;letter-spacing:.8px;color:#566284;margin:8px 2px 4px;font-weight:normal}
-.tl{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;width:100%;background:#0b0e17;border:2px solid #1a2036;border-radius:10px;padding:3px 2px 3px;color:#c9d4f2;font-size:9px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:5px}
-.tl canvas{width:64px;height:48px;display:block;pointer-events:none}
+#main{display:flex;flex-direction:column;height:calc(100% - 50px - 44px);width:100%;overflow:hidden}
+#tools{width:100%;height:84px;flex:none;display:flex;flex-direction:row;align-items:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;background:#05070c;border-bottom:1px solid #151a2e;padding:5px 6px;touch-action:pan-x;overscroll-behavior:contain}
+#tools h2{display:none}
+.tl{flex:none;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;width:76px;height:72px;background:#0b0e17;border:2px solid #1a2036;border-radius:10px;padding:3px 2px 3px;color:#c9d4f2;font-size:9px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;margin-right:6px}
+.tl canvas{width:60px;height:44px;display:block;pointer-events:none}
 .tl.on{border-color:#ff8c42;background:#1f160d}
 #stage{flex:1;position:relative;overflow:hidden;background:#000}
 #grid{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;display:block;width:100%;height:100%;touch-action:none}
@@ -37,6 +37,7 @@ html,body{height:100%;background:#000;color:#e8ecf4;font-family:Verdana,Arial,sa
 #acts .mv{color:#5dd8ff}#acts .rm{color:#ff7a7a}
 body.hasel #acts{display:flex}
 #ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:none;opacity:.9}
+html,body{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -447,7 +448,7 @@ function render(){
   // selection
   if(selRoom){diamond(g,selRoom.sc*SQ,selRoom.sr*SQ,SQ,SQ,'#ff8c42',2.5);}
   if(selObj&&!(drag&&drag.on)){var f=fpOf(BY[selObj.id],selObj.rot);diamond(g,selObj.c,selObj.r,f[0],f[1],'#ff8c42',2.5);}
-  if(selObj&&!(drag&&drag.on)){var bs=badges();for(var bi=0;bi<bs.length;bi++)drawBadge(g,bs[bi]);}
+  if((selObj||selRoom)&&!(drag&&drag.on)&&!(roomDrag&&roomDrag.on)){var bs=badges();for(var bi=0;bi<bs.length;bi++)drawBadge(g,bs[bi]);}
   if(roomDrag&&roomDrag.on){var rt=roomDrag.t;diamond(g,rt[0]*SQ,rt[1]*SQ,SQ,SQ,roomDrag.ok?'#5dff9a':'#ff5d5d',2.5,roomDrag.ok?'rgba(93,255,154,.14)':'rgba(255,93,93,.16)');
     var ddc=(rt[0]-roomDrag.rm.sc)*SQ,ddr=(rt[1]-roomDrag.rm.sr)*SQ;roomObjs(roomDrag.rm).forEach(function(o){drawObjAt(g,BY[o.id],o.c+ddc,o.r+ddr,o.rot,0.6,TS,PX,PY,colOf(o));});}
   // drag previews
@@ -463,6 +464,7 @@ function badges(){
     cx=PX+(selObj.c-selObj.r+(f[0]-f[1])/2)*TS;var cy=PY+(selObj.c+selObj.r+(f[0]+f[1])/2)*TS/2;
     y=cy-(TS*(it.agent?3.9:(it.id==='orb'?4.6:2.7))+14);canRot=nrot(it)>1;}
   else{cx=PX+(selRoom.sc*SQ-selRoom.sr*SQ)*TS;y=PY+(selRoom.sc*SQ+selRoom.sr*SQ)*TS/2-TS*1.4-18;canRot=true;}
+  var cw=cv.width/(dpr||1),mx=menu?40:18;cx=Math.max(mx,Math.min(cw-mx,cx));y=Math.max(20,y);
   var out=[];
   if(canRot&&!menu)out.push({k:'rot',x:cx,y:y});
   if(menu){if(canRot){out.push({k:'rot',x:cx-22,y:y});out.push({k:'rem',x:cx+22,y:y});}else out.push({k:'rem',x:cx,y:y});}
@@ -498,6 +500,7 @@ function pickAgent(si,n){
   updateSw();draw();
 }
 function pickCol(si,c){
+  if(!si||!si.it)return;
   if(si.tgt==='obj'){snapshot();selObj.col=c;}
   else if(si.tgt==='room'){snapshot();selRoom.col=c;}
   toolCol[si.it.id]=c;
@@ -544,7 +547,7 @@ function wireToolDrag(b,it){
     if(!st||e.pointerId!==st.id)return;
     var dx=e.clientX-st.x,dy=e.clientY-st.y;
     if(!st.drag){
-      var go=st.touch?(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)):(Math.abs(dx)+Math.abs(dy)>6);
+      var go=st.touch?(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)):(Math.abs(dx)+Math.abs(dy)>6);
       if(!go)return;
       st.drag=true;try{b.setPointerCapture(e.pointerId);}catch(x){}
       var gx=ghost.getContext('2d');gx.setTransform(1,0,0,1,0,0);previewInto(gx,it,17);ghost.style.display='block';
@@ -732,6 +735,7 @@ window.addEventListener('resize',size);window.addEventListener('orientationchang
 buildTools();load();size();home();setHint();
 window.__b={rooms:function(){return rooms;},objs:function(){return objs;},view:function(){return {TS:TS,PX:PX,PY:PY,dpr:dpr};},badges:function(){return badges();},walls:function(){return walls.length+'/'+doors.length;}};
 })();
+window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
 </html>
