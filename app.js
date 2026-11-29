@@ -112,7 +112,7 @@ function layout() {
   panY = B - T <= ch ? 0 : Math.min(-T, Math.max(ch - B, panY));
   if (VZ <= 1.001) { VZ = 1; panX = 0; panY = 0; }
   ts = TS0 * VZ; ox = cx + (OX0 - cx) * VZ + panX; oy = cy + (OY0 - cy) * VZ + panY;
-  if (!FS) cv.style.touchAction = VZ > 1.02 ? 'none' : 'pan-y'; // zoomed in: finger pans the map; fit: finger scrolls the page
+  cv.style.touchAction = FS ? '' : (VZ > 1.02 ? 'none' : 'pan-y'); // FS: the stylesheet decides (an old inline value from the normal view must not leak in) // zoomed in: finger pans the map; fit: finger scrolls the page
 }
 let lastW = 0;
 window.addEventListener('resize', () => { if (!FS && cv.clientWidth !== lastW) { lastW = cv.clientWidth; resize(); } }); // ignore mobile URL-bar height jitter
@@ -798,7 +798,7 @@ document.getElementById('fsPlus').onclick = () => { const c = vc(); zoomTo((zWan
 document.getElementById('fsMinus').onclick = () => { const c = vc(); zoomTo((zWant || ZOOM) / 1.35, c[0], c[1]); };
 window.addEventListener('resize', () => { if (FS) applyFs(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { if (FS) applyFs(); }, 250));
-let pz = null, multi = 0, pan1 = null, pv = [0, 0];
+let pz = null, multi = 0, pan1 = null, pv = [0, 0], pinched = false;
 function startGlide() { // light momentum after a flick
   if (!FS || Math.hypot(pv[0], pv[1]) < 0.15) return;
   const id = glide = Date.now(); let lt = performance.now();
@@ -812,6 +812,7 @@ function startGlide() { // light momentum after a flick
     requestAnimationFrame(step);
   })(lt);
 }
+document.addEventListener('gesturestart', e => { if (FS) e.preventDefault(); }); // Safari-only page-zoom gesture; never fires elsewhere
 const tdist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 let pz2 = null, inertia = null;
 function stepInertia(dt) { // light glide after a flick, stops at the map edge
@@ -836,10 +837,11 @@ function setViewZoom(nz, fx, fy) {
   VZ = nz; panX = fx - cx - (bx - cx) * VZ; panY = fy - cy - (by - cy) * VZ;
   layout();
 }
-mapwrap.addEventListener('touchcancel', () => { tcount = 0; pan1 = null; pz = null; }, { passive: true });
-mapwrap.addEventListener('touchstart', e => { tcount = e.touches.length; glide = 0; if (e.touches.length === 1) { pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()]; pv = [0, 0]; } else pan1 = null; if (e.touches.length > 1) multi = 1; if (FS && e.touches.length === 2) pz = [tdist(e), ZOOM]; }, { passive: true });
+mapwrap.addEventListener('scroll', () => { if (GESTURE) scheduleSettle(); }, { passive: true }); // native momentum scrolling counts as activity too
+mapwrap.addEventListener('touchcancel', () => { tcount = 0; pinched = false; pan1 = null; pz = null; }, { passive: true });
+mapwrap.addEventListener('touchstart', e => { tcount = e.touches.length; glide = 0; if (e.touches.length > 1) pinched = true; if (e.touches.length === 1) { pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()]; pv = [0, 0]; } else pan1 = null; if (e.touches.length > 1) multi = 1; if (FS && e.touches.length === 2) pz = [tdist(e), ZOOM]; }, { passive: true });
 mapwrap.addEventListener('touchmove', e => {
-  if (FS && e.touches.length === 1 && ZOOM > 1.02) { // one finger pans immediately, even right after a pinch
+  if (FS && pinched && e.touches.length === 1 && ZOOM > 1.02) { // the finger left over after a pinch pans immediately (the browser would otherwise ignore it until all fingers lift)
     e.preventDefault();
     if (!pan1) pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()];
     const tx = e.touches[0].clientX, ty = e.touches[0].clientY, tn = performance.now(), dtm = Math.max(1, tn - pan1[2]);
@@ -853,7 +855,7 @@ mapwrap.addEventListener('touchmove', e => {
   e.preventDefault();
   zoomTo(pz[1] * tdist(e) / pz[0], (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
 }, { passive: false });
-mapwrap.addEventListener('touchend', e => { tcount = e.touches.length; if (e.touches.length === 1) pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()]; else if (!e.touches.length) { pan1 = null; startGlide(); } if (e.touches.length < 2) pz = null; if (!e.touches.length) setTimeout(() => { multi = 0; }, 80); }, { passive: true });
+mapwrap.addEventListener('touchend', e => { tcount = e.touches.length; if (e.touches.length === 1) pan1 = [e.touches[0].clientX, e.touches[0].clientY, performance.now()]; else if (!e.touches.length) { pan1 = null; if (pinched) startGlide(); pinched = false; } if (e.touches.length < 2) pz = null; if (!e.touches.length) setTimeout(() => { multi = 0; }, 80); }, { passive: true });
 mapwrap.addEventListener('wheel', e => { // desktop: ctrl/cmd + wheel or trackpad pinch zooms the expanded map
   if (!FS || !(e.ctrlKey || e.metaKey)) return;
   e.preventDefault();
