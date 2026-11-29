@@ -11,7 +11,7 @@ html,body{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;col
 #top{height:50px;display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid #151a2e}
 #top h1{font-size:13px;white-space:nowrap}#top h1 b{color:#ff8c42}
 #top .sp{display:none}
-@media(max-width:480px){#top h1{display:none}}
+@media(max-width:560px){#top h1{display:none}}
 #top button,#top a{white-space:nowrap;touch-action:manipulation;background:#10141f;border:1px solid #232c44;color:#c9d4f2;border-radius:9px;padding:8px 9px;font-size:11px;font-family:inherit;text-decoration:none}
 #tBuild.on,#tEdit.on{background:#ff8c42;color:#1a1208;border-color:#ff8c42;font-weight:bold}
 #save.ok{color:#7dff8a;border-color:#2f7a45}
@@ -38,7 +38,7 @@ html,body{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;col
 body.hasel #acts{display:flex}
 #ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;display:none;opacity:.9}
 html,body{overscroll-behavior:none}
-#top{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}#top::-webkit-scrollbar{display:none}
+#top{height:auto;min-height:50px;flex-wrap:wrap;overflow:visible;padding-top:6px;padding-bottom:6px;row-gap:6px}
 #top button,#top a{flex:none}
 #top button,#top a{padding:7px 7px!important}
 #tPlay{margin-left:auto;background:#3ddc84!important;color:#07140c!important;border-color:#3ddc84!important;font-weight:bold;font-size:13px!important;padding:9px 12px!important;box-shadow:0 0 10px rgba(61,220,132,.45)}
@@ -278,7 +278,7 @@ const CELLW = 280, CELLH = 420;
 
 /* ===== tools ===== */
 var ZONES=[['Basic','#9aa3b8'],['Research','#5dd8ff'],['Front','#2ee6c8'],['Command','#ff8c42'],['Writers','#b06bff'],['Edit bay','#ff5d8f'],['Ops','#9d7bff'],['Game','#ff5de1'],['Growth','#5da9ff'],['Pantry','#ffd35d'],['Dorm','#c9a0ff'],['Boss','#ffb35d'],['Meeting','#3a62b8']];
-var ROOMC=ZONES.map(function(z){return z[1];}),ZMAP={};ZONES.forEach(function(z){ZMAP['f_'+z[0]]=z[1];});
+var ROOMC=ZONES.filter(function(z){return ['Ops','Dorm','Boss'].indexOf(z[0])<0;}).map(function(z){return z[1];}),ZMAP={};ZONES.forEach(function(z){ZMAP['f_'+z[0]]=z[1];});
 var WOOD=['#7b4b2b','#4a3320','#a3733f','#4b5568','#d8dce6','#2f6f5e'];
 var ITEMS=[], BY={};
 function add(it){ITEMS.push(it);BY[it.id]=it;}
@@ -636,7 +636,7 @@ function toolTarget(it,x,y){
   return {it:it,t:[c0,r0],ok:canPlace(it,c0,r0,0,null),cell:[c,rr]};
 }
 function applyTool(it,t,cell){
-  if(it.room){snapshot();var ex=slotMap[t[1]*SLOTS+t[0]];var rc=toolCol.room||ROOMC[0];if(ex)ex.col=rc;else rooms.push({id:'room',sc:t[0],sr:t[1],col:rc});changed();return true;}
+  if(it.room){snapshot();var ex=slotMap[t[1]*SLOTS+t[0]];var rc=toolCol.room||ROOMC[0];if(ex)ex.col=rc;else rooms.push({id:'room',sc:t[0],sr:t[1],col:rc});changed();var gn=grpOf[t[1]*SLOTS+t[0]],cnt=0;rooms.forEach(function(q){if(grpOf[q.sr*SLOTS+q.sc]===gn)cnt++;});if(cnt>1)hint.innerHTML='Merged with the room next to it (same colour). Pick another colour to keep a wall';return true;}
   if(it.erase){var o=occ[cell[1]*W+cell[0]];snapshot();if(o)objs.splice(objs.indexOf(o),1);else{var rm=roomAt(cell[0],cell[1]);if(rm){roomObjs(rm).forEach(function(q){objs.splice(objs.indexOf(q),1);});rooms.splice(rooms.indexOf(rm),1);}else{undo.pop();return false;}}selObj=null;selRoom=null;changed();setHint();return true;}
   if(!canPlace(it,t[0],t[1],0,null)){hint.innerHTML='No room there (objects cannot overlap or cross a wall)';return false;}
   snapshot();objs.push({id:it.employee?'a_'+it.agent:it.id,c:t[0],r:t[1],rot:0,col:toolCol[it.id]||(it.cols?it.cols[0]:undefined)});selObj=objs[objs.length-1];selRoom=null;changed();setHint();return true;
