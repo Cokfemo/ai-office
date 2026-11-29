@@ -14,7 +14,7 @@ const ROOMS = [
   { id: 'game',     name: 'GAME ROOM',    x: 0,  y: 13, w: 7,  h: 7, color: '#ff5de1', desc: 'Breaks and ping-pong' },
   { id: 'growth',   name: 'GROWTH STUDIO',x: 7,  y: 13, w: 7,  h: 7, color: '#5da9ff', desc: 'Views, subscribers and reach' },
   { id: 'pantry',   name: 'PANTRY',       x: 14, y: 13, w: 7,  h: 7, color: '#ffd35d', desc: 'Coffee and snacks' },
-  { id: 'nap',      name: 'NAP ROOM',     x: 21, y: 13, w: 7,  h: 7, color: '#c9a0ff', desc: 'Recharge zone' },
+  { id: 'nap',      name: 'DORM',         x: 21, y: 13, w: 7,  h: 7, color: '#c9a0ff', lx: 24.5, ly: 12.6, desc: 'Beds - agents not working sleep here' },
   { id: 'ceooffice', name: 'CEO OFFICE', x: 14, y: 20, w: 7, h: 6, color: '#ffb35d', lx: 17.5, ly: 25.4, desc: 'The boss office - big desk and meeting table' }
 ];
 const roomById = id => ROOMS.find(r => r.id === id);
@@ -188,6 +188,14 @@ function bed(gx, gy, color) {
   ctx.fillRect(p[0] - ts * 0.5, p[1] - ts * 0.75, ts, ts * 0.5);
   isoBox(gx, gy + 1.0, 1.1, 1.1, ts * 0.45, shade(color, 0.8), shade(color, 0.6), shade(color, 0.5));
 }
+function bedH(gx, gy, color, dd) {
+  const d = dd || 2.1;
+  isoBox(gx, gy, 1.1, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
+  const p = P(gx + 0.55, gy + 0.45);
+  ctx.fillStyle = '#e8ecf4';
+  ctx.fillRect(p[0] - ts * 0.5, p[1] - ts * 0.75, ts, ts * 0.5);
+  isoBox(gx, gy + d - 1.1, 1.1, 1.1, ts * 0.45, shade(color, 0.8), shade(color, 0.6), shade(color, 0.5));
+}
 function pingpong(gx, gy) {
   isoBox(gx, gy, 2.4, 1.3, ts * 0.7, '#2b6cb0', '#1d4e84', '#173d68');
   const a = P(gx + 1.2, gy), b = P(gx + 1.2, gy + 1.3);
@@ -205,9 +213,13 @@ function whiteboard(gx, gy) {
   ctx.fillStyle = '#ff5d8f'; ctx.fillRect(p[0] - 6, p[1] - 11, 6, 1.3);
 }
 /* ---------- agent runtime state ---------- */
-const SLEEP_BEDS = { yara: { gx: 22.85, gy: 14.55, spr: 'sleep2' } };
-const SPARE_BEDS = [ { gx: 25.05, gy: 14.55, spr: 'sleep1' }, { gx: 23.95, gy: 16.15, spr: 'sleep2' } ];
-AGENTS.forEach(a => {
+/* DORM: 12 beds (4x3) + 7 floor spots; idle agents walk in and sleep */
+const DORM_BXS = [21.3, 22.65, 24.0, 25.35, 26.7], DORM_BYS = [13.5, 15.6, 17.7];
+const DORM_SLOTS = [];
+DORM_BYS.forEach(by => DORM_BXS.forEach(bx => DORM_SLOTS.push({ gx: bx + 0.55, gy: by + 0.6, spr: (DORM_SLOTS.length % 2 ? 'sleep1' : 'sleep2') })));
+[22.2, 23.7, 25.2, 26.7].forEach(fx => DORM_SLOTS.push({ gx: fx, gy: 19.75, spr: (DORM_SLOTS.length % 2 ? 'sleep1' : 'sleep2') }));
+AGENTS.forEach((a, i) => {
+  a.dormIdx = i;
   const r = roomById(a.room);
   const st0 = SEATS[a.id];
   a.gx = st0 ? st0[0] : r.x + a.home[0]; a.gy = st0 ? st0[1] : r.y + a.home[1];
@@ -227,7 +239,16 @@ const WANDERERS = ['rana', 'nour', 'omar', 'badr', 'salma'];
 setInterval(() => {
   AGENTS.forEach(a => {
     const st = statusOf(a);
-    if (a.path.length || a.pauseT > 0 || st === 'sleep') return;
+    if (st === 'sleep') return;
+    if (st === 'idle') { // not working: go to the dorm and sleep
+      if (a.inBed || a.path.length) return;
+      const slot = DORM_SLOTS[a.dormIdx % DORM_SLOTS.length];
+      if (Math.hypot(a.gx - slot.gx, a.gy - slot.gy) < 0.15) a.inBed = true;
+      else sendTo(a, slot.gx, slot.gy);
+      return;
+    }
+    a.inBed = false;
+    if (a.path.length || a.pauseT > 0) return;
     const seat = SEATS[a.id];
     if (seat && st === 'working') {
       if (Math.hypot(a.gx - seat[0], a.gy - seat[1]) > 0.5) { sendTo(a, seat[0], seat[1]); return; }
@@ -348,6 +369,17 @@ function draw(t) {
     ctx.save(); ctx.globalAlpha = 0.42;
     poly([a, b, c, e], shade(r.color, 0.62));
     ctx.restore();
+    // carpet texture: fine speckle weave in the zone's shade
+    ctx.save();
+    let seed = (r.x * 31 + r.y * 17 + 7) | 0;
+    const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const nDots = Math.round(r.w * r.h * 2.2);
+    for (let di = 0; di < nDots; di++) {
+      const px = r.x + rnd() * r.w, py = r.y + rnd() * r.h, pp = P(px, py);
+      if (rnd() < 0.5) { ctx.fillStyle = 'rgba(0,0,0,.11)'; } else { ctx.fillStyle = shade(r.color, 0.95); ctx.globalAlpha = 0.10; }
+      ctx.fillRect(pp[0], pp[1], 1.6, 1.1);
+    }
+    ctx.restore();
     // colored light strips on the zone's front edges (bottom + right)
     poly([[e[0], e[1] + 1.5], [c[0], c[1] + 1.5]], null, shade(r.color, 0.8), 1.6, 4);
     poly([[c[0], c[1] + 1.5], [b[0], b[1] + 1.5]], null, shade(r.color, 0.8), 1.6, 4);
@@ -377,21 +409,22 @@ function draw(t) {
     poly([a, b, c, e], null, 'rgba(160,190,255,.14)', 1);
   });
   const WC = ['#2b3450', '#1f2537', '#171c2b'];
-  const wallX = (x, y0, y1) => isoBox(x + 0.08, y0, 0.34, y1 - y0, ts * 0.95, WC[0], WC[1], WC[2]);
-  const wallY = (y, x0, x1) => isoBox(x0, y + 0.08, x1 - x0, 0.34, ts * 0.95, WC[0], WC[1], WC[2]);
-  wallY(-0.5, 2.6, 25.2);                                   // back wall between top notches
-  wallX(28, 3.2, 16.8);                                     // east wall between right notches
-  wallX(25.2, -0.2, 3.2); wallY(3.2, 25.2, 28.3);           // notch: top-right step
-  wallX(2.6, -0.2, 1.6);  wallY(1.6, -0.3, 2.6);            // notch: top-left step
-  wallX(3.2, 16.8, 20.3); wallY(16.8, -0.3, 3.2);           // notch: bottom-left step
-  wallX(24.8, 16.8, 20.3); wallY(16.8, 24.8, 28.3);         // notch: bottom-right step
-  wallX(20.75, 0, 2.5); wallX(20.75, 4.5, 6);               // writers' room, door gap
-  wallX(20.75, 13, 16); wallX(20.75, 17.5, 20);             // nap room west, door gap
-  wallY(12.75, 21, 24); wallY(12.75, 26, 28);               // nap room north, door gap
-  wallY(12.75, 14, 17); wallY(12.75, 19, 21);               // pantry north, door gap
-  wallX(13.75, 13, 15.5); wallX(13.75, 17, 20);             // pantry west, door gap
-  wallY(19.75, 14, 16.5); wallY(19.75, 18.5, 21);           // CEO office north wall, door gap
-  wallX(13.75, 20, 26); wallX(20.75, 20, 26);               // CEO wing side walls
+  const ridge = (a, b, col) => { if (col) poly([[a[0], a[1] - ts * 0.95], [b[0], b[1] - ts * 0.95]], null, col, 1.4, 4); };
+  const wallX = (x, y0, y1, col) => { isoBox(x + 0.08, y0, 0.34, y1 - y0, ts * 0.95, WC[0], WC[1], WC[2]); ridge(P(x + 0.25, y0), P(x + 0.25, y1), col); };
+  const wallY = (y, x0, x1, col) => { isoBox(x0, y + 0.08, x1 - x0, 0.34, ts * 0.95, WC[0], WC[1], WC[2]); ridge(P(x0, y + 0.25), P(x1, y + 0.25), col); };
+  wallY(-0.5, 2.6, 25.2, 'rgba(77,227,194,.45)');                                   // back wall between top notches
+  wallX(28, 3.2, 16.8, 'rgba(77,227,194,.45)');                                     // east wall between right notches
+  wallX(25.2, -0.2, 3.2, 'rgba(77,227,194,.3)'); wallY(3.2, 25.2, 28.3, 'rgba(77,227,194,.3)');           // notch: top-right step
+  wallX(2.6, -0.2, 1.6, 'rgba(77,227,194,.3)');  wallY(1.6, -0.3, 2.6, 'rgba(77,227,194,.3)');            // notch: top-left step
+  wallX(3.2, 16.8, 20.3, 'rgba(77,227,194,.3)'); wallY(16.8, -0.3, 3.2, 'rgba(77,227,194,.3)');           // notch: bottom-left step
+  wallX(24.8, 16.8, 20.3, 'rgba(77,227,194,.3)'); wallY(16.8, 24.8, 28.3, 'rgba(77,227,194,.3)');         // notch: bottom-right step
+  wallX(20.75, 0, 2.5, 'rgba(176,107,255,.55)'); wallX(20.75, 4.5, 6, 'rgba(176,107,255,.55)');               // writers' room, door gap
+  wallX(20.75, 13, 16, 'rgba(201,160,255,.55)'); wallX(20.75, 17.5, 20, 'rgba(201,160,255,.55)');             // nap room west, door gap
+  wallY(12.75, 21, 24, 'rgba(201,160,255,.55)'); wallY(12.75, 26, 28, 'rgba(201,160,255,.55)');               // nap room north, door gap
+  wallY(12.75, 14, 17, 'rgba(255,211,93,.5)'); wallY(12.75, 19, 21, 'rgba(255,211,93,.5)');               // pantry north, door gap
+  wallX(13.75, 13, 15.5, 'rgba(255,211,93,.5)'); wallX(13.75, 17, 20, 'rgba(255,211,93,.5)');             // pantry west, door gap
+  wallY(19.75, 14, 16.5, 'rgba(255,179,93,.6)'); wallY(19.75, 18.5, 21, 'rgba(255,179,93,.6)');           // CEO office north wall, door gap
+  wallX(13.75, 20, 26, 'rgba(255,179,93,.6)'); wallX(20.75, 20, 26, 'rgba(255,179,93,.6)');               // CEO wing side walls
   poly([P(3.2, H), P(14, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
   poly([P(21, H), P(24.8, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
   poly([P(0, 1.6), P(0, 16.8)], null, 'rgba(77,227,194,.5)', 1.6, 3);
@@ -447,16 +480,17 @@ function draw(t) {
   // PANTRY: counter + stools
   F(30.9, () => { isoBox(14.8, 14.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(15.1, 14.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(15.0, 16.0); chair(16.2, 16.0); });
   // NAP ROOM beds along the top edge
-  F(38.4, () => { bed(22.3, 14.0, '#c9a0ff'); bed(24.5, 14.0, '#5da9ff'); bed(23.4, 15.6, '#ff8c42'); });
+  const BEDCOLS = ['#c9a0ff', '#5da9ff', '#ff8c42', '#4de3c2'];
+  DORM_BYS.forEach((by, j) => F(21.3 + by + 1.9, () => DORM_BXS.forEach((bx, i) => bedH(bx, by, BEDCOLS[(j * 5 + i) % 4], 1.9))));
   // agents
   AGENTS.forEach(a => {
     const st = statusOf(a);
     const moving = a.path.length > 0;
-    const seat = !moving && st !== 'sleep' ? SEATS[a.id] : null;
+    const seat = !moving && st !== 'sleep' && st !== 'idle' ? SEATS[a.id] : null;
     const dx = seat ? seat[0] : a.gx, dyy = seat ? seat[1] : a.gy;
     F(dx + dyy + 0.6, () => {
-      if (st === 'sleep' && !moving) {
-        const nb = SLEEP_BEDS[a.id] || SPARE_BEDS[a.id.charCodeAt(0) % SPARE_BEDS.length];
+      if ((st === 'sleep' || (st === 'idle' && a.inBed)) && !moving) {
+        const nb = DORM_SLOTS[a.dormIdx % DORM_SLOTS.length];
         drawSleepSprite(nb.spr, nb.gx, nb.gy);
         return;
       }
