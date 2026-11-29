@@ -28,7 +28,7 @@ Free hosting: GitHub Pages. No build step, no dependencies — plain HTML/JS/Can
 }
 ```
 
-Agent IDs: femo zeyad dalia mona karim adel samy fady laila rana hoda nour omar tarek malak selim badr yara salma
+Agent IDs: femo max ruby mia leo theo owen finn lily nora hazel ivy oscar jack emma sam ben zoe sofia
 
 Status behavior on the map:
 - `working` — typing at desk, shown in IN PROGRESS with progress bar
