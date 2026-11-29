@@ -341,7 +341,8 @@ function orb(x,y){
 }
 /* ===== state ===== */
 var menu=false,rooms=[],objs=[],undo=[],mode='build',sel=null,selObj=null,selRoom=null;
-var TS=18,PX=0,PY=0,occ=[],slotMap=[],walls=[],doors=[];
+var TS=18,PX=0,PY=0,occ=[],slotMap=[],walls=[],doors=[],grpOf=[];
+function sameRoom(a,b){return !!a&&!!b&&String(a.col||'').toLowerCase()===String(b.col||'').toLowerCase();}
 function preset(){
   if(curMode==='def'){var d=JSON.parse(JSON.stringify(DEFAULT_LAYOUT));rooms=d.r;objs=d.o;return;}
   rooms=[{id:'room',sc:4,sr:4,col:'#ffb35d'}];
@@ -351,13 +352,13 @@ function preset(){
 var DEFAULT_LAYOUT=(function(){
   var R=[ // [col,row,colour,[objects: id,relc,relr,rot,colour?]]
    [0,0,'#5dd8ff',[['a_jack',0,0],['desk',0,1],['wb',4,0],['plant',5,5]]],
-   [1,0,'#2ee6c8',[['a_emma',4,0],['desk',4,1],['sofa',0,4],['plant',0,0]]],
+   [1,0,'#4de3c2',[['a_emma',4,0],['desk',4,1],['sofa',0,4],['plant',0,0]]],
    [2,0,'#ff8c42',[['a_max',0,0],['desk',0,1],['a_ruby',4,0],['desk',4,1],['plant',5,5]]],
    [3,0,'#b06bff',[['a_mia',0,0],['desk',0,1],['sofa',4,4],['plant',5,0]]],
    [0,1,'#ff5d8f',[['a_leo',0,0],['desk',0,1],['a_theo',4,0],['desk',4,1],['tv',0,5]]],
    [1,1,'#2ee6c8',[['orb',1,1]]],
    [2,1,'#2ee6c8',[['tv',4,0],['table',1,3],['plant',0,0],['plant',0,5]]],
-   [3,1,'#9d7bff',[['a_owen',0,0],['desk',0,1],['a_finn',4,0],['desk',4,1],['plant',5,5]]],
+   [3,1,'#9d7bff',[['a_owen',0,0],['desk',0,1],['a_finn',4,0],['desk',4,1],['plant',5,5],['pool',1,3]]],
    [0,2,'#ff5de1',[['pong',1,1],['bean',0,4],['bean',5,0]]],
    [1,2,'#5da9ff',[['a_lily',0,0],['desk',0,1],['a_hazel',4,0],['desk',4,1],['tv',4,5],['plant',0,5]]],
    [2,2,'#ffd35d',[['counter',0,4],['table',3,3],['plant',0,0],['plant',5,5]]],
@@ -375,14 +376,18 @@ function rebuild(){
   var i;occ=new Array(W*W);slotMap=new Array(SLOTS*SLOTS);
   rooms.forEach(function(rm){slotMap[rm.sr*SLOTS+rm.sc]=rm;});
   objs.forEach(function(o){var f=fpOf(BY[o.id],o.rot);for(var y=0;y<f[1];y++)for(var x=0;x<f[0];x++){var c=o.c+x,r=o.r+y;if(c>=0&&r>=0&&c<W&&r<W)occ[r*W+c]=o;}});
-  walls=[];doors=[];
+  walls=[];doors=[];grpOf=new Array(SLOTS*SLOTS);
+  (function(){var g=0;rooms.forEach(function(rm){if(grpOf[rm.sr*SLOTS+rm.sc]!==undefined)return;g++;var st=[rm];grpOf[rm.sr*SLOTS+rm.sc]=g;
+    while(st.length){var q=st.pop();[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var c=q.sc+d[0],r=q.sr+d[1];if(c<0||r<0||c>=SLOTS||r>=SLOTS)return;var n=slotMap[r*SLOTS+c];if(n&&grpOf[r*SLOTS+c]===undefined&&sameRoom(q,n)){grpOf[r*SLOTS+c]=g;st.push(n);}});}});})();
+  var gDoor={};
   function nb(sc,sr){return (sc<0||sr<0||sc>=SLOTS||sr>=SLOTS)?null:slotMap[sr*SLOTS+sc];}
   rooms.forEach(function(rm){
     var C0=rm.sc*SQ,R0=rm.sr*SQ,col=rm.col||ROOMC[0];
     var N=nb(rm.sc,rm.sr-1),S=nb(rm.sc,rm.sr+1),Wn=nb(rm.sc-1,rm.sr),E=nb(rm.sc+1,rm.sr);
-    var order=[['S',S],['E',E],['N',N],['W',Wn]],doorSide=null;
-    for(var k=0;k<4;k++){if(!order[k][1]){doorSide=order[k][0];break;}}
+    var order=[['S',S],['E',E],['N',N],['W',Wn]],doorSide=null,gi=grpOf[rm.sr*SLOTS+rm.sc];
+    if(!gDoor[gi])for(var k=0;k<4;k++){if(!order[k][1]){doorSide=order[k][0];gDoor[gi]=1;break;}}
     function edge(side,nbr,kind,c0,r0,low){
+      if(nbr&&sameRoom(nbr,rm))return; // same colour: open, no wall
       if(nbr&&(side==='N'||side==='W'))return; // shared edge is built by the other room
       var hasDoor=!!nbr||doorSide===side;
       for(var i=0;i<SQ;i++){
@@ -409,7 +414,7 @@ function snapshot(){undo.push(JSON.stringify({r:rooms,o:objs.map(function(o){var
 var saveBtn=document.getElementById('save');
 function persist(){try{localStorage.setItem(KEYS[curMode],JSON.stringify({v:3,r:rooms,o:objs.map(function(o){var c={};for(var k in o)if(k!=='lv')c[k]=o[k];return c;})}));saveBtn.textContent='Saved \u2713';saveBtn.className='ok';}catch(e){saveBtn.textContent='Not saved';saveBtn.className='';}}
 function changed(){saveBtn.textContent='Save';saveBtn.className='';persist();rebuild();draw();}
-function load(){var ok=false;KEY=KEYS[curMode];try{var d=JSON.parse(localStorage.getItem(KEYS[curMode])||'null');if(d&&d.r&&d.o){rooms=d.r.map(function(r){if(ZMAP[r.id]){return {id:'room',sc:r.sc,sr:r.sr,col:ZMAP[r.id]};}return r;}).filter(function(r){return r.id==='room';});objs=d.o.filter(function(o){return BY[o.id];});if(rooms.length===1&&objs.length===3&&objs.some(function(o){return o.id==='orb'&&o.rot===0&&((o.c===25&&o.r===26)||(o.c===24&&o.r===26));}))objs=objs.filter(function(o){return o.id!=='orb';});ok=true;}}catch(e){}if(!ok)preset();rebuild();}
+function load(){var ok=false;KEY=KEYS[curMode];try{var d=JSON.parse(localStorage.getItem(KEYS[curMode])||'null');if(d&&d.r&&d.o){rooms=d.r.map(function(r){if(ZMAP[r.id]){return {id:'room',sc:r.sc,sr:r.sr,col:ZMAP[r.id]};}return r;}).filter(function(r){return r.id==='room';});objs=d.o.filter(function(o){return BY[o.id];});if(rooms.length===1&&objs.length===3&&objs.some(function(o){return o.id==='orb'&&o.rot===0&&((o.c===25&&o.r===26)||(o.c===24&&o.r===26));}))objs=objs.filter(function(o){return o.id!=='orb';});ok=true;if(curMode==='def')rooms.forEach(function(r){if(r.sc===4&&r.sr===1&&String(r.col).toLowerCase()==='#2ee6c8'&&objs.some(function(o){return o.id==='a_emma';}))r.col='#4de3c2';});}}catch(e){}if(!ok)preset();rebuild();}
 /* ===== view ===== */
 var VW=300,VH=400,dpr=1;
 function toWorld(x,y){var a=(x-PX)/TS,b=(y-PY)/(TS/2);return [(a+b)/2,(b-a)/2];}
@@ -483,12 +488,16 @@ function render(){
   list.forEach(function(e){if(e.s)drawSim(g,e.s);else if(e.w)drawWall(g,e.w);else drawObjAt(g,BY[e.o.id],e.o.c,e.o.r,e.o.rot,1,TS,PX,PY,colOf(e.o));ctx=g;});
   ctx=g;
   // lamps control their room's light: every lamp in a room off = room goes dark
-  rooms.forEach(function(rm){
-    var ls=objs.filter(function(o){return o.id==='lamp'&&roomAt(o.c,o.r)===rm;});
-    if(!ls.length)return;var best=0;ls.forEach(function(o){best=Math.max(best,o.lv===undefined?(o.on===false?0:1):o.lv);});if(best>=0.99)return;
-    var C0=rm.sc*SQ,R0=rm.sr*SQ,up=TS*1.05,A=[PX+(C0-R0)*TS,PY+(C0+R0)*TS/2],B=[PX+(C0+SQ-R0)*TS,PY+(C0+SQ+R0)*TS/2],D=[PX+(C0+SQ-R0-SQ)*TS,PY+(C0+SQ+R0+SQ)*TS/2],E=[PX+(C0-R0-SQ)*TS,PY+(C0+R0+SQ)*TS/2];
-    g.beginPath();g.moveTo(E[0],E[1]);g.lineTo(E[0],E[1]-up);g.lineTo(A[0],A[1]-up);g.lineTo(B[0],B[1]-up);g.lineTo(B[0],B[1]);g.lineTo(D[0],D[1]);g.closePath();
-    g.fillStyle='rgba(6,10,28,'+(0.30*(1-best)).toFixed(3)+')';g.fill();
+  // lamps control their room's light (a merged room shares its lamps): every lamp in it off = room goes dim
+  var gl={};
+  rooms.forEach(function(rm){gl[grpOf[rm.sr*SLOTS+rm.sc]]=gl[grpOf[rm.sr*SLOTS+rm.sc]]||{rs:[],best:0,has:false};gl[grpOf[rm.sr*SLOTS+rm.sc]].rs.push(rm);});
+  objs.forEach(function(o){if(o.id!=='lamp')return;var rm=roomAt(o.c,o.r);if(!rm)return;var G=gl[grpOf[rm.sr*SLOTS+rm.sc]];G.has=true;G.best=Math.max(G.best,o.lv===undefined?(o.on===false?0:1):o.lv);});
+  Object.keys(gl).forEach(function(k){var G=gl[k];if(!G.has||G.best>=0.99)return;
+    var up=TS*1.05;function pt(c,r){return [PX+(c-r)*TS,PY+(c+r)*TS/2];}
+    g.beginPath();
+    G.rs.forEach(function(rm){var C0=rm.sc*SQ,R0=rm.sr*SQ,A=pt(C0,R0),B=pt(C0+SQ,R0),D=pt(C0+SQ,R0+SQ),E=pt(C0,R0+SQ);
+      g.moveTo(E[0],E[1]);g.lineTo(E[0],E[1]-up);g.lineTo(A[0],A[1]-up);g.lineTo(B[0],B[1]-up);g.lineTo(B[0],B[1]);g.lineTo(D[0],D[1]);g.closePath();});
+    g.fillStyle='rgba(6,10,28,'+(0.30*(1-G.best)).toFixed(3)+')';g.fill();
   });
   // selection
   if(selRoom){diamond(g,selRoom.sc*SQ,selRoom.sr*SQ,SQ,SQ,'#ff8c42',2.5);}
@@ -926,7 +935,7 @@ document.getElementById('tStart').onclick=function(){document.getElementById('st
 document.getElementById('tPlay').onclick=function(){if(playing)exitPlay();else enterPlay();};
 document.getElementById('tBuild').onclick=function(){if(playing)exitPlay();else setMode('build');};
 curMode='def';buildTools();load();size();home();setHint();document.getElementById('start').style.display='flex';
-window.__b={rooms:function(){return rooms;},objs:function(){return objs;},view:function(){return {TS:TS,PX:PX,PY:PY,dpr:dpr};},badges:function(){return badges();},walls:function(){return walls.length+'/'+doors.length;},simPos:function(i){return [sim[i].x,sim[i].y];},fast:function(sec){var out={stuck:[],bad:[],trips:0};var last=sim.map(function(a){return {x:a.x,y:a.y,still:0,c:Math.floor(a.x)+','+Math.floor(a.y)};});for(var t=0;t<sec;t+=0.05){sim.forEach(function(a,i){var px=a.x,py=a.y;stepAgent(a,0.05);var L=last[i];var c=Math.floor(a.x),r=Math.floor(a.y);if(!walkOK[r*W+c])out.bad.push(a.spr+' off-floor '+c+','+r);var dx=Math.abs(a.x-px)+Math.abs(a.y-py);if(dx<1e-6&&a.path.length){L.still+=0.05;if(L.still>3)out.stuck.push(a.spr+' '+a.st+' '+c+','+r);}else L.still=0;if(a.path.length&&a.st==='walk'&&L.c!==c+','+r){}L.c=c+','+r;});}out.states=sim.map(function(a){return a.spr+':'+a.st;}).join(',');out.stuck=out.stuck.slice(0,5);out.bad=out.bad.slice(0,5);return out;},sim:function(){return sim.map(function(a){return a.spr+':'+a.st+':'+a.x.toFixed(1)+','+a.y.toFixed(1);});}};
+window.__b={rb:function(){rebuild();draw();},rooms:function(){return rooms;},objs:function(){return objs;},view:function(){return {TS:TS,PX:PX,PY:PY,dpr:dpr};},badges:function(){return badges();},walls:function(){return walls.length+'/'+doors.length;},simPos:function(i){return [sim[i].x,sim[i].y];},fast:function(sec){var out={stuck:[],bad:[],trips:0};var last=sim.map(function(a){return {x:a.x,y:a.y,still:0,c:Math.floor(a.x)+','+Math.floor(a.y)};});for(var t=0;t<sec;t+=0.05){sim.forEach(function(a,i){var px=a.x,py=a.y;stepAgent(a,0.05);var L=last[i];var c=Math.floor(a.x),r=Math.floor(a.y);if(!walkOK[r*W+c])out.bad.push(a.spr+' off-floor '+c+','+r);var dx=Math.abs(a.x-px)+Math.abs(a.y-py);if(dx<1e-6&&a.path.length){L.still+=0.05;if(L.still>3)out.stuck.push(a.spr+' '+a.st+' '+c+','+r);}else L.still=0;if(a.path.length&&a.st==='walk'&&L.c!==c+','+r){}L.c=c+','+r;});}out.states=sim.map(function(a){return a.spr+':'+a.st;}).join(',');out.stuck=out.stuck.slice(0,5);out.bad=out.bad.slice(0,5);return out;},sim:function(){return sim.map(function(a){return a.spr+':'+a.st+':'+a.x.toFixed(1)+','+a.y.toFixed(1);});}};
 })();
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
