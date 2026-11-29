@@ -39,12 +39,19 @@ const AGENTS = [
   { id: 'omar',   name: 'Omar',   role: 'Testing',        spr: 'omar',   shirt: '#5dffe0', room: 'qa',      home: [2.05, 1.55] },
   { id: 'tarek',  name: 'Tarek',  role: 'Research',       spr: 'tarek',  shirt: '#ffd35d', room: 'research',home: [1.35, 0.85] },
   { id: 'malak',  name: 'Malak',  role: 'Front Desk',     spr: 'malak',  shirt: '#4de3c2', room: 'front',   home: [1.8, 0.65] },
-  { id: 'selim',  name: 'Selim',  role: 'Pantry',         spr: 'selim',  shirt: '#f2f2f2', room: 'pantry',  home: [1.5, 0.3] },
+  { id: 'selim',  name: 'Selim',  role: 'Pantry',         spr: 'selim',  shirt: '#f2f2f2', room: 'pantry',  home: [1.4, 0.45] },
   { id: 'badr',   name: 'Badr',   role: 'Intern',         spr: 'badr',   shirt: '#ffb35d', room: 'intern',  home: [1.15, 0.65] },
   { id: 'yara',   name: 'Yara',   role: 'Rest',           spr: 'yara',   shirt: '#c9a0ff', room: 'nap',     home: [1.05, 1.0] },
-  { id: 'salma',  name: 'Salma',  role: 'Security',       spr: 'salma',  shirt: '#9aa7c7', room: 'front',   home: [2.9, 2.6] }
+  { id: 'salma',  name: 'Salma',  role: 'Security',       spr: 'salma',  shirt: '#9aa7c7', room: 'front',   home: [3.35, 2.45] }
 ];
 const agentById = id => AGENTS.find(a => a.id === id);
+/* desk seats: where each agent sits (behind their desk, reel-style) */
+const SEATS = {
+  femo:  [8.5, 1.3],   zeyad: [13.25, 1.7], dalia: [14.65, 2.6], mona: [18.25, 1.7],
+  malak: [2.8, 5.7],   karim: [7.25, 5.7],  adel:  [8.85, 6.6],  samy: [12.25, 5.7],
+  fady:  [13.85, 6.6], laila: [17.15, 5.7], rana:  [18.95, 5.7], hoda: [18.05, 6.6],
+  nour:  [22.15, 5.7], omar:  [23.05, 6.6], tarek: [2.25, 0.9],  badr: [11.15, 10.7]
+};
 /* ---------- default live status (status.json overrides) ---------- */
 const DEFAULT_STATUS = {
   updated: '2026-11-29T17:40:00+02:00',
@@ -123,20 +130,23 @@ function isoBox(gx, gy, w, d, hPx, cTop, cLeft, cRight) {
 }
 function desk(gx, gy, color, big) {
   const w = big ? 2.6 : 1.7, d = big ? 1.2 : 0.95, h = ts * 0.85;
-  isoBox(gx, gy, w, d, h, '#6b4a2f', '#4a3320', '#3a2818');
-  // monitor
+  isoBox(gx, gy, w, d, h, '#4f3623', '#38261a', '#2a1b11');
+  // monitor: bright glowing screen (reel look)
   const mx = gx + w / 2 - 0.28, my = gy + 0.16;
-  const m = P(mx, my), mw = ts * 0.95, mh = ts * 0.72;
-  ctx.fillStyle = '#10141f';
+  const m = P(mx, my), mw = ts * 1.1, mh = ts * 0.82;
+  ctx.fillStyle = '#0c101a';
   ctx.fillRect(m[0] - mw / 2 - 1.5, m[1] - h - mh - 1.5, mw + 3, mh + 3);
-  ctx.fillStyle = shade(color, 0.9);
+  ctx.save();
+  ctx.shadowColor = color; ctx.shadowBlur = 9;
+  ctx.fillStyle = shade(color, 1.15);
   ctx.fillRect(m[0] - mw / 2, m[1] - h - mh, mw, mh);
-  ctx.fillStyle = 'rgba(255,255,255,.75)';
-  ctx.fillRect(m[0] - mw / 2, m[1] - h - mh, mw, 1.4);
-  ctx.fillStyle = shade(color, 1.3);
-  ctx.fillRect(m[0] - mw / 2 + 1.5, m[1] - h - mh + 3, mw * 0.55, 1.2);
-  ctx.fillRect(m[0] - mw / 2 + 1.5, m[1] - h - mh + 6, mw * 0.75, 1.2);
-  ctx.fillStyle = '#10141f';
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.fillRect(m[0] - mw / 2, m[1] - h - mh, mw, 1.5);
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.fillRect(m[0] - mw / 2 + 1.5, m[1] - h - mh + 3.5, mw * 0.55, 1.2);
+  ctx.fillRect(m[0] - mw / 2 + 1.5, m[1] - h - mh + 7, mw * 0.75, 1.2);
+  ctx.fillStyle = '#0c101a';
   ctx.fillRect(m[0] - 1, m[1] - h - 2, 2, 3);
 }
 function chair(gx, gy) { isoBox(gx, gy, 0.7, 0.7, ts * 0.45, '#232c42', '#1a2133', '#141a28'); }
@@ -177,7 +187,8 @@ const SLEEP_BEDS = { yara: { gx: 15.05, gy: 11.05, spr: 'sleep2' } };
 const SPARE_BEDS = [ { gx: 16.85, gy: 11.05, spr: 'sleep1' }, { gx: 15.95, gy: 12.5, spr: 'sleep2' } ];
 AGENTS.forEach(a => {
   const r = roomById(a.room);
-  a.gx = r.x + a.home[0]; a.gy = r.y + a.home[1];
+  const st0 = SEATS[a.id];
+  a.gx = st0 ? st0[0] : r.x + a.home[0]; a.gy = st0 ? st0[1] : r.y + a.home[1];
   a.tx = a.gx; a.ty = a.gy; a.path = [];
   a.phase = Math.random() * 6.28; a.frame = 0; a.pauseT = 0;
 });
@@ -206,7 +217,7 @@ setInterval(() => {
       // short stretch walk inside own room
       const r = roomById(a.room);
       sendTo(a, r.x + 0.8 + Math.random() * (r.w - 1.6), r.y + 0.8 + Math.random() * (r.h - 1.6),
-        () => setTimeout(() => sendTo(a, r.x + a.home[0], r.y + a.home[1]), 2500));
+        () => setTimeout(() => { const st2 = SEATS[a.id]; sendTo(a, st2 ? st2[0] : r.x + a.home[0], st2 ? st2[1] : r.y + a.home[1]); }, 2500));
     }
   });
 }, 4000);
@@ -249,17 +260,20 @@ function drawSprite(id, gx, gy, o) {
   const p = P(gx, gy);
   const hPx = o.h || ts * 2.9;
   const wPx = hPx * (CELLW / CELLH);
+  const srcH = CELLH;
   let dy = 0, rot = 0;
   if (o.pose === 'walk') { dy = Math.abs(Math.sin(o.phase * 6)) * -ts * 0.35; rot = Math.sin(o.phase * 6) * 0.05; }
   else if (o.pose === 'type') { dy = Math.sin(o.phase * 7) * -1.1; rot = Math.sin(o.phase * 7) * 0.02; }
-  else { dy = Math.sin(o.phase * 2) * -1; }
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
-  ctx.beginPath(); ctx.ellipse(p[0], p[1], wPx * 0.32, ts * 0.5, 0, 0, 7); ctx.fill();
+  else if (!o.seated) { dy = Math.sin(o.phase * 2) * -1; }
+  if (o.shadow !== false && !o.seated) {
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.ellipse(p[0], p[1], wPx * 0.32, ts * 0.5, 0, 0, 7); ctx.fill();
+  }
   ctx.save();
   ctx.translate(p[0], p[1] + dy);
   ctx.rotate(rot);
   if (o.dir === -1) ctx.scale(-1, 1);
-  ctx.drawImage(atlas, cell[0], cell[1], CELLW, CELLH, -wPx / 2, -hPx, wPx, hPx);
+  ctx.drawImage(atlas, cell[0], cell[1], CELLW, srcH, -wPx / 2, -hPx, wPx, hPx);
   ctx.restore();
 }
 function drawSleepSprite(id, gx, gy) {
@@ -302,8 +316,8 @@ function draw(t) {
   const items = [];
   const F = (depth, fn) => items.push({ depth, fn });
   ROOMS.forEach(r => { F(r.x + r.y + 0.1, () => { plant(r.x + 0.25, r.y + 0.25); }); });
-  F(3,   () => { desk(1.4, 1.2, '#5dd8ff'); });
-  F(8.6, () => { desk(7.2, 1.6, '#2ee6c8', true); });
+  F(4.3, () => { desk(1.4, 1.2, '#5dd8ff'); });
+  F(11.0, () => { desk(7.2, 1.6, '#2ee6c8', true); });
   F(10.1, () => {
     const p = P(9.95, 0.95), pulse = 1 + Math.sin(t * 2.4) * 0.12;
     isoBox(9.6, 0.6, 0.7, 0.7, ts * 0.5, '#39415c', '#262e47', '#1d2338');
@@ -315,26 +329,28 @@ function draw(t) {
     ctx.strokeStyle = 'rgba(46,230,200,.5)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.ellipse(p[0], p[1] - ts * 1.7, ts * 0.95 * pulse, ts * 0.4 * pulse, 0, 0, 7); ctx.stroke();
   });
-  F(13.2, () => { desk(12.4, 2.0, '#ff8c42'); desk(13.8, 2.9, '#ff8c42'); });
-  F(18.2, () => { desk(17.4, 2.0, '#b06bff'); });
-  F(2.2,  () => { desk(1.5, 6.0, '#ffb35d', true); isoBox(3.3, 7.4, 1.2, 0.7, ts * 0.5, '#39415c', '#262e47', '#1d2338'); });
-  F(7.2,  () => { desk(6.4, 6.0, '#ff5d8f'); desk(8.0, 6.9, '#ff5d8f'); });
-  F(12.2, () => { desk(11.4, 6.0, '#9d7bff'); desk(13.0, 6.9, '#9d7bff'); });
-  F(17.2, () => { desk(16.3, 6.0, '#5da9ff'); desk(18.1, 6.0, '#5da9ff'); desk(17.2, 6.9, '#5da9ff'); });
-  F(22.2, () => { desk(21.3, 6.0, '#7dff8a'); desk(22.2, 6.9, '#7dff8a'); });
+  F(18.4, () => { desk(12.4, 2.0, '#ff8c42'); desk(13.8, 2.9, '#ff8c42'); });
+  F(21.1, () => { desk(17.4, 2.0, '#b06bff'); });
+  F(9.7,  () => { desk(1.5, 6.0, '#ffb35d', true); isoBox(3.3, 7.4, 1.2, 0.7, ts * 0.5, '#39415c', '#262e47', '#1d2338'); });
+  F(16.6, () => { desk(6.4, 6.0, '#ff5d8f'); desk(8.0, 6.9, '#ff5d8f'); });
+  F(21.6, () => { desk(11.4, 6.0, '#9d7bff'); desk(13.0, 6.9, '#9d7bff'); });
+  F(25.9, () => { desk(16.3, 6.0, '#5da9ff'); desk(18.1, 6.0, '#5da9ff'); desk(17.2, 6.9, '#5da9ff'); });
+  F(30.8, () => { desk(21.3, 6.0, '#7dff8a'); desk(22.2, 6.9, '#7dff8a'); });
   F(30.6, () => { table(20.2, 11.2, 2.6, 1.1); chair(20.5, 10.6); chair(21.9, 10.6); chair(20.5, 12.5); chair(21.9, 12.5); });
   F(12.4, () => { pingpong(1.6, 11.2); isoBox(4.0, 12.2, 0.8, 0.8, ts * 0.5, '#ff5d8f', '#c9477a', '#a53a66'); isoBox(3.5, 10.9, 0.7, 0.7, ts * 0.45, '#5da9ff', '#4a87cc', '#3a6ca8'); });
-  F(16.9, () => { isoBox(6.4, 10.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(6.7, 10.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(6.9, 12.0); chair(7.9, 12.0); });
-  F(11.2, () => { desk(10.3, 11.0, '#c0ff5d'); });
+  F(19.6, () => { isoBox(6.4, 10.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(6.7, 10.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(6.9, 12.0); chair(7.9, 12.0); });
+  F(23.0, () => { desk(10.3, 11.0, '#c0ff5d'); });
   F(25.4, () => { bed(14.5, 10.5, '#c9a0ff'); bed(16.3, 10.5, '#5da9ff'); bed(15.4, 11.9, '#ff8c42'); });
-  F(23.4, () => { desk(7.8, 16.2, '#4de3c2'); whiteboard(13.8, 15.3); });
-  F(26.7, () => { drawSprite('human1', 10.6, 16.3, { pose: 'stand', phase: t, dir: 1, h: ts * 2.9 }); });
-  F(27.1, () => { drawSprite('human2', 11.5, 16.7, { pose: 'stand', phase: t + 2, dir: -1, h: ts * 2.9 }); });
+  F(25.7, () => { desk(7.8, 16.2, '#4de3c2'); whiteboard(13.8, 15.3); });
+  F(26.7, () => { drawSprite('human1', 10.6, 16.3, { pose: 'stand', phase: t, dir: 1, h: ts * 2.3 }); });
+  F(27.1, () => { drawSprite('human2', 11.5, 16.7, { pose: 'stand', phase: t + 2, dir: -1, h: ts * 2.3 }); });
   // agents
   AGENTS.forEach(a => {
     const st = statusOf(a);
     const moving = a.path.length > 0;
-    F(a.gx + a.gy + 0.5, () => {
+    const seat = !moving && st !== 'sleep' ? SEATS[a.id] : null;
+    const dx = seat ? seat[0] : a.gx, dyy = seat ? seat[1] : a.gy;
+    F(dx + dyy + 0.5, () => {
       if (st === 'sleep' && !moving) {
         const nb = SLEEP_BEDS[a.id] || SPARE_BEDS[a.id.charCodeAt(0) % SPARE_BEDS.length];
         drawSleepSprite(nb.spr, nb.gx, nb.gy);
@@ -342,10 +358,12 @@ function draw(t) {
       }
       const pose = moving ? 'walk' : (st === 'working' ? 'type' : 'stand');
       const ceo = a.id === 'femo';
-      drawSprite(a.spr, a.gx, a.gy, { pose, phase: a.phase, dir: a.dir || 1, h: ts * (ceo ? 3.3 : 2.9) });
-      const p = P(a.gx, a.gy);
-      if (st === 'waiting') bubble(p[0] + ts * 0.55, p[1] - ts * 3.6, '!', '#ffb35d', t);
-      if (st === 'done') bubble(p[0] + ts * 0.55, p[1] - ts * 3.6, '\u2713', '#7dff8a', t);
+      const hh = seat ? ts * (ceo ? 2.9 : 2.3) : ts * (ceo ? 2.5 : 2.3);
+      drawSprite(a.spr, dx, dyy, { pose, phase: a.phase, dir: a.dir || 1, h: hh, seated: !!seat });
+      const p = P(dx, dyy);
+      const by = p[1] - ts * 2.9;
+      if (st === 'waiting') bubble(p[0] + ts * 0.55, by, '!', '#ffb35d', t);
+      if (st === 'done') bubble(p[0] + ts * 0.55, by, '\u2713', '#7dff8a', t);
     });
   });
   items.sort((x, y) => x.depth - y.depth).forEach(i => i.fn());
