@@ -971,6 +971,8 @@ curMode='def';buildTools();load();size();home();setHint();document.getElementByI
    objs:     [{id, c, r, rot, col?, on?}] id 'a_<name>' = an employee desk spot, 'lamp' has on/off, 'bed' etc; c,r = square on the 60x60 world
    profile:  {name, col} in localStorage 'femo-profile-v1'
    Layouts: localStorage 'femo-build-default-v1' (Default office) and 'femo-build-v3' (own office)
+   PRIVATE (owner only, never in anything shared or shown to visitors; needs authenticated access once an AI agent is connected):
+     employee status, detail, channel (empInfo). Strip these fields from any public or shared export of an office.
    window.officeAPI.getState() returns a plain-JSON copy of all of this plus the live Play positions. Read-only for now. */
 window.officeAPI={version:1,setEmployee:function(name,info){empInfo[String(name).toLowerCase()]={status:String((info&&info.status)||'').slice(0,60),detail:String((info&&info.detail)||'').slice(0,80),channel:String((info&&info.channel)||'').slice(0,40)};draw();},getState:function(){var p=null;try{p=JSON.parse(localStorage.getItem('femo-profile-v1')||'null');}catch(e){}
   return JSON.parse(JSON.stringify({mode:curMode,playing:!!playing,rooms:rooms,objects:objs.map(function(o){var c={};for(var k in o)if(k!=='lv')c[k]=o[k];return c;}),
