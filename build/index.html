@@ -964,6 +964,15 @@ document.getElementById('tStart').onclick=function(){document.getElementById('st
 document.getElementById('tPlay').onclick=function(){if(playing)exitPlay();else enterPlay();};
 document.getElementById('tBuild').onclick=function(){if(playing)exitPlay();else setMode('build');};
 curMode='def';buildTools();load();size();home();setHint();document.getElementById('start').style.display='flex';
+/* ===== DATA MODEL + READ API (no server; for a future AI agent to read from outside) =====
+   rooms:    [{id:'room', sc, sr, col}]   slot column/row on a 10x10 grid, each 6x6 squares; same colour + touching = one merged room
+   objs:     [{id, c, r, rot, col?, on?}] id 'a_<name>' = an employee desk spot, 'lamp' has on/off, 'bed' etc; c,r = square on the 60x60 world
+   profile:  {name, col} in localStorage 'femo-profile-v1'
+   Layouts: localStorage 'femo-build-default-v1' (Default office) and 'femo-build-v3' (own office)
+   window.officeAPI.getState() returns a plain-JSON copy of all of this plus the live Play positions. Read-only for now. */
+window.officeAPI={version:1,getState:function(){var p=null;try{p=JSON.parse(localStorage.getItem('femo-profile-v1')||'null');}catch(e){}
+  return JSON.parse(JSON.stringify({mode:curMode,playing:!!playing,rooms:rooms,objects:objs.map(function(o){var c={};for(var k in o)if(k!=='lv')c[k]=o[k];return c;}),
+  employees:(playing?sim:[]).map(function(a){return {name:a.spr,state:a.st,x:+a.x.toFixed(2),y:+a.y.toFixed(2)};}),profile:p}));}};
 window.__b={rb:function(){rebuild();draw();},rooms:function(){return rooms;},objs:function(){return objs;},view:function(){return {TS:TS,PX:PX,PY:PY,dpr:dpr};},badges:function(){return badges();},walls:function(){return walls.length+'/'+doors.length;},simPos:function(i){return [sim[i].x,sim[i].y];},fast:function(sec){var out={stuck:[],bad:[],trips:0};var last=sim.map(function(a){return {x:a.x,y:a.y,still:0,c:Math.floor(a.x)+','+Math.floor(a.y)};});for(var t=0;t<sec;t+=0.05){sim.forEach(function(a,i){var px=a.x,py=a.y;stepAgent(a,0.05);var L=last[i];var c=Math.floor(a.x),r=Math.floor(a.y);if(!walkOK[r*W+c])out.bad.push(a.spr+' off-floor '+c+','+r);var dx=Math.abs(a.x-px)+Math.abs(a.y-py);if(dx<1e-6&&a.path.length){L.still+=0.05;if(L.still>3)out.stuck.push(a.spr+' '+a.st+' '+c+','+r);}else L.still=0;if(a.path.length&&a.st==='walk'&&L.c!==c+','+r){}L.c=c+','+r;});}out.states=sim.map(function(a){return a.spr+':'+a.st;}).join(',');out.stuck=out.stuck.slice(0,5);out.bad=out.bad.slice(0,5);return out;},sim:function(){return sim.map(function(a){return a.spr+':'+a.st+':'+a.x.toFixed(1)+','+a.y.toFixed(1);});}};
 })();
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
