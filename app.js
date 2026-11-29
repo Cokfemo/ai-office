@@ -16,7 +16,7 @@ const ROOMS = [
   { id: 'pantry',   name: 'PANTRY',       x: 14, y: 13, w: 7,  h: 7, color: '#ffd35d', desc: 'Coffee and snacks' },
   { id: 'nap',      name: 'DORM',         x: 21, y: 13, w: 7,  h: 7, color: '#c9a0ff', lx: 24.5, ly: 12.6, desc: 'Beds - agents not working sleep here' },
   { id: 'ceooffice', name: 'CEO OFFICE', x: 14, y: 20, w: 7, h: 3.25, color: '#ffb35d', lx: 17.5, ly: 22.6, desc: 'The boss office - big desk' },
-  { id: 'meeting', name: 'MEETING ROOM', x: 14, y: 23.25, w: 7, h: 2.75, color: '#3b5378', lx: 17.5, ly: 25.55, desc: 'Team meetings around the big table' }
+  { id: 'meeting', name: 'MEETING ROOM', x: 14, y: 23.25, w: 7, h: 4.75, color: '#3a62b8', lx: 17.5, ly: 25.55, desc: 'Team meetings around the big table' }
 ];
 const roomById = id => ROOMS.find(r => r.id === id);
 /* ---------- agents ---------- */
@@ -382,7 +382,7 @@ function draw(t) {
   // base slab
   const c0 = P(0, 0), c1 = P(W, 0), c2 = P(W, H), c3 = P(0, H);
   poly([c0, c1, c2, c3], '#12162a', '#1c2440', 1.5);
-  poly([P(14, 20), P(21, 20), P(21, 26), P(14, 26)], '#12162a', '#1c2440', 1.5); // CEO office wing
+  poly([P(14, 20), P(21, 20), P(21, 28), P(14, 28)], '#12162a', '#1c2440', 1.5); // CEO office wing
   // corridor tile lines
   ctx.strokeStyle = 'rgba(120,140,190,.06)'; ctx.lineWidth = 1;
   for (let i = 0; i <= W; i += 2) { const a = P(i, 0), b = P(i, H); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
@@ -448,7 +448,7 @@ function draw(t) {
   wallY(12.75, 14, 17, 'rgba(255,211,93,.5)'); wallY(12.75, 19, 21, 'rgba(255,211,93,.5)');               // pantry north, door gap
   wallX(13.75, 13, 15.5, 'rgba(255,211,93,.5)'); wallX(13.75, 17, 20, 'rgba(255,211,93,.5)');             // pantry west, door gap
   wallY(19.75, 14, 16.5, 'rgba(255,179,93,.6)'); wallY(19.75, 18.5, 21, 'rgba(255,179,93,.6)');           // CEO office north wall, door gap
-  wallX(13.75, 20, 26, 'rgba(255,179,93,.6)'); wallX(20.75, 20, 26, 'rgba(255,179,93,.6)');               // CEO wing side walls
+  wallX(13.75, 20, 28, 'rgba(255,179,93,.6)'); wallX(20.75, 20, 23.2, 'rgba(255,179,93,.6)');               // CEO wing side walls
   // walls drawn by Femo: zone boundary line along y=6 and the verticals between the top rooms
   wallY(5.75, 0, 7, 'rgba(93,216,255,.65)');
   wallY(5.75, 7, 14, 'rgba(46,230,200,.65)');
@@ -483,8 +483,14 @@ function draw(t) {
   DK(4.2, 6.7, '#ff5d8f');            // edit - theo
   DK(16.3, 21.1, '#ffb35d', true);    // boss desk in the CEO office - femo
   F(39.9, () => { wallY(23.05, 14, 16.5, 'rgba(130,170,230,.6)'); wallY(23.05, 18.5, 21, 'rgba(130,170,230,.6)'); }); // meeting room divider, door gap
-  F(40.0, () => { table(14.4, 24.05, 6.2, 1.1); [0,1,2,3,4,5,6].forEach(i => { const cx = 14.5 + i * 0.88; chair(cx, 23.45); chair(cx, 25.2); }); }); // long meeting table + 14 chairs
-  F(40.1, () => { wallY(25.95, 14, 21, 'rgba(130,170,230,.6)'); }); // meeting room south wall
+  F(40.0, () => { table(14.4, 25.05, 6.2, 1.1); [0,1,2,3,4,5,6].forEach(i => { const cx = 14.5 + i * 0.88; [24.3, 26.2].forEach(cy => isoBox(cx, cy, 0.7, 0.7, ts * 0.5, '#8fa6d6', '#6a80b0', '#52668f')); }); }); // long meeting table + 14 chairs, fully visible
+  F(40.1, () => { // low front walls (south + east) so the room stays visible; lit ridge in navy-blue
+    const lowH = ts * 0.28, col = 'rgba(110,150,230,.8)';
+    isoBox(14, 27.6, 7, 0.3, lowH, '#1a2133', '#12182a', '#0d1220');
+    poly([[P(14, 27.75)[0], P(14, 27.75)[1] - lowH], [P(21, 27.75)[0], P(21, 27.75)[1] - lowH]], null, col, 1.4, 4);
+    isoBox(20.75, 23.3, 0.3, 4.6, lowH, '#1a2133', '#12182a', '#0d1220');
+    poly([[P(20.9, 23.3)[0], P(20.9, 23.3)[1] - lowH], [P(20.9, 27.9)[0], P(20.9, 27.9)[1] - lowH]], null, col, 1.4, 4);
+  });
   DK(22.0, 6.7, '#9d7bff');           // ops - owen
   DK(25.3, 6.7, '#9d7bff');           // ops - finn
   DK(7.9, 13.7, '#5da9ff');           // growth - lily
