@@ -151,7 +151,7 @@ function desk(gx, gy, color, big) {
   const CC = [shade(color, 0.62), shade(color, 0.46), shade(color, 0.37)], cwT = 0.3, cwH = ts * 1.05;
   const px0 = gx - 0.45, px1 = gx + w + 0.15, py0 = gy - 0.8, py1 = gy + d + 0.8;
   const sy0 = gy > 1.2 ? py0 : 0.1;
-  const pR = (a, b) => poly([[a[0], a[1] - cwH], [b[0], b[1] - cwH]], null, color, 1.5, 5);
+  const pR = (a, b) => poly([[a[0], a[1] - cwH], [b[0], b[1] - cwH]], null, color, 1.5, 2);
   const pWX = (x, y0, y1) => { isoBox(x, y0, cwT, y1 - y0, cwH, CC[0], CC[1], CC[2]); pR(P(x + cwT / 2, y0), P(x + cwT / 2, y1)); };
   const pWY = (y, x0, x1) => { isoBox(x0, y, x1 - x0, cwT, cwH, CC[0], CC[1], CC[2]); pR(P(x0, y + cwT / 2), P(x1, y + cwT / 2)); };
 
@@ -188,12 +188,12 @@ function desk(gx, gy, color, big) {
   if (!FX) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(m[0], mTop, 2, m[0], mTop, ts * 2.4);
-  g.addColorStop(0, 'rgba(255,224,170,.20)');
-  g.addColorStop(0.55, 'rgba(255,224,170,.08)');
+  const g = ctx.createRadialGradient(m[0], mTop, 2, m[0], mTop, ts * 1.9);
+  g.addColorStop(0, 'rgba(255,224,170,.07)');
+  g.addColorStop(0.55, 'rgba(255,224,170,.025)');
   g.addColorStop(1, 'rgba(255,224,170,0)');
   ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(m[0], mTop, ts * 2.4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(m[0], mTop, ts * 1.9, 0, 7); ctx.fill();
   ctx.restore();
 }
 function wchair(cx, cy, back) {
