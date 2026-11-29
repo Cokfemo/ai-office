@@ -127,6 +127,8 @@ body.fs #dbb,body.fs #deb{top:calc(env(safe-area-inset-top,0px) + 6px)}
 body.view #tools,body.view #bot,body.view #top button:not(#tPlay){display:none!important}
 .nav button{font-size:11px!important;line-height:1.2}
 #dash #dEd{position:absolute;top:8px;left:8px;width:38px;height:38px;padding:0;border-radius:10px;border:1px solid #2c3656;background:rgba(13,17,32,.85);color:#cfe0ff;font-size:19px;line-height:1;font-family:inherit;touch-action:manipulation}
+#dbb,#deb{height:30px!important;padding:0 10px!important;font-size:11.5px!important;border-radius:15px!important;top:8px!important;border-width:1.5px!important}#deb{left:80px!important}
+body.fs #dbb,body.fs #deb{height:30px!important;top:calc(env(safe-area-inset-top,0px) + 6px)!important}
 </style>
 </head>
 <body class="view">
@@ -1367,4 +1369,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-           </html>
+    </html>
