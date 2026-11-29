@@ -28,7 +28,7 @@ html,body{height:100%;background:#000;color:#e8ecf4;font-family:Verdana,Arial,sa
 #acts button{touch-action:manipulation;border-radius:9px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:12px;font-weight:bold;padding:8px 10px;font-family:inherit}
 #acts .mv{color:#5dd8ff}#acts .rm{color:#ff7a7a}
 body.edit #acts{display:flex}
-</style>
+body.sel #grid{touch-action:none}</style>
 </head>
 <body>
 <div id="top"><h1>Build <b>your office</b></h1><span class="sp"></span>
@@ -324,6 +324,7 @@ function draw(){
     if(cell.f)drawFloor(ctx,BY[cell.f].floor,t[0],t[1],TS);
   }
   for(var s=0;s<=COLS+ROWS;s++)for(r=0;r<ROWS;r++){c=s-r;if(c<0||c>=COLS)continue;var cl=cells[r*COLS+c];if(!cl.o)continue;t=tileTop(c,r);drawItem(ctx,BY[cl.o],0,TS,t[0],t[1]);}
+  if(drag&&drag.on&&drag.t){var dt=tileTop(drag.t[0],drag.t[1]);ctx.strokeStyle=drag.ok?'#5dff9a':'#ff5d5d';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(dt[0],dt[1]);ctx.lineTo(dt[0]+TS,dt[1]+TS/2);ctx.lineTo(dt[0],dt[1]+TS);ctx.lineTo(dt[0]-TS,dt[1]+TS/2);ctx.closePath();ctx.stroke();}
   if(picked!=null){t=tileTop(picked%COLS,(picked/COLS)|0);ctx.strokeStyle=moving?'#5dd8ff':'#ff8c42';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(t[0],t[1]);ctx.lineTo(t[0]+TS,t[1]+TS/2);ctx.lineTo(t[0],t[1]+TS);ctx.lineTo(t[0]-TS,t[1]+TS/2);ctx.closePath();ctx.stroke();}
 }
 /* ===== tools panel (left) ===== */
@@ -345,7 +346,7 @@ function buildTools(){
 }
 function drawFloorTile(g,cx,cy,T){g.beginPath();g.moveTo(cx,cy-4);g.lineTo(cx+T,cy-4+T/2);g.lineTo(cx,cy-4+T);g.lineTo(cx-T,cy-4+T/2);g.closePath();g.fillStyle='#0a0d14';g.fill();}
 var hint=document.getElementById('hint');
-function setHint(){
+function setHint(){document.body.classList.toggle('sel',mode==='edit'&&picked!=null&&!!cells[picked]&&!!cells[picked].o);
   if(mode==='build'){var it=BY[sel];hint.innerHTML='Tap a square to place <b>'+it.n+'</b>';}
   else if(moving)hint.innerHTML='Tap an <b>empty</b> square to move it there';
   else if(picked!=null){var c=cells[picked];hint.innerHTML='Selected <b>'+(c.o?BY[c.o].n:BY[c.f].n)+'</b>';}
@@ -361,6 +362,7 @@ function tileAt(e,dd){
 }
 function idx(c,r){return (c<0||r<0||c>=COLS||r>=ROWS)?-1:r*COLS+c;}
 cv.addEventListener('click',function(e){
+  if(noClick)return;
   var t=tileAt(e),i=idx(t[0],t[1]);
   if(mode==='build'){
     if(i<0)return;var it=BY[sel],cell=cells[i];snap();
@@ -371,6 +373,29 @@ cv.addEventListener('click',function(e){
   if(j<0&&i>=0&&cells[i].f)j=i;
   picked=j>=0?j:null;setHint();draw();
 });
+var drag=null,noClick=false;
+function objHit(t){for(var k=0;k<3;k++){var q=idx(t[0]+k,t[1]+k);if(q===picked)return true;}return false;}
+cv.addEventListener('pointerdown',function(e){
+  if(mode!=='edit'||moving||picked==null||!cells[picked]||!cells[picked].o)return;
+  if(!objHit(tileAt(e)))return;
+  drag={x:e.clientX,y:e.clientY,on:false,t:null,ok:false,id:e.pointerId};
+  try{cv.setPointerCapture(e.pointerId);}catch(x){}
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on){if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<6)return;drag.on=true;hint.innerHTML='Drop on an <b>empty</b> square';}
+  var t=tileAt(e),i=idx(t[0],t[1]);drag.t=t;drag.ok=i>=0&&(i===picked||!cells[i].o);draw();
+});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;
+  if(!d.on){draw();return;}
+  noClick=true;setTimeout(function(){noClick=false;},350);
+  var i=d.t?idx(d.t[0],d.t[1]):-1;
+  if(!cancel&&d.ok&&i>=0&&i!==picked){snap();cells[i].o=cells[picked].o;cells[picked].o=null;picked=i;changed();}
+  setHint();draw();
+}
+cv.addEventListener('pointerup',function(e){endDrag(e,false);});
+cv.addEventListener('pointercancel',function(e){endDrag(e,true);});
 document.getElementById('bMove').onclick=function(){if(picked==null||!cells[picked].o){hint.innerHTML='Pick an object first (floors can only be removed)';return;}moving=true;setHint();draw();};
 document.getElementById('bRem').onclick=function(){if(picked==null)return;snap();var c=cells[picked];if(c.o)c.o=null;else c.f=null;picked=null;moving=false;changed();setHint();draw();};
 document.getElementById('bDone').onclick=function(){picked=null;moving=false;setHint();draw();};
