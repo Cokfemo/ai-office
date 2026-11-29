@@ -480,8 +480,11 @@ function drawBadge(g,b){
 function badgeAt(x,y){var bs=badges();for(var i=0;i<bs.length;i++){if(Math.hypot(bs[i].x-x,bs[i].y-y)<=19)return bs[i].k;}return null;}
 var swEl=document.getElementById('sw');
 function swItem(){if(selObj&&selObj.id.indexOf('a_')===0)return {kind:'agent',tgt:'objagent',cur:selObj.id.slice(2)};if(!selObj&&!selRoom&&mode==='build'&&sel==='employee')return {kind:'agent',tgt:'toolagent',cur:BY.employee.agent};if(selObj&&BY[selObj.id].cols)return {it:BY[selObj.id],cur:colOf(selObj),tgt:'obj'};if(selRoom)return {it:BY.room,cur:selRoom.col||ROOMC[0],tgt:'room'};if(mode==='build'&&sel&&BY[sel].cols&&!selObj)return {it:BY[sel],cur:toolCol[sel]||BY[sel].cols[0],tgt:'tool'};return null;}
+var swClosed=null;
+function swKey(){return selObj||selRoom||('t:'+sel);}
 function updateSw(){
-  var si=swItem();if(!si){swEl.style.display='none';return;}
+  var si=swItem();if(!si){swClosed=null;swEl.style.display='none';return;}
+  if(swClosed!==null&&swClosed===swKey()){swEl.style.display='none';return;}
   swEl.style.display='flex';swEl.innerHTML='';
   if(si.kind==='agent'){
     AGN.forEach(function(n){var b=document.createElement('button');b.className='ag'+(n===si.cur?' on':'');
@@ -495,12 +498,13 @@ function updateSw(){
     b.onclick=function(){pickCol(si,c);};swEl.appendChild(b);});
 }
 function pickAgent(si,n){
-  if(si.tgt==='objagent'){snapshot();selObj.id='a_'+n;changed();updateSw();return;}
-  BY.employee.agent=n;var g=prevs.employee;if(g){g.save();var d=window.devicePixelRatio>1?2:1;g.setTransform(d,0,0,d,0,0);previewInto(g,BY.employee,17);g.restore();}
+  if(si.tgt==='objagent'){snapshot();selObj.id='a_'+n;swClosed=swKey();changed();updateSw();return;}
+  BY.employee.agent=n;swClosed=swKey();var g=prevs.employee;if(g){g.save();var d=window.devicePixelRatio>1?2:1;g.setTransform(d,0,0,d,0,0);previewInto(g,BY.employee,17);g.restore();}
   updateSw();draw();
 }
 function pickCol(si,c){
   if(!si||!si.it)return;
+  swClosed=swKey();
   if(si.tgt==='obj'){snapshot();selObj.col=c;}
   else if(si.tgt==='room'){snapshot();selRoom.col=c;}
   toolCol[si.it.id]=c;
@@ -539,7 +543,7 @@ function buildTools(){
     tools.appendChild(b);
   });
 }
-function pickTool(id){sel=id;selObj=null;selRoom=null;[].forEach.call(tools.querySelectorAll('.tl'),function(x){x.classList.toggle('on',x.dataset.id===id);});setMode('build');}
+function pickTool(id){swClosed=null;sel=id;selObj=null;selRoom=null;[].forEach.call(tools.querySelectorAll('.tl'),function(x){x.classList.toggle('on',x.dataset.id===id);});setMode('build');}
 function wireToolDrag(b,it){
   var st=null;
   b.addEventListener('pointerdown',function(e){noTool=false;st={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false,touch:e.pointerType!=='mouse'};});
@@ -590,7 +594,7 @@ function setHint(){
   document.getElementById('bRot').style.display='none';updateSw();
   if(selObj)hint.innerHTML='<b>'+BY[selObj.id].n+'</b>: drag to move. Tap the arrow icon on it to rotate. Hold for more';
   else if(selRoom)hint.innerHTML='<b>Room</b>: drag to move it with its furniture. Tap the arrow to rotate. Hold for more';
-  else if(mode==='build'&&sel)hint.innerHTML='Tap a square, or drag the tool onto the map: <b>'+BY[sel].n+'</b>';
+  else if(mode==='build'&&sel)hint.innerHTML=(BY[sel].erase?'Tap an item or room to erase it':'Drag <b>'+BY[sel].n+'</b> from the top strip onto the map to place it')+'. Tap items to select.';
   else if(mode==='build')hint.innerHTML='Pick a tool on the left';
   else hint.innerHTML='<b>Edit:</b> tap an object or room';
 }
@@ -705,10 +709,7 @@ function tapGround(p){menu=false;
   var w=toWorld(p[0],p[1]),c=Math.floor(w[0]),r=Math.floor(w[1]);
   if(c<0||r<0||c>=W||r>=W){selObj=null;selRoom=null;setHint();draw();return;}
   var it=sel&&mode==='build'?BY[sel]:null;
-  if(it){
-    if(it.room||it.erase){applyTool(it,it.room?[(c/SQ)|0,(r/SQ)|0]:[c,r],[c,r]);return;}
-    var f=fpOf(it,0);applyTool(it,[c-((f[0]-1)>>1),r-((f[1]-1)>>1)],[c,r]);return;
-  }
+  if(it&&it.erase){applyTool(it,[c,r],[c,r]);return;}
   var rm=roomAt(c,r);selObj=null;selRoom=rm||null;setHint();draw();
 }
 /* ===== buttons ===== */
