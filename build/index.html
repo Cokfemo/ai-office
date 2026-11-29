@@ -54,13 +54,13 @@ body.fs #fsx{display:block}
 #fsn{display:none;position:fixed;z-index:61;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:360px;margin:0 auto;background:rgba(11,14,23,.95);border:1px solid #2b3560;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.4;color:#c9d4f2}
 #fsn button{margin-top:6px;height:28px;padding:0 12px;border-radius:8px;border:1px solid #2b3560;background:#141a33;color:#e6ecff;font-size:12px;font-family:inherit}
 #zFull{font-size:11px!important}
-#start{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:20px}
+#start{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:20px}
 #start .box{width:100%;max-width:340px;background:#0b0e17;border:1px solid #1a2036;border-radius:16px;padding:20px 16px;text-align:center}
 #start h2{font-size:15px;margin-bottom:14px;color:#e8ecf4}
 #start button{display:block;width:100%;margin:0 0 10px;padding:16px 10px;border-radius:12px;border:2px solid #232c44;background:#10141f;color:#e8ecf4;font-size:15px;font-weight:bold;font-family:inherit;touch-action:manipulation}
 #start button.def{border-color:#ff8c42;color:#ffb35d}
 #start p{font-size:11px;color:#8fa0c8;line-height:1.4;margin-top:4px}
-#prof{position:absolute;left:10px;bottom:10px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid #232c44;background:#10141f;color:#fff;font-size:18px;font-weight:bold;font-family:inherit;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
+#prof{position:absolute;right:10px;top:10px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid #232c44;background:#10141f;color:#fff;font-size:18px;font-weight:bold;font-family:inherit;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
 #pp{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px}
 #pp .box{width:100%;max-width:320px;background:#0b0e17;border:1px solid #1a2036;border-radius:16px;padding:18px 16px;text-align:center}
 #pp h2{font-size:15px;margin-bottom:12px;color:#e8ecf4}
@@ -72,14 +72,55 @@ body.fs #fsx{display:block}
 #pp .ok{width:100%;padding:13px;border-radius:12px;border:2px solid #ff8c42;background:#10141f;color:#ffb35d;font-size:15px;font-weight:bold;font-family:inherit}
 #pp .bf{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;color:#c9d4f2;font-size:12px}#pp .bf button{width:58px;height:78px;border-radius:12px;border:3px solid #232c44;background:#10141f;padding:0}#pp .bf button.on{border-color:#ff8c42}#pp .bf canvas{width:46px;height:64px}
 #pp p{font-size:11px;color:#8fa0c8;margin-top:10px}
+#dash{position:fixed;inset:0;z-index:105;background:#0b0e17;display:none;flex-direction:column;overflow:hidden;font-family:Verdana,Arial,sans-serif}
+#dash .sc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 10px 14px;max-width:480px;width:100%;margin:0 auto}
+#dash .top{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 8px}
+#dash .brand{font-weight:bold;font-size:17px;letter-spacing:.5px;color:#e8ecf4}#dash .brand b{color:#ff8c42}
+#dash .brand small{display:block;font-weight:normal;color:#8fa0c8;font-size:10px;margin-top:2px;letter-spacing:0}
+#dash .live{display:flex;align-items:center;gap:5px;font-size:10px;color:#7dff8a}
+#dash .live i{width:7px;height:7px;border-radius:50%;background:#7dff8a;animation:dp 1.6s infinite}#dash .live.off{color:#8fa0c8}#dash .live.off i{background:#8fa0c8;animation:none}
+@keyframes dp{0%,100%{opacity:1}50%{opacity:.25}}
+#dash .counters{display:flex;gap:6px;margin:6px 0 8px}
+#dash .cnt{flex:1;background:#141826;border:1px solid #2a3350;border-radius:10px;padding:7px 4px;text-align:center}
+#dash .cnt b{display:block;font-size:17px}#dash .cnt span{font-size:9.5px;color:#8fa0c8}
+#dash .run b{color:#2ee6c8}#dash .done b{color:#7dff8a}#dash .wait b{color:#ffb35d}
+#dash .mw{position:relative}#dash #dMap{width:100%;border-radius:14px;background:#0d1120;border:1px solid #232c42;display:block}
+#dash #dFs{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:10px;border:1px solid #2c3656;background:rgba(13,17,32,.85);color:#cfe0ff;font-size:20px;line-height:1;padding:0;touch-action:manipulation}
+#dash .chips{display:flex;gap:6px;overflow-x:auto;padding:9px 2px;scrollbar-width:none}#dash .chips::-webkit-scrollbar{display:none}
+#dash .chp{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:#141826;border:1px solid #2a3350;border-radius:999px;padding:4px 9px;font-size:10.5px;color:#c9d4f2}
+#dash .chp i{width:9px;height:9px;border-radius:3px;display:inline-block}#dash .chp.me{border-color:#ff8c42;color:#ff8c42}
+#dash .panel{background:#141826;border:1px solid #2a3350;border-radius:14px;padding:11px 12px;margin-top:10px}
+#dash .panel h2{font-size:12.5px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;letter-spacing:.4px;color:#e8ecf4}
+#dash .panel h2 .n{font-size:10px;background:#2a3350;border-radius:999px;padding:1px 8px;color:#c9d4f2}
+#dash .task{margin-bottom:9px}#dash .t1{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+#dash .t1 .who{font-weight:bold}#dash .t1 .pct{color:#2ee6c8;font-size:10px}#dash .t2{font-size:10px;color:#aeb9d6;margin-bottom:4px}
+#dash .bar{height:5px;background:#0b0e17;border-radius:99px;overflow:hidden}#dash .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2ee6c8,#5da9ff)}
+#dash .wi{border:1px solid #ffb35d55;background:#ffb35d14;border-radius:10px;padding:8px 10px;font-size:11px;margin-bottom:7px;color:#c9d4f2}#dash .wi b{color:#ffb35d}
+#dash .di{font-size:11px;color:#aeb9d6;margin-bottom:5px}#dash .di::before{content:"\2713 ";color:#7dff8a;font-weight:bold}
+#dash .em{font-size:11px;color:#8fa0c8}
+#dash .ft{padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;border-top:1px solid #1a2036;background:#0b0e17;max-width:480px;width:100%;margin:0 auto}
+#dash .ft button{flex:1;padding:13px 6px;border-radius:12px;border:2px solid #232c44;background:#10141f;color:#e8ecf4;font-size:13px;font-weight:bold;font-family:inherit;touch-action:manipulation}
+#dash .ft .go{border-color:#ff8c42;color:#ffb35d}#dash .ft .pl{border-color:#3ddc84;color:#3ddc84}
+#dbb{position:absolute;left:10px;top:10px;z-index:20;height:38px;padding:0 12px;border-radius:19px;border:2px solid #6a3df0;background:#10141f;color:#cdbcff;font-size:13px;font-weight:bold;font-family:inherit;touch-action:manipulation}
+#deb{position:absolute;left:92px;top:10px;z-index:20;height:38px;padding:0 12px;border-radius:19px;border:2px solid #ff8c42;background:#10141f;color:#ffb35d;font-size:13px;font-weight:bold;font-family:inherit;touch-action:manipulation}
+body.fs #dbb,body.fs #deb{top:calc(env(safe-area-inset-top,0px) + 6px);height:34px}body.fs #prof{top:calc(env(safe-area-inset-top,0px) + 4px);right:76px;width:38px;height:38px}
+#deb.on{background:#ff8c42;color:#1a0d00}
 </style>
 </head>
 <body>
 <div id="top"><h1>Build <b>your office</b></h1><span class="sp"></span>
 <button id="tBuild" class="on">Build</button><button id="tEdit">Edit</button><button id="undo">Undo</button><button id="save">Save</button><button id="clear">Reset</button><button id="tStart">Start</button><button id="tPlay">&#9654; Play</button></div>
-<div id="main"><div id="tools"></div><div id="stage"><canvas id="grid"></canvas><div id="sw"></div><button id="prof" aria-label="Profile"></button><button id="fsx" aria-label="Close full screen">Close</button><div id="fsn"></div><div id="zb"><button id="zFull" aria-label="Full screen">Full</button><button id="zIn">+</button><button id="zOut">-</button><button id="zHome">&#8962;</button></div></div></div>
+<div id="main"><div id="tools"></div><div id="stage"><canvas id="grid"></canvas><div id="sw"></div><button id="dbb" aria-label="Dashboard">&#8962; Home</button><button id="deb">Edit office</button><button id="prof" aria-label="Profile"></button><button id="fsx" aria-label="Close full screen">Close</button><div id="fsn"></div><div id="zb"><button id="zFull" aria-label="Full screen">Full</button><button id="zIn">+</button><button id="zOut">-</button><button id="zHome">&#8962;</button></div></div></div>
 <div id="bot"><div id="hint"></div><div id="acts"><button class="mv" id="bRot">Rotate</button><button class="rm" id="bRem">Remove</button><button id="bDone">Done</button></div></div>
 <canvas id="ghost" width="64" height="48"></canvas>
+<div id="dash"><div class="sc"><header class="top"><div class="brand"><span id="dBr">YOUR <b>HQ</b></span><small>AI Agent Office</small></div><div class="live" id="dLive"><i></i><span id="dUpd">LIVE</span></div></header>
+<div class="counters"><div class="cnt run"><b id="cRun">0</b><span>Running</span></div><div class="cnt done"><b id="cDone">0</b><span>Done today</span></div><div class="cnt wait"><b id="cWait">0</b><span>Needs you</span></div></div>
+<div class="mw"><canvas id="dMap"></canvas><button id="dFs" aria-label="Open the office">&#x26F6;</button></div>
+<div class="chips" id="dChips"></div>
+<section class="panel"><h2>IN PROGRESS <span class="n" id="nRun">0</span></h2><div id="dIn"></div></section>
+<section class="panel"><h2>WAITING FOR YOU <span class="n" id="nWait">0</span></h2><div id="dWait"></div></section>
+<section class="panel"><h2>DONE TODAY <span class="n" id="nDone">0</span></h2><div id="dDone"></div></section>
+</div><div class="ft"><button class="go" id="dgOpen">Open office</button><button class="pl" id="dgPlay">&#9654; Play</button><button id="dgEdit">Edit office</button></div></div>
 <div id="start"><div class="box"><h2>How do you want to start?</h2><button class="def" id="stDef">Default office</button><button id="stOwn">Build your own office</button><a href="../" style="display:block;margin-top:10px;font-size:12px;color:#8fa0c8">Open the main office</a><p>Your changes are saved on this device. Each choice keeps its own saved layout.</p></div></div>
 <div id="pp"><div class="box"><h2>Your profile</h2><div class="av" id="ppAv"></div><input id="ppName" maxlength="20" placeholder="Your name" autocomplete="off"><div class="cs" id="ppCs"></div><div class="bf"><span>Boss figure</span><button id="bfB"></button><button id="bfG"></button></div><button class="ok" id="ppOk">Save</button><p>Saved on this device only. No account, no server.</p></div></div>
 <script>
@@ -1197,14 +1238,54 @@ function startWith(m){
   if(playing)exitPlay();
   curMode=m;try{localStorage.setItem('femo-build-mode',m);}catch(e){}
   undo.length=0;selObj=null;selRoom=null;menu=false;load();size();home();setHint();
-  document.getElementById('start').style.display='none';
+  document.getElementById('start').style.display='none';if(dashOn)dashHide();
 }
 document.getElementById('stDef').onclick=function(){startWith('def');};
 document.getElementById('stOwn').onclick=function(){startWith('own');};
 document.getElementById('tStart').onclick=function(){document.getElementById('start').style.display='flex';};
 document.getElementById('tPlay').onclick=function(){if(playing)exitPlay();else enterPlay();};
 document.getElementById('tBuild').onclick=function(){if(playing)exitPlay();else setMode('build');};
-curMode='def';buildTools();load();size();home();setHint();document.getElementById('start').style.display='flex';
+/* ===== DASHBOARD (home screen, same design as the main page, driven by the built office) ===== */
+var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;
+function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function dashMap(){var g=document.getElementById('grid'),m=document.getElementById('dMap');if(!g||!g.width)return;var w=m.clientWidth||340,h=Math.round(w*0.72),sh=Math.min(g.height,g.width*0.72),sy=Math.max(0,Math.min(g.height-sh,g.height*0.5-sh/2));var d=Math.min(2,window.devicePixelRatio||1);if(m.width!==Math.round(w*d)||m.height!==Math.round(h*d)){m.width=Math.round(w*d);m.height=Math.round(h*d);}var x=m.getContext('2d');x.clearRect(0,0,m.width,m.height);x.drawImage(g,0,sy,g.width,sh,0,0,m.width,m.height);}
+function dashRender(){
+  var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;});
+  var ST=(SJ&&SJ.agents)||{},inp='',wt='',dn='',chips='',nR=0,nW=0;
+  ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
+    var f=empInfo[nm]||{},j=ST[nm]||{},N=nm.charAt(0).toUpperCase()+nm.slice(1);
+    var stt=j.status||'working';
+    if(playing&&a){stt=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleep':((a.st==='work')?'working':'rest');if(j.status==='waiting'&&stt==='working')stt='waiting';}
+    var task=f.detail||f.status||j.task||(stt==='sleep'?'Recharging':stt==='rest'?'On a break':'Working at the desk');
+    chips+='<div class="chp'+(nm==='femo'?' me':'')+'"><i style="background:'+({working:'#2ee6c8',waiting:'#ffb35d',rest:'#ffd35d',sleep:'#5da9ff'}[stt]||'#2ee6c8')+'"></i>'+N+'</div>';
+    if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;inp+='<div class="task"><div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'')+'</div><div class="t2">'+dEsc(task)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
+    else if(stt==='waiting'){nW++;wt+='<div class="wi"><b>'+N+'</b> '+dEsc(task)+'</div>';}
+    else inp+='<div class="task"><div class="t1"><span class="who">'+N+'</span><span class="pct" style="color:'+(stt==='sleep'?'#5da9ff':'#ffd35d')+'">'+(stt==='sleep'?'sleeping':'resting')+'</span></div><div class="t2">'+dEsc(task)+'</div></div>';
+  });
+  var dl=(SJ&&SJ.doneList)||[];dl.forEach(function(t){dn+='<div class="di">'+dEsc(t)+'</div>';});
+  var nd=(SJ&&SJ.counters&&SJ.counters.done)||dl.length;
+  document.getElementById('cRun').textContent=nR;document.getElementById('cDone').textContent=nd;document.getElementById('cWait').textContent=nW;
+  document.getElementById('nRun').textContent=ags.length;document.getElementById('nWait').textContent=nW;document.getElementById('nDone').textContent=nd;
+  document.getElementById('dChips').innerHTML=chips;
+  document.getElementById('dIn').innerHTML=inp||'<div class="em">No employees yet. Open the office and place some.</div>';
+  document.getElementById('dWait').innerHTML=wt||'<div class="em">Nothing waiting for you.</div>';
+  document.getElementById('dDone').innerHTML=dn||'<div class="em">Nothing yet.</div>';
+  var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
+  document.getElementById('dBr').innerHTML=pn?dEsc(pn.toUpperCase())+' <b>HQ</b>':'YOUR <b>HQ</b>';
+  var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');document.getElementById('dUpd').textContent=playing?'LIVE':'PAUSED';
+  document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
+  dashMap();
+}
+function dashShow(){dashOn=true;document.getElementById('dash').style.display='flex';
+  if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
+  dashRender();clearInterval(dashT);dashT=setInterval(dashRender,1000);clearInterval(dashMapT);dashMapT=setInterval(dashMap,120);}
+function dashHide(){dashOn=false;document.getElementById('dash').style.display='none';clearInterval(dashT);clearInterval(dashMapT);size();draw();}
+document.getElementById('dgOpen').onclick=dashHide;document.getElementById('dFs').onclick=dashHide;
+document.getElementById('dgPlay').onclick=function(){if(playing)exitPlay();else{enterPlay();}dashRender();};
+function editOffice(){if(playing)exitPlay();if(dashOn)dashHide();setMode('build');}
+document.getElementById('dgEdit').onclick=editOffice;document.getElementById('deb').onclick=editOffice;
+document.getElementById('dbb').onclick=dashShow;
+curMode='def';buildTools();load();size();home();setHint();dashShow();
 /* ===== DATA MODEL + READ API (no server; for a future AI agent to read from outside) =====
    rooms:    [{id:'room', sc, sr, col}]   slot column/row on a 10x10 grid, each 6x6 squares; same colour + touching = one merged room
    objs:     [{id, c, r, rot, col?, on?}] id 'a_<name>' = an employee desk spot, 'lamp' has on/off, 'bed' etc; c,r = square on the 60x60 world
