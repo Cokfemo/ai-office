@@ -45,9 +45,9 @@ const AGENTS = [
 const agentById = id => AGENTS.find(a => a.id === id);
 /* desk seats: where each agent sits (behind their desk, reel-style) */
 const SEATS = {
-  jack: [4.15, 0.25], emma: [8.65, 0.25], max: [15.75, 0.25], ruby: [18.95, 0.25],
-  mia: [22.75, 0.25], leo: [1.65, 6.25], theo: [4.95, 6.25], femo: [17.7, 22.55],
-  owen: [22.75, 6.25], finn: [26.05, 6.25], lily: [8.65, 13.25], hazel: [11.95, 13.25]
+  jack: [3.124, 0.25], emma: [7.624, 0.25], max: [14.724, 0.25], ruby: [17.924, 0.25],
+  mia: [21.724, 0.25], leo: [0.624, 6.25], theo: [3.924, 6.25], femo: [16.294, 22.55],
+  owen: [21.724, 6.25], finn: [25.024, 6.25], lily: [7.624, 13.25], hazel: [10.924, 13.25]
 };
 /* ---------- default live status (status.json overrides) ---------- */
 const DEFAULT_STATUS = {
@@ -175,33 +175,32 @@ function desk(gx, gy, color, big) {
     [0.3, 0.52].forEach(f => { const q = P(gx + 0.35, gy + d - 0.08 + 0 * f); });
   } else
   isoSlab(gx, gy, w, d, topH, topH + th, '#7b4b2b', '#5d3a21', '#47291a');
-  // monitor: dark frame, bright green screen facing the room
-  const m = P(gx + w / 2, gy + d * 0.28);
-  const mw = ts * 1.15, mh = ts * 0.8, baseY = m[1] - topH - th;
-  ctx.fillStyle = '#0c101a';
-  ctx.fillRect(m[0] - 1.5, baseY - 3, 3, 4);
-  ctx.fillRect(m[0] - mw / 2 - 1.5, baseY - mh - 3, mw + 3, mh + 3);
-  ctx.save();
-  ctx.shadowColor = '#46e88c'; ctx.shadowBlur = FX ? 6 : 0;
-  ctx.fillStyle = '#3fd67f';
-  ctx.fillRect(m[0] - mw / 2, baseY - mh - 1.5, mw, mh);
-  ctx.restore();
-  ctx.fillStyle = 'rgba(10,26,16,.6)';
-  ctx.fillRect(m[0] - mw / 2 + 2, baseY - mh + 1.5, mw * 0.6, 1.2);
-  ctx.fillRect(m[0] - mw / 2 + 2, baseY - mh + 5.5, mw * 0.8, 1.2);
-  ctx.fillRect(m[0] - mw / 2 + 2, baseY - mh + 9.5, mw * 0.45, 1.2);
-  ctx.fillStyle = 'rgba(255,255,255,.75)';
-  ctx.fillRect(m[0] - mw / 2, baseY - mh - 1.5, mw, 1.2);
+  // monitor seen from behind (the screen faces the person sitting at the desk): stand, dark casing, vents, logo dot
+  const m = P(gx + w / 2, gy + d * 0.72);
+  const mw = ts * 1.2, mh = ts * 0.7, baseY = m[1] - topH - th;
+  ctx.fillStyle = '#12151f'; // foot and neck
+  ctx.beginPath(); ctx.ellipse(m[0], baseY - 0.5, ts * 0.34, ts * 0.13, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1b1f2c'; ctx.fillRect(m[0] - ts * 0.09, baseY - ts * 0.42, ts * 0.18, ts * 0.42);
+  const top = baseY - ts * 0.34 - mh, lx = m[0] - mw / 2;
+  ctx.fillStyle = '#0d1018'; ctx.fillRect(lx - 1, top - 1, mw + 2, mh + 2);           // outline
+  ctx.fillStyle = '#2c3242'; ctx.fillRect(lx, top, mw, mh);                              // back shell
+  ctx.fillStyle = '#394058'; ctx.fillRect(lx, top, mw, Math.max(1.2, ts * 0.1));         // lit top edge
+  ctx.fillStyle = '#222736'; ctx.fillRect(lx + mw * 0.1, top + mh * 0.2, mw * 0.8, mh * 0.62); // recessed panel
+  ctx.fillStyle = '#171b27';
+  for (let i = 0; i < 3; i++) ctx.fillRect(lx + mw * 0.18, top + mh * (0.3 + i * 0.14), mw * 0.5, Math.max(0.8, ts * 0.04)); // vents
+  ctx.fillStyle = '#5a6482'; ctx.beginPath(); ctx.arc(m[0] + mw * 0.26, top + mh * 0.62, Math.max(1.2, ts * 0.07), 0, 7); ctx.fill(); // logo dot
+  ctx.fillStyle = '#46e88c'; ctx.fillRect(lx + mw - ts * 0.16, top + mh - ts * 0.1, ts * 0.08, ts * 0.05); // power led
+  const mTop = top;
   // soft dim light pooling over the desk (skipped while zooming / on very large canvases)
   if (!FX) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(m[0], baseY - mh, 2, m[0], baseY - mh, ts * 2.4);
+  const g = ctx.createRadialGradient(m[0], mTop, 2, m[0], mTop, ts * 2.4);
   g.addColorStop(0, 'rgba(255,224,170,.20)');
   g.addColorStop(0.55, 'rgba(255,224,170,.08)');
   g.addColorStop(1, 'rgba(255,224,170,0)');
   ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(m[0], baseY - mh, ts * 2.4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(m[0], mTop, ts * 2.4, 0, 7); ctx.fill();
   ctx.restore();
 }
 function wchair(cx, cy, back) {
@@ -767,7 +766,7 @@ function applyFs() {
   mapwrap.classList.toggle('fit', fit);
   if (fit) mapwrap.scrollTo(0, 0);
 }
-function openFs() { if (FS) return; FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.style.overflow = 'hidden'; applyFs(); mapwrap.scrollTo(0, 0); try { history.pushState({ fs: 1 }, ''); } catch (e) {} }
+function openFs() { if (FS) return; FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.style.overflow = 'hidden'; applyFs(); fsW = window.innerWidth; fsH = window.innerHeight; mapwrap.scrollTo(0, 0); try { history.pushState({ fs: 1 }, ''); } catch (e) {} }
 function closeFs(fromPop) { if (!FS) return; FS = false; mapwrap.classList.remove('fs'); document.body.style.overflow = ''; cv.style.width = ''; resize(); lastW = cv.clientWidth; if (!fromPop && history.state && history.state.fs) { try { history.back(); } catch (e) {} } }
 window.addEventListener('popstate', () => { if (FS) closeFs(true); }); // Android back button closes the expanded map
 window.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); });
@@ -796,7 +795,12 @@ function zoomTo(nz, cx, cy) {
 const vc = () => [window.innerWidth / 2, window.innerHeight / 2];
 document.getElementById('fsPlus').onclick = () => { const c = vc(); zoomTo((zWant || ZOOM) * 1.35, c[0], c[1]); };
 document.getElementById('fsMinus').onclick = () => { const c = vc(); zoomTo((zWant || ZOOM) / 1.35, c[0], c[1]); };
-window.addEventListener('resize', () => { if (FS) applyFs(); });
+let fsW = 0, fsH = 0;
+window.addEventListener('resize', () => { // ignore the small height changes of a collapsing Android/iOS address bar
+  if (!FS) return;
+  if (window.innerWidth === fsW && Math.abs(window.innerHeight - fsH) < 140) return;
+  fsW = window.innerWidth; fsH = window.innerHeight; applyFs();
+});
 window.addEventListener('orientationchange', () => setTimeout(() => { if (FS) applyFs(); }, 250));
 let pz = null, multi = 0, pan1 = null, pv = [0, 0], pinched = false;
 function startGlide() { // light momentum after a flick
@@ -823,10 +827,12 @@ function stepInertia(dt) { // light glide after a flick, stops at the map edge
   const k = Math.pow(0.04, dt); inertia[0] *= k; inertia[1] *= k;
   if (Math.hypot(inertia[0], inertia[1]) < 0.02) inertia = null;
 }
-cv.addEventListener('touchstart', e => { if (!FS && e.touches.length === 2) pz2 = [tdist(e), VZ]; }, { passive: true });
+let pageY0 = 0;
+cv.addEventListener('touchstart', e => { if (!FS && e.touches.length === 2) { pz2 = [tdist(e), VZ]; pageY0 = window.scrollY; } }, { passive: true });
 cv.addEventListener('touchmove', e => {
   if (FS || !pz2 || e.touches.length !== 2) return;
-  e.preventDefault();
+  if (e.cancelable) e.preventDefault();
+  if (window.scrollY !== pageY0) window.scrollTo(0, pageY0); // Android Chrome may already have started a page scroll with the first finger
   const r = cv.getBoundingClientRect(), fx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, fy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
   setViewZoom(pz2[1] * tdist(e) / pz2[0], fx, fy);
 }, { passive: false });
