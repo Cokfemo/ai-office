@@ -126,7 +126,7 @@ body.fs #dbb,body.fs #deb{top:calc(env(safe-area-inset-top,0px) + 6px);height:34
 body.fs #dbb,body.fs #deb{top:calc(env(safe-area-inset-top,0px) + 6px)}
 body.view #tools,body.view #bot,body.view #top button:not(#tPlay){display:none!important}
 .nav button{font-size:11px!important;line-height:1.2}
-#dash #dEd{position:absolute;top:8px;left:8px;height:38px;padding:0 12px;border-radius:10px;border:1px solid #2c3656;background:rgba(13,17,32,.85);color:#cfe0ff;font-size:13px;font-weight:bold;font-family:inherit;touch-action:manipulation}
+#dash #dEd{position:absolute;top:8px;left:8px;width:38px;height:38px;padding:0;border-radius:10px;border:1px solid #2c3656;background:rgba(13,17,32,.85);color:#cfe0ff;font-size:19px;line-height:1;font-family:inherit;touch-action:manipulation}
 </style>
 </head>
 <body class="view">
@@ -137,7 +137,7 @@ body.view #tools,body.view #bot,body.view #top button:not(#tPlay){display:none!i
 <canvas id="ghost" width="64" height="48"></canvas>
 <div id="dash"><div class="sc"><header class="top"><div class="brand"><span id="dBr">FEMO <b>HQ</b></span><small>Office dashboard</small></div><div class="rt"><div class="live" id="dLive"><i></i><span id="dUpd">LIVE</span></div><button class="pbtn" id="dProf" aria-label="Profile"></button></div></header>
 <div class="counters"><div class="cnt run"><b id="cRun">0</b><span>Running</span></div><div class="cnt done"><b id="cDone">0</b><span>Done today</span></div><div class="cnt wait"><b id="cWait">0</b><span>Needs you</span></div></div>
-<div class="mw"><canvas id="dMap"></canvas><button id="dEd" aria-label="Edit office">&#9998; Edit</button><button id="dFs" aria-label="Open the office">&#x26F6;</button></div>
+<div class="mw"><canvas id="dMap"></canvas><button id="dEd" aria-label="Edit office">&#9998;</button><button id="dFs" aria-label="Open the office">&#x26F6;</button></div>
 <div class="chips" id="dChips"></div>
 <section class="panel"><h2>IN PROGRESS <span class="n" id="nRun">0</span></h2><div id="dIn"></div></section>
 <section class="panel"><h2>WAITING FOR YOU <span class="n" id="nWait">0</span></h2><div id="dWait"></div></section>
@@ -1367,4 +1367,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-    </html>
+           </html>
