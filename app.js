@@ -84,7 +84,7 @@ atlas.onload = () => { atlasReady = true; };
 atlas.src = 'sprites.png';
 /* ---------- canvas setup ---------- */
 const cv = document.getElementById('map'), ctx = cv.getContext('2d');
-let FS = false, ZOOM = 1;
+let FS = false, ZOOM = 1, GESTURE = false, FX = true; // FX: glow/shadow/gradient effects; off during zoom gestures and on very large canvases
 let ts = 8, ox = 0, oy = 0, cw = 0, ch = 0;
 function resize() {
   cw = cv.clientWidth; 
@@ -92,7 +92,7 @@ function resize() {
   if (FS && ZOOM === 1) ts = Math.max(6, Math.min(ts, Math.floor((window.innerHeight - 56) / 32)));
   ch = Math.round(31 * ts) + 50;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  while (dpr > 1 && cw * ch * dpr * dpr > 9e6) dpr -= 0.25; // keep big zoom light on weak phones
+  while (dpr > 1 && cw * ch * dpr * dpr > 4.6e6) dpr -= 0.25; // keep big zoom light on weak phones
   cv.style.height = ch + 'px';
   const nw = Math.round(cw * dpr), nh = Math.round(ch * dpr);
   if (cv.width !== nw) cv.width = nw; if (cv.height !== nh) cv.height = nh;
@@ -135,7 +135,7 @@ function poly(pts, fill, stroke, lw, glow) {
   ctx.closePath();
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   if (stroke) {
-    if (glow) { ctx.save(); ctx.shadowColor = stroke; ctx.shadowBlur = glow; ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); ctx.restore(); }
+    if (glow && FX) { ctx.save(); ctx.shadowColor = stroke; ctx.shadowBlur = glow; ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); ctx.restore(); }
     ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke();
   }
 }
@@ -182,7 +182,7 @@ function desk(gx, gy, color, big) {
   ctx.fillRect(m[0] - 1.5, baseY - 3, 3, 4);
   ctx.fillRect(m[0] - mw / 2 - 1.5, baseY - mh - 3, mw + 3, mh + 3);
   ctx.save();
-  ctx.shadowColor = '#46e88c'; ctx.shadowBlur = 6;
+  ctx.shadowColor = '#46e88c'; ctx.shadowBlur = FX ? 6 : 0;
   ctx.fillStyle = '#3fd67f';
   ctx.fillRect(m[0] - mw / 2, baseY - mh - 1.5, mw, mh);
   ctx.restore();
@@ -192,7 +192,8 @@ function desk(gx, gy, color, big) {
   ctx.fillRect(m[0] - mw / 2 + 2, baseY - mh + 9.5, mw * 0.45, 1.2);
   ctx.fillStyle = 'rgba(255,255,255,.75)';
   ctx.fillRect(m[0] - mw / 2, baseY - mh - 1.5, mw, 1.2);
-  // soft dim light pooling over the desk
+  // soft dim light pooling over the desk (skipped while zooming / on very large canvases)
+  if (!FX) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const g = ctx.createRadialGradient(m[0], baseY - mh, 2, m[0], baseY - mh, ts * 2.4);
@@ -242,7 +243,7 @@ function tv(gx, gy) {
   const p0 = P(gx, gy + 0.45), p1 = P(gx + 1.5, gy + 0.45);
   poly([[p0[0], p0[1] - ts * 2.15], [p1[0], p1[1] - ts * 2.15], [p1[0], p1[1] - ts * 0.3], [p0[0], p0[1] - ts * 0.3]], '#0c101a');
   ctx.save();
-  ctx.shadowColor = '#59c8ff'; ctx.shadowBlur = 10;
+  ctx.shadowColor = '#59c8ff'; ctx.shadowBlur = FX ? 10 : 0;
   ctx.fillStyle = '#4aa3e8';
   ctx.beginPath();
   ctx.moveTo(p0[0] + 2, p0[1] - ts * 2.05); ctx.lineTo(p1[0] - 2, p1[1] - ts * 2.05);
@@ -508,6 +509,7 @@ function drawSleepSprite(id, gx, gy) {
   ctx.restore();
 }
 function draw(t) {
+  FX = !GESTURE && cv.width * cv.height < 4.2e6;
   LABELS.length = 0;
   ctx.clearRect(0, 0, cw, ch);
   // base slab
@@ -651,7 +653,7 @@ function draw(t) {
     ctx.strokeStyle = 'rgba(46,230,200,.5)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(p[0], p[1], ts * 1.9, ts * 0.95, 0, 0, 7); ctx.stroke();
     ctx.save();
-    ctx.shadowColor = '#5ff2d9'; ctx.shadowBlur = 22;
+    ctx.shadowColor = '#5ff2d9'; ctx.shadowBlur = FX ? 22 : 0;
     ctx.fillStyle = '#7ff5e0';
     ctx.beginPath(); ctx.arc(p[0], p[1] - ts * 1.9, ts * 1.05 * pulse, 0, 7); ctx.fill();
     ctx.restore();
@@ -742,6 +744,12 @@ function loop(ms) {
 requestAnimationFrame(loop);
 /* ---------- full-screen map ---------- */
 const mapwrap = document.getElementById('mapwrap');
+function cssZoom() {
+  const w = Math.round(window.innerWidth * ZOOM);
+  cv.style.width = w + 'px'; cv.style.height = Math.round(ch * w / cw) + 'px';
+  const fit = ZOOM <= 1.02; mapwrap.classList.toggle('fit', fit);
+  if (fit) mapwrap.scrollTo(0, 0);
+}
 function applyFs() {
   cv.style.width = Math.round(window.innerWidth * ZOOM) + 'px'; resize();
   const fit = ZOOM <= 1.02; // at the fitted view the map is locked: no scrolling or dragging at all
@@ -763,12 +771,20 @@ function zoomTo(nz, cx, cy) {
   if (zoomTo.pending) return;
   zoomTo.pending = true;
   const run = () => {
-    if (!zoomTo.pending) return; zoomTo.pending = false; // runs on whichever comes first: next frame or a 40ms timer (frames pause in background/odd embeds)
+    if (!zoomTo.pending) return; zoomTo.pending = false; // next frame or a 40ms timer, whichever comes first
     const w0 = cv.clientWidth, h0 = cv.clientHeight, fx = zFocus[0], fy = zFocus[1];
     const ux = (mapwrap.scrollLeft + fx - cv.offsetLeft) / w0, uy = (mapwrap.scrollTop + fy - cv.offsetTop) / h0;
-    ZOOM = zWant; zWant = null; applyFs();
+    ZOOM = zWant; zWant = null; GESTURE = true;
+    cssZoom(); // gesture frames only rescale the existing bitmap on the GPU: no canvas reallocation, no re-render
     mapwrap.scrollLeft = ux * cv.clientWidth + cv.offsetLeft - fx;
     mapwrap.scrollTop = uy * cv.clientHeight + cv.offsetTop - fy;
+    clearTimeout(zoomTo.settle);
+    zoomTo.settle = setTimeout(() => { // gesture over: render once at the right resolution
+      const W1 = cv.clientWidth, H1 = cv.clientHeight, sx = (mapwrap.scrollLeft + mapwrap.clientWidth / 2 - cv.offsetLeft) / W1, sy = (mapwrap.scrollTop + mapwrap.clientHeight / 2 - cv.offsetTop) / H1;
+      applyFs(); GESTURE = false;
+      mapwrap.scrollLeft = sx * cv.clientWidth + cv.offsetLeft - mapwrap.clientWidth / 2;
+      mapwrap.scrollTop = sy * cv.clientHeight + cv.offsetTop - mapwrap.clientHeight / 2;
+    }, 220);
   };
   requestAnimationFrame(run); setTimeout(run, 40);
 }
