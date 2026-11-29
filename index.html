@@ -71,6 +71,8 @@
   #sheet .row{font-size:12px;margin-bottom:7px;color:#c9d4f2;line-height:1.5}
   #sheet .row b{color:#e8ecf4}
   #sheet .close{position:absolute;top:10px;right:14px;background:none;border:0;color:#8fa0c8;font-size:19px;cursor:pointer}
+  body.infs #sheet{z-index:70;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+  body.infs #overlay{display:none}
   #overlay{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .28s;z-index:40}
   #overlay.on{opacity:1;pointer-events:auto}
   footer{margin-top:14px;text-align:center;font-size:9.5px;color:#566284;line-height:1.8}
