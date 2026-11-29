@@ -256,9 +256,16 @@ function bedH(gx, gy, color, dd) {
   // made bed: dark frame, white sheet, white pillow
   const d = dd || 2.1;
   isoBox(gx, gy, 1.1, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
-  isoSlab(gx + 0.06, gy + d / 2, 0.98, d / 2 - 0.06, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
-  isoSlab(gx + 0.06, gy + 0.06, 0.98, d / 2 - 0.06, ts * 0.4, ts * 0.52, '#dfe5ef', '#c6cddb', '#b4bccc');
-  isoSlab(gx + 0.22, gy + d - 0.6, 0.66, 0.45, ts * 0.52, ts * 0.66, '#f5f8fd', '#dde3ec', '#ccd3df');
+  isoSlab(gx + 0.06, gy + 0.06, 0.98, d - 0.12, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
+  // soft rounded pillow at the head end
+  const c = P(gx + 0.55, gy + d - 0.42), py = c[1] - ts * 0.55, pw = ts * 0.62, ph = ts * 0.3;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(c[0], py + ph * 0.55, pw * 1.02, ph * 0.8, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c9d1e2'; ctx.beginPath(); ctx.ellipse(c[0], py + ph * 0.28, pw, ph * 0.95, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f4f7fd'; ctx.beginPath(); ctx.ellipse(c[0], py, pw * 0.95, ph * 0.85, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(c[0] - pw * 0.2, py - ph * 0.25, pw * 0.5, ph * 0.3, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(150,160,185,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(c[0], py, pw * 0.95, ph * 0.85, 0, 0, 7); ctx.stroke();
+  ctx.restore();
 }
 function pingpong(gx, gy) {
   isoBox(gx, gy, 2.4, 1.3, ts * 0.7, '#2b6cb0', '#1d4e84', '#173d68');
