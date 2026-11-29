@@ -5,8 +5,8 @@
 const W = 28, H = 20;
 const ROOMS = [
   { id: 'research', name: 'RESEARCH LAB', x: 0,  y: 0,  w: 7,  h: 6, color: '#5dd8ff', desc: 'Digging into topics and sources' },
-  { id: 'front',    name: 'FRONT OFFICE', x: 7,  y: 0,  w: 7,  h: 6, color: '#2ee6c8', desc: 'First point of contact' },
-  { id: 'command',  name: 'COMMAND DECK', x: 14, y: 0,  w: 7,  h: 6, color: '#ff8c42', desc: 'Planning and priorities' },
+  { id: 'front',    name: 'FRONT OFFICE', x: 7,  y: 0,  w: 7,  h: 6, color: '#2ee6c8', lx: 10.5, ly: 3.4, desc: 'First point of contact' },
+  { id: 'command',  name: 'COMMAND DECK', x: 14, y: 0,  w: 7,  h: 6, color: '#ff8c42', lx: 17.5, ly: 3.4, desc: 'Planning and priorities' },
   { id: 'writers',  name: "WRITERS' ROOM",x: 21, y: 0,  w: 7,  h: 6, color: '#b06bff', desc: 'Scripts, posts and copy' },
   { id: 'edit',     name: 'EDIT BAY',     x: 0,  y: 6,  w: 7,  h: 7, color: '#ff5d8f', desc: 'Video editing and reels' },
   { id: 'brain',    name: 'AI AGENT HQ',  x: 7,  y: 6,  w: 14, h: 7, color: '#2ee6c8', lx: 9.9, ly: 12.35, desc: 'The shared brain - everything reports here' },
@@ -43,7 +43,7 @@ const AGENTS = [
 const agentById = id => AGENTS.find(a => a.id === id);
 /* desk seats: where each agent sits (behind their desk, reel-style) */
 const SEATS = {
-  tarek: [1.65, 0.25], malak: [8.65, 0.25], zeyad: [15.75, 0.25], dalia: [18.95, 0.25],
+  tarek: [4.15, 0.25], malak: [8.65, 0.25], zeyad: [15.75, 0.25], dalia: [18.95, 0.25],
   mona: [22.75, 0.25], karim: [1.65, 6.25], adel: [4.95, 6.25], femo: [12.7, 6.95],
   samy: [22.75, 6.25], fady: [26.05, 6.25], laila: [8.65, 13.25], hoda: [11.95, 13.25]
 };
@@ -205,7 +205,7 @@ function sendTo(a, gx, gy, then) {
   a.then = then || null;
 }
 /* open-floor wander targets + little helper bots (reel look) */
-const OPEN_SPOTS = [[3, 9.5], [10, 10.5], [17.5, 8.5], [24, 10], [3, 16.5], [10.5, 17.5], [17, 17], [24.5, 17], [14, 12.2], [21, 3.5], [10.5, 3.6], [17, 3.4]];
+const OPEN_SPOTS = [[3, 9.5], [10, 10.5], [17.5, 8.5], [24, 10], [4, 15.8], [10.5, 17.5], [17, 11.5], [24, 11], [14, 12.2], [20, 3.5], [10.5, 3.6], [17, 3.4]];
 const WANDERERS = ['rana', 'nour', 'omar', 'badr', 'salma'];
 setInterval(() => {
   AGENTS.forEach(a => {
@@ -229,7 +229,7 @@ setInterval(() => {
     }
   });
 }, 4000);
-const BLOBS = [ { gx: 5, gy: 10, phase: 0 }, { gx: 16, gy: 9, phase: 2 }, { gx: 9, gy: 16, phase: 4 }, { gx: 23, gy: 15, phase: 1 } ];
+const BLOBS = [ { gx: 5, gy: 10, phase: 0 }, { gx: 16, gy: 9, phase: 2 }, { gx: 9, gy: 16, phase: 4 }, { gx: 25, gy: 9, phase: 1 } ];
 BLOBS.forEach(b => { b.tx = b.gx; b.ty = b.gy; b.pauseT = 1 + Math.random() * 3; });
 function updateBlobs(dt) {
   BLOBS.forEach(b => {
@@ -320,12 +320,6 @@ function draw(t) {
   // base slab
   const c0 = P(0, 0), c1 = P(W, 0), c2 = P(W, H), c3 = P(0, H);
   poly([c0, c1, c2, c3], '#12162a', '#1c2440', 1.5);
-  // low outer walls on the two back edges (reel look)
-  isoBox(-0.05, -0.5, W + 0.1, 0.5, ts * 1.2, '#232c42', '#1a2133', '#141a28');
-  isoBox(W, -0.5, 0.5, H + 0.5, ts * 1.2, '#232c42', '#1a2133', '#141a28');
-  // neon strips on the two open front edges
-  poly([c3, c2], null, 'rgba(77,227,194,.55)', 1.6, 4);
-  poly([c2, c1], null, 'rgba(77,227,194,.55)', 1.6, 4);
   // corridor tile lines
   ctx.strokeStyle = 'rgba(120,140,190,.06)'; ctx.lineWidth = 1;
   for (let i = 0; i <= W; i += 2) { const a = P(i, 0), b = P(i, H); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
@@ -339,14 +333,40 @@ function draw(t) {
     // colored light strips on the zone's front edges (bottom + right)
     poly([[e[0], e[1] + 1.5], [c[0], c[1] + 1.5]], null, shade(r.color, 0.8), 1.6, 4);
     poly([[c[0], c[1] + 1.5], [b[0], b[1] + 1.5]], null, shade(r.color, 0.8), 1.6, 4);
-    // label
+    // label - small and subtle
     ctx.save();
-    ctx.shadowColor = r.color; ctx.shadowBlur = 3;
-    ctx.fillStyle = r.color; ctx.font = 'bold 7.5px Verdana'; ctx.textAlign = 'center';
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = shade(r.color, 0.85); ctx.font = '6px Verdana'; ctx.textAlign = 'center';
     const lm = P(r.lx != null ? r.lx : r.x + r.w / 2, r.ly != null ? r.ly : r.y + r.h - 0.45);
-    ctx.fillText(r.name, lm[0], lm[1]);
+    ctx.fillText(r.name.split('').join(' '), lm[0], lm[1]);
     ctx.restore();
   });
+  /* irregular floor outline: erase corner notches, then low walls (reel look) */
+  const CUTS = [[25.2, -0.2, 28.3, 3.2], [-0.3, 16.8, 3.2, 20.3], [24.8, 16.8, 28.3, 20.3], [-0.3, -0.2, 2.6, 1.6]];
+  CUTS.forEach(k => {
+    const a = P(k[0], k[1]), b = P(k[2], k[1]), c = P(k[2], k[3]), e = P(k[0], k[3]);
+    const minX = Math.min(a[0], b[0], c[0], e[0]) - 6, maxX = Math.max(a[0], b[0], c[0], e[0]) + 6;
+    const minY = Math.min(a[1], b[1], c[1], e[1]) - 6, maxY = Math.max(a[1], b[1], c[1], e[1]) + 6;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(e[0], e[1]); ctx.closePath();
+    ctx.clip(); ctx.clearRect(minX, minY, maxX - minX, maxY - minY); ctx.restore();
+  });
+  const WC = ['#2b3450', '#1f2537', '#171c2b'];
+  const wallX = (x, y0, y1) => isoBox(x + 0.08, y0, 0.34, y1 - y0, ts * 0.95, WC[0], WC[1], WC[2]);
+  const wallY = (y, x0, x1) => isoBox(x0, y + 0.08, x1 - x0, 0.34, ts * 0.95, WC[0], WC[1], WC[2]);
+  wallY(-0.5, 2.6, 25.2);                                   // back wall between top notches
+  wallX(28, 3.2, 16.8);                                     // east wall between right notches
+  wallX(25.2, -0.2, 3.2); wallY(3.2, 25.2, 28.3);           // notch: top-right step
+  wallX(2.6, -0.2, 1.6);  wallY(1.6, -0.3, 2.6);            // notch: top-left step
+  wallX(3.2, 16.8, 20.3); wallY(16.8, -0.3, 3.2);           // notch: bottom-left step
+  wallX(24.8, 16.8, 20.3); wallY(16.8, 24.8, 28.3);         // notch: bottom-right step
+  wallX(20.75, 0, 2.5); wallX(20.75, 4.5, 6);               // writers' room, door gap
+  wallX(20.75, 13, 16); wallX(20.75, 17.5, 20);             // nap room west, door gap
+  wallY(12.75, 21, 24); wallY(12.75, 26, 28);               // nap room north, door gap
+  wallY(12.75, 14, 17); wallY(12.75, 19, 21);               // pantry north, door gap
+  wallX(13.75, 13, 15.5); wallX(13.75, 17, 20);             // pantry west, door gap
+  poly([P(3.2, H), P(24.8, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
+  poly([P(0, 1.6), P(0, 16.8)], null, 'rgba(77,227,194,.5)', 1.6, 3);
   /* furniture + agents, depth sorted */
   const items = [];
   const F = (depth, fn) => items.push({ depth, fn });
@@ -355,7 +375,7 @@ function draw(t) {
     .forEach(p => F(p[0] + p[1] + 0.1, () => plant(p[0], p[1])));
   // 12 desks along zone edges, one agent each, open floor between them
   const DK = (gx, gy, color, big) => F(gx + gy + (big ? 1.05 : 0.8), () => desk(gx, gy, color, big));
-  DK(0.9, 0.7, '#5dd8ff');            // research - tarek
+  DK(3.4, 0.7, '#5dd8ff');            // research - tarek
   DK(7.9, 0.7, '#2ee6c8');            // front - malak
   DK(15.0, 0.7, '#ff8c42');           // command - zeyad
   DK(18.2, 0.7, '#ff8c42');           // command - dalia
@@ -388,8 +408,10 @@ function draw(t) {
     ctx.beginPath(); ctx.ellipse(p[0], p[1] - ts * 1.9, ts * 1.55 * pulse, ts * 0.5 * pulse, -0.35, 0, 7); ctx.stroke();
     ctx.strokeStyle = 'rgba(95,242,217,.45)'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(p[0], p[1] - ts * 1.9, ts * 1.8 * pulse, ts * 0.66 * pulse, 0.3, 0, 7); ctx.stroke();
-    ctx.fillStyle = '#7ff5e0'; ctx.font = 'bold 7px Verdana'; ctx.textAlign = 'center';
+    ctx.save(); ctx.globalAlpha = 0.75;
+    ctx.fillStyle = '#7ff5e0'; ctx.font = '6px Verdana'; ctx.textAlign = 'center';
     ctx.fillText('T H E   B R A I N', p[0], p[1] + ts * 1.55);
+    ctx.restore();
   });
   // GAME ROOM: ping-pong + beanbags
   F(17.3, () => { pingpong(1.5, 14.5); isoBox(4.9, 16.6, 0.8, 0.8, ts * 0.5, '#ff5d8f', '#c9477a', '#a53a66'); isoBox(4.4, 15.3, 0.7, 0.7, ts * 0.45, '#5da9ff', '#4a87cc', '#3a6ca8'); });
