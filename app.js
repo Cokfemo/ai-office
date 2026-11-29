@@ -345,6 +345,7 @@ function bubble(sx, sy, txt, color, t) {
   ctx.restore();
 }
 /* ---------- draw ---------- */
+const LABELS = [];
 function drawSprite(id, gx, gy, o) {
   o = o || {};
   if (!atlasReady) return;
@@ -366,13 +367,21 @@ function drawSprite(id, gx, gy, o) {
   ctx.translate(p[0], p[1] + dy);
   ctx.rotate(rot);
   if (o.dir === -1) ctx.scale(-1, 1);
-  ctx.drawImage(atlas, cell[0], cell[1], CELLW, srcH, -wPx / 2, -hPx, wPx, hPx);
+  if (o.bigHead) {
+    const cut = 185, k = hPx / srcH, hs = 1.4;
+    ctx.drawImage(atlas, cell[0], cell[1] + cut, CELLW, srcH - cut, -wPx / 2, -hPx + cut * k, wPx, (srcH - cut) * k);
+    ctx.drawImage(atlas, cell[0], cell[1], CELLW, cut, -wPx / 2 * hs, -hPx + cut * k - cut * k * hs + 1, wPx * hs, cut * k * hs);
+  } else ctx.drawImage(atlas, cell[0], cell[1], CELLW, srcH, -wPx / 2, -hPx, wPx, hPx);
   ctx.restore();
 }
 function drawSleepSprite(id, gx, gy) {
-  drawSprite(id, gx, gy, { h: ts * 2.9 });
+  if (!atlasReady) return;
+  const c = CELLS[id]; if (!c) return;
+  const p = P(gx, gy), w = ts * 2.3, h = w * 160 / 280;
+  ctx.drawImage(atlas, c[0], c[1] + 260, 280, 160, p[0] - w / 2, p[1] - ts * 0.55 - h * 0.78, w, h);
 }
 function draw(t) {
+  LABELS.length = 0;
   ctx.clearRect(0, 0, cw, ch);
   // base slab
   const c0 = P(0, 0), c1 = P(W, 0), c2 = P(W, H), c3 = P(0, H);
@@ -533,25 +542,36 @@ function draw(t) {
       const pose = moving ? 'walk' : (st === 'working' ? 'type' : 'stand');
       const ceo = a.id === 'femo';
       const hh = seat ? ts * (ceo ? 3.2 : 2.3) : ts * (ceo ? 2.85 : 2.3);
-      drawSprite(a.spr, dx, dyy, { pose, phase: a.phase, dir: a.dir || 1, h: hh, seated: !!seat, wsc: ceo ? 1.22 : 1 });
+      drawSprite(a.spr, dx, dyy, { pose, phase: a.phase, dir: a.dir || 1, h: hh, seated: !!seat, wsc: ceo ? 1.22 : 1, bigHead: ceo });
       const p = P(dx, dyy);
       const by = p[1] - ts * 2.9;
       if (st === 'working' && !moving) {
         const ent = (STATUS.agents || {})[a.id]; let tx = ent && ent.task ? ent.task : '';
         if (tx) {
           if (tx.length > 26) tx = tx.slice(0, 25) + '\u2026';
-          ctx.save(); ctx.font = '6px Verdana'; ctx.textAlign = 'center';
-          const tw = ctx.measureText(tx).width + 8, ty = p[1] - hh - (ceo ? 14 : 5);
-          ctx.fillStyle = 'rgba(10,14,26,.82)'; ctx.fillRect(p[0] - tw / 2, ty - 8, tw, 10);
-          ctx.fillStyle = '#d8e4ff'; ctx.fillText(tx, p[0], ty); ctx.restore();
+          LABELS.push({ x: p[0], y: ceo ? p[1] + ts * 1.1 : p[1] - hh - 5, tx });
         }
       }
-      if (ceo) { ctx.save(); ctx.font = 'bold 8px Verdana'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd35d'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 2; ctx.strokeText('Boss', p[0], p[1] - hh - 3); ctx.fillText('Boss', p[0], p[1] - hh - 3); ctx.restore(); }
+      if (ceo) { const kk = hh / CELLH, by0 = p[1] - hh + 49 * kk - (185 - 49) * kk * 0.4 - 4; ctx.save(); ctx.font = 'bold 8px Verdana'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd35d'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 2; ctx.strokeText('Boss', p[0], by0); ctx.fillText('Boss', p[0], by0); ctx.restore(); }
       if (st === 'waiting') bubble(p[0] + ts * 0.55, by, '!', '#ffb35d', t);
       if (st === 'done') bubble(p[0] + ts * 0.55, by, '\u2713', '#7dff8a', t);
     });
   });
   items.sort((x, y) => x.depth - y.depth).forEach(i => i.fn());
+  // task labels last, nudged up so none overlap
+  ctx.save(); ctx.font = '6px Verdana'; ctx.textAlign = 'center';
+  const placed = [];
+  LABELS.sort((a, b) => b.y - a.y).forEach(l => {
+    const w = ctx.measureText(l.tx).width + 8; let y = l.y;
+    for (let k = 0; k < 8; k++) {
+      const hit = placed.find(r => Math.abs(r.x - l.x) < (r.w + w) / 2 && Math.abs(r.y - y) < 11);
+      if (!hit) break; y = hit.y - 11;
+    }
+    placed.push({ x: l.x, y, w });
+    ctx.fillStyle = 'rgba(10,14,26,.82)'; ctx.fillRect(l.x - w / 2, y - 8, w, 10);
+    ctx.fillStyle = '#d8e4ff'; ctx.fillText(l.tx, l.x, y);
+  });
+  ctx.restore();
 }
 /* ---------- loop ---------- */
 let last = 0;
