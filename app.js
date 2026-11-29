@@ -46,7 +46,7 @@ const agentById = id => AGENTS.find(a => a.id === id);
 /* desk seats: where each agent sits (behind their desk, reel-style) */
 const SEATS = {
   jack: [4.15, 0.25], emma: [8.65, 0.25], max: [15.75, 0.25], ruby: [18.95, 0.25],
-  mia: [22.75, 0.25], leo: [1.65, 6.25], theo: [4.95, 6.25], femo: [17.7, 20.85],
+  mia: [22.75, 0.25], leo: [1.65, 6.25], theo: [4.95, 6.25], femo: [17.7, 20.65],
   owen: [22.75, 6.25], finn: [26.05, 6.25], lily: [8.65, 13.25], hazel: [11.95, 13.25]
 };
 /* ---------- default live status (status.json overrides) ---------- */
@@ -136,7 +136,7 @@ function desk(gx, gy, color, big) {
   // reel style: slim warm-wood top on thin dark legs, green glowing monitor
   const w = big ? 2.4 : 1.5, d = big ? 1.05 : 0.8;
   // full low-walled pod around the desk square; lit ridge in the zone's carpet color
-  const CC = ['#2b3450', '#1f2537', '#171c2b'], cwT = 0.3, cwH = ts * 1.05;
+  const CC = [shade(color, 0.62), shade(color, 0.46), shade(color, 0.37)], cwT = 0.3, cwH = ts * 1.05;
   const px0 = gx - 0.45, px1 = gx + w + 0.15, py0 = gy - 0.8, py1 = gy + d + 0.8;
   const sy0 = gy > 1.2 ? py0 : 0.1;
   const pR = (a, b) => poly([[a[0], a[1] - cwH], [b[0], b[1] - cwH]], null, color, 1.5, 5);
@@ -240,8 +240,9 @@ function bedH(gx, gy, color, dd) {
   // made bed: dark frame, white sheet, white pillow
   const d = dd || 2.1;
   isoBox(gx, gy, 1.1, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
-  isoSlab(gx + 0.06, gy + 0.06, 0.98, d - 0.12, ts * 0.4, ts * 0.52, '#dfe5ef', '#c6cddb', '#b4bccc');
-  isoSlab(gx + 0.22, gy + 0.14, 0.66, 0.5, ts * 0.52, ts * 0.66, '#f5f8fd', '#dde3ec', '#ccd3df');
+  isoSlab(gx + 0.06, gy + d / 2, 0.98, d / 2 - 0.06, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
+  isoSlab(gx + 0.06, gy + 0.06, 0.98, d / 2 - 0.06, ts * 0.4, ts * 0.52, '#dfe5ef', '#c6cddb', '#b4bccc');
+  isoSlab(gx + 0.22, gy + 0.14, 0.66, 0.45, ts * 0.52, ts * 0.66, '#f5f8fd', '#dde3ec', '#ccd3df');
 }
 function pingpong(gx, gy) {
   isoBox(gx, gy, 2.4, 1.3, ts * 0.7, '#2b6cb0', '#1d4e84', '#173d68');
@@ -351,7 +352,7 @@ function drawSprite(id, gx, gy, o) {
   if (!cell) return;
   const p = P(gx, gy);
   const hPx = o.h || ts * 2.9;
-  const wPx = hPx * (CELLW / CELLH);
+  const wPx = hPx * (CELLW / CELLH) * (o.wsc || 1);
   const srcH = CELLH;
   let dy = 0, rot = 0;
   if (o.pose === 'walk') { dy = Math.abs(Math.sin(o.phase * 6)) * -ts * 0.35; rot = Math.sin(o.phase * 6) * 0.05; }
@@ -406,7 +407,7 @@ function draw(t) {
     ctx.globalAlpha = 0.6;
     ctx.fillStyle = shade(r.color, 0.85); ctx.font = '6px Verdana'; ctx.textAlign = 'center';
     const lm = P(r.lx != null ? r.lx : r.x + r.w / 2, r.ly != null ? r.ly : r.y + r.h - 0.45);
-    ctx.fillText(r.name.split('').join(' '), lm[0], lm[1]);
+    // zone name labels removed on request
     ctx.restore();
   });
   /* irregular floor outline: erase corner notches, then low walls (reel look) */
@@ -468,8 +469,10 @@ function draw(t) {
   DK(22.0, 0.7, '#b06bff');           // writers - mia
   DK(0.9, 6.7, '#ff5d8f');            // edit - leo
   DK(4.2, 6.7, '#ff5d8f');            // edit - theo
-  DK(16.3, 21.3, '#ffb35d', true);    // boss desk in the CEO office - femo
-  F(40.0, () => { table(14.9, 23.75, 3.6, 1.1); [15.2, 16.55, 17.9].forEach(cx => { chair(cx, 23.1); chair(cx, 25.0); }); }); // long meeting table + 6 chairs
+  DK(16.3, 21.1, '#ffb35d', true);    // boss desk in the CEO office - femo
+  F(39.9, () => { wallY(23.05, 14, 16.5, 'rgba(130,170,230,.6)'); wallY(23.05, 18.5, 21, 'rgba(130,170,230,.6)'); }); // meeting room divider, door gap
+  F(40.0, () => { table(14.9, 24.05, 3.6, 1.1); [15.2, 16.55, 17.9].forEach(cx => { chair(cx, 23.55); chair(cx, 25.2); }); }); // long meeting table + 6 chairs
+  F(40.1, () => { wallY(25.95, 14, 21, 'rgba(130,170,230,.6)'); }); // meeting room south wall
   DK(22.0, 6.7, '#9d7bff');           // ops - owen
   DK(25.3, 6.7, '#9d7bff');           // ops - finn
   DK(7.9, 13.7, '#5da9ff');           // growth - lily
@@ -497,7 +500,7 @@ function draw(t) {
     ctx.beginPath(); ctx.ellipse(p[0], p[1] - ts * 1.9, ts * 1.8 * pulse, ts * 0.66 * pulse, 0.3, 0, 7); ctx.stroke();
     ctx.save(); ctx.globalAlpha = 0.75;
     ctx.fillStyle = '#7ff5e0'; ctx.font = '6px Verdana'; ctx.textAlign = 'center';
-    ctx.fillText('T H E   B R A I N', p[0], p[1] + ts * 1.55);
+    // brain label removed
     ctx.restore();
   });
   // GAME ROOM: ping-pong + beanbags
@@ -505,14 +508,16 @@ function draw(t) {
   // PANTRY: counter + stools
   F(30.9, () => { isoBox(14.8, 14.6, 2.2, 0.8, ts * 0.8, '#8a6a45', '#66503a', '#54402e'); isoBox(15.1, 14.7, 0.4, 0.4, ts * 1.05, '#232c42', '#1a2133', '#141a28'); chair(15.0, 16.0); chair(16.2, 16.0); });
   // NAP ROOM beds along the top edge
-  DORM_SLOTS.forEach(sl => F(sl.gx - 0.55 + sl.gy - 0.55 + 1.6, () => bedH(sl.gx - 0.55, sl.gy - 0.55, '#c9a0ff', 1.5)));
+  DORM_SLOTS.forEach(sl => F(sl.gx - 0.55 + sl.gy - 0.55 + 0.9, () => bedH(sl.gx - 0.55, sl.gy - 0.55, '#c9a0ff', 1.5)));
   // agents
   AGENTS.forEach(a => {
     const st = statusOf(a);
     const moving = a.path.length > 0;
     const seat = !moving && st !== 'sleep' && st !== 'idle' ? SEATS[a.id] : null;
     const dx = seat ? seat[0] : a.gx, dyy = seat ? seat[1] : a.gy;
-    F(dx + dyy + 0.6, () => {
+    const asleep = (st === 'sleep' || (st === 'idle' && a.inBed)) && !moving;
+    const sl0 = asleep ? DORM_SLOTS[a.dormIdx % DORM_SLOTS.length] : null;
+    F(asleep ? sl0.gx + sl0.gy + 1.2 : dx + dyy + 0.6, () => {
       if ((st === 'sleep' || (st === 'idle' && a.inBed)) && !moving) {
         const nb = DORM_SLOTS[a.dormIdx % DORM_SLOTS.length];
         drawSleepSprite(nb.spr, nb.gx, nb.gy);
@@ -528,9 +533,20 @@ function draw(t) {
       const pose = moving ? 'walk' : (st === 'working' ? 'type' : 'stand');
       const ceo = a.id === 'femo';
       const hh = seat ? ts * (ceo ? 3.2 : 2.3) : ts * (ceo ? 2.85 : 2.3);
-      drawSprite(a.spr, dx, dyy, { pose, phase: a.phase, dir: a.dir || 1, h: hh, seated: !!seat });
+      drawSprite(a.spr, dx, dyy, { pose, phase: a.phase, dir: a.dir || 1, h: hh, seated: !!seat, wsc: ceo ? 1.22 : 1 });
       const p = P(dx, dyy);
       const by = p[1] - ts * 2.9;
+      if (st === 'working' && !moving) {
+        const ent = (STATUS.agents || {})[a.id]; let tx = ent && ent.task ? ent.task : '';
+        if (tx) {
+          if (tx.length > 26) tx = tx.slice(0, 25) + '\u2026';
+          ctx.save(); ctx.font = '6px Verdana'; ctx.textAlign = 'center';
+          const tw = ctx.measureText(tx).width + 8, ty = p[1] - hh - (ceo ? 14 : 5);
+          ctx.fillStyle = 'rgba(10,14,26,.82)'; ctx.fillRect(p[0] - tw / 2, ty - 8, tw, 10);
+          ctx.fillStyle = '#d8e4ff'; ctx.fillText(tx, p[0], ty); ctx.restore();
+        }
+      }
+      if (ceo) { ctx.save(); ctx.font = 'bold 8px Verdana'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd35d'; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 2; ctx.strokeText('Boss', p[0], p[1] - hh - 3); ctx.fillText('Boss', p[0], p[1] - hh - 3); ctx.restore(); }
       if (st === 'waiting') bubble(p[0] + ts * 0.55, by, '!', '#ffb35d', t);
       if (st === 'done') bubble(p[0] + ts * 0.55, by, '\u2713', '#7dff8a', t);
     });
