@@ -741,15 +741,17 @@ function zoomTo(nz, cx, cy) {
   nz = Math.min(3.5, Math.max(1, nz));
   if (Math.abs(nz - ZOOM) < 0.01 && !zWant) return;
   zWant = nz; zFocus = [cx, cy];
-  if (zoomTo.raf) return;
-  zoomTo.raf = requestAnimationFrame(() => {
-    zoomTo.raf = 0;
+  if (zoomTo.pending) return;
+  zoomTo.pending = true;
+  const run = () => {
+    if (!zoomTo.pending) return; zoomTo.pending = false; // runs on whichever comes first: next frame or a 40ms timer (frames pause in background/odd embeds)
     const w0 = cv.clientWidth, h0 = cv.clientHeight, fx = zFocus[0], fy = zFocus[1];
     const ux = (mapwrap.scrollLeft + fx - cv.offsetLeft) / w0, uy = (mapwrap.scrollTop + fy - cv.offsetTop) / h0;
     ZOOM = zWant; zWant = null; applyFs();
     mapwrap.scrollLeft = ux * cv.clientWidth + cv.offsetLeft - fx;
     mapwrap.scrollTop = uy * cv.clientHeight + cv.offsetTop - fy;
-  });
+  };
+  requestAnimationFrame(run); setTimeout(run, 40);
 }
 const vc = () => [window.innerWidth / 2, window.innerHeight / 2];
 document.getElementById('fsPlus').onclick = () => { const c = vc(); zoomTo((zWant || ZOOM) * 1.35, c[0], c[1]); };
@@ -776,7 +778,7 @@ cv.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY]; moved = 0
 cv.addEventListener('pointermove', e => {
   if (!pd) return;
   const dx = e.clientX - pd[0], dy = e.clientY - pd[1];
-  if (Math.abs(dx) + Math.abs(dy) > 8) moved = 1;
+  if (Math.abs(dx) + Math.abs(dy) > 12) moved = 1; // finger jitter is not a drag
   if (moved && mpan) { mapwrap.scrollLeft = mpan[0] - dx; mapwrap.scrollTop = mpan[1] - dy; } // mouse drag-pan on desktop
 });
 cv.addEventListener('pointercancel', () => { pd = null; mpan = null; });
@@ -786,10 +788,11 @@ cv.addEventListener('pointerup', e => {
   const r = cv.getBoundingClientRect();
   const sx = e.clientX - r.left, sy = e.clientY - r.top;
   // agent hit?
-  let best = null, bd = Math.max(22, ts * 2.2);
-  AGENTS.forEach(a => {
-    const p = P(a.gx, a.gy);
-    const d = Math.hypot(p[0] - sx, p[1] - ts * 1.5 - sy);
+  let best = null, bd = 1e9;
+  AGENTS.forEach(a => { // generous hit box: whole figure plus the alert bubble above it, scales with zoom
+    const p = P(a.gx, a.gy), dx = Math.abs(sx - p[0]), rel = sy - p[1];
+    if (dx > Math.max(ts * 1.15, 16) || rel < -ts * 3.9 || rel > ts * 0.9) return;
+    const d = dx + Math.abs(rel + ts * 1.6) * 0.5;
     if (d < bd) { bd = d; best = a; }
   });
   if (best) return openAgent(best);
