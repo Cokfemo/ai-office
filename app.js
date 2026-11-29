@@ -87,19 +87,22 @@ const cv = document.getElementById('map'), ctx = cv.getContext('2d');
 let FS = false, ZOOM = 1;
 let ts = 8, ox = 0, oy = 0, cw = 0, ch = 0;
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cw = cv.clientWidth; 
   ts = Math.max(6, Math.floor((cw - 14) / (W + H + 5))); // big floor, readable tiles; pan to explore
   if (FS && ZOOM === 1) ts = Math.max(6, Math.min(ts, Math.floor((window.innerHeight - 56) / 32)));
   ch = Math.round(31 * ts) + 50;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  while (dpr > 1 && cw * ch * dpr * dpr > 9e6) dpr -= 0.25; // keep big zoom light on weak phones
   cv.style.height = ch + 'px';
-  cv.width = cw * dpr; cv.height = ch * dpr;
+  const nw = Math.round(cw * dpr), nh = Math.round(ch * dpr);
+  if (cv.width !== nw) cv.width = nw; if (cv.height !== nh) cv.height = nh;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ox = cw / 2 - 2.5 * ts; oy = 40;
 }
-window.addEventListener('resize', resize);
-resize();
+let lastW = 0;
+window.addEventListener('resize', () => { if (!FS && cv.clientWidth !== lastW) { lastW = cv.clientWidth; resize(); } }); // ignore mobile URL-bar height jitter
+resize(); lastW = cv.clientWidth;
 const P = (gx, gy) => [ox + (gx - gy) * ts, oy + (gx + gy) * ts * 0.5];
 const INV = (sx, sy) => {
   const a = (sx - ox) / ts, b = (sy - oy) / (ts * 0.5);
@@ -712,8 +715,10 @@ function draw(t) {
   ctx.restore();
 }
 /* ---------- loop ---------- */
-let last = 0;
+let last = 0, lastDraw = 0;
 function loop(ms) {
+  if (document.hidden || ms - lastDraw < 30) { requestAnimationFrame(loop); return; }
+  lastDraw = ms;
   const t = ms / 1000, dt = Math.min(0.05, t - last || 0.016);
   last = t;
   updateAgents(dt);
@@ -724,40 +729,64 @@ requestAnimationFrame(loop);
 /* ---------- full-screen map ---------- */
 const mapwrap = document.getElementById('mapwrap');
 function applyFs() { cv.style.width = Math.round(window.innerWidth * ZOOM) + 'px'; resize(); }
-function openFs() { FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.style.overflow = 'hidden'; applyFs(); mapwrap.scrollTo(0, 0); }
-function closeFs() { FS = false; mapwrap.classList.remove('fs'); document.body.style.overflow = ''; cv.style.width = ''; resize(); }
+function openFs() { if (FS) return; FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.style.overflow = 'hidden'; applyFs(); mapwrap.scrollTo(0, 0); try { history.pushState({ fs: 1 }, ''); } catch (e) {} }
+function closeFs(fromPop) { if (!FS) return; FS = false; mapwrap.classList.remove('fs'); document.body.style.overflow = ''; cv.style.width = ''; resize(); lastW = cv.clientWidth; if (!fromPop && history.state && history.state.fs) { try { history.back(); } catch (e) {} } }
+window.addEventListener('popstate', () => { if (FS) closeFs(true); }); // Android back button closes the expanded map
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); });
 document.getElementById('fsOpen').onclick = openFs;
-document.getElementById('fsClose').onclick = closeFs;
-document.getElementById('fsPlus').onclick = () => { ZOOM = Math.min(3.5, ZOOM * 1.35); applyFs(); };
-document.getElementById('fsMinus').onclick = () => { ZOOM = Math.max(1, ZOOM / 1.35); applyFs(); };
+document.getElementById('fsClose').onclick = () => closeFs();
+/* zoom keeps the point under the fingers fixed; applied at most once per frame */
+let zWant = null, zFocus = null;
+function zoomTo(nz, cx, cy) {
+  nz = Math.min(3.5, Math.max(1, nz));
+  if (Math.abs(nz - ZOOM) < 0.01 && !zWant) return;
+  zWant = nz; zFocus = [cx, cy];
+  if (zoomTo.raf) return;
+  zoomTo.raf = requestAnimationFrame(() => {
+    zoomTo.raf = 0;
+    const w0 = cv.clientWidth, h0 = cv.clientHeight, fx = zFocus[0], fy = zFocus[1];
+    const ux = (mapwrap.scrollLeft + fx - cv.offsetLeft) / w0, uy = (mapwrap.scrollTop + fy - cv.offsetTop) / h0;
+    ZOOM = zWant; zWant = null; applyFs();
+    mapwrap.scrollLeft = ux * cv.clientWidth + cv.offsetLeft - fx;
+    mapwrap.scrollTop = uy * cv.clientHeight + cv.offsetTop - fy;
+  });
+}
+const vc = () => [window.innerWidth / 2, window.innerHeight / 2];
+document.getElementById('fsPlus').onclick = () => { const c = vc(); zoomTo((zWant || ZOOM) * 1.35, c[0], c[1]); };
+document.getElementById('fsMinus').onclick = () => { const c = vc(); zoomTo((zWant || ZOOM) / 1.35, c[0], c[1]); };
 window.addEventListener('resize', () => { if (FS) applyFs(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { if (FS) applyFs(); }, 250));
-let pz = null;
-mapwrap.addEventListener('touchstart', e => { if (FS && e.touches.length === 2) pz = [Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), ZOOM]; }, { passive: true });
+let pz = null, multi = 0;
+const tdist = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+mapwrap.addEventListener('touchstart', e => { if (e.touches.length > 1) multi = 1; if (FS && e.touches.length === 2) pz = [tdist(e), ZOOM]; }, { passive: true });
 mapwrap.addEventListener('touchmove', e => {
   if (!FS || !pz || e.touches.length !== 2) return;
   e.preventDefault();
-  const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-  const nz = Math.min(3.5, Math.max(1, pz[1] * d / pz[0]));
-  if (Math.abs(nz - ZOOM) > 0.03) { ZOOM = nz; applyFs(); }
+  zoomTo(pz[1] * tdist(e) / pz[0], (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
 }, { passive: false });
-mapwrap.addEventListener('touchend', e => { if (e.touches.length < 2) pz = null; }, { passive: true });
+mapwrap.addEventListener('touchend', e => { if (e.touches.length < 2) pz = null; if (!e.touches.length) setTimeout(() => { multi = 0; }, 80); }, { passive: true });
+mapwrap.addEventListener('wheel', e => { // desktop: ctrl/cmd + wheel or trackpad pinch zooms the expanded map
+  if (!FS || !(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  zoomTo(ZOOM * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+}, { passive: false });
 /* ---------- interaction ---------- */
-let pd = null, moved = 0;
-cv.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY, ox, oy]; moved = 0; });
+let pd = null, moved = 0, mpan = null;
+cv.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY]; moved = 0; mpan = (FS && e.pointerType === 'mouse') ? [mapwrap.scrollLeft, mapwrap.scrollTop] : null; });
 cv.addEventListener('pointermove', e => {
-  if (!pd || FS) return;
+  if (!pd) return;
   const dx = e.clientX - pd[0], dy = e.clientY - pd[1];
   if (Math.abs(dx) + Math.abs(dy) > 8) moved = 1;
-  if (moved) { ox = pd[2] + dx; oy = pd[3] + dy; }
+  if (moved && mpan) { mapwrap.scrollLeft = mpan[0] - dx; mapwrap.scrollTop = mpan[1] - dy; } // mouse drag-pan on desktop
 });
+cv.addEventListener('pointercancel', () => { pd = null; mpan = null; });
 cv.addEventListener('pointerup', e => {
-  const wasDrag = moved; pd = null;
+  const wasDrag = moved || multi; pd = null; mpan = null;
   if (wasDrag) return;
   const r = cv.getBoundingClientRect();
   const sx = e.clientX - r.left, sy = e.clientY - r.top;
   // agent hit?
-  let best = null, bd = 22;
+  let best = null, bd = Math.max(22, ts * 2.2);
   AGENTS.forEach(a => {
     const p = P(a.gx, a.gy);
     const d = Math.hypot(p[0] - sx, p[1] - ts * 1.5 - sy);
