@@ -293,10 +293,10 @@ function draw(t) {
   // room floors back-to-front
   ROOMS.slice().sort((a, b) => (a.x + a.y) - (b.x + b.y)).forEach(r => {
     const a = P(r.x, r.y), b = P(r.x + r.w, r.y), c = P(r.x + r.w, r.y + r.h), e = P(r.x, r.y + r.h);
-    poly([a, b, c, e], 'rgba(15,19,34,.92)');
-    // tinted fill
-    ctx.save(); ctx.globalAlpha = 0.17;
-    poly([a, b, c, e], r.color);
+    poly([a, b, c, e], 'rgba(13,16,30,.92)');
+    // tinted floor (reel-style solid room color)
+    ctx.save(); ctx.globalAlpha = 0.5;
+    poly([a, b, c, e], shade(r.color, 0.7));
     ctx.restore();
     // inner grid
     ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 1;
