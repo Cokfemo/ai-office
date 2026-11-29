@@ -766,8 +766,8 @@ function applyFs() {
   mapwrap.classList.toggle('fit', fit);
   if (fit) mapwrap.scrollTo(0, 0);
 }
-function openFs() { if (FS) return; FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.style.overflow = 'hidden'; applyFs(); fsW = window.innerWidth; fsH = window.innerHeight; mapwrap.scrollTo(0, 0); try { history.pushState({ fs: 1 }, ''); } catch (e) {} }
-function closeFs(fromPop) { if (!FS) return; FS = false; mapwrap.classList.remove('fs'); document.body.style.overflow = ''; cv.style.width = ''; resize(); lastW = cv.clientWidth; if (!fromPop && history.state && history.state.fs) { try { history.back(); } catch (e) {} } }
+function openFs() { if (FS) return; FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.classList.add('infs'); document.body.style.overflow = 'hidden'; applyFs(); fsW = window.innerWidth; fsH = window.innerHeight; mapwrap.scrollTo(0, 0); try { history.pushState({ fs: 1 }, ''); } catch (e) {} }
+function closeFs(fromPop) { if (!FS) return; FS = false; mapwrap.classList.remove('fs'); document.body.classList.remove('infs'); document.body.style.overflow = ''; cv.style.width = ''; resize(); lastW = cv.clientWidth; if (!fromPop && history.state && history.state.fs) { try { history.back(); } catch (e) {} } }
 window.addEventListener('popstate', () => { if (FS) closeFs(true); }); // Android back button closes the expanded map
 window.addEventListener('keydown', e => { if (e.key === 'Escape') closeFs(); });
 document.getElementById('fsOpen').onclick = openFs;
