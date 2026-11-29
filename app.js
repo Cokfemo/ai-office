@@ -84,11 +84,13 @@ atlas.onload = () => { atlasReady = true; };
 atlas.src = 'sprites.png';
 /* ---------- canvas setup ---------- */
 const cv = document.getElementById('map'), ctx = cv.getContext('2d');
+let FS = false, ZOOM = 1;
 let ts = 8, ox = 0, oy = 0, cw = 0, ch = 0;
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cw = cv.clientWidth; 
   ts = Math.max(8, Math.floor((cw - 14) / (W + H))); // big floor, readable tiles; pan to explore
+  if (FS && ZOOM === 1) ts = Math.max(8, Math.min(ts, Math.floor((window.innerHeight - 56) / 26)));
   ch = Math.round((W + H) * ts * 0.5) + 84;
   cv.style.height = ch + 'px';
   cv.width = cw * dpr; cv.height = ch * dpr;
@@ -592,11 +594,32 @@ function loop(ms) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+/* ---------- full-screen map ---------- */
+const mapwrap = document.getElementById('mapwrap');
+function applyFs() { cv.style.width = Math.round(window.innerWidth * ZOOM) + 'px'; resize(); }
+function openFs() { FS = true; ZOOM = 1; mapwrap.classList.add('fs'); document.body.style.overflow = 'hidden'; applyFs(); mapwrap.scrollTo(0, 0); }
+function closeFs() { FS = false; mapwrap.classList.remove('fs'); document.body.style.overflow = ''; cv.style.width = ''; resize(); }
+document.getElementById('fsOpen').onclick = openFs;
+document.getElementById('fsClose').onclick = closeFs;
+document.getElementById('fsPlus').onclick = () => { ZOOM = Math.min(3.5, ZOOM * 1.35); applyFs(); };
+document.getElementById('fsMinus').onclick = () => { ZOOM = Math.max(1, ZOOM / 1.35); applyFs(); };
+window.addEventListener('resize', () => { if (FS) applyFs(); });
+window.addEventListener('orientationchange', () => setTimeout(() => { if (FS) applyFs(); }, 250));
+let pz = null;
+mapwrap.addEventListener('touchstart', e => { if (FS && e.touches.length === 2) pz = [Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), ZOOM]; }, { passive: true });
+mapwrap.addEventListener('touchmove', e => {
+  if (!FS || !pz || e.touches.length !== 2) return;
+  e.preventDefault();
+  const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  const nz = Math.min(3.5, Math.max(1, pz[1] * d / pz[0]));
+  if (Math.abs(nz - ZOOM) > 0.03) { ZOOM = nz; applyFs(); }
+}, { passive: false });
+mapwrap.addEventListener('touchend', e => { if (e.touches.length < 2) pz = null; }, { passive: true });
 /* ---------- interaction ---------- */
 let pd = null, moved = 0;
 cv.addEventListener('pointerdown', e => { pd = [e.clientX, e.clientY, ox, oy]; moved = 0; });
 cv.addEventListener('pointermove', e => {
-  if (!pd) return;
+  if (!pd || FS) return;
   const dx = e.clientX - pd[0], dy = e.clientY - pd[1];
   if (Math.abs(dx) + Math.abs(dy) > 8) moved = 1;
   if (moved) { ox = pd[2] + dx; oy = pd[3] + dy; }
