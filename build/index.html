@@ -120,6 +120,10 @@ body.fs #dbb,body.fs #deb{top:calc(env(safe-area-inset-top,0px) + 6px);height:34
 .nav button{flex:1;padding:11px 4px;border-radius:12px;border:2px solid #232c44;background:#10141f;color:#aeb9d6;font-size:12px;font-weight:bold;font-family:inherit;touch-action:manipulation}
 .nav button.on{border-color:#6a3df0;color:#cdbcff;background:#1a1438}
 #pp .nav{position:fixed;left:0;right:0;bottom:0;z-index:2}
+#prof{display:none!important}
+#dash .pbtn{width:40px;height:40px;border-radius:50%;border:2px solid #232c44;color:#fff;font-size:17px;font-weight:bold;font-family:inherit;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation;flex:none}
+#dash .rt{display:flex;align-items:center;gap:12px}
+body.fs #dbb,body.fs #deb{top:calc(env(safe-area-inset-top,0px) + 6px)}
 </style>
 </head>
 <body>
@@ -128,7 +132,7 @@ body.fs #dbb,body.fs #deb{top:calc(env(safe-area-inset-top,0px) + 6px);height:34
 <div id="main"><div id="tools"></div><div id="stage"><canvas id="grid"></canvas><div id="sw"></div><button id="dbb" aria-label="Dashboard">&#8962; Home</button><button id="deb">Edit office</button><button id="prof" aria-label="Profile"></button><button id="fsx" aria-label="Close full screen">Close</button><div id="fsn"></div><div id="zb"><button id="zFull" aria-label="Full screen">Full</button><button id="zIn">+</button><button id="zOut">-</button><button id="zHome">&#8962;</button></div></div></div>
 <div id="bot"><div id="hint"></div><div id="acts"><button class="mv" id="bRot">Rotate</button><button class="rm" id="bRem">Remove</button><button id="bDone">Done</button></div></div>
 <canvas id="ghost" width="64" height="48"></canvas>
-<div id="dash"><div class="sc"><header class="top"><div class="brand"><span id="dBr">YOUR <b>HQ</b></span><small>AI Agent Office</small></div><div class="live" id="dLive"><i></i><span id="dUpd">LIVE</span></div></header>
+<div id="dash"><div class="sc"><header class="top"><div class="brand"><span id="dBr">YOUR <b>HQ</b></span><small>AI Agent Office</small></div><div class="rt"><div class="live" id="dLive"><i></i><span id="dUpd">LIVE</span></div><button class="pbtn" id="dProf" aria-label="Profile"></button></div></header>
 <div class="counters"><div class="cnt run"><b id="cRun">0</b><span>Running</span></div><div class="cnt done"><b id="cDone">0</b><span>Done today</span></div><div class="cnt wait"><b id="cWait">0</b><span>Needs you</span></div></div>
 <div class="mw"><canvas id="dMap"></canvas><button id="dFs" aria-label="Open the office">&#x26F6;</button></div>
 <div class="chips" id="dChips"></div>
@@ -1291,6 +1295,7 @@ function dashRender(){
   document.getElementById('dBr').innerHTML=pn?dEsc(pn.toUpperCase())+' <b>HQ</b>':'YOUR <b>HQ</b>';
   var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');document.getElementById('dUpd').textContent=playing?'LIVE':'PAUSED';
   document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
+  var pb=document.getElementById('prof'),db=document.getElementById('dProf');db.innerHTML=pb.innerHTML;db.style.background=pb.style.background;db.style.borderColor=pb.style.borderColor;
   dashMap();
 }
 function dashShow(){dashOn=true;document.getElementById('dash').style.display='flex';
@@ -1302,6 +1307,7 @@ document.getElementById('dgPlay').onclick=function(){if(playing)exitPlay();else{
 function editOffice(){if(playing)exitPlay();if(dashOn)dashHide();setMode('build');}
 document.getElementById('dgEdit').onclick=editOffice;document.getElementById('deb').onclick=editOffice;
 document.getElementById('dbb').onclick=dashShow;
+document.getElementById('dProf').onclick=function(){document.getElementById('prof').onclick();};
 [].forEach.call(document.querySelectorAll('.nav button'),function(b){b.onclick=function(){var t=b.getAttribute('data-t'),pp=document.getElementById('pp');
   if(t==='prof'){document.getElementById('prof').onclick();return;}
   pp.style.display='none';
