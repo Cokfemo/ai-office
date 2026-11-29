@@ -50,15 +50,27 @@ body.play #tools,body.play #sw,body.play #acts,body.play #undo,body.play #save,b
 #start button{display:block;width:100%;margin:0 0 10px;padding:16px 10px;border-radius:12px;border:2px solid #232c44;background:#10141f;color:#e8ecf4;font-size:15px;font-weight:bold;font-family:inherit;touch-action:manipulation}
 #start button.def{border-color:#ff8c42;color:#ffb35d}
 #start p{font-size:11px;color:#8fa0c8;line-height:1.4;margin-top:4px}
+#prof{position:absolute;left:10px;bottom:10px;z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid #232c44;background:#10141f;color:#fff;font-size:18px;font-weight:bold;font-family:inherit;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
+#pp{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px}
+#pp .box{width:100%;max-width:320px;background:#0b0e17;border:1px solid #1a2036;border-radius:16px;padding:18px 16px;text-align:center}
+#pp h2{font-size:15px;margin-bottom:12px;color:#e8ecf4}
+#pp .av{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;color:#fff}
+#pp input{width:100%;padding:12px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:16px;font-family:inherit;text-align:center}
+#pp .cs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+#pp .cs button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0}
+#pp .cs button.on{border-color:#fff}
+#pp .ok{width:100%;padding:13px;border-radius:12px;border:2px solid #ff8c42;background:#10141f;color:#ffb35d;font-size:15px;font-weight:bold;font-family:inherit}
+#pp p{font-size:11px;color:#8fa0c8;margin-top:10px}
 </style>
 </head>
 <body>
 <div id="top"><h1>Build <b>your office</b></h1><span class="sp"></span>
 <button id="tBuild" class="on">Build</button><button id="tEdit">Edit</button><button id="undo">Undo</button><button id="save">Save</button><button id="clear">Reset</button><button id="tStart">Start</button><button id="tPlay">&#9654; Play</button></div>
-<div id="main"><div id="tools"></div><div id="stage"><canvas id="grid"></canvas><div id="sw"></div><div id="zb"><button id="zIn">+</button><button id="zOut">-</button><button id="zHome">&#8962;</button></div></div></div>
+<div id="main"><div id="tools"></div><div id="stage"><canvas id="grid"></canvas><div id="sw"></div><button id="prof" aria-label="Profile"></button><div id="zb"><button id="zIn">+</button><button id="zOut">-</button><button id="zHome">&#8962;</button></div></div></div>
 <div id="bot"><div id="hint"></div><div id="acts"><button class="mv" id="bRot">Rotate</button><button class="rm" id="bRem">Remove</button><button id="bDone">Done</button></div></div>
 <canvas id="ghost" width="64" height="48"></canvas>
 <div id="start"><div class="box"><h2>How do you want to start?</h2><button class="def" id="stDef">Default office</button><button id="stOwn">Build your own office</button><a href="../" style="display:block;margin-top:10px;font-size:12px;color:#8fa0c8">Open the main office</a><p>Your changes are saved on this device. Each choice keeps its own saved layout.</p></div></div>
+<div id="pp"><div class="box"><h2>Your profile</h2><div class="av" id="ppAv"></div><input id="ppName" maxlength="20" placeholder="Your name" autocomplete="off"><div class="cs" id="ppCs"></div><button class="ok" id="ppOk">Save</button><p>Saved on this device only. No account, no server.</p></div></div>
 <script>
 (function(){
 'use strict';
@@ -922,6 +934,23 @@ function drawSim(g,a){
   if(a.tag&&a.tag>now){var nm=a.spr.charAt(0).toUpperCase()+a.spr.slice(1),sttx=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleeping':(moving?'walking':(a.st==='work'?'working':'resting')),tx=nm+' - '+sttx;
     g.save();g.font='bold 9px Verdana';g.textAlign='center';var w=g.measureText(tx).width+10,ly=q[1]-hh-TS*0.9;g.fillStyle='rgba(10,14,26,.9)';g.fillRect(q[0]-w/2,ly-11,w,15);g.strokeStyle='#ff8c42';g.lineWidth=1;g.strokeRect(q[0]-w/2,ly-11,w,15);g.fillStyle='#e8ecf4';g.fillText(tx,q[0],ly);g.restore();}
 }
+/* ===== PROFILE (local only, key femo-profile-v1) ===== */
+(function(){
+  var K='femo-profile-v1',COLS=['#ff8c42','#5dd8ff','#2ee6c8','#b06bff','#ff5d8f','#ffd35d','#5da9ff','#8affc0'],P={name:'',col:COLS[0]};
+  try{var d=JSON.parse(localStorage.getItem(K)||'null');if(d&&typeof d==='object'){P.name=String(d.name||'').slice(0,20);if(COLS.indexOf(d.col)>=0)P.col=d.col;}}catch(e){}
+  var b=document.getElementById('prof'),pp=document.getElementById('pp'),av=document.getElementById('ppAv'),inp=document.getElementById('ppName'),cs=document.getElementById('ppCs'),cur=P.col;
+  var SVGP='<svg width="60%" height="60%" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg>';
+  function ini(n){n=n.trim();return n?n.charAt(0).toUpperCase():null;}
+  function setI(el,n){var t=ini(n);if(t===null)el.innerHTML=SVGP;else el.textContent=t;}
+  function paint(){b.style.background=P.col;b.style.borderColor=P.col;setI(b,P.name);b.title=P.name||'Profile';}
+  function pv(){av.style.background=cur;setI(av,inp.value);[].forEach.call(cs.children,function(x){x.classList.toggle('on',x.dataset.c===cur);});}
+  COLS.forEach(function(c){var x=document.createElement('button');x.style.background=c;x.dataset.c=c;x.onclick=function(){cur=c;pv();};cs.appendChild(x);});
+  inp.oninput=pv;
+  b.onclick=function(){inp.value=P.name;cur=P.col;pv();pp.style.display='flex';};
+  document.getElementById('ppOk').onclick=function(){P.name=inp.value.trim().slice(0,20);P.col=cur;try{localStorage.setItem(K,JSON.stringify(P));}catch(e){}paint();pp.style.display='none';};
+  pp.addEventListener('click',function(e){if(e.target===pp)pp.style.display='none';});
+  paint();
+})();
 /* ===== START CHOICE (placement is easy to move: everything is in #start and #tStart) ===== */
 function startWith(m){
   if(playing)exitPlay();
