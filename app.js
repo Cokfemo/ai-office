@@ -142,9 +142,7 @@ function desk(gx, gy, color, big) {
   const pR = (a, b) => poly([[a[0], a[1] - cwH], [b[0], b[1] - cwH]], null, color, 1.5, 5);
   const pWX = (x, y0, y1) => { isoBox(x, y0, cwT, y1 - y0, cwH, CC[0], CC[1], CC[2]); pR(P(x + cwT / 2, y0), P(x + cwT / 2, y1)); };
   const pWY = (y, x0, x1) => { isoBox(x0, y, x1 - x0, cwT, cwH, CC[0], CC[1], CC[2]); pR(P(x0, y + cwT / 2), P(x1, y + cwT / 2)); };
-  if (gy > 1.2) pWY(py0, px0, px1 + cwT);
-  pWX(px0, sy0, py1);
-  pWX(px1, sy0, py1);
+
   const topH = ts * 0.62, th = ts * 0.15;
   const lw = 0.09;
   [[gx + 0.08, gy + 0.08], [gx + w - lw - 0.08, gy + 0.08], [gx + 0.08, gy + d - lw - 0.08], [gx + w - lw - 0.08, gy + d - lw - 0.08]]
@@ -177,8 +175,6 @@ function desk(gx, gy, color, big) {
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.arc(m[0], baseY - mh, ts * 2.4, 0, 7); ctx.fill();
   ctx.restore();
-  // front wall of the pod, drawn over the desk front edge (cubicle look)
-  pWY(py1, px0, px1 + cwT);
 }
 function chair(gx, gy) { isoBox(gx, gy, 0.7, 0.7, ts * 0.45, '#232c42', '#1a2133', '#141a28'); }
 function plant(gx, gy) {
@@ -453,6 +449,13 @@ function draw(t) {
   wallX(13.75, 13, 15.5, 'rgba(255,211,93,.5)'); wallX(13.75, 17, 20, 'rgba(255,211,93,.5)');             // pantry west, door gap
   wallY(19.75, 14, 16.5, 'rgba(255,179,93,.6)'); wallY(19.75, 18.5, 21, 'rgba(255,179,93,.6)');           // CEO office north wall, door gap
   wallX(13.75, 20, 26, 'rgba(255,179,93,.6)'); wallX(20.75, 20, 26, 'rgba(255,179,93,.6)');               // CEO wing side walls
+  // walls drawn by Femo: zone boundary line along y=6 and the verticals between the top rooms
+  wallY(5.75, 0, 7, 'rgba(93,216,255,.65)');
+  wallY(5.75, 7, 14, 'rgba(46,230,200,.65)');
+  wallY(5.75, 14, 16.8, 'rgba(255,140,66,.65)'); wallY(5.75, 18.2, 21, 'rgba(255,140,66,.65)');
+  wallX(6.75, 0, 6, 'rgba(46,230,200,.65)');
+  wallX(13.75, 0, 6, 'rgba(255,140,66,.65)');
+  wallX(20.75, 6, 9.6, 'rgba(157,123,255,.65)'); wallX(20.75, 10.9, 13, 'rgba(157,123,255,.65)');
   poly([P(3.2, H), P(14, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
   poly([P(21, H), P(24.8, H)], null, 'rgba(77,227,194,.5)', 1.6, 3);
   poly([P(0, 1.6), P(0, 16.8)], null, 'rgba(77,227,194,.5)', 1.6, 3);
