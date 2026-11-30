@@ -166,6 +166,7 @@ body.view #vEd{display:block}
 <section class="panel"><h2>WAITING FOR YOU <span class="n" id="nWait">0</span></h2><div id="dWait"></div></section>
 <section class="panel"><h2>DONE TODAY <span class="n" id="nDone">0</span></h2><div id="dDone"></div></section>
 <section class="panel"><div style="display:flex;gap:8px"><button id="dRep" style="flex:1;background:#161c2e;color:#fff;border:1px solid #232c44;border-radius:10px;padding:10px;font:inherit;font-size:12px;font-weight:bold">Report</button><button id="dHist" style="flex:1;background:#12281f;color:#5df2a0;border:1px solid #1f5a3f;border-radius:10px;padding:10px;font:inherit;font-size:12px;font-weight:bold">Today done: <span id="dHn">0</span> &rsaquo;</button></div></section>
+<div style="text-align:center;color:#5d6a8c;font-size:10px;padding:6px 0 10px">&copy; Botzaar 2026</div>
 </div><div class="ft"><button class="go" id="dgOpen">Open office</button><button class="pl" id="dgPlay">&#9654; Play</button><button id="dgEdit">Edit office</button></div><div class="nav"><button data-t="dash" class="on">Office dashboard</button><button data-t="office">Office</button><button data-t="prof">Profile</button></div></div>
 <div id="start"><div class="box"><h2>How do you want to start?</h2><button class="def" id="stDef">Default office</button><button id="stOwn">Build your own office</button><a href="../" id="stMain" style="display:none;margin-top:10px;font-size:12px;color:#8fa0c8">Open the main office</a><p>Your changes are saved on this device. Each choice keeps its own saved layout.</p></div></div>
 <div id="rp" style="display:none;position:fixed;inset:0;z-index:130;background:#0b0e17;overflow:auto;padding:14px;font-family:Verdana,Arial,sans-serif;color:#e8ecf4"><div style="max-width:480px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px" id="rpT">Report</b><button id="rpX" style="background:#232c44;color:#fff;border:0;border-radius:8px;padding:8px 14px">Close</button></div><div style="font-size:11px;color:#8fa0c8;margin:6px 0 12px" id="rpNote"></div><div id="rpL"></div></div></div>
@@ -1487,4 +1488,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-                                                                                                             </html>
+    </html>
