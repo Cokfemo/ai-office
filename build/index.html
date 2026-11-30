@@ -151,7 +151,7 @@ body.view #vEd{display:block}
 #pp .acct button.so{background:#10141f;color:#e8ecf4}
 #pp .acct button:disabled{opacity:.55}
 body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:transparent!important;border:0!important;width:52px!important;height:52px!important;overflow:visible!important}
-#fsdbg{display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;font:8px/1.2 monospace;color:#ffb3b3;background:rgba(0,0,0,.65);padding:2px 4px;pointer-events:none;word-break:break-all}body.fs #fsdbg{display:block}body.fs #dash{display:none!important}
+#fsdbg{display:none;position:fixed;left:0;right:0;bottom:0;z-index:99999;font:8px/1.2 monospace;color:#ffb3b3;background:rgba(0,0,0,.65);padding:2px 4px;pointer-events:none;word-break:break-all}body.fs #fsdbg{display:block}
 </style>
 </head>
 <body class="view"><div id="fsdbg"></div><div id="gate" style="position:fixed;inset:0;z-index:100000;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Verdana,Arial,sans-serif;color:#e8ecf4"><div style="font-family:SilkB,Verdana;font-size:34px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:8px 0 26px">Your bot office</div>
@@ -179,7 +179,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 <div class="sec"><h3>PROJECTS DONE BY YOUR BOTS <em>DEMO DATA</em></h3><div class="pj"><a href="https://example.com/demo/reel" target="_blank" rel="noopener">Weekly reel edit and publish</a><small>Done by Leo and Mia, demo link</small></div><div class="pj"><a href="https://example.com/demo/numbers" target="_blank" rel="noopener">Daily numbers report</a><small>Done by Finn, demo link</small></div><div class="pj"><a href="https://example.com/demo/inbox" target="_blank" rel="noopener">Inbox triage and replies</a><small>Done by Emma, demo link</small></div><div class="pj"><a href="https://example.com/demo/sound" target="_blank" rel="noopener">Finger-pick sound update</a><small>Done by Max, demo link</small></div><div class="pj"><a href="https://example.com/demo/characters" target="_blank" rel="noopener">New character sheet</a><small>Done by Ruby, demo link</small></div><div class="em" style="color:#8fa0c8;font-size:10px;margin-top:8px">Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.</div></div>
 </div><button id="ppBack">&larr; Back</button></div>
 <script>
-var BUILD='2026-11-30 05:26 EET';
+var BUILD='2026-11-30 05:41 EET';
 (function(){var K='femo-dbg',L=[];try{L=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(e){}
 function paint(){var t='BUILD v0.7 '+BUILD+' | '+L.slice(-5).join(' | ');var e=document.getElementById('fsdbg');if(e)e.textContent=t;var v=document.getElementById('verdbg');if(v)v.textContent=L.slice(-6).join('\n');}
 window.__dbgPaint=paint;
@@ -1383,7 +1383,7 @@ function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;und
   if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
   dashRender();clearInterval(dashT);dashT=setInterval(dashRender,1000);clearInterval(dashMapT);dashMapT=setInterval(dashMap,120);}
 function dashHide(){dashOn=false;document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
-function openView(){goHome();}
+function openView(){dashGo();}
 document.getElementById('dgOpen').onclick=openView;var fsFromDash=false,fsSeen=false;document.getElementById('dFs').onclick=function(){fsFromDash=true;fsSeen=false;dashHide();setView(true);document.getElementById('zFull').click();};
 new MutationObserver(function(){if(fsFromDash){if(document.body.classList.contains('fs'))fsSeen=true;else if(fsSeen){fsFromDash=false;fsSeen=false;dashShow();}}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.getElementById('dgPlay').onclick=function(){if(playing)exitPlay();else{enterPlay();}dashRender();};
@@ -1393,10 +1393,10 @@ function setView(v){var b=document.body;b.classList.toggle('view',v);selObj=null
 function hmPaint(){var m=homeMine();document.getElementById('hmD').classList.toggle('on',!m);document.getElementById('hmM').classList.toggle('on',m);}
 function hmSet(m){try{localStorage.setItem('femo-home-src',m?'mine':'default');}catch(e){}hmPaint();if(homeDef){undo.length=0;selObj=null;selRoom=null;load();draw();}var _h=homeDef;homeDef=false;cloudPush();homeDef=_h;}
 document.getElementById('hmD').onclick=function(){hmSet(false);};document.getElementById('hmM').onclick=function(){hmSet(true);};hmPaint();
-function goHome(){setView(true);dashShow();}
+function dashGo(){setView(true);dashShow();}
 function editOffice(){if(playing)exitPlay();if(dashOn)dashHide();if(homeDef){homeDef=false;curMode='def';realMode='def';undo.length=0;selObj=null;selRoom=null;load();}setView(false);}
 document.getElementById('dgEdit').onclick=editOffice;document.getElementById('vEd').onclick=editOffice;document.getElementById('dEd').onclick=editOffice;
-document.getElementById('deb').onclick=function(){goHome();};
+document.getElementById('deb').onclick=function(){dashGo();};
 /* swipe between pages: Office dashboard (swipe left) -> Profile, Profile (swipe right) -> Office dashboard */
 (function(){var sx=0,sy=0,lx=0,ly=0,ok=false;function bind(id,fn){var e=document.getElementById(id);e.addEventListener('touchstart',function(ev){var t=ev.touches[0];sx=lx=t.clientX;sy=ly=t.clientY;ok=ev.touches.length===1&&!(ev.target.closest&&ev.target.closest('.chips,input'));},{passive:true});
   e.addEventListener('touchmove',function(ev){var t=ev.touches[0];if(t){lx=t.clientX;ly=t.clientY;}},{passive:true});
