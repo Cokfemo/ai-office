@@ -158,7 +158,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 </head>
 <body class="view"><div id="info"><div id="infoBody"></div></div><button id="infoBack">&larr; Back</button>
 <div id="fsdbg"></div><div id="gate" style="position:fixed;inset:0;z-index:100000;background:#0b0e17;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:24px 24px 120px;text-align:center;font-family:Verdana,Arial,sans-serif;color:#e8ecf4"><div style="flex:1 0 12px"></div><div style="font-family:SilkB,Verdana;font-size:34px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:8px 0 26px">Your bot office</div>
-<div id="gS1" style="width:100%;max-width:300px"><div style="font-size:13px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 1 of 3.</b> Sign in with Google.</div><button id="gBtn" disabled style="width:100%;padding:14px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:bold">Checking sign-in...</button><div id="gSt" style="font-size:12px;color:#8fa0c8;margin-top:14px">Sign in with Google to open your office. New here? The same button creates your account.</div><div style="margin-top:16px;font-size:12px"><a href="#" class="gl" data-i="priv" style="color:#8fa0c8">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" class="gl" data-i="conn" style="color:#8fa0c8">How to connect</a></div></div>
+<div id="gLoad" style="display:none;margin-top:30px"><div style="width:34px;height:34px;margin:0 auto 14px;border:4px solid #26304d;border-top-color:#ffe94a;border-radius:50%;animation:gspin .8s linear infinite"></div><div style="font-size:13px;color:#8fa0c8">Loading your office...</div></div><style>@keyframes gspin{to{transform:rotate(360deg)}}</style><div id="gS1" style="width:100%;max-width:300px"><div style="font-size:13px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 1 of 3.</b> Sign in with Google.</div><button id="gBtn" disabled style="width:100%;padding:14px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:bold">Checking sign-in...</button><div id="gSt" style="font-size:12px;color:#8fa0c8;margin-top:14px">Sign in with Google to open your office. New here? The same button creates your account.</div><div style="margin-top:16px;font-size:12px"><a href="#" class="gl" data-i="priv" style="color:#8fa0c8">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" class="gl" data-i="conn" style="color:#8fa0c8">How to connect</a></div></div>
 <div id="gS2" style="display:none;width:100%;max-width:300px"><div style="font-size:15px;font-weight:bold;margin-bottom:6px">Connect Instinct</div><div id="gSt2" style="font-size:12px;color:#8fa0c8;margin-bottom:12px">Create a connection key so your agent can send real bot status to this office.</div><div id="gCons" style="text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:10px;font-size:11px;color:#c9d3ee;line-height:1.45">Your Instinct will send this to your Botzaar office when it starts a task, finishes it, or waits for your approval: <b>bot name, task text, state (working, waiting, sleeping), progress, done, time</b>. Nothing else. Do not put private details in task text.<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:#fff;font-size:12px"><input type="checkbox" id="gChk" style="margin-top:2px;flex:none;width:18px;height:18px"><span>I allow my Instinct to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.</span></label></div><div id="gKey" style="display:none;word-break:break-all;background:#0b0e17;border:1px solid #ffd23d;border-radius:8px;padding:8px;font-size:11px;color:#ffd23d;margin-bottom:10px"></div><button id="gGen" style="width:100%;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold">Allow and connect</button><button id="gCopy" style="display:none;width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#ffe94a;color:#111;font:inherit;font-size:14px;font-weight:bold">Copy message for my Instinct</button><button id="gGo" style="display:none;width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold">Enter my office</button></div></div>
 <div id="top"><h1>Build <b>your office</b></h1><span class="sp"></span>
 <button id="tBuild" class="on">Build</button><button id="tEdit">Edit</button><button id="undo">Undo</button><button id="save">Save</button><button id="clear">Reset</button><button id="tStart">Start</button><button id="tPlay">&#9654; Play</button></div>
@@ -1528,13 +1528,13 @@ curMode='def';buildTools();load();size();home();setHint();document.body.classLis
 /* ===== CLOUD SAVE (Firebase Auth + Firestore, free Spark plan). One doc per user: users/<uid>. Rules allow only the owner. ===== */
 var FBCFG={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21",storageBucket:"agent-hq-a5d21.firebasestorage.app",messagingSenderId:"446684351514",appId:"1:446684351514:web:fef008fb619ccdc01a55a3"};
 var CLK=['femo-build-v3','femo-build-default-v1','femo-profile-v1','femo-bossfig','femo-build-mode','femo-home-src','femo-consent'];
-var FB=null,fbLoading=null,cUser=null,cPushT=0,cBusy=false;
+var authRes=false,gTouched=false,gT0=Date.now(),gLT=0,FB=null,fbLoading=null,cUser=null,cPushT=0,cBusy=false;
 function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.className='st'+(er?' er':'');}
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
 function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/firebasejs/13.4.0/';
   fbLoading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]).then(function(m){
     var app=m[0].initializeApp(FBCFG);FB={app:app,A:m[1],F:m[2],auth:m[1].getAuth(app),db:m[2].getFirestore(app)};
-    FB.A.onAuthStateChanged(FB.auth,function(u){cUser=u;try{localStorage.setItem('femo-cloud',u?'1':'0');}catch(e){}acPaint();if(u)cloudSync();});
+    FB.A.onAuthStateChanged(FB.auth,function(u){cUser=u;authRes=true;try{localStorage.setItem('femo-cloud',u?'1':'0');}catch(e){}acPaint();if(u)cloudSync();});
     return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 function cloudApply(d){var ch=false;CLK.forEach(function(k){if(typeof d[k]==='string'){try{if(localStorage.getItem(k)!==d[k]){localStorage.setItem(k,d[k]);ch=true;}}catch(e){}}});return ch;}
@@ -1638,16 +1638,19 @@ document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;ap
 document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),this,'Copied','Copy message for my Instinct');};
 
 var _acSet=acSet;acSet=function(t,e){_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
-var gateOff=false;(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
+var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))gTouched=true;},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 function gateHide(){gateOff=true;gForce=false;apiNew=null;try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';}
 var gP=0,gForce=false,gUrlDone=false;function gateState(){if(gateOff)return;var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
+  var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');
+  if(ret&&(!authRes||(cUser&&!apiChecked))&&Date.now()-gT0<12000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
+  ld.style.display='none';
   if(!cUser){s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
   var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
   if(!apiChecked){s1.style.display='';s2.style.display='none';b.disabled=true;b.textContent='Opening your office...';return;}
   var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
   var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
   if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;gP=2;}}
-  if(!gForce&&(ent||(apiTok&&LIVE.ev&&LIVE.ev.length))){gateHide();return;}
+  if(!gForce&&(ent||(apiTok&&(!gTouched||(LIVE.ev&&LIVE.ev.length))))){gateHide();return;}
   if(apiTok&&!apiNew)apiNew=apiTok;
   s1.style.display='none';s2.style.display='';
   var k=document.getElementById('gKey'),gC=document.getElementById('gCopy'),gG=document.getElementById('gGen'),gN=document.getElementById('gCons'),gT=document.getElementById('gSt2'),hc=!!consentAt();
@@ -1678,6 +1681,7 @@ document.getElementById('gBtn').onclick=function(){var b=this;b.disabled=true;b.
 document.getElementById('gChk').onchange=function(){gateState();};document.getElementById('iaChk').onchange=function(){apiPaint();};document.getElementById('gGen').onclick=function(){document.getElementById('iaChk').checked=document.getElementById('gChk').checked;apiPaint();document.getElementById('iaGen').click();};
 document.getElementById('gGo').onclick=function(){try{localStorage.removeItem('femo-reconn');if(cUser)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}apiNew=null;gDone=true;apiPaint();gateHide();};
 
+try{if(localStorage.getItem('femo-cloud')==='1')gateState();}catch(e){}
 fbLoad().catch(function(){var b=document.getElementById('gBtn');try{if(localStorage.getItem('femo-cloud')==='1'){gateHide();return;}}catch(e){}b.disabled=true;b.textContent='No connection';document.getElementById('gSt').textContent='Botzaar needs internet for the first sign-in. Connect and reload.';});
 window.officeAPI={version:1,setEmployee:function(name,info){empInfo[String(name).toLowerCase()]={status:String((info&&info.status)||'').slice(0,60),detail:String((info&&info.detail)||'').slice(0,80),channel:String((info&&info.channel)||'').slice(0,40)};draw();},getState:function(){var p=null;try{p=JSON.parse(localStorage.getItem('femo-profile-v1')||'null');}catch(e){}
   return JSON.parse(JSON.stringify({mode:curMode,playing:!!playing,rooms:rooms,objects:objs.map(function(o){var c={};for(var k in o)if(k!=='lv')c[k]=o[k];return c;}),
@@ -1687,4 +1691,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-                                                                       </html>
+    </html>
