@@ -781,7 +781,7 @@ var st=document.createElement('style');st.textContent=
 '.tlCN2{color:#5d6a8c;font-size:10px;text-align:center;margin-top:12px}';
 document.head.appendChild(st);
 var tl=document.createElement('div');tl.id='xTl';
-tl.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff;text-align:center">BOT<span style="color:#5fd0c4">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 3px;text-align:center">Timeline</div><div style="font-size:11px;color:#5d6a8c;text-align:center;margin-bottom:8px">Public posts and projects from every member</div><div id="xTlF"></div><div style="text-align:center;color:#5d6a8c;font-size:10px;margin-top:14px">Private posts and projects never appear here.</div>';
+tl.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff;text-align:center">BOT<span style="color:#5fd0c4">ZAAR</span></div><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 3px"><span style="font-size:12px;color:#8fa0c8">Timeline</span><button type="button" id="xTlAdd" aria-label="New post" style="width:24px;height:24px;border-radius:50%;border:0;background:#5fd0c4;color:#000;font-size:17px;font-weight:bold;line-height:22px;padding:0;touch-action:manipulation">+</button></div><div style="font-size:11px;color:#5d6a8c;text-align:center;margin-bottom:8px">Public posts and projects from every member</div><div id="xTlF"></div><div style="text-align:center;color:#5d6a8c;font-size:10px;margin-top:14px">Private posts and projects never appear here.</div>';
 document.body.appendChild(tl);
 var cp=document.createElement('div');cp.id='xTlC';document.body.appendChild(cp);
 var wr=document.createElement('div');wr.id='xTlP';
@@ -835,6 +835,7 @@ window.__tlCompose=openSheet;
 window.__tlOpen=openTl;
 var ta=$('xTlCT');ta.addEventListener('input',function(){$('xTlCN').textContent=ta.value.length+'/280';});
 $('xTlPX').onclick=function(){wr.style.display='none';};
+$('xTlAdd').onclick=function(){wr.style.display='block';var t2=$('xTlCT');if(t2)t2.focus();};
 $('xTlPub').onclick=function(){var u=me();if(!u)return;var t=(ta.value||'').trim();if(!t)return;var h=rd('femo-handle-v1','')||'member';var b=$('xTlPub');b.disabled=true;
  fbq(function(F,db){return F.setDoc(F.doc(db,'posts',u.uid+'_'+Date.now()),{uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now()});}).then(function(){ta.value='';$('xTlCN').textContent='0/280';b.disabled=false;wr.style.display='none';cp.style.display='none';openTl();}).catch(function(){$('xTlPE').textContent='Not published. The server did not allow it.';b.disabled=false;});};
 var pl=$('xPlus');if(pl)pl.addEventListener('click',function(e){if(pl.__skip)return;e.stopPropagation();e.preventDefault();openSheet();},true);
