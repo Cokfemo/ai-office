@@ -118,4 +118,38 @@ function after(){try{var n=0;var LV=Z.live();if(LV&&LV.ev)LV.ev.forEach(function
  var sp=pp.querySelector('.sec[data-k="sp"]');if(sp){var h=sp.querySelector('h3');var has=!!sp.querySelector('#ppProj > div[style*="space-between"]');sp.style.display=has?'':'none';if(h&&h.firstChild&&h.firstChild.nodeType===3&&/^PROJECTS/.test(h.firstChild.nodeValue))h.firstChild.nodeValue='PROJECTS FROM YOUR AGENT ';}}
 try{Z.wrap(after);}catch(e){}
 paintProj();showPhoto();after();tick();
+
+/* profile header like the mock: round photo, name, line, bio, real stats, Edit profile / Share */
+(function(){
+var box=pp.querySelector('.box'),card=$('ppCard');if(!box||!card)return;
+var css2=document.createElement('style');css2.textContent=
+'#xHead{text-align:center;padding:6px 0 2px}#xHead .xw{position:relative;width:92px;height:92px;margin:4px auto 0;border-radius:50%;cursor:pointer}'+
+'#xHead .xw canvas,#xHead .xw #xPh{width:92px!important;height:92px!important;border-radius:50%;box-shadow:0 0 0 3px #38d6f0;object-fit:cover}'+
+'#xHead #xCam{right:-2px;bottom:0;border-radius:50%;padding:6px}'+
+'#xHead .nm{font-size:22px;font-weight:bold;color:#fff;margin-top:10px;overflow:hidden;text-overflow:ellipsis}#xHead .ln{font-size:12px;color:#8fa0c8;margin-top:3px;overflow:hidden;text-overflow:ellipsis}'+
+'#xHead .pv{font-size:12px;color:#ffd23d;margin-top:4px}#xHead .bio{font-size:13px;color:#e8ecf4;margin-top:8px;line-height:1.4}'+
+'#xBtns{display:flex;gap:10px;margin:0 0 14px}#xBtns button{flex:1;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation}#xBtns .y{background:#ffd23d;border-color:#ffd23d;color:#000}'+
+'#xEdit{display:none;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:12px;margin-bottom:14px}#xEdit.open{display:block}';
+document.head.appendChild(css2);
+var head=document.createElement('div');head.id='xHead';
+head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><div class="pv">Private profile</div><div class="bio" id="xBio"></div>';
+box.insertBefore(head,card);
+/* move the existing photo wrapper (canvas, uploaded photo, camera badge, file input) into the header */
+(function(){var f=$('ppFace');if(!f)return;var wr0=f.parentNode;if(wr0&&wr0.id!=='xW'){var xw=$('xW');xw.style.cssText='';while(wr0.firstChild)xw.appendChild(wr0.firstChild);xw.onclick=function(e){var inp=xw.querySelector('input[type=file]');if(inp&&e.target!==inp)inp.click();};}})();
+card.style.display='none';
+var btns=document.createElement('div');btns.id='xBtns';btns.innerHTML='<button class="y" id="xEd">Edit profile</button><button id="xSh">Share</button>';
+var st=pp.querySelector('.xst');box.insertBefore(btns,st?st.nextSibling:card.nextSibling);
+var ed=document.createElement('div');ed.id='xEdit';box.insertBefore(ed,btns.nextSibling);
+['ppName','ppAge','ppBio','ppCs'].forEach(function(i){var e=$(i);if(e)ed.appendChild(e);});
+var bf=pp.querySelector('.bf');if(bf)ed.appendChild(bf);
+var ok=$('ppOk');if(ok){var nt=ok.nextElementSibling;ed.appendChild(ok);if(nt&&nt.tagName==='P')ed.appendChild(nt);}
+$('xEd').onclick=function(){var o=ed.classList.toggle('open');this.textContent=o?'Close':'Edit profile';if(o)ed.scrollIntoView({block:'nearest'});};
+if(ok)ok.addEventListener('click',function(){setTimeout(function(){ed.classList.remove('open');$('xEd').textContent='Edit profile';sync();},400);});
+$('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(navigator.share){navigator.share({title:'Botzaar',url:u}).catch(function(){});return;}}catch(x){}try{navigator.clipboard.writeText(u).then(function(){b.textContent='Link copied';setTimeout(function(){b.textContent='Share';},1500);});}catch(x){}};
+function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
+function sync(){var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
+ var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
+ var a=$('xNm'),b=$('xLn'),c=$('xBio');if(a.textContent!==nm)a.textContent=nm;var l2='CEO'+(ln?' \u00b7 '+ln:'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+setInterval(sync,500);sync();
+})();
 })();
