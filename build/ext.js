@@ -540,7 +540,7 @@ function load(cb){var u=me();if(!u||!Z.fb||busy){if(cb)cb();return;}busy=true;la
   return Promise.all([F.getDocs(F.query(c,F.where('to','==',u.uid))),F.getDocs(F.query(c,F.where('from','==',u.uid)))]).then(function(r){inc=mapDocs(r[0]);out=mapDocs(r[1]);loaded=true;err='';window.__bzCnt={ok:true,followers:inc.filter(function(x){return x.status==='accepted';}).length,following:out.filter(function(x){return x.status==='accepted';}).length};});
  }).catch(function(){err='Friend requests are not switched on yet. They need new server rules. Nothing is shown until then.';}).then(function(){busy=false;paint();paintRows();if(cb)cb();});}
 function pend(){return inc.filter(function(r){return r.status==='pending';});}
-window.__bzPaintBadge=function(){paintBadge();};function paintBadge(){var n=pend().length+(window.__bzFolPend||0),e=$('xBadge');if(!e)return;e.textContent=n>9?'9+':String(n);e.style.display=n?'block':'none';}
+window.__bzPaintBadge=function(){paintBadge();};window.__bzPaintAlerts=function(){var pn=$('xBp');if(pn&&pn.style.display==='block')paint();};function paintBadge(){var n=pend().length+(window.__bzFolPend||0)+(window.__bzNotes||0),e=$('xBadge');if(!e)return;e.textContent=n>9?'9+':String(n);e.style.display=n?'block':'none';}
 function act(fn,after){var u=me();if(!u)return;Z.fb().then(function(FB){return fn(FB.F,FB.db,u);}).then(function(){load();if(after)after();}).catch(function(){err='Could not save. The server did not allow it (rules may not be pasted yet).';paint();});}
 function accept(r){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'accepted'});});}
 function decline(r){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'declined'});});}
@@ -551,7 +551,7 @@ function paint(){var u=me(),h='<h2>Alerts</h2><div class="sub">Friend requests a
  if(!loaded&&!err){pane.innerHTML=h+'<div class="xnote">Checking...</div>';return;}
  var p=pend(),fr=inc.filter(function(r){return r.status==='accepted';}).map(function(r){return {r:r,n:r.fh};}).concat(out.filter(function(r){return r.status==='accepted';}).map(function(r){return {r:r,n:r.th};})),
  sent=out.filter(function(r){return r.status!=='accepted';});
- h+='<h4>FRIEND REQUESTS</h4>'+(p.length?p.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.fh||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.fh)+'</b><button class="y" data-a="ok" data-i="'+i+'">Accept</button><button data-a="no" data-i="'+i+'">Decline</button><button data-a="blk" data-i="'+i+'">Block</button></div>';}).join(''):'<div class="xnote">No new requests.</div>');
+ h+=(window.__bzNotesHtml?window.__bzNotesHtml():'')+'<h4>FRIEND REQUESTS</h4>'+(p.length?p.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.fh||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.fh)+'</b><button class="y" data-a="ok" data-i="'+i+'">Accept</button><button data-a="no" data-i="'+i+'">Decline</button><button data-a="blk" data-i="'+i+'">Block</button></div>';}).join(''):'<div class="xnote">No new requests.</div>');
  h+='<h4>FRIENDS</h4>'+(fr.length?fr.map(function(o,i){return '<div class="rw"><span class="lt">'+esc((o.n||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(o.n)+'</b><button data-a="rm" data-i="'+i+'">Remove</button></div>';}).join(''):'<div class="xnote">No friends yet. Find members in Members and tap Add friend.</div>');
  if(sent.length)h+='<h4>REQUESTS YOU SENT</h4>'+sent.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.th||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.th)+'</b><button data-a="cx" data-i="'+i+'"'+(r.status==='declined'?' disabled':'')+'>'+(r.status==='pending'?'Cancel':r.status==='declined'?'Requested':'Remove')+'</button></div>';}).join('');
  pane.innerHTML=h;pane._p=p;pane._f=fr;pane._s=sent;paintBadge();}
@@ -808,13 +808,13 @@ function cmLoad(p,box){fbq(function(F,db){return F.getDocs(F.query(F.collection(
 tl.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('button');var dx=e.target.closest&&e.target.closest('.dx');
  var card=e.target.closest&&e.target.closest('.tlP');if(!card||!card._p)return;var p=card._p,u=me();
- if(dx&&dx.getAttribute('data-d')){fbq(function(F,db){return F.deleteDoc(F.doc(db,'posts',p.__id,'comments',dx.getAttribute('data-d')));}).then(function(){cmLoad(p,card.querySelector('.tlCm'));}).catch(function(){});return;}
+ if(dx&&dx.getAttribute('data-d')){fbq(function(F,db){var did=dx.getAttribute('data-d');return F.deleteDoc(F.doc(db,'posts',p.__id,'comments',did)).then(function(){var who=did.split('_')[0];if(who&&p.uid&&who!==p.uid){return F.deleteDoc(F.doc(db,'notes',who+'_'+p.uid+'_comment_'+p.__id)).catch(function(){});}});}).then(function(){cmLoad(p,card.querySelector('.tlCm'));}).catch(function(){});return;}
  if(!b)return;var a=b.getAttribute('data-a');
- if(a==='lk'){if(!u)return;var was=(p._lk||[]).some(function(x){return x.__id===u.uid;});p._lk=was?(p._lk||[]).filter(function(x){return x.__id!==u.uid;}):(p._lk||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){var ref=F.doc(db,'posts',p.__id,'likes',u.uid);return was?F.deleteDoc(ref):F.setDoc(ref,{ts:Date.now()});}).catch(function(){loadCounts(p);});return;}
- if(a==='sh'){if(!u)return;var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._sh=(p._sh||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()});}).catch(function(){loadCounts(p);});return;}
+ if(a==='lk'){if(!u)return;var was=(p._lk||[]).some(function(x){return x.__id===u.uid;});p._lk=was?(p._lk||[]).filter(function(x){return x.__id!==u.uid;}):(p._lk||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){var ref=F.doc(db,'posts',p.__id,'likes',u.uid);var own=p.uid===u.uid,nref=F.doc(db,'notes',u.uid+'_'+p.uid+'_like_'+p.__id);if(was){return F.deleteDoc(ref).then(function(){if(!own)return F.deleteDoc(nref).catch(function(){});});}return F.setDoc(ref,{ts:Date.now()}).then(function(){if(!own)return F.setDoc(nref,{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'like',post:p.__id,ts:Date.now()}).catch(function(){});});}).catch(function(){loadCounts(p);});return;}
+ if(a==='sh'){if(!u)return;var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._sh=(p._sh||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){if(p.uid!==u.uid){return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}});}).catch(function(){loadCounts(p);});return;}
  if(a==='cm'){var panel=card.querySelector('.tlCm');var open=panel.style.display==='block';panel.style.display=open?'none':'block';if(!open)cmLoad(p,panel);return;}
  if(b.parentNode&&b.parentNode.classList.contains('ci')){if(!u)return;var inp=card.querySelector('.ci input'),ce=card.querySelector('.ce'),t=(inp.value||'').trim();if(!t)return;if(t.length>300)t=t.slice(0,300);ce.textContent='';var h=rd('femo-handle-v1','')||'member';
-  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts',p.__id,'comments'),F.where('uid','==',u.uid),F.limit(3))).then(function(sn){var used={};r2(sn).forEach(function(x){used[x.__id]=1;});var sl=-1;for(var k=0;k<3;k++){if(!used[u.uid+'_'+k]){sl=k;break;}}if(sl<0)throw 'full';return F.setDoc(F.doc(db,'posts',p.__id,'comments',u.uid+'_'+sl),{uid:u.uid,handle:h,text:t,ts:Date.now()});});}).then(function(){inp.value='';cmLoad(p,card.querySelector('.tlCm'));}).catch(function(x){ce.textContent=(x==='full')?'You can write up to 3 comments on one post.':'Not sent. The server did not allow it.';});return;}
+  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts',p.__id,'comments'),F.where('uid','==',u.uid),F.limit(3))).then(function(sn){var used={};r2(sn).forEach(function(x){used[x.__id]=1;});var sl=-1;for(var k=0;k<3;k++){if(!used[u.uid+'_'+k]){sl=k;break;}}if(sl<0)throw 'full';return F.setDoc(F.doc(db,'posts',p.__id,'comments',u.uid+'_'+sl),{uid:u.uid,handle:h,text:t,ts:Date.now()}).then(function(){if(p.uid!==u.uid){return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_comment_'+p.__id),{to:p.uid,from:u.uid,fromHandle:h,kind:'comment',post:p.__id,ts:Date.now()}).catch(function(){});}});});}).then(function(){inp.value='';cmLoad(p,card.querySelector('.tlCm'));}).catch(function(x){ce.textContent=(x==='full')?'You can write up to 3 comments on one post.':'Not sent. The server did not allow it.';});return;}
 });
 function openSheet(){
  var pubs=rd('femo-projects-v1',[]).filter(function(p){return p.pub;});
@@ -907,4 +907,28 @@ $('xCrS').onclick=function(){
  ov.style.display='none';
 };
 if(new URLSearchParams(location.search).get('act')==='crop'){setTimeout(function(){window.__cropOpen(new URLSearchParams(location.search).get('cr')||'0');},3600);}
+})();
+
+/* Timeline notifications: bell badge + Alerts list (notes collection, V6 rules) */
+(function(){
+var $=function(id){return document.getElementById(id);};
+var Z=window.__bz||{};
+function me(){try{var u=Z.user();return u&&u.uid?u:null;}catch(e){return null;}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ago(ts){var d=Date.now()-(ts||0);var m=Math.floor(d/60000);if(m<1)return 'now';if(m<60)return m+'m';var h=Math.floor(m/60);if(h<24)return h+'h';return Math.floor(h/24)+'d';}
+var SK='femo-notes-seen-v1';
+var LIST=[],ERR='';
+function seen(){try{return JSON.parse(localStorage.getItem(SK))||0;}catch(e){return 0;}}
+function paintBadge2(){window.__bzNotes=LIST.filter(function(n){return (n.ts||0)>seen();}).length;try{if(window.__bzPaintBadge)window.__bzPaintBadge();}catch(e){}}
+function load(){var u=me();if(!u||!Z.fb)return;Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'notes'),F.where('to','==',u.uid),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){LIST=[];sn.forEach(function(d){var x=d.data();if(x){x.__id=d.id;LIST.push(x);}});ERR='';paintBadge2();try{if(window.__bzPaintAlerts)window.__bzPaintAlerts();}catch(e){}}).catch(function(){if(!LIST.length)ERR='x';});}
+window.__bzNotesHtml=function(){
+ if(!LIST.length)return ERR?'<h4>TIMELINE</h4><div class="xnote">Timeline alerts need the new server rules.</div>':'';
+ return '<h4>TIMELINE</h4>'+LIST.slice(0,20).map(function(n){
+  var w=n.kind==='like'?'liked your post':n.kind==='comment'?'commented on your post':'shared your post';
+  return '<div class="rw"><span class="lt">'+esc((n.fromHandle||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(n.fromHandle)+' <span style="color:#8fa0c8;font-weight:normal">'+w+'</span></b><span style="color:#5d6a8c;font-size:11px;flex:none">'+ago(n.ts)+'</span></div>';
+ }).join('');
+};
+setInterval(function(){var pane=$('xBp');if(pane&&pane.style.display==='block'&&LIST.length){var mx=Math.max.apply(null,LIST.map(function(n){return n.ts||0;}));if(mx>seen()){try{localStorage.setItem(SK,JSON.stringify(mx));}catch(e){}paintBadge2();}}},2000);
+setInterval(function(){if(me())load();},30000);
+setTimeout(load,4000);
 })();
