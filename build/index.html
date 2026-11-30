@@ -1344,7 +1344,7 @@ function dashRender(){
   document.getElementById('dWait').innerHTML=wt?'<div class="wi" style="color:#ffd35d">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>';document.getElementById('dHn').textContent=nd;
   document.getElementById('dDone').innerHTML=dn||'<div class="em">Nothing yet.</div>';
   var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
-  document.getElementById('dBr').innerHTML=pn?dEsc(pn.toUpperCase())+' <b>HQ</b>':'BOT<b>ZAAR</b>';
+  document.getElementById('dBr').innerHTML='BOT<b>ZAAR</b>';
   var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');document.getElementById('dUpd').textContent=playing?'LIVE':'PAUSED';
   document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
   var pb=document.getElementById('prof'),db=document.getElementById('dProf');var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;if(db.firstChild&&db.firstChild.tagName==='CANVAS'){db.style.background='transparent';db.style.border='0';db.style.width=db.style.height='58px';db.style.overflow='visible';db.firstChild.style.borderRadius='0';}
@@ -1355,8 +1355,8 @@ function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;und
   dashRender();clearInterval(dashT);dashT=setInterval(dashRender,1000);clearInterval(dashMapT);dashMapT=setInterval(dashMap,120);}
 function dashHide(){dashOn=false;document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
 function openView(){goHome();}
-document.getElementById('dgOpen').onclick=openView;var fsFromDash=false;document.getElementById('dFs').onclick=function(){fsFromDash=true;dashHide();setView(true);document.getElementById('zFull').click();};
-new MutationObserver(function(){if(fsFromDash&&!document.body.classList.contains('fs')){fsFromDash=false;dashShow();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+document.getElementById('dgOpen').onclick=openView;var fsFromDash=false,fsSeen=false;document.getElementById('dFs').onclick=function(){fsFromDash=true;fsSeen=false;dashHide();setView(true);document.getElementById('zFull').click();};
+new MutationObserver(function(){if(fsFromDash){if(document.body.classList.contains('fs'))fsSeen=true;else if(fsSeen){fsFromDash=false;fsSeen=false;dashShow();}}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.getElementById('dgPlay').onclick=function(){if(playing)exitPlay();else{enterPlay();}dashRender();};
 function setView(v){var b=document.body;b.classList.toggle('view',v);selObj=null;selRoom=null;document.getElementById('deb').textContent='Done';
   if(v){if(!playing)enterPlay();}else if(playing)exitPlay();
@@ -1443,7 +1443,7 @@ curMode='def';buildTools();load();size();home();setHint();document.body.classLis
     var e=document.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen;
     if(rq){try{var p=rq.call(e);if(p&&p.catch)p.catch(function(){});}catch(x){}}
     window.scrollTo(0,0);setTimeout(size,60);setTimeout(size,400);
-    if(isIOS&&!standalone())note('Safari keeps its address bar for web pages. For true full screen: tap Share, then Add to Home Screen, then open Femo HQ from the new icon.');
+    if(isIOS&&!standalone())note('Safari keeps its address bar for web pages. For true full screen: tap Share, then Add to Home Screen, then open Botzaar from the new icon.');
   }
   function leave(){
     document.body.classList.remove('fs');fsn.style.display='none';
@@ -1500,4 +1500,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-    </html>
+      </html>
