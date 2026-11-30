@@ -132,12 +132,13 @@ var css2=document.createElement('style');css2.textContent=
 '#xHead .xw canvas,#xHead .xw #xPh{width:92px!important;height:92px!important;border-radius:50%;box-shadow:0 0 0 3px #38d6f0;object-fit:cover}'+
 '#xHead #xCam{right:-2px;bottom:0;border-radius:50%;padding:6px}'+
 '#xHead .nm{font-size:22px;font-weight:bold;color:#fff;margin-top:10px;overflow:hidden;text-overflow:ellipsis}#xHead .ln{font-size:12px;color:#8fa0c8;margin-top:3px;overflow:hidden;text-overflow:ellipsis}'+
+'#xHead .xcn{display:flex;justify-content:center;gap:26px;margin-top:12px}#xHead .xcn div{text-align:center}#xHead .xcn b{display:block;font-size:18px;color:#fff}#xHead .xcn span{font-size:11px;color:#8fa0c8}'+
 '#xHead .pv{font-size:12px;color:#ffd23d;margin-top:4px}#xHead .bio{font-size:13px;color:#e8ecf4;margin-top:8px;line-height:1.4}'+
 '#xBtns{display:flex;gap:10px;margin:0 0 14px}#xBtns button{flex:1;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation}#xBtns .y{background:#ffd23d;border-color:#ffd23d;color:#000}'+
 '#xEdit{display:none;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:12px;margin-bottom:14px}#xEdit.open{display:block}';
 document.head.appendChild(css2);
 var head=document.createElement('div');head.id='xHead';
-head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><div class="pv">Private profile</div><div class="bio" id="xBio"></div>';
+head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCf">-</b><span>Following</span></div><div><b id="xCr">-</b><span>Followers</span></div><div><b id="xCp">0</b><span>Projects</span></div></div><div class="bio" id="xBio"></div>';
 box.insertBefore(head,card);
 /* move the existing photo wrapper (canvas, uploaded photo, camera badge, file input) into the header */
 (function(){var f=$('ppFace');if(!f)return;var wr0=f.parentNode;if(wr0&&wr0.id!=='xW'){var xw=$('xW');xw.style.cssText='';while(wr0.firstChild)xw.appendChild(wr0.firstChild);xw.onclick=function(e){var inp=xw.querySelector('input[type=file]');if(inp&&e.target!==inp)inp.click();};}})();
@@ -156,6 +157,13 @@ function sync(){var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!l
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
  var a=$('xNm'),b=$('xLn'),c=$('xBio');if(a.textContent!==nm)a.textContent=nm;var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var l2=(hd?'@'+hd+' \u00b7 ':'')+'CEO'+(ln?' \u00b7 '+ln:'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 setInterval(sync,500);sync();
+function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
+ var L=J('femo-projects-v1',[]);if(!Array.isArray(L))L=[];var np=L.filter(function(p){return p&&p.pub;}).length,t;
+ if(!u||!h||!cl)t='Private profile (only on this phone)';else if(hid)t='Hidden from Members';else t='Visible to signed-in members as @'+h+(np?' \u00b7 '+np+' public project'+(np>1?'s':''):'');
+ var e=$('xPvl');if(e&&e.textContent!==t)e.textContent=t;
+ var c=window.__bzCnt||{},f=$('xCf'),r=$('xCr'),q=$('xCp');if(f)f.textContent=(u&&c.ok)?c.following:'-';if(r)r.textContent=(u&&c.ok)?c.followers:'-';if(q)q.textContent=String(L.length);}
+setInterval(lbl,700);lbl();
 })();
 
 /* required Boss username, public-profile opt-in, Members search */
@@ -410,7 +418,7 @@ function me(){try{var u=Z.user();return u&&u.uid?u:null;}catch(e){return null;}}
 function mapDocs(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.from&&x.to)a.push({id:d.id,from:x.from,to:x.to,fh:x.fromHandle||'',th:x.toHandle||'',status:x.status,ref:d.ref});});return a;}
 function load(cb){var u=me();if(!u||!Z.fb||busy){if(cb)cb();return;}busy=true;lastLoad=Date.now();
  Z.fb().then(function(FB){var F=FB.F,c=F.collection(FB.db,'friendReqs');
-  return Promise.all([F.getDocs(F.query(c,F.where('to','==',u.uid))),F.getDocs(F.query(c,F.where('from','==',u.uid)))]).then(function(r){inc=mapDocs(r[0]);out=mapDocs(r[1]);loaded=true;err='';});
+  return Promise.all([F.getDocs(F.query(c,F.where('to','==',u.uid))),F.getDocs(F.query(c,F.where('from','==',u.uid)))]).then(function(r){inc=mapDocs(r[0]);out=mapDocs(r[1]);loaded=true;err='';window.__bzCnt={ok:true,followers:inc.filter(function(x){return x.status==='accepted';}).length,following:out.filter(function(x){return x.status==='accepted';}).length};});
  }).catch(function(){err='Friend requests are not switched on yet. They need new server rules. Nothing is shown until then.';}).then(function(){busy=false;paint();paintRows();if(cb)cb();});}
 function pend(){return inc.filter(function(r){return r.status==='pending';});}
 function paintBadge(){var n=pend().length,e=$('xBadge');if(!e)return;e.textContent=n>9?'9+':String(n);e.style.display=n?'block':'none';}
@@ -445,7 +453,7 @@ new MutationObserver(function(){paintRows();}).observe(mem.querySelector('#xSl')
 /* show/hide the Alerts pane inside the Members page */
 var last=false;
 function sync(){var on=!!window.__bell&&mem.style.display==='block';if(on!==last){last=on;[].forEach.call(mem.children,function(c){if(c!==pane)c.style.display=on?'none':'';});pane.style.display=on?'block':'none';if(on){paint();load();}}}
-setInterval(sync,150);
+setInterval(sync,150);setInterval(function(){if(me()&&!loaded&&!err&&!busy&&Date.now()-lastLoad>20000)load();},3000);
 setInterval(function(){if(me()&&!document.hidden&&Date.now()-lastLoad>120000)load();},30000);
 setTimeout(function(){if(me())load();},2500);
 })();
