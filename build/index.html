@@ -1262,13 +1262,13 @@ function drawSim(g,a){
 }
 /* ===== PROFILE (local only, key femo-profile-v1) ===== */
 (function(){
-  var K='femo-profile-v1',COLS=['#ffe94a','#5dd8ff','#2ee6c8','#b06bff','#ff5d8f','#ffd35d','#5da9ff','#8affc0'],P={name:'',col:COLS[0]};
+  var K='femo-profile-v1',COLS=['#f5c60f','#5dd8ff','#2ee6c8','#b06bff','#ff5d8f','#ffd35d','#5da9ff','#8affc0'],P={name:'',col:COLS[0]};
   try{var d=JSON.parse(localStorage.getItem(K)||'null');if(d&&typeof d==='object'){P.name=String(d.name||'').slice(0,20);if(COLS.indexOf(d.col)>=0)P.col=d.col;}}catch(e){}
   var b=document.getElementById('prof'),pp=document.getElementById('pp'),av=document.getElementById('ppAv'),inp=document.getElementById('ppName'),cs=document.getElementById('ppCs'),cur=P.col;
   var SVGP='<svg width="60%" height="60%" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg>';
   function ini(n){n=n.trim();return n?n.charAt(0).toUpperCase():null;}
   function setI(el,n){var t=ini(n);if(t===null)el.innerHTML=SVGP;else el.textContent=t;}
-  function lt(c){return ['#ffe94a','#ffd35d','#8affc0','#2ee6c8','#5dd8ff'].indexOf(c)>=0?'#14110a':'#fff';}
+  function lt(c){return ['#f5c60f','#ffd35d','#8affc0','#2ee6c8','#5dd8ff'].indexOf(c)>=0?'#000':'#fff';}
   function paint(){b.style.color=lt(P.col);b.style.background=P.col;b.style.borderColor=P.col;setI(b,P.name);b.title=P.name||'Profile';}
   function pv(){av.style.background=cur;av.style.color=lt(cur);setI(av,inp.value);[].forEach.call(cs.children,function(x){x.classList.toggle('on',x.dataset.c===cur);});}
   COLS.forEach(function(c){var x=document.createElement('button');x.style.background=c;x.dataset.c=c;x.onclick=function(){cur=c;pv();};cs.appendChild(x);});
@@ -1324,7 +1324,7 @@ function dashRender(){
   document.getElementById('dBr').innerHTML=pn?dEsc(pn.toUpperCase())+' <b>HQ</b>':'BOT<b>ZAAR</b>';
   var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');document.getElementById('dUpd').textContent=playing?'LIVE':'PAUSED';
   document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
-  var pb=document.getElementById('prof'),db=document.getElementById('dProf');db.innerHTML=pb.innerHTML;db.style.background=pb.style.background;db.style.borderColor=pb.style.borderColor;
+  var pb=document.getElementById('prof'),db=document.getElementById('dProf');db.innerHTML=pb.innerHTML;db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;
   dashMap();
 }
 function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);
@@ -1431,4 +1431,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-    </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         </html>
