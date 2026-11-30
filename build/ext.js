@@ -65,7 +65,7 @@ function paintProj(){var a=projs(),L=$('xPL');if(!L)return;$('xN1').textContent=
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,46);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';
   return '<div class="xc"><div class="r"><div class="lg">'+lg+'</div><div style="min-width:0;flex:1"><b class="n">'+esc(p.name)+'</b>'+lk+'<div class="dt">Created '+esc(d)+'</div></div>'+pvHtml(p,i)+'</div>'+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
-  '<div class="bt"><button class="hrt'+(p.fav?' on':'')+'" data-a="fav" data-i="'+i+'" aria-label="Favorite">'+HEART+'</button><button data-a="cmt" data-i="'+i+'">Comment</button><button data-a="share" data-i="'+i+'">Share</button>'+(privMode?'<button class="rmv" data-a="del" data-i="'+i+'">Remove</button>':'')+'</div></div>';}).join('');}
+  '<div class="bt"><button class="hrt'+(p.fav?' on':'')+'" data-a="fav" data-i="'+i+'" aria-label="Favorite">'+HEART+'</button><button data-a="cmt" data-i="'+i+'">Comment</button><button data-a="share" data-i="'+i+'">Share</button>'+(privMode?'<button data-a="ed" data-i="'+i+'">Edit details</button><button class="rmv" data-a="del" data-i="'+i+'">Remove</button>':'')+'</div></div>';}).join('');}
 sec.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='xPlus'){openAdd();return;}
  if(b.id==='xPrivEdit'){privMode=!privMode;b.textContent=privMode?'Done':'Edit';b.className='xpe'+(privMode?' on':'');paintProj();return;}
  var a=b.getAttribute('data-a'),i=+b.getAttribute('data-i'),L=projs(),p=L[i];if(!p)return;
@@ -75,6 +75,7 @@ sec.addEventListener('click',function(e){var b=e.target.closest&&e.target.closes
   if(!p.pub){alert('Comments are for Public projects. Tap Edit and set this project to Public.');}
   else if(!uu||!hh||!window.__bzOpenPv){alert('Sign in and pick a username first.');}
   else window.__bzOpenPv(uu.uid,hh,null);}
+ else if(a==='ed'){openEdit(i);}
  else if(a==='del'){if(confirm('Remove this project from your list?')){L.splice(i,1);wr(PK,L);paintProj();try{window.__bzPubSync();}catch(x){}}}
  else if(a==='share'){var url=p.link||'',tx=p.name+(url?' '+url:'');try{if(navigator.share){navigator.share({title:p.name,text:p.desc||'',url:url||undefined}).catch(function(){});return;}}catch(x){}
   try{navigator.clipboard.writeText(tx).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Share';},1500);});}catch(x){}}});
@@ -84,14 +85,18 @@ add.innerHTML='<div class="h"><button id="xAddX">Cancel</button>Add project</div
 pp.appendChild(add);
 var aph=null;
 function resetAdd(){$('xAn').value='';$('xAl').value='';$('xAd').value='';aph=null;$('xAp').innerHTML=robot('new',56);$('xAe').style.display='none';}
-function openAdd(){resetAdd();add.style.display='block';add.scrollTop=0;}
+var editI=-1;
+function addTitle(t,b){var h=add.querySelector('.h');if(h&&h.lastChild)h.lastChild.textContent=t;var sb=add.querySelector('button.y');if(sb)sb.textContent=b;}
+function openAdd(){editI=-1;addTitle('Add project','Save project');resetAdd();add.style.display='block';add.scrollTop=0;}
+function openEdit(i){var p=projs()[i];if(!p)return;resetAdd();editI=i;addTitle('Edit project','Save changes');$('xAn').value=p.name||'';$('xAl').value=p.link||'';$('xAd').value=p.desc||'';aph=p.photo||null;if(aph)$('xAp').innerHTML='<img src="'+esc(aph)+'" alt="">';add.style.display='block';add.scrollTop=0;}
 function closeAdd(){add.style.display='none';}
 $('xAddX').onclick=$('xAc').onclick=closeAdd;
 $('xAf').onchange=function(){var f=this.files&&this.files[0],self=this;shrink(f,96,function(u){if(!u){alert('Could not read that photo.');return;}aph=u;$('xAp').innerHTML='<img src="'+u+'" alt="">';});self.value='';};
 $('xAs').onclick=function(){var n=$('xAn').value.trim(),l=$('xAl').value.trim(),e=$('xAe');
  if(!n){e.textContent='Add a project name.';e.style.display='block';return;}
  if(l&&!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(l)){e.textContent='The link must start with https:// or leave it empty.';e.style.display='block';return;}
- var a=projs();if(a.length>=20){e.textContent='You can keep up to 20 projects.';e.style.display='block';return;}
+ var a=projs();if(editI>=0){var q=a[editI];if(!q){closeAdd();return;}q.name=n.slice(0,40);q.link=l;q.desc=$('xAd').value.trim().slice(0,200);q.photo=aph||'';wr(PK,a);paintProj();closeAdd();try{window.__bzPubSync();}catch(x){}return;}
+ if(a.length>=20){e.textContent='You can keep up to 20 projects.';e.style.display='block';return;}
  a.unshift({id:'p'+Date.now(),name:n.slice(0,40),link:l,desc:$('xAd').value.trim().slice(0,200),ts:Date.now(),photo:aph||'',fav:false});wr(PK,a);paintProj();closeAdd();};
 /* settings screen */
 var set=document.createElement('div');set.id='xSet';
