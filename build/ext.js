@@ -46,7 +46,7 @@ if(face){var wrap=document.createElement('div');wrap.style.cssText='position:rel
  var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';wrap.appendChild(fi);
  wrap.onclick=function(e){if(e.target!==fi)fi.click();};
  fi.onchange=function(){var f=fi.files&&fi.files[0];shrink(f,128,function(u){if(!u){alert('Could not read that photo. Try another image.');return;}wr(FK,u);showPhoto();});fi.value='';};
- var sub=$('ppSub');if(sub&&sub.parentNode){var tip=document.createElement('div');tip.style.cssText='font-size:10px;color:#6f7da3;margin-top:4px';tip.textContent='Tap the picture to add your photo';sub.parentNode.appendChild(tip);}
+ var sub=$('ppSub');if(sub&&sub.parentNode){var tip=document.createElement('div');tip.style.cssText='font-size:10px;color:#6f7da3;margin-top:4px';tip.textContent='Tap the picture to add your photo. Members who search for you can see it. You can hide it in Settings.';sub.parentNode.appendChild(tip);}
 }
 function showPhoto(){var u=rd(FK,'');var p=$('xPh'),f=$('ppFace');if(!p||!f)return;if(u){p.src=u;p.style.display='block';f.style.visibility='hidden';}else{p.style.display='none';f.style.visibility='';}}
 /* stats + projects */
@@ -103,15 +103,15 @@ bar.innerHTML='<button data-t="hq">'+IC.hq+'HQ</button><button data-t="mem">'+IC
 bar.style.display='none';document.body.appendChild(bar);
 function dashUp(){try{return !!Z.dash();}catch(e){return false;}}
 function closeAll(){pp.style.display='none';mem.style.display='none';add.style.display='none';set.style.display='none';}
-bar.onclick=function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var t=b.getAttribute('data-t');
+bar.onclick=function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var t=b.getAttribute('data-t');window.__bell=(t==='bl');
  if(t==='hq'){closeAll();try{if(!dashUp())Z.show();}catch(x){}}
- else if(t==='mem'){pp.style.display='none';add.style.display='none';set.style.display='none';mem.style.display='block';}
+ else if(t==='mem'||t==='bl'){pp.style.display='none';add.style.display='none';set.style.display='none';mem.style.display='block';}
  else{mem.style.display='none';try{$('prof').onclick();}catch(x){pp.style.display='flex';}}
  tick();};
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',show=ppo||memo||dashUp();
  bar.style.display=show?'flex':'none';
  if(!ppo){add.style.display='none';set.style.display='none';}
- [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',memo?t==='mem':(ppo?t==='pr':t==='hq'));});}
+ [].forEach.call(bar.children,function(b){var t=b.getAttribute('data-t');b.classList.toggle('on',memo?(window.__bell?t==='bl':t==='mem'):(ppo?t==='pr':t==='hq'));});}
 setInterval(tick,250);
 /* live updates: finished count, relabel agent projects */
 function after(){try{var n=0;var LV=Z.live();if(LV&&LV.ev)LV.ev.forEach(function(e){if(e.done&&String(e.bot).toLowerCase()!=='setup')n++;});$('xN2').textContent=n;}catch(e){}
@@ -166,11 +166,17 @@ function claim(h,cb){var u=user();if(!u||!Z.fb){cb('nouser');return;}
   F.getDoc(ref).then(function(sn){if(sn.exists()&&sn.data().uid!==u.uid){cb('taken');return;}
    F.setDoc(ref,{uid:u.uid,created:Date.now()}).then(function(){cb('ok');}).catch(function(){cb('local');});
   }).catch(function(){cb('local');});}).catch(function(){cb('local');});}
-var pubBusy=false,lastPub=0;
+function figNow(){try{return localStorage.getItem('femo-bossfig')==='girl'?'girl':'boy';}catch(e){return 'boy';}}
+var noFig=false;
+var pubBusy=false,lastPub=0,PHK='femo-photo-v1',PVK='femo-pubphoto-v1';
+function photoOn(){return rd(PVK,'')!=='0'&&/^data:image\//.test(rd(PHK,''));}
+function sig(){var h=handle(),on=rd(OK2,'')==='1';return h+(on?'1':'0')+(noFig?'':figNow()+(photoOn()?'p'+rd(PHK,'').length:'n'));}
+function tiny(cb){if(noFig||!photoOn()){cb('');return;}var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=56;var g=c.getContext('2d');var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;g.drawImage(im,sx,sy,m,m,0,0,56,56);var u=c.toDataURL('image/jpeg',0.6);if(u.length>12000)u=c.toDataURL('image/jpeg',0.35);cb(u.length<=12000&&u.indexOf('data:image/jpeg;base64,')===0?u:'');}catch(e){cb('');}};im.onerror=function(){cb('');};im.src=rd(PHK,'');}
 function publish(cb){var u=user(),h=handle();if(!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=rd(OK2,'')==='1';pubBusy=true;lastPub=Date.now();
- Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);var d={handle:h,uid:u.uid,ts:Date.now()};
+ tiny(function(ph){
+ Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);var d={handle:h,uid:u.uid,ts:Date.now()};if(!noFig){d.fig=figNow();if(ph)d.photo=ph;}
   if(on){d.name=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);d.bio=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);}
-  return F.setDoc(ref,d);}).then(function(){pubBusy=false;wr(LK,h+(on?'1':'0'));if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});}
+  return F.setDoc(ref,d).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d);});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 var c2=document.createElement('style');c2.textContent=
 '#xGate{position:fixed;inset:0;z-index:300;background:#0b0e17;display:none;overflow-y:auto;padding:70px 20px 40px;text-align:center;color:#e8ecf4}'+
 '#xGate input{width:100%;box-sizing:border-box;padding:14px 14px 14px 30px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:18px;font-family:inherit;text-align:left}'+
@@ -178,15 +184,15 @@ var c2=document.createElement('style');c2.textContent=
 '#xGate .xfg{flex:1;padding:10px 6px;border-radius:14px;border:2px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation}#xGate .xfg canvas{display:block;margin:0 auto 6px;height:128px;width:92px}#xGate .xfg.on{border-color:#ffd23d;background:#2a2410}'+
 '#xGate .nt{font-size:11px;color:#8fa0c8;line-height:1.5;margin-top:14px;text-align:left}'+
 '#xMem .sr{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:16px;font-family:inherit;text-align:left;margin-top:14px}'+
-'#xMem .mr{background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px;margin-top:8px;text-align:left}#xMem .mr b{color:#fff;font-size:15px}#xMem .mr span{display:block;font-size:12px;color:#c9d3ee;margin-top:3px}'+
+'#xMem .mr{display:flex;gap:12px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px;margin-top:8px;text-align:left}#xMem .mr .tx{flex:1;min-width:0}#xMem .mr .av{flex:none;width:46px;height:64px;display:block;overflow:hidden}#xMem .mr .av canvas{width:46px;height:64px;image-rendering:pixelated;display:block}#xMem .mr .av.ph2{width:46px;height:46px;border-radius:50%}#xMem .mr .av.ph2 img{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block}#xMem .mr .av.ph{width:46px;height:46px;border-radius:50%;background:#232c44;color:#8fa0c8;font:bold 20px/46px Verdana;text-align:center;font-style:normal}#xMem .mr b{color:#fff;font-size:15px}#xMem .mr span{display:block;font-size:12px;color:#c9d3ee;margin-top:3px}'+
 '#xMem .xnote{font-size:11.5px;color:#8fa0c8;line-height:1.45}'+
-'#xPubB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPubB.on{background:#ffd23d;border-color:#ffd23d;color:#000}';
+'#xPubB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPhB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPhB.on{background:#ffd23d;border-color:#ffd23d;color:#000}#xPubB.on{background:#ffd23d;border-color:#ffd23d;color:#000}';
 document.head.appendChild(c2);
 var g=document.createElement('div');g.id='xGate';
 g.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:11px;color:#8fa0c8;margin-top:18px" id="xGs">Step 6 of 6</div><div style="font-size:20px;font-weight:bold;margin:8px 0 6px" id="xGh">Choose your Boss username and avatar</div><div id="xGu"><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:14px">You need both to enter your office. Username: lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div></div><div id="xGa"><div style="font-size:13px;font-weight:bold;margin:16px 0 8px;text-align:left">Your avatar</div><div style="display:flex;gap:12px"><button type="button" class="xfg" id="xFb"><canvas width="92" height="128"></canvas><span>Boy boss</span></button><button type="button" class="xfg" id="xFg"><canvas width="92" height="128"></canvas><span>Girl boss</span></button></div></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
 document.body.appendChild(g);
 var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
-gn.textContent='Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search. Your nickname and bio stay private unless you turn them on in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
+gn.textContent='Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search. Members who find you also see your profile photo, or your boss avatar if you have no photo (you can hide the photo in Settings). Your nickname and bio stay private unless you turn them on in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
 function figHave(){return !!(rd(FK,'')||localStorage.getItem('femo-bossfig')!==null);}
@@ -213,15 +219,18 @@ function gateTick(){var need=(!handle()||!figHave())&&dashUp();
  var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your Boss username and avatar':nu?'Choose your Boss username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;claim(h,function(r){busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
-setInterval(function(){var h=handle(),on=rd(OK2,'')==='1';if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==h+(on?'1':'0')&&!pubBusy&&Date.now()-lastPub>300000)publish();},5000);
+setInterval(function(){var h=handle();if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==sig()&&!pubBusy&&Date.now()-lastPub>300000)publish();},5000);
 setInterval(gateTick,400);
 /* public profile opt-in, in Settings */
 var set=$('xSet');
 if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';sec.innerHTML='<h3>SHOW NICKNAME AND BIO IN SEARCH</h3><div class="st" id="xPubT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB"></button>';var vis=$('xVis');if(vis)vis.parentNode.insertBefore(sec,vis.nextSibling);else set.appendChild(sec);
- if(vis){var vt=vis.querySelector('.st');if(vt)vt.innerHTML='<b style="color:#ffd23d">Your @username can be found by other signed-in members.</b> Your nickname, bio, email, age, photo and projects stay private unless you turn on the option below (nickname and bio only).';}
+ if(vis){var vt=vis.querySelector('.st');if(vt)vt.innerHTML='<b style="color:#ffd23d">Your @username can be found by other signed-in members.</b> Members who find you also see your profile photo (or your boss avatar if you have no photo). You can hide the photo below. Your email, age and projects are never shared. Your nickname and bio show only if you turn on the option below.';}
  var pb=$('xPubB'),pt=$('xPubT');
  function paintPub(){var on=rd(OK2,'')==='1',u=user();pb.className=on?'on':'';pb.textContent=on?'Nickname and bio shown: ON (tap to turn off)':'Show my nickname and bio';pb.disabled=!u;
-  pt.innerHTML=(u?'':'Sign in first. ')+'Other members can always find you by <b>@'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email, age, photo and projects are never shared.';}
+  pt.innerHTML=(u?'':'Sign in first. ')+'Other members can always find you by <b>@'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email, age and projects are never shared.';}
+ var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
+ function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a tiny 56 pixel copy. Turning it off removes it from search within a few seconds.';}
+ pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block')paintPh();},700);paintPh();
  pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=rd(OK2,'')==='1';pb.disabled=true;wr(OK2,on?'':'1');
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
  setInterval(function(){if(set.style.display==='block'&&!pb.disabled&&pt.textContent.indexOf('Not saved')<0)paintPub();},700);paintPub();}
@@ -230,12 +239,15 @@ var mem=$('xMem');
 if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><input class="sr" id="xSr" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Search by @username"><div id="xSl"></div><div class="xnote" style="text-align:left;margin-top:14px">Members are found by @username. Nickname and bio show only if the member turned them on.</div>';
  var sr=$('xSr'),sl=$('xSl'),tm=0;
  function msg(t){sl.innerHTML='<div class="xnote" style="text-align:left;margin-top:12px">'+t+'</div>';}
+ function srcCv(v){var pr=$('prof'),pp=$('pp'),e=$(v==='girl'?'bfG':'bfB');var c=e&&e.querySelector('canvas');if(!c&&pr&&pp&&pp.style.display!=='flex'){try{pr.click();pp.style.display='none';}catch(x){}e=$(v==='girl'?'bfG':'bfB');c=e&&e.querySelector('canvas');}return c;}
+ function paintAv(a){var els=sl.querySelectorAll('.av');for(var k=0;k<els.length;k++){var x=a[+els[k].getAttribute('data-i')],v=x&&(x.fig==='girl'||x.fig==='boy')?x.fig:'',el=els[k];if(x&&typeof x.photo==='string'&&x.photo.length<=12000&&x.photo.indexOf('data:image/jpeg;base64,')===0){var im=document.createElement('img');im.alt='';im.src=x.photo;el.appendChild(im);el.className='av ph2';continue;}var c=v?srcCv(v):null;if(c){var d=document.createElement('canvas');d.width=92;d.height=128;var g=d.getContext('2d');g.imageSmoothingEnabled=false;try{g.drawImage(c,0,0);el.appendChild(d);continue;}catch(e){}}el.textContent=(x&&x.handle?x.handle.charAt(0):'?').toUpperCase();el.className='av ph';}}
  function run(q){if(q.length<2){sl.innerHTML='';return;}var u=user();if(!u||!Z.fb){msg('Sign in with Google to search members.');return;}
   if(searches>=30){msg('Search limit reached for now. Try again later.');return;}searches++;msg('Searching...');
   Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'publicProfiles'),F.where('handle','>=',q),F.where('handle','<=',q+'\uf8ff'),F.limit(10)));}).then(function(sn){
    var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.handle)a.push(x);});
    if(!a.length){msg('No member with that username.');return;}
-   sl.innerHTML=a.map(function(x){return '<div class="mr"><b>@'+esc(x.handle)+'</b>'+(x.name?'<span>'+esc(x.name)+'</span>':'')+(x.bio?'<span>'+esc(x.bio)+'</span>':'')+'</div>';}).join('');
+   sl.innerHTML=a.map(function(x,i){return '<div class="mr" data-u="'+esc(x.uid||'')+'" data-h="'+esc(x.handle)+'"><i class="av" data-i="'+i+'"></i><div class="tx"><b>@'+esc(x.handle)+'</b>'+(x.name?'<span>'+esc(x.name)+'</span>':'')+(x.bio?'<span>'+esc(x.bio)+'</span>':'')+'</div></div>';}).join('');
+   paintAv(a);
   }).catch(function(){msg('Search is not switched on yet. It needs a server rule first. No members are shown until then.');});}
  sr.oninput=function(){var v=sr.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==sr.value)sr.value=v;clearTimeout(tm);tm=setTimeout(function(){run(v);},400);};}
 })();
@@ -245,7 +257,7 @@ if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;lett
 var st=document.createElement('style');st.textContent='#xChk{text-align:left;margin:4px 0 14px;padding:12px;background:#131a2c;border:1px solid #232c44;border-radius:14px}#xChk:before{content:"SITE CHECKS";display:block;font-size:12px;font-weight:bold;letter-spacing:1px;color:#8fa0c8;margin-bottom:8px}#xChk .l{font-size:12.5px;color:#c9d3ee;line-height:1.6}#xChk a{color:#8fd0ff;text-decoration:underline}#xChk .n{font-size:10.5px;color:#6f7da3;line-height:1.45;margin-top:6px}';document.head.appendChild(st);
 var d=document.createElement('div');d.id='xChk';
 d.innerHTML='<div class="l">Security headers: <a href="https://securityheaders.com/?q=botzaar.github.io&followRedirects=on" target="_blank" rel="noopener">D</a> \u00b7 HTTPS: <a href="https://www.ssllabs.com/ssltest/analyze.html?d=botzaar.github.io" target="_blank" rel="noopener">B</a> \u00b7 checked 30 Nov 2026</div><div class="n">botzaar.github.io, via securityheaders.com and SSL Labs. GitHub Pages does not let us set extra security headers, so these are the grades the host gives.</div>';
-var stg=$('xSet');if(stg){var vs=$('xPub')||$('xVis');if(vs&&vs.parentNode===stg)stg.insertBefore(d,vs.nextSibling);else stg.appendChild(d);}
+var stg=$('xSet');if(stg){var vs=$('xPubP')||$('xPub')||$('xVis');if(vs&&vs.parentNode===stg)stg.insertBefore(d,vs.nextSibling);else stg.appendChild(d);}
 })();
 
 /* Step 1: email + password, then Sign in with Google, then Sign up with Google */
@@ -357,5 +369,64 @@ gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;
  var fb=function(){try{var ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();if(ok){done();return;}}catch(x){}gc.textContent='Copy failed. Select the message above.';setTimeout(function(){gc.textContent=old;},4000);};
  try{navigator.clipboard.writeText(t).then(done,fb);}catch(x){fb();}},true);
 paint();
+})();
+
+/* Friend requests and notifications bell (free tier, no push). Requests live in friendReqs/{from_to}. */
+(function(){
+var mem=$('xMem'),bar=$('xbar');if(!mem||!bar)return;
+var st=document.createElement('style');st.textContent=
+'#xBp{display:none;text-align:left}#xBp h2{font-size:20px;color:#fff;margin:14px 0 4px}#xBp .sub{font-size:12px;color:#8fa0c8;line-height:1.5;margin-bottom:10px}'+
+'#xBp h4{font-size:11px;letter-spacing:1px;color:#8fa0c8;margin:18px 0 6px}#xBp .rw{display:flex;gap:10px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-top:8px}#xBp .rw b{flex:1;color:#fff;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis}'+
+'#xBp .rw button,#xMem .fb{padding:8px 12px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12.5px;font-weight:bold;touch-action:manipulation}#xBp .rw .y,#xMem .fb.y{background:#ffd23d;border-color:#ffd23d;color:#000}#xMem .fb:disabled{opacity:.6}'+
+'#xBp .lt{width:34px;height:34px;border-radius:50%;background:#232c44;color:#8fa0c8;font:bold 16px/34px Verdana;text-align:center;flex:none}'+
+'#xBadge{position:absolute;top:0;right:calc(50% - 22px);min-width:16px;height:16px;border-radius:8px;background:#ff5b5b;color:#fff;font-size:10px;font-weight:bold;line-height:16px;text-align:center;padding:0 3px;display:none}#xbar button{position:relative}';
+document.head.appendChild(st);
+var IB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/></svg>';
+var bb=document.createElement('button');bb.setAttribute('data-t','bl');bb.innerHTML=IB+'Alerts<span id="xBadge"></span>';
+var pb=bar.querySelector('[data-t="pr"]');bar.insertBefore(bb,pb);
+var pane=document.createElement('div');pane.id='xBp';mem.appendChild(pane);
+var inc=[],out=[],loaded=false,err='',busy=false,lastLoad=0,seen={};
+function me(){try{var u=Z.user();return u&&u.uid?u:null;}catch(e){return null;}}
+function mapDocs(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.from&&x.to)a.push({id:d.id,from:x.from,to:x.to,fh:x.fromHandle||'',th:x.toHandle||'',status:x.status,ref:d.ref});});return a;}
+function load(cb){var u=me();if(!u||!Z.fb||busy){if(cb)cb();return;}busy=true;lastLoad=Date.now();
+ Z.fb().then(function(FB){var F=FB.F,c=F.collection(FB.db,'friendReqs');
+  return Promise.all([F.getDocs(F.query(c,F.where('to','==',u.uid))),F.getDocs(F.query(c,F.where('from','==',u.uid)))]).then(function(r){inc=mapDocs(r[0]);out=mapDocs(r[1]);loaded=true;err='';});
+ }).catch(function(){err='Friend requests are not switched on yet. They need new server rules. Nothing is shown until then.';}).then(function(){busy=false;paint();paintRows();if(cb)cb();});}
+function pend(){return inc.filter(function(r){return r.status==='pending';});}
+function paintBadge(){var n=pend().length,e=$('xBadge');if(!e)return;e.textContent=n>9?'9+':String(n);e.style.display=n?'block':'none';}
+function act(fn,after){var u=me();if(!u)return;Z.fb().then(function(FB){return fn(FB.F,FB.db,u);}).then(function(){load();if(after)after();}).catch(function(){err='Could not save. The server did not allow it (rules may not be pasted yet).';paint();});}
+function accept(r){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'accepted'});});}
+function decline(r){act(function(F,db){return F.updateDoc(F.doc(db,'friendReqs',r.id),{status:'declined'});});}
+function del(r){act(function(F,db){return F.deleteDoc(F.doc(db,'friendReqs',r.id));});}
+function paint(){var u=me(),h='<h2>Alerts</h2><div class="sub">Friend requests appear here. This page checks for new ones when you open it and about every 2 minutes while Botzaar is open. There are no push notifications.</div>';
+ if(!u){pane.innerHTML=h+'<div class="xnote">Sign in to see friend requests.</div>';paintBadge();return;}
+ if(err)h+='<div class="xnote" style="color:#ff9c9c">'+esc(err)+'</div>';
+ if(!loaded&&!err){pane.innerHTML=h+'<div class="xnote">Checking...</div>';return;}
+ var p=pend(),fr=inc.filter(function(r){return r.status==='accepted';}).map(function(r){return {r:r,n:r.fh};}).concat(out.filter(function(r){return r.status==='accepted';}).map(function(r){return {r:r,n:r.th};})),
+ sent=out.filter(function(r){return r.status!=='accepted';});
+ h+='<h4>FRIEND REQUESTS</h4>'+(p.length?p.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.fh||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.fh)+'</b><button class="y" data-a="ok" data-i="'+i+'">Accept</button><button data-a="no" data-i="'+i+'">Decline</button></div>';}).join(''):'<div class="xnote">No new requests.</div>');
+ h+='<h4>FRIENDS</h4>'+(fr.length?fr.map(function(o,i){return '<div class="rw"><span class="lt">'+esc((o.n||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(o.n)+'</b><button data-a="rm" data-i="'+i+'">Remove</button></div>';}).join(''):'<div class="xnote">No friends yet. Find members in Members and tap Add friend.</div>');
+ if(sent.length)h+='<h4>REQUESTS YOU SENT</h4>'+sent.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.th||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.th)+'</b><button data-a="cx" data-i="'+i+'">'+(r.status==='pending'?'Cancel':'Remove')+'</button></div>';}).join('');
+ pane.innerHTML=h;pane._p=p;pane._f=fr;pane._s=sent;paintBadge();}
+pane.onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(!b)return;var i=+b.getAttribute('data-i'),a=b.getAttribute('data-a');b.disabled=true;
+ if(a==='ok')accept(pane._p[i]);else if(a==='no')decline(pane._p[i]);else if(a==='rm')del(pane._f[i].r);else if(a==='cx'){var r=pane._s[i];if(r.status==='declined'){b.disabled=false;return;}del(r);}};
+/* Add friend buttons in Members search results */
+function state(uid){var o=out.filter(function(r){return r.to===uid;})[0],i=inc.filter(function(r){return r.from===uid;})[0];
+ if((o&&o.status==='accepted')||(i&&i.status==='accepted'))return 'friend';if(i&&i.status==='pending')return 'incoming';if(o)return 'sent';return 'none';}
+function paintRows(){var u=me();[].forEach.call(mem.querySelectorAll('#xSl .mr'),function(row){var uid=row.getAttribute('data-u'),hd=row.getAttribute('data-h'),b=row.querySelector('.fb');
+ if(!u||!uid||uid===u.uid){if(b)b.remove();return;}
+ if(!b){b=document.createElement('button');b.className='fb';b.type='button';row.appendChild(b);}
+ var s=state(uid);b.setAttribute('data-s',s);b.className='fb'+(s==='none'||s==='incoming'?' y':'');b.disabled=(s==='friend'||s==='sent'||!loaded);
+ var tx=s==='friend'?'Friends':s==='sent'?'Requested':s==='incoming'?'Accept':'Add friend';if(b.textContent!==tx)b.textContent=tx;
+ b.onclick=function(){var st2=b.getAttribute('data-s');if(st2==='none')sendReq(uid,hd,b);else if(st2==='incoming'){var r=inc.filter(function(x){return x.from===uid;})[0];if(r)accept(r);}};});}
+function sendReq(uid,hd,b){var u=me(),mh=rd('femo-handle-v1','');if(!u||!mh){err='Pick your @username first.';return;}b.disabled=true;b.textContent='Sending...';
+ Z.fb().then(function(FB){var F=FB.F;return F.setDoc(F.doc(FB.db,'friendReqs',u.uid+'_'+uid),{from:u.uid,to:uid,fromHandle:mh,toHandle:hd,status:'pending',ts:Date.now()});}).then(function(){load();}).catch(function(){b.disabled=false;b.textContent='Add friend';b.title='';err='Could not send. The server did not allow it (rules may not be pasted yet).';b.textContent='Not sent';setTimeout(function(){paintRows();},2500);});}
+new MutationObserver(function(){paintRows();}).observe(mem.querySelector('#xSl')||mem,{childList:true,subtree:true});
+/* show/hide the Alerts pane inside the Members page */
+var last=false;
+function sync(){var on=!!window.__bell&&mem.style.display==='block';if(on!==last){last=on;[].forEach.call(mem.children,function(c){if(c!==pane)c.style.display=on?'none':'';});pane.style.display=on?'block':'none';if(on){paint();load();}}}
+setInterval(sync,150);
+setInterval(function(){if(me()&&!document.hidden&&Date.now()-lastLoad>120000)load();},30000);
+setTimeout(function(){if(me())load();},2500);
 })();
 })();
