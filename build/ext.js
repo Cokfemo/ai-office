@@ -60,21 +60,53 @@ function projs(){var a=rd(PK,[]);return Array.isArray(a)?a:[];}
 var privMode=false;
 var LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 function pvHtml(p,i){if(privMode)return '<div class="pvs"><button data-a="pvt" data-v="0" data-i="'+i+'" class="'+(p.pub?'':'on')+'" aria-label="Private">'+LOCK+' Private</button><button data-a="pvt" data-v="1" data-i="'+i+'" class="'+(p.pub?'on':'')+'">Public</button></div>';return p.pub?'<span class="pvl">Public</span>':'<span class="pvl" aria-label="Private">'+LOCK+'</span>';}
+
+var cmOpen={},cmSt=document.createElement('style');
+cmSt.textContent='.xcm{margin-top:10px;border-top:1px solid #232c44;padding-top:8px}.xcm .cr{padding:8px 0;border-bottom:1px solid #1d2438;font-size:13px;line-height:1.45;overflow-wrap:anywhere;color:#e8ecf4}.xcm .cr b{color:#5fd0c4}.xcm .cr .x{display:inline-block;margin-left:8px;color:#8fa0c8;font-size:11.5px;text-decoration:underline}.xcm .cr .cd{font-size:10.5px;color:#7d8bb0;margin-top:2px}.xcm .cn{font-size:11.5px;color:#8fa0c8;line-height:1.5;margin:4px 0}.xcm .ci{display:flex;gap:8px;margin-top:8px}.xcm .ci input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#fff;font:inherit;font-size:14px}.xcm .ci button{padding:10px 13px;border-radius:10px;border:0;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold}.xcm .er{color:#ff9c9c;font-size:12px;margin-top:6px}#xPd{display:none;position:fixed;inset:0;z-index:100001;background:#0b0e17;overflow:auto;padding:14px 14px 40px;color:#e8ecf4;font-family:inherit}#xPd .bk{padding:9px 14px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold}#xPd .hd{display:flex;gap:12px;align-items:center;margin-top:16px}#xPd .hd .lg{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none}#xPd .hd .lg img,#xPd .hd .lg svg{width:100%;height:100%;object-fit:cover}#xPd h2{font-size:20px;margin:0;color:#fff;overflow-wrap:anywhere}#xPd .mt{font-size:12px;color:#8fa0c8;margin-top:4px}#xPd .ds{margin-top:14px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}#xPd .lk{color:#5fd0c4;font-size:13px;margin-top:8px;overflow-wrap:anywhere}#xPd h3{font-size:14px;margin:22px 0 4px;color:#fff}';
+document.head.appendChild(cmSt);
+function fbq2(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
+function me2(){try{var u=Z.user();return u&&u.uid?u:null;}catch(e){return null;}}
+function cmRows(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x){x.__id=d.id;a.push(x);}});return a;}
+function cmEr(box,t){var e=box.querySelector('.er');if(e)e.textContent=t;}
+function cmRender(box,i){var p=projs()[i];if(!p)return;box._i=i;box._edit=null;
+ if(!p.pub){var n=Array.isArray(p.notes)?p.notes:[];
+  box.innerHTML='<div class="cn">Private project. Only you can see these comments. Nobody else can find this project.</div>'+(n.length?n.map(function(x,k){return '<div class="cr">'+esc(x.text)+'<a class="x" data-k="del" data-j="'+k+'">Delete</a><div class="cd">'+esc(new Date(x.ts||0).toLocaleString())+'</div></div>';}).join(''):'<div class="cn">No comments yet.</div>')+'<div class="ci"><input maxlength="300" placeholder="Write a comment (only you see it)" aria-label="Comment"><button data-k="send">Send</button></div><div class="er"></div>';return;}
+ var u=me2(),h=rd('femo-handle-v1','');
+ if(!u||!h||!/^[A-Za-z0-9]+$/.test(p.id||'')){box.innerHTML='<div class="cn">Sign in and pick a username to read and write comments on a Public project.</div>';return;}
+ box.innerHTML='<div class="cn">Loading comments...</div>';var pid=u.uid+'_'+p.id;
+ fbq2(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',pid,'comments'),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){
+  var a=cmRows(sn).sort(function(x,y){return (x.ts||0)-(y.ts||0);});box._cm=a;
+  box.innerHTML=(a.length?a.map(function(x,k){var mine=x.uid===u.uid;return '<div class="cr"><b>@'+esc(x.handle)+'</b> '+esc(x.text)+(mine?'<a class="x" data-k="edit" data-j="'+k+'">Edit</a>':'')+'<a class="x" data-k="del" data-j="'+k+'">Delete</a></div>';}).join(''):'<div class="cn">No comments yet.</div>')+'<div class="ci"><input maxlength="140" placeholder="Write a comment (140 characters)" aria-label="Comment"><button data-k="send">Send</button></div><div class="er"></div>';
+ }).catch(function(){box.innerHTML='<div class="cn" style="color:#ff9c9c">Could not load comments. Public projects need the project to be published first (a minute after you set it Public).</div>';});}
+function cmClick(e,box){var b=e.target.closest&&e.target.closest('[data-k]');if(!b||!box.contains(b))return false;var k=b.getAttribute('data-k'),j=+b.getAttribute('data-j'),i=box._i,L=projs(),p=L[i];if(!p)return true;
+ var inp=box.querySelector('.ci input');
+ if(!p.pub){if(k==='send'){var t=(inp.value||'').trim();if(!t)return true;if(t.length>300)t=t.slice(0,300);var n=Array.isArray(p.notes)?p.notes:[];if(n.length>=100){cmEr(box,'Limit reached (100). Delete one first.');return true;}n.push({text:t,ts:Date.now()});p.notes=n;wr(PK,L);cmRender(box,i);}
+  else if(k==='del'){if(Array.isArray(p.notes)){p.notes.splice(j,1);wr(PK,L);cmRender(box,i);}}return true;}
+ var u=me2(),h=rd('femo-handle-v1',''),pid=u?u.uid+'_'+p.id:'';if(!u||!h)return true;
+ if(k==='edit'){var x=(box._cm||[])[j];if(!x)return true;inp.value=x.text;inp.focus();box._edit=x.__id;box.querySelector('.ci button').textContent='Save';cmEr(box,'Editing your comment. Tap Save.');return true;}
+ if(k==='del'){var y=(box._cm||[])[j];if(!y)return true;if(!confirm('Delete this comment?'))return true;fbq2(function(F,db){return F.deleteDoc(F.doc(db,'publicProjects',pid,'comments',y.__id));}).then(function(){cmRender(box,i);}).catch(function(){cmEr(box,'Could not delete.');});return true;}
+ if(k==='send'){var t2=(inp.value||'').trim();if(!t2)return true;if(t2.length>140)t2=t2.slice(0,140);cmEr(box,'');
+  if(box._edit){var eid=box._edit;fbq2(function(F,db){return F.updateDoc(F.doc(db,'publicProjects',pid,'comments',eid),{text:t2});}).then(function(){cmRender(box,i);}).catch(function(){cmEr(box,'Not saved. Your comment is unchanged (the server may not allow edits yet).');});return true;}
+  var full=false;fbq2(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',pid,'comments'),F.where('uid','==',u.uid),F.limit(3))).then(function(sn){var used={};cmRows(sn).forEach(function(x){used[x.__id]=1;});var sl=-1;for(var q=0;q<3;q++){if(!used[u.uid+'_'+q]){sl=q;break;}}if(sl<0){full=true;return;}return F.setDoc(F.doc(db,'publicProjects',pid,'comments',u.uid+'_'+sl),{uid:u.uid,handle:h,text:t2,ts:Date.now()});});}).then(function(){if(full){cmEr(box,'You can write up to 3 comments on one project. Delete one to write another.');return;}cmRender(box,i);}).catch(function(){cmEr(box,'Not sent. The project may not be published yet (wait a minute after setting it Public), or the server did not allow it.');});return true;}
+ return true;}
+var pd=document.createElement('div');pd.id='xPd';document.body.appendChild(pd);
+function openDetail(i){var p=projs()[i];if(!p)return;var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,64);var d=new Date(p.ts||0).toLocaleDateString();
+ pd.innerHTML='<button class="bk" data-d="back">&larr; Back</button><div class="hd"><div class="lg">'+lg+'</div><div style="min-width:0"><h2>'+esc(p.name)+'</h2><div class="mt">Created '+esc(d)+' &middot; '+(p.pub?'Public':'Private, only you')+'</div></div></div>'+(p.link?'<div class="lk">'+esc(p.link)+'</div>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'<h3>Comments</h3><div class="xcm" data-i="'+i+'"></div>';
+ pd.style.display='block';pd.scrollTop=0;cmRender(pd.querySelector('.xcm'),i);}
+pd.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-d="back"]');if(b){pd.style.display='none';pd.innerHTML='';paintProj();return;}cmClick(e,pd.querySelector('.xcm'));});
 function paintProj(){var a=projs(),L=$('xPL');if(!L)return;$('xN1').textContent=a.length;
  if(!a.length){L.innerHTML='<div class="xnote">No projects yet. Tap + to add one.</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,46);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';
   return '<div class="xc"><div class="r"><div class="lg">'+lg+'</div><div style="min-width:0;flex:1"><b class="n">'+esc(p.name)+'</b>'+lk+'<div class="dt">Created '+esc(d)+'</div></div>'+pvHtml(p,i)+'</div>'+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
-  '<div class="bt">'+(privMode?'<button data-a="ed" data-i="'+i+'">Edit details</button><button class="rmv" data-a="del" data-i="'+i+'">Remove</button>':'<button class="hrt'+(p.fav?' on':'')+'" data-a="fav" data-i="'+i+'" aria-label="Favorite">'+HEART+'</button><button data-a="cmt" data-i="'+i+'">Comment</button><button data-a="share" data-i="'+i+'">Share</button>')+'</div></div>';}).join('');}
-sec.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='xPlus'){openAdd();return;}
+  '<div class="bt">'+(privMode?'<button data-a="ed" data-i="'+i+'">Edit details</button><button class="rmv" data-a="del" data-i="'+i+'">Remove</button>':'<button class="hrt'+(p.fav?' on':'')+'" data-a="fav" data-i="'+i+'" aria-label="Favorite">'+HEART+'</button><button data-a="cmt" data-i="'+i+'">Comment</button><button data-a="share" data-i="'+i+'">Share</button>')+'</div><div class="xcm" data-i="'+i+'" style="display:'+(cmOpen[p.id]&&!privMode?'block':'none')+'"></div></div>';}).join('');
+ if(!privMode)a.forEach(function(p,i){if(cmOpen[p.id]){var bx=L.querySelector('.xcm[data-i="'+i+'"]');if(bx)cmRender(bx,i);}});}
+sec.addEventListener('click',function(e){var cb=e.target.closest&&e.target.closest('.xcm');if(cb){cmClick(e,cb);return;}var b=e.target.closest&&e.target.closest('button');if(!b){var rr=e.target.closest&&e.target.closest('.xc .r');if(rr&&!privMode){var cc=rr.closest('.xc'),ix=Array.prototype.indexOf.call(cc.parentNode.children,cc);openDetail(ix);}return;}if(b.id==='xPlus'){openAdd();return;}
  if(b.id==='xPrivEdit'){privMode=!privMode;b.textContent=privMode?'Done':'Edit';b.className='xpe'+(privMode?' on':'');paintProj();return;}
  var a=b.getAttribute('data-a'),i=+b.getAttribute('data-i'),L=projs(),p=L[i];if(!p)return;
  if(a==='fav'){p.fav=!p.fav;wr(PK,L);paintProj();}
  else if(a==='pvt'){var nv=b.getAttribute('data-v')==='1';if(!!p.pub!==nv){p.pub=nv;wr(PK,L);paintProj();try{window.__bzPubSync();}catch(x){}}}
- else if(a==='cmt'){var hh='';try{hh=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(x){}var uu=null;try{uu=window.__bz.user();}catch(x){}
-  if(!p.pub){alert('Comments are for Public projects. Tap Edit and set this project to Public.');}
-  else if(!uu||!hh||!window.__bzOpenPv){alert('Sign in and pick a username first.');}
-  else window.__bzOpenPv(uu.uid,hh,null);}
+ else if(a==='cmt'){cmOpen[p.id]=!cmOpen[p.id];var bx=sec.querySelector('.xcm[data-i="'+i+'"]');if(bx){bx.style.display=cmOpen[p.id]?'block':'none';if(cmOpen[p.id])cmRender(bx,i);}}
  else if(a==='ed'){openEdit(i);}
  else if(a==='del'){if(confirm('Delete this project permanently? It is removed from your list and, if it is Public, its public copy is taken down from Members. This cannot be undone.')){L.splice(i,1);wr(PK,L);paintProj();try{window.__bzPubSync();}catch(x){}}}
  else if(a==='share'){var url=p.link||'',tx=p.name+(url?' '+url:'');try{if(navigator.share){navigator.share({title:p.name,text:p.desc||'',url:url||undefined}).catch(function(){});return;}}catch(x){}
