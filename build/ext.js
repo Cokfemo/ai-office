@@ -178,7 +178,7 @@ var c2=document.createElement('style');c2.textContent=
 '#xPubB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPubB.on{background:#ffd23d;border-color:#ffd23d;color:#000}';
 document.head.appendChild(c2);
 var g=document.createElement('div');g.id='xGate';
-g.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:11px;color:#8fa0c8;margin-top:18px" id="xGs">Step 5 of 5</div><div style="font-size:20px;font-weight:bold;margin:8px 0 6px" id="xGh">Choose your Boss username and avatar</div><div id="xGu"><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:14px">You need both to enter your office. Username: lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div></div><div id="xGa"><div style="font-size:13px;font-weight:bold;margin:16px 0 8px;text-align:left">Your avatar</div><div style="display:flex;gap:12px"><button type="button" class="xfg" id="xFb"><canvas width="92" height="128"></canvas><span>Boy boss</span></button><button type="button" class="xfg" id="xFg"><canvas width="92" height="128"></canvas><span>Girl boss</span></button></div></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
+g.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:11px;color:#8fa0c8;margin-top:18px" id="xGs">Step 6 of 6</div><div style="font-size:20px;font-weight:bold;margin:8px 0 6px" id="xGh">Choose your Boss username and avatar</div><div id="xGu"><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:14px">You need both to enter your office. Username: lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div></div><div id="xGa"><div style="font-size:13px;font-weight:bold;margin:16px 0 8px;text-align:left">Your avatar</div><div style="display:flex;gap:12px"><button type="button" class="xfg" id="xFb"><canvas width="92" height="128"></canvas><span>Boy boss</span></button><button type="button" class="xfg" id="xFg"><canvas width="92" height="128"></canvas><span>Girl boss</span></button></div></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
 document.body.appendChild(g);
 var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
 gn.textContent='Your username is shown on your profile as @username and is what other members will search for. It is private until you turn on Public profile in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
@@ -260,7 +260,7 @@ var mode='in';
 var au=document.createElement('div');au.id='xAu';
 au.innerHTML='<input id="xAe" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the Google sign-in service. Botzaar never stores or sees it.</div>';
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
-t.innerHTML='<b style="color:#fff">Step 1 of 5.</b> Sign in or create your account.';
+t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
 var E=$('xAe'),P=$('xAp'),go=$('xAgo'),g1=$('xAg1'),g2=$('xAg2'),M=$('xAm');
 function msg(x,k){M.textContent=x;M.className='ms'+(k?' '+k:'');}
@@ -305,17 +305,25 @@ var A=[
 ];
 var cur=A[0];try{var sv=localStorage.getItem(AK);A.forEach(function(a){if(a.id===sv)cur=a;});}catch(e){}
 var st=document.createElement('style');st.textContent='#xAs{margin:0 0 12px;text-align:left}#xAs .row{display:flex;flex-wrap:wrap;gap:8px}#xAs button{flex:1 1 30%;min-width:84px;padding:9px 4px;border-radius:12px;border:2px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:12px;font-weight:bold;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}#xAs button.on{border-color:#ffd23d;background:#2a2410}#xAs .xl{width:22px;height:22px;border-radius:6px;background:#2b3560;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold}#xAs i.bt{background:#1d3a66;color:#bfdcff}#xAs i{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:9px;background:#5a2a2a;color:#ffb3b3;border-radius:8px;padding:1px 6px}#xAn{margin-top:10px;font-size:11.5px;line-height:1.5;padding:9px 10px;border-radius:10px;border:1px solid}#xAn.ok{border-color:#2d6b45;background:#0f2418;color:#bdeccb}#xAn.maybe{border-color:#7a6a20;background:#241f0c;color:#ffe9a0}#xAn.no{border-color:#7a3030;background:#2a1313;color:#ffc4c4}#xAs small{display:block;font-size:10px;color:#6f7da3;margin-top:6px}';
-st.textContent+='#gS2.xp>*{display:none!important}#gS2.xp>#xAs{display:block!important}#gS2:not(.xp)>#xAs{display:none!important}#xCh{display:none;margin:0 0 10px;font-size:12px}#gS2:not(.xp) #xCh{display:block}#xCh a{color:#8fa0c8;text-decoration:underline}';
+st.textContent+='#gS2.xq>*{display:none!important}#gS2.xq>:first-child,#gS2.xq>#xCh,#gS2.xq>#xPl,#gS2.xq>#gCons,#gS2.xq>#xPn{display:block!important}#xPl{font-size:12px;color:#8fa0c8;margin:0 0 10px;text-align:left}#xPn,#xPl{display:none}#xPn{width:100%;margin-top:4px;padding:13px;border-radius:12px;border:0;font:inherit;font-size:14px;font-weight:bold}#gS2:not(.xp):not(.xq) #gCons{display:none!important}#gS2.xp>*{display:none!important}#gS2.xp>#xAs{display:block!important}#gS2:not(.xp)>#xAs{display:none!important}#xCh{display:none;margin:0 0 10px;font-size:12px}#gS2:not(.xp) #xCh{display:block}#xCh a{color:#8fa0c8;text-decoration:underline}';
 document.head.appendChild(st);
 var bx=document.createElement('div');bx.id='xAs';
-bx.innerHTML='<div id="xAh" style="font-size:12px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 2 of 5.</b> Choose your AI assistant.</div><div style="font-size:13px;font-weight:bold;margin-bottom:8px">Which AI assistant do you use?</div><div class="row"></div><div id="xAn"></div><button type="button" id="xAx" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:#ffe94a;color:#111;font:inherit;font-size:14px;font-weight:bold">Next</button><small>Logos are shown only to identify each assistant. Botzaar is not affiliated with or endorsed by them.</small>';
+bx.innerHTML='<div id="xAh" style="font-size:12px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 2 of 6.</b> Choose your AI assistant.</div><div style="font-size:13px;font-weight:bold;margin-bottom:8px">Which AI assistant do you use?</div><div class="row"></div><div id="xAn"></div><button type="button" id="xAx" style="width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:#ffe94a;color:#111;font:inherit;font-size:14px;font-weight:bold">Next</button><small>Logos are shown only to identify each assistant. Botzaar is not affiliated with or endorsed by them.</small>';
 var row=bx.querySelector('.row');
 A.forEach(function(a){var b=document.createElement('button');b.type='button';b.id='xAs_'+a.id;b.innerHTML=a.ico+'<span>'+a.n+'</span>'+(a.tag?'<i'+(a.tag==='Beta'?' class="bt"':'')+'>'+a.tag+'</i>':'');b.onclick=function(){cur=a;try{localStorage.setItem(AK,a.id);}catch(e){}paint();};row.appendChild(b);});
 var title=s2.firstElementChild;s2.insertBefore(bx,title.nextSibling);
-var CHK='femo-assistant-set-v1';try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
+var permDone0=0;var CHK='femo-assistant-set-v1';try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
 var chosen=false;try{chosen=localStorage.getItem(CHK)==='1';}catch(e){}
+var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
+if(gCons)s2.insertBefore(pl,gCons);
+var pn=document.createElement('button');pn.type='button';pn.id='xPn';pn.textContent='Next';
+if(gCons)s2.insertBefore(pn,gCons.nextSibling);
+function pnState(){if(consentOk()&&gChk)gChk.checked=true;var ok=!!(gChk&&gChk.checked)||!!consentOk();pn.disabled=!ok;pn.style.opacity=ok?'1':'.45';pn.style.background=ok?'#ffe94a':'#1b2238';pn.style.color=ok?'#111':'#6f7da3';}
+function consentOk(){try{return gCons&&gCons.style.display==='none'&&!(gChk&&gChk.checked);}catch(e){return false;}}
+pn.onclick=function(){pnState();if(pn.disabled)return;permDone=true;mode();window.scrollTo(0,0);};
+if(gChk)gChk.addEventListener('change',pnState);
 var ch=document.createElement('div');ch.id='xCh';ch.innerHTML='<a href="#">Change assistant</a>';s2.insertBefore(ch,bx.nextSibling);
-ch.firstChild.onclick=function(e){e.preventDefault();chosen=false;try{localStorage.removeItem(CHK);}catch(x){}tick();};
+ch.firstChild.onclick=function(e){e.preventDefault();chosen=false;permDone=false;try{localStorage.removeItem(CHK);}catch(x){}tick();};
 $('xAx').onclick=function(){if(cur.off)return;chosen=true;try{localStorage.setItem(CHK,'1');}catch(x){}tick();var g=document.getElementById('gate');window.scrollTo(0,0);try{s2.scrollIntoView();}catch(x){}};
 var base='',orig=new WeakMap();
 function xf(t){if(cur.id==='instinct')return t;
@@ -326,9 +334,13 @@ function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n
 function paint(){A.forEach(function(a){$('xAs_'+a.id).classList.toggle('on',a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=cur.note;var nx=$('xAx');nx.disabled=!!cur.off;nx.style.opacity='1';nx.style.background=cur.off?'#3a4468':'#ffe94a';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=cur.off?'Coming soon. Pick Instinct':'Next';}
 function a2(s){return s;}
 var gSt2=$('gSt2');
-function lab(){if(!gSt2)return;var h=gSt2.innerHTML,n=h.replace('Step 2 of 3','Step 3 of 5').replace('Step 3 of 3','Step 4 of 5');if(n!==h)gSt2.innerHTML=n;}
-function tick(){if(s2.style.display==='none')return;
- var gNx2=$('gNext'),msgPage=!!gNx2&&gNx2.style.display!=='none';var xp=msgPage?!chosen:false;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);lab();ch.style.display=(msgPage&&!xp)?'block':'none';
+function lab(){if(!gSt2)return;var h=gSt2.innerHTML,n=h.replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message');if(n!==h)gSt2.innerHTML=n;}
+var permDone=false;
+function mode(){var gN=$('gNext'),mp=!!gN&&gN.style.display!=='none';var xp=mp?!chosen:false,xq=mp&&chosen&&!permDone;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);if(xq!==s2.classList.contains('xq'))s2.classList.toggle('xq',xq);}
+try{new MutationObserver(mode).observe(s2,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}catch(e){}
+if(!chosen)s2.classList.add('xp');
+function tick(){mode();if(s2.style.display==='none')return;
+ var gNx2=$('gNext'),msgPage=!!gNx2&&gNx2.style.display!=='none';var xp=msgPage?!chosen:false;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);lab();ch.style.display=(msgPage&&!xp)?'block':'none';pnState();
  if(gk.textContent.indexOf('Create a secure link for me')>=0||gk.textContent.indexOf('Handle my key safely')<0&&gk.textContent.length>200&&/^Hi[ ,]/.test(gk.textContent)){var t=gk.textContent;if(t.indexOf('Handle my key safely')<0)base=t;}
  if(base&&gk.style.display!=='none'){var want=xf(base);if(gk.textContent!==want)gk.textContent=want;}
  names();
