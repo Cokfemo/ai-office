@@ -769,7 +769,9 @@ function drawWall(g,s){
   if(s.k==='h'){isoBox(s.c-0.1,s.r-0.1,1.2,0.2,h,'#4a5a8e','#2f3b66','#1e2748');var a=P(s.c-0.1,s.r+0.1),b=P(s.c+1.1,s.r+0.1);poly([[a[0],a[1]-h],[b[0],b[1]-h]],null,s.col,2.2,0);}
   else{isoBox(s.c-0.1,s.r-0.1,0.2,1.2,h,'#4a5a8e','#2f3b66','#1e2748');var a2=P(s.c+0.1,s.r-0.1),b2=P(s.c+0.1,s.r+1.1);poly([[a2[0],a2[1]-h],[b2[0],b2[1]-h]],null,s.col,2.2,0);}
 }
-function render(){
+var lastRenderMs=0,renderErr=0;
+function render(){var t0=performance.now();try{render0();}catch(e){raf=0;renderErr++;try{console.error('render',e);}catch(_){}}lastRenderMs=performance.now()-t0;}
+function render0(){
   raf=0;var g=mainCtx;ctx=g;ORBP=1+Math.sin(performance.now()/1000*2.2)*0.1;
   if(!orbTimer&&objs.some(function(o){return o.id==='orb'||(o.id==='lamp'&&o.on!==false);})){orbTimer=setTimeout(function(){orbTimer=0;draw();},66);}
   var nowL=performance.now(),dtL=Math.min(0.08,(nowL-(lampT||nowL))/1000),moving=false;lampT=nowL;
@@ -1176,8 +1178,11 @@ var beds_free=null;
 function playTick(){
   if(!playing)return;
   var now=performance.now(),dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
-  sim.forEach(function(a){stepAgent(a,dt);});
-  draw();playTimer=setTimeout(playTick,50);
+  try{sim.forEach(function(a){try{stepAgent(a,dt);}catch(e){a.path=[];a.st='work';}});draw();}catch(e){}
+  var asleep=0;sim.forEach(function(a){if(a.st==='sleepbed'||a.st==='sleepdesk')asleep++;});
+  // slow phones: leave the main thread free for touch. Wait at least 2.5x the last draw time, and slow down more while bots sleep
+  var dl=Math.max(asleep>sim.length/2?90:50,lastRenderMs*2.5);dl=Math.min(dl,400);
+  playTimer=setTimeout(playTick,dl);
 }
 function goto(a,tc,tr,then){
   var b=bfs(Math.floor(a.x),Math.floor(a.y)),p=pathTo(b,tc,tr);
@@ -1246,7 +1251,13 @@ function drawSleepSprite(id, gx, gy) {
   ctx.drawImage(atlas, c[0], c[1] + 260, 280, 160, -w * 0.5, -h * 0.72, w, h);
   ctx.restore();
 }
+var zCache={};
+function zSpr(sz){var k=Math.round(sz);if(zCache[k])return zCache[k];var c=document.createElement('canvas');c.width=c.height=Math.ceil(k*1.4)+6;var h=c.getContext('2d');h.font='bold '+k+'px Verdana';h.textAlign='center';h.textBaseline='alphabetic';h.lineWidth=2;h.strokeStyle='rgba(0,0,0,.75)';h.fillStyle='#9ad8ff';var cx=c.width/2,cy=c.height*0.75;h.strokeText('z',cx,cy);h.fillText('z',cx,cy);return zCache[k]={c:c,cx:cx,cy:cy};}
 function drawZ(g,x,y,t){
+  for(var i=0;i<2;i++){var ph=((t/1100)+i*0.5)%1,sz=TS*(0.6+i*0.4),zx=x+TS*(0.55+ph*0.8+i*0.2),zy=y-TS*(0.2+ph*1.7),z=zSpr(sz);g.globalAlpha=1-ph*0.7;g.drawImage(z.c,zx-z.cx,zy-z.cy);}
+  g.globalAlpha=1;
+}
+function drawZold(g,x,y,t){
   g.save();g.font='bold '+Math.round(TS*0.62)+'px Verdana';g.textAlign='center';g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle='#9ad8ff';
   for(var i=0;i<3;i++){var ph=((t/900)+i*0.33)%1,sz=0.6+i*0.28,zx=x+TS*(0.55+ph*0.8+i*0.2),zy=y-TS*(0.2+ph*1.7);g.globalAlpha=1-ph*0.7;g.font='bold '+Math.round(TS*sz)+'px Verdana';g.strokeText('z',zx,zy);g.fillText('z',zx,zy);}
   g.restore();
@@ -1454,4 +1465,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-                                                                                                                                                                                                                                        </html>
+    </html>
