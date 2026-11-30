@@ -1490,6 +1490,7 @@ document.getElementById('dProf').onclick=function(){document.getElementById('pro
   pp.style.display='none';
   if(t==='dash'){if(!dashOn)dashShow();}else{if(dashOn)dashHide();setView(true);}};});
 curMode='def';buildTools();load();size();home();setHint();document.body.classList.add('view');dashShow();
+window.__bz={dash:function(){return dashOn;},show:function(){dashShow();},live:function(){return LIVE;},clk:function(){return CLK;},push:function(){cloudPush();},wrap:function(w){var o=liveFix;liveFix=function(){var r=o.apply(this,arguments);w();return r;};}};
 /* ===== DATA MODEL + READ API (no server; for a future AI agent to read from outside) =====
    rooms:    [{id:'room', sc, sr, col}]   slot column/row on a 10x10 grid, each 6x6 squares; same colour + touching = one merged room
    objs:     [{id, c, r, rot, col?, on?}] id 'a_<name>' = an employee desk spot, 'lamp' has on/off, 'bed' etc; c,r = square on the 60x60 world
@@ -1690,5 +1691,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
-</body>
-    </html>
+<script src="ext.js?v=1"></script></body>
+       </html>
