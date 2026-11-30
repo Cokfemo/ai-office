@@ -1345,7 +1345,7 @@ function dashRender(){
   document.getElementById('dBr').innerHTML=pn?dEsc(pn.toUpperCase())+' <b>HQ</b>':'BOT<b>ZAAR</b>';
   var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');document.getElementById('dUpd').textContent=playing?'LIVE':'PAUSED';
   document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
-  var pb=document.getElementById('prof'),db=document.getElementById('dProf');db.innerHTML=pb.innerHTML;db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;
+  var pb=document.getElementById('prof'),db=document.getElementById('dProf');var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;
   dashMap();
 }
 function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);
