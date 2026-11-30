@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
@@ -150,6 +150,7 @@ body.view #vEd{display:block}
 #pp .acct button{width:100%;padding:12px;border-radius:12px;border:2px solid #232c44;background:#fff;color:#1a1f33;font-size:14px;font-weight:bold;font-family:inherit;touch-action:manipulation}
 #pp .acct button.so{background:#10141f;color:#e8ecf4}
 #pp .acct button:disabled{opacity:.55}
+body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:transparent!important;border:0!important;width:52px!important;height:52px!important;overflow:visible!important}
 </style>
 </head>
 <body class="view">
@@ -1290,7 +1291,7 @@ function drawSim(g,a){
   var b=document.getElementById('prof'),pp=document.getElementById('pp'),av=document.getElementById('ppAv'),inp=document.getElementById('ppName'),cs=document.getElementById('ppCs'),cur=P.col;
   var SVGP='<svg width="60%" height="60%" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg>';
   function ini(n){n=n.trim();return n?n.charAt(0).toUpperCase():null;}
-  function setI(el,n){var t=ini(n);if(t===null)el.innerHTML=SVGP;else el.textContent=t;}
+  function setI(el,n){if(el.classList&&el.classList.contains('face'))return;var t=ini(n);if(t===null)el.innerHTML=SVGP;else el.textContent=t;}
   function lt(c){return ['#f5c60f','#ffd35d','#8affc0','#2ee6c8','#5dd8ff'].indexOf(c)>=0?'#000':'#fff';}
   function paint(){b.style.color=lt(P.col);b.style.background=P.col;b.style.borderColor=P.col;setI(b,P.name);b.title=P.name||'Profile';}
   function pv(){av.style.background=cur;av.style.color=lt(cur);setI(av,inp.value);[].forEach.call(cs.children,function(x){x.classList.toggle('on',x.dataset.c===cur);});}
@@ -1347,7 +1348,7 @@ function dashRender(){
   document.getElementById('dBr').innerHTML='BOT<b>ZAAR</b>';
   var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');document.getElementById('dUpd').textContent=playing?'LIVE':'PAUSED';
   document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
-  var pb=document.getElementById('prof'),db=document.getElementById('dProf');var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;if(db.firstChild&&db.firstChild.tagName==='CANVAS'){db.style.background='transparent';db.style.border='0';db.style.width=db.style.height='58px';db.style.overflow='visible';db.firstChild.style.borderRadius='0';}
+  var pb=document.getElementById('prof'),db=document.getElementById('dProf');var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;if(db.firstChild&&db.firstChild.tagName==='CANVAS'){db.style.background='transparent';db.style.border='0';db.style.width=db.style.height='58px';db.style.overflow='visible';db.firstChild.style.borderRadius='0';}try{if(db.firstChild&&db.firstChild.tagName==='CANVAS'&&(!pb.classList.contains('face')||pb.getAttribute('data-k')!==bk)){var c2=document.createElement('canvas');c2.width=c2.height=80;c2.getContext('2d').drawImage(db.firstChild,0,0);c2.style.cssText='width:100%;height:100%;display:block';pb.innerHTML='';pb.appendChild(c2);pb.classList.add('face');pb.setAttribute('data-k',bk);}}catch(e){window.__pfErr=String(e);}
   dashMap();
 }
 function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);
@@ -1440,8 +1441,7 @@ curMode='def';buildTools();load();size();home();setHint();document.body.classLis
   function note(msg){fsn.innerHTML=msg+'<br><button id="fsnOk">OK</button>';fsn.style.display='block';document.getElementById('fsnOk').onclick=function(){fsn.style.display='none';};clearTimeout(tmr);tmr=setTimeout(function(){fsn.style.display='none';},10000);}
   function enter(){
     document.body.classList.add('fs');
-    var e=document.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen;
-    if(rq){try{var p=rq.call(e);if(p&&p.catch)p.catch(function(){});}catch(x){}}
+    window.__fsAt=Date.now(); // CSS-only fullscreen: no Fullscreen API, so nothing can end it except the Close button
     window.scrollTo(0,0);setTimeout(size,60);setTimeout(size,400);
     if(isIOS&&!standalone())note('Safari keeps its address bar for web pages. For true full screen: tap Share, then Add to Home Screen, then open Botzaar from the new icon.');
   }
@@ -1451,8 +1451,8 @@ curMode='def';buildTools();load();size();home();setHint();document.body.classLis
     if(apiOn()&&ex){try{var p=ex.call(document);if(p&&p.catch)p.catch(function(){});}catch(x){}}
     setTimeout(size,60);setTimeout(size,400);
   }
-  document.getElementById('zFull').onclick=enter;document.getElementById('fsx').onclick=leave;
-  function onChange(){if(!apiOn()&&document.body.classList.contains('fs')&&window.__fsApi){window.__fsApi=false;leave();}else if(apiOn())window.__fsApi=true;}
+  document.getElementById('zFull').onclick=enter;document.getElementById('fsx').onclick=function(){if(Date.now()-(window.__fsAt||0)<700)return;leave();};
+  function onChange(){}
   document.addEventListener('fullscreenchange',onChange);document.addEventListener('webkitfullscreenchange',onChange);
   window.addEventListener('resize',function(){if(document.body.classList.contains('fs'))setTimeout(size,80);});
   window.__fs={enter:enter,leave:leave,on:function(){return document.body.classList.contains('fs');}};
@@ -1500,4 +1500,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-      </html>
+</html>
