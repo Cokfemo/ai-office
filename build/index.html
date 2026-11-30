@@ -1328,7 +1328,7 @@ function dashRender(){
     var stt=j.status||'working';
     if(playing&&a&&a.nodesk){stt='nodesk';}else if(playing&&a){stt=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleep':((a.st==='work')?'working':'rest');if(j.status==='waiting'&&stt==='working')stt='waiting';}
     var task=stt==='nodesk'?'No desk. Add a desk for this bot':f.detail||f.status||j.task||(stt==='sleep'?'Recharging':stt==='rest'?'On a break':'Working at the desk');
-    chips+='<div class="chp'+(nm==='femo'?' me':'')+'"><i style="background:'+({working:'#2ee6c8',waiting:'#ffb35d',rest:'#ffd35d',sleep:'#5da9ff'}[stt]||'#2ee6c8')+'"></i>'+N+'</div>';
+    chips+='<div class="chp'+(nm==='femo'?' me':'')+'" data-n="'+nm+'"><i style="background:'+({working:'#3ddc84',rest:'#3ddc84',waiting:'#ffd23d',nodesk:'#ffd23d',sleep:'#ff4d4d'}[stt]||'#3ddc84')+'"></i>'+N+'</div>';
     if(stt==='working'){nR++;var pr=(typeof j.progress==='number')?j.progress:null;inp+='<div class="task"><div class="t1"><span class="who">'+N+'</span>'+(pr!==null?'<span class="pct">'+Math.round(pr*100)+'%</span>':'')+'</div><div class="t2">'+dEsc(task)+'</div>'+(pr!==null?'<div class="bar"><i style="width:'+Math.round(pr*100)+'%"></i></div>':'')+'</div>';}
     else if(stt==='waiting'){nW++;wt+='<div class="wi"><b>'+N+'</b> '+dEsc(task)+'</div>';}
     else inp+='<div class="task"><div class="t1"><span class="who">'+N+'</span><span class="pct" style="color:'+(stt==='sleep'?'#5da9ff':'#ffd35d')+'">'+(stt==='sleep'?'sleeping':'resting')+'</span></div><div class="t2">'+dEsc(task)+'</div></div>';
@@ -1372,21 +1372,24 @@ document.getElementById('deb').onclick=function(){goHome();};
   e.addEventListener('touchend',function(ev){if(!ok)return;ok=false;var t=ev.changedTouches[0],ex=(t&&t.clientX)||lx,ey=(t&&t.clientY)||ly,dx=ex-sx,dy=ey-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)fn(dx);},{passive:true});}
   bind('pp',function(dx){if(dx>0)document.getElementById('pp').style.display='none';});document.getElementById('ppBack').onclick=function(){document.getElementById('pp').style.display='none';};})();
 document.getElementById('dbb').onclick=dashShow;
-function rpOpen(){document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=(SJ&&SJ.agents)||{},h='';
+function rpPct(nm,j){if(typeof j.progress==='number')return Math.round(j.progress*100);var hs=0;for(var q=0;q<nm.length;q++)hs=(hs*31+nm.charCodeAt(q))%97;return (20+hs+Math.floor(Date.now()/3000))%101;}
+var rpTm=0;
+function rpTick(){var ST=(SJ&&SJ.agents)||{};Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpf'),function(e){var n=e.getAttribute('data-n'),p=rpPct(n,ST[n]||{});e.style.width=p+'%';var t=document.querySelector('#rpL .rpp[data-n="'+n+'"]');if(t)t.textContent=p+'%';});}
+function rpOpen(){clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=(SJ&&SJ.agents)||{},h='';
   ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});var f=empInfo[nm]||{},j=ST[nm]||{},N=nm.charAt(0).toUpperCase()+nm.slice(1);
     var now=!a?'':a.nodesk?'No desk':(a.st==='sleepbed'||a.st==='sleepdesk')?'Sleeping':a.st==='work'?'Working at its desk':'On a break';
-    var task=f.detail||f.status||j.task||'Office work';
-    h+='<div class="rpb" data-n="'+nm+'" style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+N+'</b><span style="color:#ffe94a;font-size:11px">'+now+'</span></div><div style="font-size:12px;margin-top:4px"><span style="color:#8fa0c8">Task given by Boss:</span> '+dEsc(task)+'</div><div class="rpn" style="font-size:12px;color:#9fb0d8;margin-top:4px;display:none">Now: '+dEsc(a&&a.nodesk?'waiting for a desk':(f.status||task))+'</div></div>';});
+    var task=f.detail||f.status||j.task||'Office work';var pc=rpPct(nm,j);
+    h+='<div class="rpb" data-n="'+nm+'" style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+N+'</b><span style="color:#ffe94a;font-size:11px">'+now+'</span></div><div style="font-size:12px;margin-top:4px"><span style="color:#8fa0c8">Task given by Boss:</span> '+dEsc(task)+'</div>'+(a&&a.nodesk?'':'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#3ddc84"><span>progress'+(typeof j.progress==='number'?'':' (demo)')+'</span><span class="rpp" data-n="'+nm+'">'+pc+'%</span></div><div style="height:5px;background:#0b0e17;border-radius:3px;margin-top:3px"><i class="rpf" data-n="'+nm+'" style="display:block;height:5px;border-radius:3px;width:'+pc+'%;background:linear-gradient(90deg,#2ee6c8,#5da9ff)"></i></div>')+'<div class="rpn" style="font-size:12px;color:#9fb0d8;margin-top:4px;display:none">Now: '+dEsc(a&&a.nodesk?'waiting for a desk':(f.status||task))+'</div></div>';});
   document.getElementById('rpL').innerHTML=h||'No bots yet.';
   document.getElementById('rpNote').textContent=(SJ&&SJ.agents)?'Each task has one fixed owner bot. Tap a bot to see what it does now.':'DEMO DATA: tasks are placeholders for now. Each task has one fixed owner bot. Tap a bot to see what it does now.';
   Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpb'),function(e){e.onclick=function(){var n=e.querySelector('.rpn');n.style.display=n.style.display==='none'?'block':'none';};});
   document.getElementById('rp').style.display='block';}
-function histOpen(){var d=new Date(),h='',T=['Published 2 videos and replied to comments','Cleaned the task queue and inboxes','Prepared the daily numbers report','Cut a new reel, two passes','Triaged new messages'];
+function histOpen(){clearInterval(rpTm);var d=new Date(),h='',T=['Published 2 videos and replied to comments','Cleaned the task queue and inboxes','Prepared the daily numbers report','Cut a new reel, two passes','Triaged new messages'];
   for(var i=0;i<7;i++){var x=new Date(d.getTime()-i*864e5),n=i===0?parseInt(document.getElementById('dHn').textContent,10)||0:(9+((i*5)%7)),lb=i===0?'Today':(i===1?'Yesterday':x.toDateString().slice(0,10));
     h+='<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+lb+'</b><span style="color:#5df2a0;font-size:12px">'+n+' tasks done</span></div><div style="font-size:12px;color:#9fb0d8;margin-top:4px">'+T[i%T.length]+'</div></div>';}
   document.getElementById('rpT').textContent='Done by day';document.getElementById('rpL').innerHTML=h;document.getElementById('rpNote').textContent='DEMO DATA: past days are placeholders until a real task log exists.';document.getElementById('rp').style.display='block';}
-document.getElementById('dHist').onclick=histOpen;
-document.getElementById('dRep').onclick=rpOpen;document.getElementById('rpX').onclick=function(){document.getElementById('rp').style.display='none';};
+document.getElementById('dHist').onclick=histOpen;document.getElementById('dChips').addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.chp');if(!c)return;rpOpen();var r=document.querySelector('#rpL .rpb[data-n="'+c.getAttribute('data-n')+'"]');if(r){r.querySelector('.rpn').style.display='block';r.scrollIntoView({block:'center'});}});
+document.getElementById('dRep').onclick=rpOpen;document.getElementById('rpX').onclick=function(){clearInterval(rpTm);document.getElementById('rp').style.display='none';};
 document.getElementById('dProf').onclick=function(){document.getElementById('prof').onclick();};
 [].forEach.call(document.querySelectorAll('.nav button'),function(b){b.onclick=function(){var t=b.getAttribute('data-t'),pp=document.getElementById('pp');
   if(t==='prof'){document.getElementById('prof').onclick();return;}
@@ -1470,4 +1473,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-                                                                                                                                                                                                                                        </html>
+                    </html>
