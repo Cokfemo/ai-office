@@ -76,7 +76,7 @@ sec.addEventListener('click',function(e){var b=e.target.closest&&e.target.closes
   else if(!uu||!hh||!window.__bzOpenPv){alert('Sign in and pick a username first.');}
   else window.__bzOpenPv(uu.uid,hh,null);}
  else if(a==='ed'){openEdit(i);}
- else if(a==='del'){if(confirm('Delete this project permanently? It is removed from your list and, if it is Public, its public copy and the comments on it are deleted too. This cannot be undone.')){L.splice(i,1);wr(PK,L);paintProj();try{window.__bzPubSync();}catch(x){}}}
+ else if(a==='del'){if(confirm('Delete this project permanently? It is removed from your list and, if it is Public, its public copy is taken down from Members. This cannot be undone.')){L.splice(i,1);wr(PK,L);paintProj();try{window.__bzPubSync();}catch(x){}}}
  else if(a==='share'){var url=p.link||'',tx=p.name+(url?' '+url:'');try{if(navigator.share){navigator.share({title:p.name,text:p.desc||'',url:url||undefined}).catch(function(){});return;}}catch(x){}
   try{navigator.clipboard.writeText(tx).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Share';},1500);});}catch(x){}}});
 /* add project screen */
@@ -499,7 +499,7 @@ function sync(){var u=me(),h=rd('femo-handle-v1','');if(rd('femo-hidden-v1','')=
  if(!jobs.length)return;syncing=true;
  fbq(function(F,db){return jobs.reduce(function(pr,j){return pr.then(function(){var ref=F.doc(db,'publicProjects',u.uid+'_'+j[1]);
   if(j[0]==='set')return F.setDoc(ref,{uid:u.uid,handle:h,title:String(j[2].name||'').slice(0,40),note:String(j[2].desc||'').slice(0,120),ts:Date.now()}).then(function(){tr[j[1]]=j[3];});
-  return F.getDocs(F.collection(db,'publicProjects',u.uid+'_'+j[1],'comments')).then(function(sn){var ds=[];sn.forEach(function(d){ds.push(F.deleteDoc(d.ref));});return Promise.all(ds);}).then(function(){return F.deleteDoc(ref);}).then(function(){delete tr[j[1]];});});},Promise.resolve());})
+  return F.deleteDoc(ref).then(function(){delete tr[j[1]];});});},Promise.resolve());})
  .then(function(){msg='';}).catch(function(){msg='Not saved. The server does not allow public projects yet (it needs the new Firestore rules).';})
  .then(function(){syncing=false;wr(PBK,tr);showMsg();});}
 function showMsg(){var e=$('xPubMsg');if(e)e.textContent=msg;}
@@ -528,11 +528,11 @@ function loadCm(id){var c=card(id);if(!c)return;var box=c.querySelector('.cm'),u
  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',id,'comments'),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){
   var a=rows(sn).sort(function(p,q){return (p.ts||0)-(q.ts||0);});s.cm=a;
   var own=cur.uid===u.uid;
-  box.innerHTML=(a.length?a.map(function(x,i){var mine=x.uid===u.uid;return '<div class="cr"><b>@'+esc(x.handle)+'</b> '+esc(x.text)+(mine||own?(mine?'<a class="x" data-a="cedit" data-i="'+i+'">Edit</a>':'')+'<a class="x" data-a="cdel" data-i="'+i+'">Delete</a>':'<a class="x" data-a="crep" data-i="'+i+'">Report</a>')+'</div>';}).join(''):'<div class="note" style="margin-top:0">No comments yet.</div>')+
+  box.innerHTML=(a.length?a.map(function(x,i){var mine=x.uid===u.uid;return '<div class="cr"><b>@'+esc(x.handle)+'</b> '+esc(x.text)+(mine||own?'<a class="x" data-a="cdel" data-i="'+i+'">Delete</a>':'<a class="x" data-a="crep" data-i="'+i+'">Report</a>')+'</div>';}).join(''):'<div class="note" style="margin-top:0">No comments yet.</div>')+
   '<div class="ci"><input maxlength="140" placeholder="Write a comment (140 characters)" aria-label="Comment"><button data-a="csend">Send</button></div><div class="er"></div>';
  }).catch(function(){box.innerHTML='<div class="er">Could not load comments.</div>';});}
 function er(c,t){var e=c.querySelector('.er');if(e)e.textContent=t;}
-function send(id){var c=card(id),u=me(),h=rd('femo-handle-v1','');if(!c||!u)return;var inp=c.querySelector('.ci input'),t=(inp.value||'').trim();var sE=cur&&cur.p[id]&&cur.p[id].edit;if(sE){if(!t)return;if(t.length>140)t=t.slice(0,140);er(c,'');fbq(function(F,db){var rf=F.doc(db,'publicProjects',id,'comments',sE);return F.deleteDoc(rf).then(function(){return F.setDoc(rf,{uid:u.uid,handle:h,text:t,ts:Date.now()});});}).then(function(){cur.p[id].edit=null;inp.value='';loadCm(id);}).catch(function(){cur.p[id].edit=null;loadCm(id);setTimeout(function(){er(c,'Could not save the edit. Reload and check your comment.');},600);});return;}
+function send(id){var c=card(id),u=me(),h=rd('femo-handle-v1','');if(!c||!u)return;var inp=c.querySelector('.ci input'),t=(inp.value||'').trim();
  if(!h){er(c,'Pick your @username first.');return;}if(!t){return;}if(t.length>140)t=t.slice(0,140);
  if(Date.now()-lastC<15000){er(c,'Please wait a few seconds between comments.');return;}
  lastC=Date.now();er(c,'');var full=false;
@@ -545,7 +545,6 @@ pv.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!
  if(a==='like')like(id);
  else if(a==='cm'){var box=pc.querySelector('.cm');s.open=!s.open;box.style.display=s.open?'block':'none';if(s.open)loadCm(id);}
  else if(a==='csend')send(id);
- else if(a==='cedit'){var ex=s.cm[+b.getAttribute('data-i')];if(!ex)return;var ip=pc.querySelector('.ci input');ip.value=ex.text;ip.focus();s.edit=ex.__id;var sb=pc.querySelector('.ci button');sb.textContent='Save';er(pc,'Editing your comment. Tap Save.');}
  else if(a==='cdel'){var x=s.cm[+b.getAttribute('data-i')];if(!x)return;fbq(function(F,db){return F.deleteDoc(F.doc(db,'publicProjects',id,'comments',x.__id));}).then(function(){loadCm(id);}).catch(function(){er(pc,'Could not delete.');});}
  else if(a==='crep'){var y=s.cm[+b.getAttribute('data-i')],u=me();if(!y||!u)return;b.textContent='Reporting...';fbq(function(F,db){return F.setDoc(F.doc(db,'reports',u.uid+'_'+id+'_'+y.__id),{reporter:u.uid,proj:id,cid:y.__id,ts:Date.now()});}).then(function(){b.textContent='Reported';b.removeAttribute('data-a');}).catch(function(){b.textContent='Report failed';});}};
 /* open a member from search */
