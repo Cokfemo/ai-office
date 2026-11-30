@@ -149,7 +149,82 @@ $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(nav
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
 function sync(){var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
- var a=$('xNm'),b=$('xLn'),c=$('xBio');if(a.textContent!==nm)a.textContent=nm;var l2='CEO'+(ln?' \u00b7 '+ln:'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+ var a=$('xNm'),b=$('xLn'),c=$('xBio');if(a.textContent!==nm)a.textContent=nm;var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var l2=(hd?'@'+hd+' \u00b7 ':'')+'CEO'+(ln?' \u00b7 '+ln:'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 setInterval(sync,500);sync();
+})();
+
+/* required Boss username, public-profile opt-in, Members search */
+(function(){
+var HK='femo-handle-v1',SK='femo-handle-st-v1',OK2='femo-pubprof-v1',T0=Date.now(),lastTry=0,busy=false,searches=0;
+try{var CK=Z.clk();[HK,SK,OK2].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
+var RES=['admin','boss','botzaar','root','support','instinct','system','official','moderator','null','undefined'];
+function handle(){return rd(HK,'')||'';}
+function valid(h){if(!/^[a-z0-9_]{3,20}$/.test(h))return 'Use 3 to 20 letters, numbers or underscore (no spaces, no capitals).';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
+function user(){try{return Z.user?Z.user():null;}catch(e){return null;}}
+function claim(h,cb){var u=user();if(!u||!Z.fb){cb('nouser');return;}
+ Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'handles',h);
+  F.getDoc(ref).then(function(sn){if(sn.exists()&&sn.data().uid!==u.uid){cb('taken');return;}
+   F.setDoc(ref,{uid:u.uid,created:Date.now()}).then(function(){cb('ok');}).catch(function(){cb('local');});
+  }).catch(function(){cb('local');});}).catch(function(){cb('local');});}
+var c2=document.createElement('style');c2.textContent=
+'#xGate{position:fixed;inset:0;z-index:300;background:#0b0e17;display:none;overflow-y:auto;padding:70px 20px 40px;text-align:center;color:#e8ecf4}'+
+'#xGate input{width:100%;box-sizing:border-box;padding:14px 14px 14px 30px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:18px;font-family:inherit;text-align:left}'+
+'#xGate .at{position:absolute;left:13px;top:13px;font-size:18px;color:#8fa0c8}#xGate .er{color:#ff8c8c;font-size:12px;min-height:16px;margin:8px 0;text-align:left}#xGate .go{width:100%;padding:14px;border-radius:12px;border:0;background:#ffd23d;color:#000;font:inherit;font-size:16px;font-weight:bold;margin-top:6px}#xGate .go:disabled{opacity:.5}'+
+'#xGate .nt{font-size:11px;color:#8fa0c8;line-height:1.5;margin-top:14px;text-align:left}'+
+'#xMem .sr{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:16px;font-family:inherit;text-align:left;margin-top:14px}'+
+'#xMem .mr{background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px;margin-top:8px;text-align:left}#xMem .mr b{color:#fff;font-size:15px}#xMem .mr span{display:block;font-size:12px;color:#c9d3ee;margin-top:3px}'+
+'#xMem .xnote{font-size:11.5px;color:#8fa0c8;line-height:1.45}'+
+'#xPubB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPubB.on{background:#ffd23d;border-color:#ffd23d;color:#000}';
+document.head.appendChild(c2);
+var g=document.createElement('div');g.id='xGate';
+g.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:20px;font-weight:bold;margin:26px 0 6px">Choose your Boss username</div><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:18px">You need one to enter your office. Lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
+document.body.appendChild(g);
+var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
+gn.textContent='Your username is shown on your profile as @username and is what other members will search for. It is private until you turn on Public profile in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
+gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
+gb.onclick=function(){if(busy)return;var h=gi.value.trim().toLowerCase(),e=valid(h);if(e){ge.textContent=e;return;}busy=true;gb.disabled=true;gb.textContent='Checking...';
+ claim(h,function(r){busy=false;gb.disabled=false;gb.textContent='Continue';
+  if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
+  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');ge.textContent='';gi.value='';g.style.display='none';});};
+function gateTick(){var need=!handle()&&dashUp();
+ if(need&&localStorage.getItem('femo-cloud')==='1'&&!user()&&Date.now()-T0<8000)need=false;
+ var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}else if(!need&&shown)g.style.display='none';
+ /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
+ var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;claim(h,function(r){busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
+setInterval(gateTick,400);
+/* public profile opt-in, in Settings */
+var set=$('xSet');
+if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';sec.innerHTML='<h3>PUBLIC PROFILE</h3><div class="st" id="xPubT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB"></button>';var vis=$('xVis');if(vis)vis.parentNode.insertBefore(sec,vis.nextSibling);else set.appendChild(sec);
+ if(vis){var vt=vis.querySelector('.st');if(vt)vt.innerHTML='<b style="color:#ffd23d">Private by default.</b> Only you see your profile. Turn on Public profile below to appear in Members search.';}
+ var pb=$('xPubB'),pt=$('xPubT');
+ function paintPub(){var on=rd(OK2,'')==='1',u=user();pb.className=on?'on':'';pb.textContent=on?'Public profile: ON (tap to turn off)':'Turn on Public profile';pb.disabled=!u;
+  pt.innerHTML=(u?'':'Sign in with Google first. ')+'When on, other members can find you by <b>@'+esc(handle()||'username')+'</b> and see your username, nickname and short bio. Your email, age, photo and projects are never shared.';}
+ pb.onclick=function(){var u=user();if(!u||!Z.fb)return;var on=rd(OK2,'')==='1';pb.disabled=true;
+  Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);
+   var p=on?F.deleteDoc(ref):F.setDoc(ref,{handle:handle(),name:(($('ppName')&&$('ppName').value.trim())||'').slice(0,20),bio:(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80),uid:u.uid,ts:Date.now()});
+   return p.then(function(){wr(OK2,on?'':'1');pb.disabled=false;paintPub();});
+  }).catch(function(){pb.disabled=false;pt.innerHTML='<span style="color:#ff8c8c">Not switched on. The server does not allow public profiles yet (it needs a Firestore rule). Nothing was published.</span>';});};
+ setInterval(function(){if(set.style.display==='block'&&!pb.disabled&&pt.textContent.indexOf('Not switched')<0)paintPub();},700);paintPub();}
+/* Members search */
+var mem=$('xMem');
+if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><input class="sr" id="xSr" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Search by @username"><div id="xSl"></div><div class="xnote" style="text-align:left;margin-top:14px">Only members who turned on Public profile can be found. Nobody is listed until they do.</div>';
+ var sr=$('xSr'),sl=$('xSl'),tm=0;
+ function msg(t){sl.innerHTML='<div class="xnote" style="text-align:left;margin-top:12px">'+t+'</div>';}
+ function run(q){if(q.length<2){sl.innerHTML='';return;}var u=user();if(!u||!Z.fb){msg('Sign in with Google to search members.');return;}
+  if(searches>=30){msg('Search limit reached for now. Try again later.');return;}searches++;msg('Searching...');
+  Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'publicProfiles'),F.where('handle','>=',q),F.where('handle','<=',q+'\uf8ff'),F.limit(10)));}).then(function(sn){
+   var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.handle)a.push(x);});
+   if(!a.length){msg('No public member with that username.');return;}
+   sl.innerHTML=a.map(function(x){return '<div class="mr"><b>@'+esc(x.handle)+'</b>'+(x.name?'<span>'+esc(x.name)+'</span>':'')+(x.bio?'<span>'+esc(x.bio)+'</span>':'')+'</div>';}).join('');
+  }).catch(function(){msg('Search is not switched on yet. It needs a server rule first. No members are shown until then.');});}
+ sr.oninput=function(){var v=sr.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==sr.value)sr.value=v;clearTimeout(tm);tm=setTimeout(function(){run(v);},400);};}
+})();
+
+/* Site checks: real, dated results only */
+(function(){var box=pp.querySelector('.box');if(!box)return;
+var st=document.createElement('style');st.textContent='#xChk{text-align:left;margin:6px 0 14px;padding:12px;background:#131a2c;border:1px solid #232c44;border-radius:14px}#xChk h3{margin:0 0 10px;font-size:12px;letter-spacing:1px;color:#8fa0c8}#xChk .p{display:flex;flex-wrap:wrap;gap:8px}#xChk a{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #2b3560;background:#161c2e;color:#e8ecf4;font-size:12px;font-weight:bold;text-decoration:none}#xChk a b{color:#ffd23d}#xChk .n{font-size:10.5px;color:#6f7da3;line-height:1.45;margin-top:10px}';document.head.appendChild(st);
+var d=document.createElement('div');d.id='xChk';
+d.innerHTML='<h3>SITE CHECKS</h3><div class="p"><a href="https://securityheaders.com/?q=botzaar.github.io&followRedirects=on" target="_blank" rel="noopener">Security headers: <b>D</b></a><a href="https://www.ssllabs.com/ssltest/analyze.html?d=botzaar.github.io" target="_blank" rel="noopener">HTTPS: <b>B</b></a></div><div class="n">Checked 30 Nov 2026 on botzaar.github.io (securityheaders.com and SSL Labs). The site is hosted on GitHub Pages, which does not let us set extra security headers or change the HTTPS setup, so these grades are what the host gives. Tap a badge to see the full report.</div>';
+var ft=box.lastElementChild;box.insertBefore(d,ft&&/Botzaar 20/.test(ft.textContent||'')?ft:null);
 })();
 })();
