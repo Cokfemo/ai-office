@@ -139,7 +139,7 @@ var css2=document.createElement('style');css2.textContent=
 '#xEdit{display:none;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:12px;margin-bottom:14px}#xEdit.open{display:block}';
 document.head.appendChild(css2);
 var head=document.createElement('div');head.id='xHead';
-head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCf">-</b><span>Following</span></div><div><b id="xCr">-</b><span>Followers</span></div><div><b id="xCp">0</b><span>Projects</span></div></div><div class="bio" id="xBio"></div>';
+head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCp">0</b><span>Projects</span></div><div><b id="xCr">-</b><span>Followers</span></div><div><b id="xCf">-</b><span>Following</span></div></div><div class="bio" id="xBio"></div>';
 box.insertBefore(head,card);
 /* move the existing photo wrapper (canvas, uploaded photo, camera badge, file input) into the header */
 (function(){var f=$('ppFace');if(!f)return;var wr0=f.parentNode;if(wr0&&wr0.id!=='xW'){var xw=$('xW');xw.style.cssText='';while(wr0.firstChild)xw.appendChild(wr0.firstChild);xw.onclick=function(e){var inp=xw.querySelector('input[type=file]');if(inp&&e.target!==inp)inp.click();};}})();
