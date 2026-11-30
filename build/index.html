@@ -1413,7 +1413,7 @@ document.getElementById('dbb').onclick=dashShow;
 function rpPct(nm,j){if(typeof j.progress==='number')return Math.round(j.progress*100);if(isLive())return null;var hs=0;for(var q=0;q<nm.length;q++)hs=(hs*31+nm.charCodeAt(q))%97;return (20+hs+Math.floor(Date.now()/3000))%101;}
 var rpTm=0;
 function rpTick(){var ST=stAg();Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpf'),function(e){var n=e.getAttribute('data-n'),p=rpPct(n,ST[n]||{});e.style.width=p+'%';var t=document.querySelector('#rpL .rpp[data-n="'+n+'"]');if(t)t.textContent=p+'%';});}
-function rpOpen(){clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
+function rpOpen(keep){if(!keep)rpDet='';if(isConn()&&LIVE.ev&&LIVE.ev.length){clearInterval(rpTm);return rpLive();}clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
   ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
     var now=isLive()&&a&&!a.nodesk?(j.status==='working'?'Working':j.status==='waiting'?'Waiting for OK':'Sleeping'):!a?'':a.nodesk?'No desk':(a.st==='sleepbed'||a.st==='sleepdesk')?'Sleeping':a.st==='work'?'Working at its desk':'On a break';
     var task=(isLive()?'':f.detail||f.status)||j.task||(isLive()?'No task':'Office work');var pc=rpPct(nm,j);
@@ -1421,6 +1421,36 @@ function rpOpen(){clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.get
   document.getElementById('rpL').innerHTML=h||'No bots yet.';
   document.getElementById('rpNote').textContent=isLive()?(isConn()?'Live from your agent. Progress shows only when your agent sends it.':'API offline. Connect your agent in Profile, Instinct API, to see real tasks here.'):(SJ&&SJ.agents)?'Each task has one fixed owner bot. Tap a bot to see what it does now.':'DEMO DATA: tasks are placeholders for now. Each task has one fixed owner bot. Tap a bot to see what it does now.';
   Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpb'),function(e){e.onclick=function(){var n=e.querySelector('.rpn');n.style.display=n.style.display==='none'?'block':'none';};});
+  document.getElementById('rp').style.display='block';}
+
+var rpDet='';
+function rpDay(t){var v=validTs(t);if(!v)return '';var d=new Date(v),n=new Date();return d.toDateString()===n.toDateString()?'':(d.getMonth()+1)+'/'+d.getDate()+' ';}
+function rpTm2(t){var h=hhmm(t);return h?rpDay(t)+h:'unknown';}
+function rpLab(e){return e.done?['Finished','#5da9ff']:e.state==='waiting'?['Waiting for OK','#ffd23d']:e.state==='sleeping'?['Idle','#9aa3b8']:['Working','#3ddc84'];}
+function rpLive(){var H=document.getElementById('rpL'),T=document.getElementById('rpT'),N=document.getElementById('rpNote');var by={},order=[];
+  (LIVE.ev||[]).forEach(function(e){var b=String(e.bot||'').toLowerCase();if(!b||b==='setup')return;if(!by[b]){by[b]=[];order.push(b);}by[b].push(e);});
+  function cap(b){return b.charAt(0).toUpperCase()+b.slice(1);}
+  if(rpDet&&by[rpDet]){var ev=by[rpDet],last=ev[0],lb=rpLab(last),stale=!last.done&&last.state==='working'&&validTs(last.ts)&&Date.now()-last.ts>LIVE_EXP;
+    var same=ev.filter(function(e){return e.task===last.task;}),st=null,fin=null;same.forEach(function(e){var v=validTs(e.ts);if(!v)return;if(!st||v<st)st=v;if(e.done&&(!fin||v>fin))fin=v;});
+    var dur='unknown';if(st&&fin&&fin>=st){var m=Math.round((fin-st)/60000);dur=m<1?'under 1 min':(m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min');}
+    var pg=null;for(var i=0;i<ev.length;i++){if(typeof ev[i].progress==='number'&&isFinite(ev[i].progress)){pg=ev[i].progress;break;}}
+    var kv=function(k,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1a2036;font-size:12px"><span style="color:#8fa0c8">'+k+'</span><b style="text-align:right">'+v+'</b></div>';};
+    T.textContent=cap(rpDet);
+    H.innerHTML='<button id="rpBk" style="background:none;border:0;color:#8fd0ff;font:inherit;font-size:12px;padding:0 0 8px">&larr; All bots</button>'
+     +'<div style="background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">'+dEsc(cap(rpDet))+'</b><span style="font-size:11px;color:'+lb[1]+';border:1px solid '+lb[1]+'66;border-radius:8px;padding:2px 8px">'+(stale?'No recent update':lb[0])+'</span></div>'
+     +'<div style="margin:8px 0 6px;font-size:13px;color:#e8ecf4">'+dEsc(String(last.task||'No task text'))+'</div>'
+     +kv('Started',st?rpTm2(st):'unknown')+kv('Finished',fin?rpTm2(fin):(last.done?'unknown':'Not finished'))+kv('Duration',dur)+kv('Last update',rpTm2(last.ts))+kv('Progress reported',pg===null?'not reported':Math.round(pg)+'%')+'</div>'
+     +'<div style="font-size:11px;letter-spacing:1.5px;color:#8fa0c8;margin:14px 0 6px">TIMELINE</div>'
+     +ev.slice(0,12).map(function(e){var l=rpLab(e);return '<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #1a2036;font-size:12px"><span style="color:#8fa0c8;min-width:52px">'+rpTm2(e.ts)+'</span><span style="flex:1">'+dEsc(String(e.task||''))+'</span><span style="color:'+l[1]+';font-size:11px">'+l[0]+(typeof e.progress==='number'?' '+Math.round(e.progress)+'%':'')+'</span></div>';}).join('')
+     +'<div style="font-size:10px;color:#8fa0c8;margin-top:10px">Only what your Instinct sent. "unknown" means the event had no valid time. Started is the earliest event with the same task text. Nothing is guessed.</div>';
+    N.textContent='';document.getElementById('rpBk').onclick=function(){rpDet='';rpLive();};document.getElementById('rp').style.display='block';return;}
+  rpDet='';var rank=function(e){return e.done?3:e.state==='working'?0:e.state==='waiting'?1:2;};
+  order.sort(function(a,b){var x=by[a][0],y=by[b][0];return rank(x)-rank(y)||validTs(y.ts)-validTs(x.ts);});
+  var nW=order.filter(function(b){return !by[b][0].done&&by[b][0].state==='working'&&!(validTs(by[b][0].ts)&&Date.now()-by[b][0].ts>LIVE_EXP);}).length;
+  T.textContent='Report';N.textContent=order.length+' bot'+(order.length===1?'':'s')+' with activity \u00b7 '+nW+' working. Bots with no events are hidden. Tap a bot for details.';
+  H.innerHTML=order.length?order.map(function(b){var e=by[b][0],l=rpLab(e),stale=!e.done&&e.state==='working'&&validTs(e.ts)&&Date.now()-e.ts>LIVE_EXP;if(stale)l=['No recent update','#9aa3b8'];
+    return '<div class="rpc" data-b="'+dEsc(b)+'" style="display:flex;align-items:center;gap:10px;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:11px;margin-bottom:8px"><i style="width:10px;height:10px;border-radius:50%;background:'+l[1]+';flex:none"></i><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+dEsc(cap(b))+'</b><span style="font-size:10px;color:'+l[1]+'">'+l[0]+'</span></div><div style="font-size:11px;color:#aeb9d6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+dEsc(String(e.task||''))+'</div></div><span style="font-size:11px;color:#8fd0ff;flex:none">'+rpTm2(e.ts)+'</span></div>';}).join(''):'<div style="font-size:12px;color:#8fa0c8">No bot activity yet.</div>';
+  Array.prototype.forEach.call(H.querySelectorAll('.rpc'),function(c){c.onclick=function(){rpDet=c.getAttribute('data-b');rpLive();};});
   document.getElementById('rp').style.display='block';}
 var hsDay=0,hsBot='';
 function histOpen(){clearInterval(rpTm);var d=new Date(),ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).map(function(o){return o.id.slice(2);});
@@ -1552,7 +1582,7 @@ function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}LIVE.
     var used={};Object.keys(BM).forEach(function(k){if(seen[k]&&BM[k])used[BM[k]]=1;});
     function botFor(nm){var n=String(nm||'').toLowerCase();if(n==='api'&&BN.indexOf('hazel')>=0)return 'hazel';if(BN.indexOf(n)>=0)return n;if(BM[n]&&BN.indexOf(BM[n])>=0)return BM[n];for(var i=0;i<BN.length;i++){var c=BN[i];if(!act[c]&&!used[c]&&c!=='femo'&&c!=='hazel'){BM[n]=c;used[c]=1;try{localStorage.setItem('femo-botmap',JSON.stringify(BM));}catch(x){}return c;}}return n;}
     ev.forEach(function(e){var b=botFor(e.bot),al=String(e.bot).toLowerCase();if(!a[b])a[b]={ts:validTs(e.ts),status:(e.done?'sleep':(MS[e.state]||'working')),task:((al!==b&&al!=='api')?al+': ':'')+(e.task||''),progress:(typeof e.progress==='number'&&isFinite(e.progress)?Math.max(0,Math.min(100,e.progress))/100:undefined)};if(e.done&&e.ts>=t0.getTime())done.push(String(e.bot).charAt(0).toUpperCase()+String(e.bot).slice(1)+': '+e.task+(hhmm(e.ts)?' \u00b7 '+hhmm(e.ts):' \u00b7 no time'));});
-    LIVE.a=a;LIVE.done=done;LIVE.ev=ev;try{liveFix();}catch(x){}try{connPaint();}catch(x){}if(dashOn)dashRender();try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var tt=document.getElementById('rpT').textContent;if(tt==='Report')rpOpen();else if(tt==='Done by day')histFill();}}catch(x){}},function(e){LIVE.ok=false;apiErr='Live feed error: '+(e&&e.code||'error');apiPaint();if(dashOn)dashRender();apiRetry();});}
+    LIVE.a=a;LIVE.done=done;LIVE.ev=ev;try{liveFix();}catch(x){}try{connPaint();}catch(x){}if(dashOn)dashRender();try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var tt=document.getElementById('rpT').textContent;if(tt==='Report')rpOpen(1);else if(tt==='Done by day')histFill();}}catch(x){}},function(e){LIVE.ok=false;apiErr='Live feed error: '+(e&&e.code||'error');apiPaint();if(dashOn)dashRender();apiRetry();});}
 var apiBack=0,apiRT=0,apiHid=0;function apiRelisten(){if(!apiTok||!FB)return;var a=LIVE.a,d=LIVE.done,v=LIVE.ev,ok=LIVE.ok;apiListen();if(ok&&v&&v.length){LIVE.a=a;LIVE.done=d;LIVE.ev=v;LIVE.ok=true;}}
 function apiRetry(){clearTimeout(apiRT);apiBack=Math.min(60000,(apiBack||5000)*2);apiRT=setTimeout(function(){if(document.visibilityState==='visible'&&apiTok){apiErr='';apiRelisten();}else apiRetry();},apiBack);}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){apiHid=Date.now();return;}if(apiTok&&apiHid&&Date.now()-apiHid>15000){apiHid=0;try{apiRelisten();}catch(e){}}});
