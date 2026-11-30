@@ -155,8 +155,8 @@ setInterval(sync,500);sync();
 
 /* required Boss username, public-profile opt-in, Members search */
 (function(){
-var FK='femo-figchosen-v1',HK='femo-handle-v1',SK='femo-handle-st-v1',OK2='femo-pubprof-v1',T0=Date.now(),lastTry=0,busy=false,searches=0;
-try{var CK=Z.clk();[HK,SK,OK2,FK].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
+var LK='femo-listed-v1',FK='femo-figchosen-v1',HK='femo-handle-v1',SK='femo-handle-st-v1',OK2='femo-pubprof-v1',T0=Date.now(),lastTry=0,busy=false,searches=0;
+try{var CK=Z.clk();[HK,SK,OK2,FK,LK].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
 var RES=['admin','boss','botzaar','root','support','instinct','system','official','moderator','null','undefined'];
 function handle(){return rd(HK,'')||'';}
 function valid(h){if(!/^[a-z0-9_]{3,20}$/.test(h))return 'Use 3 to 20 letters, numbers or underscore (no spaces, no capitals).';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
@@ -166,6 +166,11 @@ function claim(h,cb){var u=user();if(!u||!Z.fb){cb('nouser');return;}
   F.getDoc(ref).then(function(sn){if(sn.exists()&&sn.data().uid!==u.uid){cb('taken');return;}
    F.setDoc(ref,{uid:u.uid,created:Date.now()}).then(function(){cb('ok');}).catch(function(){cb('local');});
   }).catch(function(){cb('local');});}).catch(function(){cb('local');});}
+var pubBusy=false,lastPub=0;
+function publish(cb){var u=user(),h=handle();if(!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=rd(OK2,'')==='1';pubBusy=true;lastPub=Date.now();
+ Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);var d={handle:h,uid:u.uid,ts:Date.now()};
+  if(on){d.name=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);d.bio=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);}
+  return F.setDoc(ref,d);}).then(function(){pubBusy=false;wr(LK,h+(on?'1':'0'));if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});}
 var c2=document.createElement('style');c2.textContent=
 '#xGate{position:fixed;inset:0;z-index:300;background:#0b0e17;display:none;overflow-y:auto;padding:70px 20px 40px;text-align:center;color:#e8ecf4}'+
 '#xGate input{width:100%;box-sizing:border-box;padding:14px 14px 14px 30px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:18px;font-family:inherit;text-align:left}'+
@@ -181,7 +186,7 @@ var g=document.createElement('div');g.id='xGate';
 g.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:11px;color:#8fa0c8;margin-top:18px" id="xGs">Step 6 of 6</div><div style="font-size:20px;font-weight:bold;margin:8px 0 6px" id="xGh">Choose your Boss username and avatar</div><div id="xGu"><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:14px">You need both to enter your office. Username: lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div></div><div id="xGa"><div style="font-size:13px;font-weight:bold;margin:16px 0 8px;text-align:left">Your avatar</div><div style="display:flex;gap:12px"><button type="button" class="xfg" id="xFb"><canvas width="92" height="128"></canvas><span>Boy boss</span></button><button type="button" class="xfg" id="xFg"><canvas width="92" height="128"></canvas><span>Girl boss</span></button></div></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
 document.body.appendChild(g);
 var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
-gn.textContent='Your username is shown on your profile as @username and is what other members will search for. It is private until you turn on Public profile in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
+gn.textContent='Your username is shown on your profile as @username. Other signed-in members can find you by it in Members search. Your nickname and bio stay private unless you turn them on in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
 var pick='';
 function figHave(){return !!(rd(FK,'')||localStorage.getItem('femo-bossfig')!==null);}
@@ -202,36 +207,34 @@ gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
  busy=true;gb.disabled=true;gb.textContent='Checking...';
  claim(h,function(r){busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);done();});};
+  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);done();if(r==='ok')publish();});};
 function gateTick(){var need=(!handle()||!figHave())&&dashUp();
  if(need&&localStorage.getItem('femo-cloud')==='1'&&!user()&&Date.now()-T0<8000)need=false;
  var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your Boss username and avatar':nu?'Choose your Boss username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;claim(h,function(r){busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
+setInterval(function(){var h=handle(),on=rd(OK2,'')==='1';if(h&&user()&&rd(SK,'')==='claimed'&&rd(LK,'')!==h+(on?'1':'0')&&!pubBusy&&Date.now()-lastPub>300000)publish();},5000);
 setInterval(gateTick,400);
 /* public profile opt-in, in Settings */
 var set=$('xSet');
-if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';sec.innerHTML='<h3>PUBLIC PROFILE</h3><div class="st" id="xPubT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB"></button>';var vis=$('xVis');if(vis)vis.parentNode.insertBefore(sec,vis.nextSibling);else set.appendChild(sec);
- if(vis){var vt=vis.querySelector('.st');if(vt)vt.innerHTML='<b style="color:#ffd23d">Private by default.</b> Only you see your profile. Turn on Public profile below to appear in Members search.';}
+if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';sec.innerHTML='<h3>SHOW NICKNAME AND BIO IN SEARCH</h3><div class="st" id="xPubT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB"></button>';var vis=$('xVis');if(vis)vis.parentNode.insertBefore(sec,vis.nextSibling);else set.appendChild(sec);
+ if(vis){var vt=vis.querySelector('.st');if(vt)vt.innerHTML='<b style="color:#ffd23d">Your @username can be found by other signed-in members.</b> Your nickname, bio, email, age, photo and projects stay private unless you turn on the option below (nickname and bio only).';}
  var pb=$('xPubB'),pt=$('xPubT');
- function paintPub(){var on=rd(OK2,'')==='1',u=user();pb.className=on?'on':'';pb.textContent=on?'Public profile: ON (tap to turn off)':'Turn on Public profile';pb.disabled=!u;
-  pt.innerHTML=(u?'':'Sign in with Google first. ')+'When on, other members can find you by <b>@'+esc(handle()||'username')+'</b> and see your username, nickname and short bio. Your email, age, photo and projects are never shared.';}
- pb.onclick=function(){var u=user();if(!u||!Z.fb)return;var on=rd(OK2,'')==='1';pb.disabled=true;
-  Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);
-   var p=on?F.deleteDoc(ref):F.setDoc(ref,{handle:handle(),name:(($('ppName')&&$('ppName').value.trim())||'').slice(0,20),bio:(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80),uid:u.uid,ts:Date.now()});
-   return p.then(function(){wr(OK2,on?'':'1');pb.disabled=false;paintPub();});
-  }).catch(function(){pb.disabled=false;pt.innerHTML='<span style="color:#ff8c8c">Not switched on. The server does not allow public profiles yet (it needs a Firestore rule). Nothing was published.</span>';});};
- setInterval(function(){if(set.style.display==='block'&&!pb.disabled&&pt.textContent.indexOf('Not switched')<0)paintPub();},700);paintPub();}
+ function paintPub(){var on=rd(OK2,'')==='1',u=user();pb.className=on?'on':'';pb.textContent=on?'Nickname and bio shown: ON (tap to turn off)':'Show my nickname and bio';pb.disabled=!u;
+  pt.innerHTML=(u?'':'Sign in first. ')+'Other members can always find you by <b>@'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email, age, photo and projects are never shared.';}
+ pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=rd(OK2,'')==='1';pb.disabled=true;wr(OK2,on?'':'1');
+  publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
+ setInterval(function(){if(set.style.display==='block'&&!pb.disabled&&pt.textContent.indexOf('Not saved')<0)paintPub();},700);paintPub();}
 /* Members search */
 var mem=$('xMem');
-if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><input class="sr" id="xSr" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Search by @username"><div id="xSl"></div><div class="xnote" style="text-align:left;margin-top:14px">Only members who turned on Public profile can be found. Nobody is listed until they do.</div>';
+if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><input class="sr" id="xSr" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Search by @username"><div id="xSl"></div><div class="xnote" style="text-align:left;margin-top:14px">Members are found by @username. Nickname and bio show only if the member turned them on.</div>';
  var sr=$('xSr'),sl=$('xSl'),tm=0;
  function msg(t){sl.innerHTML='<div class="xnote" style="text-align:left;margin-top:12px">'+t+'</div>';}
  function run(q){if(q.length<2){sl.innerHTML='';return;}var u=user();if(!u||!Z.fb){msg('Sign in with Google to search members.');return;}
   if(searches>=30){msg('Search limit reached for now. Try again later.');return;}searches++;msg('Searching...');
   Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'publicProfiles'),F.where('handle','>=',q),F.where('handle','<=',q+'\uf8ff'),F.limit(10)));}).then(function(sn){
    var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.handle)a.push(x);});
-   if(!a.length){msg('No public member with that username.');return;}
+   if(!a.length){msg('No member with that username.');return;}
    sl.innerHTML=a.map(function(x){return '<div class="mr"><b>@'+esc(x.handle)+'</b>'+(x.name?'<span>'+esc(x.name)+'</span>':'')+(x.bio?'<span>'+esc(x.bio)+'</span>':'')+'</div>';}).join('');
   }).catch(function(){msg('Search is not switched on yet. It needs a server rule first. No members are shown until then.');});}
  sr.oninput=function(){var v=sr.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==sr.value)sr.value=v;clearTimeout(tm);tm=setTimeout(function(){run(v);},400);};}
