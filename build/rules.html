@@ -257,6 +257,24 @@ service cloud.firestore {
       }
     }
 
+    // Timeline notifications: someone liked, commented on or shared your post. Id "&lt;from&gt;_&lt;to&gt;_&lt;kind&gt;_&lt;postId&gt;"; repeats overwrite.
+    match /notes/{nid} {
+      allow read, delete: if request.auth != null &amp;&amp; resource.data.to == request.auth.uid;
+      allow create, update: if request.auth != null
+        &amp;&amp; request.resource.data.keys().hasOnly(['to', 'from', 'fromHandle', 'kind', 'post', 'ts'])
+        &amp;&amp; request.resource.data.from == request.auth.uid
+        &amp;&amp; request.resource.data.to is string &amp;&amp; request.resource.data.to != request.auth.uid
+        &amp;&amp; request.resource.data.fromHandle is string
+        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.fromHandle)).data.uid == request.auth.uid
+        &amp;&amp; request.resource.data.kind in ['like', 'comment', 'share']
+        &amp;&amp; request.resource.data.post is string
+        &amp;&amp; nid == request.resource.data.from + '_' + request.resource.data.to + '_' + request.resource.data.kind + '_' + request.resource.data.post
+        &amp;&amp; exists(/databases/$(database)/documents/posts/$(request.resource.data.post))
+        &amp;&amp; get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.uid == request.resource.data.to
+        &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(request.resource.data.to + '_' + request.auth.uid))
+        &amp;&amp; request.resource.data.ts is int;
+    }
+
     // Reports on comments. Members can only send one. Only you read them, in the Firebase console.
     match /reports/{rid} {
       allow create, update: if request.auth != null
