@@ -816,7 +816,7 @@ function render0(){
   var wp=1;if(wAnim){wp=Math.min(1,(performance.now()-wAnim.t0)/280);wp=wp*wp*(3-2*wp);if(performance.now()-wAnim.t0>=280){wAnim=null;wp=1;}}
   walls.forEach(function(s){s.sc=(wAnim&&wAnim.add[s.k+s.c+','+s.r])?wp:undefined;if(vis(s.c,s.r,2))list.push({key:s.c+s.r+0.1,w:s});});
   if(wAnim)wAnim.rem.forEach(function(o){var c2={k:o.k,c:o.c,r:o.r,low:o.low,col:o.col,sc:1-wp};if(vis(c2.c,c2.r,2))list.push({key:c2.c+c2.r+0.1,w:c2});});
-  if(playing)sim.forEach(function(a){list.push({key:a.x+a.y+0.1,s:a});});
+  if(playing)sim.forEach(function(a){var k=a.x+a.y+0.1;if(a.st==='sleepbed'&&a.bed){var bf=fpOf(BY[a.bed.o.id],a.bed.o.rot);k=a.bed.o.c+bf[0]-1+a.bed.o.r+bf[1]-1+0.55;}list.push({key:k,s:a});});
   objs.forEach(function(o){if(playing&&o.id.indexOf('a_')===0)return;if(drag&&drag.on&&drag.o===o)return;var it=BY[o.id],f=fpOf(it,o.rot);if(vis(o.c,o.r,f[0]+f[1]))list.push({key:o.c+f[0]-1+o.r+f[1]-1+0.5,o:o});});
   list.sort(function(a,b){return a.key-b.key;});
   list.forEach(function(e){if(e.s)drawSim(g,e.s);else if(e.w)drawWall(g,e.w);else drawObjAt(g,BY[e.o.id],e.o.c,e.o.r,e.o.rot,1,TS,PX,PY,colOf(e.o));ctx=g;});
@@ -1181,6 +1181,8 @@ function enterPlay(){mq=[];pend=null;
     var dk=occ[(o.r+1)*W+o.c];var seated=!!(dk&&(dk.id==='desk'||dk.id==='bigdesk'));
     sim.push({o:o,spr:o.id.slice(2),hx:o.c+0.5,hy:o.r+0.5,x:o.c+0.5,y:o.r+0.5,seated:seated,sit:seated?1:0,spd:0,st:'work',t:3+Math.random()*10,path:[],dir:1,phase:Math.random()*6,bed:null,next:null,beds:beds,nodesk:false});
   });
+  // each bot owns one fixed bed (same bot, same bed, every time): beds and bots both sorted in a stable order
+  (function(){var bs=beds.slice().sort(function(p,q){return p.o.r-q.o.r||p.o.c-q.o.c;}),ss=sim.slice().sort(function(p,q){return p.spr<q.spr?-1:p.spr>q.spr?1:0;});ss.forEach(function(a,i){a.mybed=bs[i]||null;});})();
   // one desk per bot: a bot with no desk beside it takes a free desk (no bot above it); if none is left it is marked nodesk
   var claimed={};sim.forEach(function(a){if(a.seated)claimed[(a.o.c)+','+(a.o.r+1)]=1;});
   sim.forEach(function(a){if(a.seated)return;
@@ -1247,10 +1249,11 @@ function stepAgent(a,dt){
   }
   if(a.st==='idle'){
     if((isLive()&&!liveTask(a.spr))||Math.random()<0.55){ // sleep: bed if there is a free one, else at the desk
-      var fb=a.beds.filter(function(b){return !b.by||b.by===a;});
+      var fb=a.mybed&&(!a.mybed.by||a.mybed.by===a)?[a.mybed]:[];
       var b0=bfs(Math.floor(a.x),Math.floor(a.y)),best=null,bl=1e9;
       fb.forEach(function(bd){var p=pathTo(b0,bd.o.c,bd.o.r);if(p&&p.length<bl){bl=p.length;best=bd;}});
       if(best){var pp=pathTo(b0,best.o.c,best.o.r);best.by=a;a.bed=best;a.path=pp;a.st='tobed';return;}
+      if(a.mybed&&!isLive()){a.t=3+Math.random()*4;return;}
       if(a.beds.length&&!isLive()){a.t=3+Math.random()*4;return;} // all beds taken: keep resting on foot, never at the desk
       goHome(a,'sleepdesk');return;
     }
@@ -1272,13 +1275,14 @@ function arrive(a){
   else if(a.st==='tobed'){a.st='sleepbed';a.t=10+Math.random()*8;}
   else if(a.st==='gohome'){a.st=a.then||'work';a.t=a.st==='sleepdesk'?8+Math.random()*6:8+Math.random()*10;}
 }
-function drawSleepSprite(id, gx, gy) {
+function drawSleepSprite(id, bc, br) {
+  // bot lies along the bed (head on the pillow end), fully inside the bed outline, on top of the sheet
   if (!atlasReady) return;
   var c = CELLS[id]; if (!c) return;
-  var p = P(gx, gy + 0.2), w = ts * 2.2, h = w * 160 / 280;
+  var p = P(bc + 0.55, br + 0.86), w = ts * 1.42, h = w * 160 / 280;
   ctx.save();
-  ctx.translate(p[0], p[1] - ts * 0.72);
-  ctx.rotate(-0.46);
+  ctx.translate(p[0], p[1] - ts * 0.66);
+  ctx.rotate(-0.4636);
   ctx.drawImage(atlas, c[0], c[1] + 260, 280, 160, -w * 0.5, -h * 0.72, w, h);
   ctx.restore();
 }
@@ -1301,7 +1305,7 @@ function capText(nm){var x=capMap[nm];if(!x||x.status==='sleep')return '';var t=
 function drawSim(g,a){
   ctx=g;ox=PX;oy=PY;ts=TS;
   var ceo=a.spr==='femo',moving=a.path.length>0,now=performance.now();
-  if(a.st==='sleepbed'&&a.bed){var bc=a.bed.o.c+0.5,br=a.bed.o.r+0.8;drawSleepSprite(ceo?(BOSSG?'sleepbossg':'sleepboss'):a.bed.spr,bc-0.55+0.05,br-0.55-0.25);drawZ(g,P(bc,br)[0],P(bc,br)[1]-TS*1.1,now);return;}
+  if(a.st==='sleepbed'&&a.bed){var bc=a.bed.o.c+0.5,br=a.bed.o.r+0.8;drawSleepSprite(ceo?(BOSSG?'sleepbossg':'sleepboss'):a.bed.spr,a.bed.o.c,a.bed.o.r);var zp=P(a.bed.o.c+0.55,a.bed.o.r+1.3);drawZ(g,zp[0]-TS*0.5,zp[1]-TS*1.3,now);return;}
   var seat=a.sit>0.5,nearHome=a.seated&&Math.hypot(a.x-a.hx,a.y-a.hy)<0.9;
   if(a.sit>0||nearHome){var cp=P(a.x,a.y);g.fillStyle='#6a4427';g.fillRect(cp[0]-ts*0.55,cp[1]-ts*1.6,ts*1.1,ts*1.1);g.fillStyle='#4a2f1b';g.fillRect(cp[0]-ts*0.55,cp[1]-ts*0.6,ts*1.1,ts*0.14);}
   var hh=ts*(ceo?(2.85+0.35*a.sit):2.3),pose=moving?'walk':((a.st==='work'&&a.sit>0.95)?'type':'stand');
