@@ -683,7 +683,7 @@ var DEFAULT_LAYOUT=(function(){
 function rebuild(){
   var i;occ=new Array(W*W);slotMap=new Array(SLOTS*SLOTS);
   rooms.forEach(function(rm){slotMap[rm.sr*SLOTS+rm.sc]=rm;});
-  objs.forEach(function(o){var f=fpOf(BY[o.id],o.rot);for(var y=0;y<f[1];y++)for(var x=0;x<f[0];x++){var c=o.c+x,r=o.r+y;if(c>=0&&r>=0&&c<W&&r<W)occ[r*W+c]=o;}});
+  objs.filter(function(o){return o.id!=='lamp';}).concat(objs.filter(function(o){return o.id==='lamp';})).forEach(function(o){var f=fpOf(BY[o.id],o.rot);for(var y=0;y<f[1];y++)for(var x=0;x<f[0];x++){var c=o.c+x,r=o.r+y;if(c>=0&&r>=0&&c<W&&r<W)occ[r*W+c]=o;}});
   walls=[];doors=[];grpOf=new Array(SLOTS*SLOTS);
   (function(){var g=0;rooms.forEach(function(rm){if(grpOf[rm.sr*SLOTS+rm.sc]!==undefined)return;g++;var st=[rm];grpOf[rm.sr*SLOTS+rm.sc]=g;
     while(st.length){var q=st.pop();[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var c=q.sc+d[0],r=q.sr+d[1];if(c<0||r<0||c>=SLOTS||r>=SLOTS)return;var n=slotMap[r*SLOTS+c];if(n&&grpOf[r*SLOTS+c]===undefined&&sameRoom(q,n)){grpOf[r*SLOTS+c]=g;st.push(n);}});}});})();
@@ -713,7 +713,7 @@ function canPlace(it,c,r,rot,ign){
   var f=fpOf(it,rot),rm0=null,first=true;
   for(var y=0;y<f[1];y++)for(var x=0;x<f[0];x++){
     var cc=c+x,rr=r+y;if(cc<0||rr<0||cc>=W||rr>=W)return false;
-    var o=occ[rr*W+cc];if(o&&o!==ign)return false;
+    var o=occ[rr*W+cc];if(o&&o!==ign&&!(it.id==='lamp'&&(o.id==='desk'||o.id==='bigdesk'||o.id==='table'||o.id==='counter')))return false;
     var rm=roomAt(cc,rr),gk=rm?grpOf[rm.sr*SLOTS+rm.sc]:-1;if(first){rm0=gk;first=false;}else if(gk!==rm0)return false;
   }
   return true;
@@ -956,7 +956,7 @@ function toolTarget(it,x,y){
 function applyTool(it,t,cell){
   if(it.room){snapshot();var ex=slotMap[t[1]*SLOTS+t[0]];var rc=toolCol.room||ROOMC[0];if(ex)ex.col=rc;else rooms.push({id:'room',sc:t[0],sr:t[1],col:rc});changed();var nr=slotMap[t[1]*SLOTS+t[0]];if(ex)clearPairs(t[0],t[1]);changed();var rr=rooms.filter(function(q){return q.sc===t[0]&&q.sr===t[1];})[0];if(rr)askMerge(rr);return true;}
   if(it.erase){var o=occ[cell[1]*W+cell[0]];snapshot();if(o)objs.splice(objs.indexOf(o),1);else{var rm=roomAt(cell[0],cell[1]);if(rm){roomObjs(rm).forEach(function(q){objs.splice(objs.indexOf(q),1);});clearPairs(rm.sc,rm.sr);rooms.splice(rooms.indexOf(rm),1);}else{undo.pop();return false;}}selObj=null;selRoom=null;changed();setHint();return true;}
-  if(!canPlace(it,t[0],t[1],0,null)){hint.innerHTML='No room there (objects cannot overlap or cross a wall)';return false;}
+  if(!canPlace(it,t[0],t[1],0,null)){hint.innerHTML='Cannot place it there: spot is taken or crosses a wall. Try an empty floor spot'+(it.id==='lamp'?' or a desk':'')+'.';hint.style.color='#ff7a7a';setTimeout(function(){hint.style.color='';},2200);return false;}
   if(it.station){snapshot();var used={};objs.forEach(function(o){if(o.id.indexOf('a_')===0)used[o.id.slice(2)]=1;});var pool=AGN.filter(function(n){return n!=='femo'&&!used[n];});
     for(var i=0;i<3;i++){var nm=pool.length?pool.shift():AGN[1+((objs.length+i)%(AGN.length-1))];objs.push({id:'a_'+nm,c:t[0]+i*2,r:t[1],rot:0});objs.push({id:'desk',c:t[0]+i*2,r:t[1]+1,rot:0,col:WOOD[0]});}
     selObj=null;selRoom=null;changed();setHint();return true;}
@@ -1434,4 +1434,4 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
 </body>
-</html>
+      </html>
