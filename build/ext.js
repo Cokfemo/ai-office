@@ -155,8 +155,8 @@ setInterval(sync,500);sync();
 
 /* required Boss username, public-profile opt-in, Members search */
 (function(){
-var HK='femo-handle-v1',SK='femo-handle-st-v1',OK2='femo-pubprof-v1',T0=Date.now(),lastTry=0,busy=false,searches=0;
-try{var CK=Z.clk();[HK,SK,OK2].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
+var FK='femo-figchosen-v1',HK='femo-handle-v1',SK='femo-handle-st-v1',OK2='femo-pubprof-v1',T0=Date.now(),lastTry=0,busy=false,searches=0;
+try{var CK=Z.clk();[HK,SK,OK2,FK].forEach(function(k){if(CK.indexOf(k)<0)CK.push(k);});}catch(e){}
 var RES=['admin','boss','botzaar','root','support','instinct','system','official','moderator','null','undefined'];
 function handle(){return rd(HK,'')||'';}
 function valid(h){if(!/^[a-z0-9_]{3,20}$/.test(h))return 'Use 3 to 20 letters, numbers or underscore (no spaces, no capitals).';if(RES.indexOf(h)>=0)return 'That name is reserved. Pick another.';return '';}
@@ -170,6 +170,7 @@ var c2=document.createElement('style');c2.textContent=
 '#xGate{position:fixed;inset:0;z-index:300;background:#0b0e17;display:none;overflow-y:auto;padding:70px 20px 40px;text-align:center;color:#e8ecf4}'+
 '#xGate input{width:100%;box-sizing:border-box;padding:14px 14px 14px 30px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:18px;font-family:inherit;text-align:left}'+
 '#xGate .at{position:absolute;left:13px;top:13px;font-size:18px;color:#8fa0c8}#xGate .er{color:#ff8c8c;font-size:12px;min-height:16px;margin:8px 0;text-align:left}#xGate .go{width:100%;padding:14px;border-radius:12px;border:0;background:#ffd23d;color:#000;font:inherit;font-size:16px;font-weight:bold;margin-top:6px}#xGate .go:disabled{opacity:.5}'+
+'#xGate .xfg{flex:1;padding:10px 6px;border-radius:14px;border:2px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation}#xGate .xfg canvas{display:block;margin:0 auto 6px;height:128px;width:92px}#xGate .xfg.on{border-color:#ffd23d;background:#2a2410}'+
 '#xGate .nt{font-size:11px;color:#8fa0c8;line-height:1.5;margin-top:14px;text-align:left}'+
 '#xMem .sr{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font-size:16px;font-family:inherit;text-align:left;margin-top:14px}'+
 '#xMem .mr{background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:12px;margin-top:8px;text-align:left}#xMem .mr b{color:#fff;font-size:15px}#xMem .mr span{display:block;font-size:12px;color:#c9d3ee;margin-top:3px}'+
@@ -177,18 +178,34 @@ var c2=document.createElement('style');c2.textContent=
 '#xPubB{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;margin-top:10px}#xPubB.on{background:#ffd23d;border-color:#ffd23d;color:#000}';
 document.head.appendChild(c2);
 var g=document.createElement('div');g.id='xGate';
-g.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:20px;font-weight:bold;margin:26px 0 6px">Choose your Boss username</div><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:18px">You need one to enter your office. Lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
+g.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#ffe94a">ZAAR</span></div><div style="font-size:11px;color:#8fa0c8;margin-top:18px" id="xGs">Step 4 of 4</div><div style="font-size:20px;font-weight:bold;margin:8px 0 6px" id="xGh">Choose your Boss username and avatar</div><div id="xGu"><div style="font-size:12.5px;color:#8fa0c8;line-height:1.5;margin-bottom:14px">You need both to enter your office. Username: lowercase letters, numbers and underscore, 3 to 20 characters.</div><div style="position:relative"><span class="at">@</span><input id="xGi" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname"></div></div><div id="xGa"><div style="font-size:13px;font-weight:bold;margin:16px 0 8px;text-align:left">Your avatar</div><div style="display:flex;gap:12px"><button type="button" class="xfg" id="xFb"><canvas width="92" height="128"></canvas><span>Boy boss</span></button><button type="button" class="xfg" id="xFg"><canvas width="92" height="128"></canvas><span>Girl boss</span></button></div></div><div class="er" id="xGe"></div><button class="go" id="xGb">Continue</button><div class="nt" id="xGn"></div>';
 document.body.appendChild(g);
 var gi=$('xGi'),ge=$('xGe'),gb=$('xGb'),gn=$('xGn');
 gn.textContent='Your username is shown on your profile as @username and is what other members will search for. It is private until you turn on Public profile in Settings. Two people can only be stopped from picking the same name once the server rule is on; until then the check on this phone only covers names it can see.';
 gi.oninput=function(){var v=gi.value.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==gi.value)gi.value=v;ge.textContent=v.length>=3?valid(v):'';};
-gb.onclick=function(){if(busy)return;var h=gi.value.trim().toLowerCase(),e=valid(h);if(e){ge.textContent=e;return;}busy=true;gb.disabled=true;gb.textContent='Checking...';
+var pick='';
+function figHave(){return !!(rd(FK,'')||localStorage.getItem('femo-bossfig')!==null);}
+function paintF(){var bB=$('bfB'),bG=$('bfG'),pp=$('pp'),pr=$('prof');
+ var cs=[[$('xFb'),bB],[$('xFg'),bG]];
+ var ok=cs.every(function(p){var c=p[1]&&p[1].querySelector('canvas');return c;});
+ if(!ok&&pr&&pp&&pp.style.display!=='flex'){pr.click();pp.style.display='none';}
+ cs.forEach(function(p){var src=p[1]&&p[1].querySelector('canvas'),dst=p[0].querySelector('canvas');if(src&&dst){var x=dst.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,92,128);x.drawImage(src,0,0);}});
+ try{var d0=$('xFb').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,d1=$('xFg').querySelector('canvas').getContext('2d').getImageData(0,0,92,128).data,n0=0,n1=0;for(var i=3;i<d0.length;i+=4){if(d0[i])n0++;if(d1[i])n1++;}if(n0>50){$('xFg').style.display=n1>50?'':'none';if(n1<=50&&pick==='girl')setPick('');}}catch(e){}}
+function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').classList.toggle('on',v==='girl');ge.textContent='';}
+$('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick('girl');};
+function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
+function done(){ge.textContent='';gi.value='';g.style.display='none';}
+gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
+ var h=gi.value.trim().toLowerCase(),e=needU?valid(h):'';if(e){ge.textContent=e;return;}
+ if(needF&&!pick){ge.textContent='Choose your avatar.';return;}
+ if(!needU){if(needF)applyFig(pick);done();return;}
+ busy=true;gb.disabled=true;gb.textContent='Checking...';
  claim(h,function(r){busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
-  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');ge.textContent='';gi.value='';g.style.display='none';});};
-function gateTick(){var need=!handle()&&dashUp();
+  wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);done();});};
+function gateTick(){var need=(!handle()||!figHave())&&dashUp();
  if(need&&localStorage.getItem('femo-cloud')==='1'&&!user()&&Date.now()-T0<8000)need=false;
- var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}else if(!need&&shown)g.style.display='none';
+ var shown=g.style.display==='block';if(need&&!shown){g.style.display='block';g.scrollTop=0;}if(need&&g.style.display==='block'){var nu=!handle(),nf=!figHave();$('xGu').style.display=nu?'block':'none';$('xGa').style.display=nf?'block':'none';$('xGh').textContent=nu&&nf?'Choose your Boss username and avatar':nu?'Choose your Boss username':'Choose your avatar';$('xGs').style.display=nu&&nf?'block':'none';if(nf)paintF();}else if(!need&&shown)g.style.display='none';
  /* once signed in, try to reserve a name that is only saved on this phone, at most every 5 minutes */
  var h=handle();if(h&&rd(SK,'')!=='claimed'&&user()&&!busy&&Date.now()-lastTry>300000){lastTry=Date.now();busy=true;claim(h,function(r){busy=false;if(r==='ok')wr(SK,'claimed');else if(r==='taken'){wr(HK,'');wr(SK,'');ge.textContent='Your username was taken by someone else. Pick a new one.';}});}}
 setInterval(gateTick,400);
