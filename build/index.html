@@ -181,7 +181,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 <div class="sec"><h3>PROJECTS DONE BY YOUR BOTS <em>DEMO DATA</em></h3><div class="pj"><a href="https://example.com/demo/reel" target="_blank" rel="noopener">Weekly reel edit and publish</a><small>Done by Leo and Mia, demo link</small></div><div class="pj"><a href="https://example.com/demo/numbers" target="_blank" rel="noopener">Daily numbers report</a><small>Done by Finn, demo link</small></div><div class="pj"><a href="https://example.com/demo/inbox" target="_blank" rel="noopener">Inbox triage and replies</a><small>Done by Emma, demo link</small></div><div class="pj"><a href="https://example.com/demo/sound" target="_blank" rel="noopener">Finger-pick sound update</a><small>Done by Max, demo link</small></div><div class="pj"><a href="https://example.com/demo/characters" target="_blank" rel="noopener">New character sheet</a><small>Done by Ruby, demo link</small></div><div class="em" style="color:#8fa0c8;font-size:10px;margin-top:8px">Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.</div></div>
 </div><button id="ppBack">&larr; Back</button></div>
 <script>
-var BUILD='2026-11-30 05:52 EET';
+var BUILD='2026-11-30 05:50 EET';
 (function(){var K='femo-dbg',L=[];try{L=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(e){}
 function paint(){var t='BUILD v0.7 '+BUILD+' | '+L.slice(-5).join(' | ');var e=document.getElementById('fsdbg');if(e)e.textContent=t;var v=document.getElementById('verdbg');if(v)v.textContent=L.slice(-6).join('\n');}
 window.__dbgPaint=paint;
@@ -594,13 +594,13 @@ var toolCol={};
 function nrot(it){return it.nrot||(it.mir?2:1);}
 function fpOf(it,rot){var lw=Math.ceil(it.w-0.1),ld=Math.ceil(it.d-0.1);return (it.mir&&(rot&1))?[ld,lw]:[lw,ld];}
 function lamp(x,y,lv){
-  if(!(lv>=0))lv=1;var on=lv>0.5,cx=x+0.25,cy=y+0.25,k=ORBP*lv;
+  if(!(lv>=0))lv=1;var on=lv>0.5,cx=x+0.25,cy=y+0.25,k=lv;
   isoBox(cx-0.14,cy-0.14,0.28,0.28,ts*0.07,'#2b3040','#20242f','#181c26');
   isoBox(cx-0.03,cy-0.03,0.06,0.06,ts*2.0,'#3a4258','#2b3146','#20263a');
   var tp=on?['#ffe7b3','#efc884','#cfa65c']:['#4a4538','#37332a','#2a271f'];
   isoSlab(cx-0.2,cy-0.2,0.4,0.4,ts*1.95,ts*2.4,tp[0],tp[1],tp[2]);
   if(lv>0.02){
-    var h=P(cx,cy),gx=h[0],gy=h[1]-ts*2.15;
+    var h=P(cx,cy);h=[Math.round(h[0]),Math.round(h[1])];var gx=h[0],gy=Math.round(h[1]-ts*2.15);
     ctx.save();ctx.globalCompositeOperation='lighter';
     var g=ctx.createRadialGradient(gx,gy,1,gx,gy,ts*2.4);g.addColorStop(0,'rgba(255,226,160,'+(0.34*k).toFixed(3)+')');g.addColorStop(1,'rgba(255,226,160,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(gx,gy,ts*2.4,0,7);ctx.fill();
