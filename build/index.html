@@ -136,6 +136,15 @@ body.view #prof{display:flex!important;position:absolute;right:10px;top:10px;lef
 body.view #vEd{display:block}
 #ppBack{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3;height:34px;padding:0 14px;border-radius:17px;border:1px solid #2c3656;background:#10141f;color:#cfe0ff;font-size:13px;font-weight:bold;font-family:inherit;touch-action:manipulation}
 #pp h2.pg{text-align:center;margin-left:60px;margin-right:60px}
+#dash .mw{aspect-ratio:1/0.85;width:100%;background:#000;border-radius:14px}
+#dash #dMap{display:none!important}
+#dash .mw #stage{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:14px;border:1px solid #232c42;overflow:hidden;flex:none}
+#dash #stage #prof,#dash #stage #zb,#dash #stage #deb,#dash #stage #dbb{display:none!important}
+#dash #stage #vEd{display:block!important;left:8px;top:8px}
+#dash #dEd{display:none!important}
+#dash .ft,#dash .nav{display:none!important}
+#dash .rt{flex-direction:column-reverse;align-items:flex-end;gap:4px}
+#dash #dFs{z-index:30}
 </style>
 </head>
 <body class="view">
@@ -1281,16 +1290,7 @@ document.getElementById('tBuild').onclick=function(){if(playing)exitPlay();else 
 /* ===== DASHBOARD (home screen, same design as the main page, driven by the built office) ===== */
 var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
-function dashMap(){var g=document.getElementById('grid'),m=document.getElementById('dMap');if(!g||!g.width||!rooms.length)return;
-  var w=m.clientWidth||340,h=Math.round(w*0.72),d=Math.min(2,window.devicePixelRatio||1);
-  if(m.width!==Math.round(w*d)||m.height!==Math.round(h*d)){m.width=Math.round(w*d);m.height=Math.round(h*d);}
-  var a=1e9,b=-1e9,c1=1e9,d1=-1e9;rooms.forEach(function(r){var x0=r.sc*SQ,y0=r.sr*SQ;[[x0,y0],[x0+SQ,y0],[x0,y0+SQ],[x0+SQ,y0+SQ]].forEach(function(p){var sx=p[0]-p[1],sy=(p[0]+p[1])/2;a=Math.min(a,sx);b=Math.max(b,sx);c1=Math.min(c1,sy);d1=Math.max(d1,sy);});});
-  var k=g.width/(g.clientWidth||g.width);
-  var x0=(PX+a*TS-TS*0.8)*k,x1=(PX+b*TS+TS*0.8)*k,y0=(PY+c1*TS-TS*2.4)*k,y1=(PY+d1*TS+TS*0.9)*k;
-  var cw=x1-x0,ch=y1-y0,asp=0.72;if(ch/cw<asp){var nh=cw*asp;y0-=(nh-ch)/2;ch=nh;}else{var nw=ch/asp;x0-=(nw-cw)/2;cw=nw;}
-  var x=m.getContext('2d');x.fillStyle='#0d1120';x.fillRect(0,0,m.width,m.height);
-  var sx0=Math.max(0,x0),sy0=Math.max(0,y0),sx1=Math.min(g.width,x0+cw),sy1=Math.min(g.height,y0+ch);if(sx1<=sx0||sy1<=sy0)return;
-  var sc=m.width/cw;x.drawImage(g,sx0,sy0,sx1-sx0,sy1-sy0,(sx0-x0)*sc,(sy0-y0)*sc,(sx1-sx0)*sc,(sy1-sy0)*sc);}
+function dashMap(){}
 function dashRender(){
   var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;});
   var ST=(SJ&&SJ.agents)||{},inp='',wt='',dn='',chips='',nR=0,nW=0;
@@ -1319,19 +1319,21 @@ function dashRender(){
   var pb=document.getElementById('prof'),db=document.getElementById('dProf');db.innerHTML=pb.innerHTML;db.style.background=pb.style.background;db.style.borderColor=pb.style.borderColor;
   dashMap();
 }
-function dashShow(){dashOn=true;document.getElementById('dash').style.display='flex';size();home();
+function dashShow(){dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);
   if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
   dashRender();clearInterval(dashT);dashT=setInterval(dashRender,1000);clearInterval(dashMapT);dashMapT=setInterval(dashMap,120);}
-function dashHide(){dashOn=false;document.getElementById('dash').style.display='none';clearInterval(dashT);clearInterval(dashMapT);size();draw();}
-function openView(){dashHide();setView(true);}
-document.getElementById('dgOpen').onclick=openView;document.getElementById('dFs').onclick=openView;
+function dashHide(){dashOn=false;document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
+function openView(){goHome();}
+document.getElementById('dgOpen').onclick=openView;var fsFromDash=false;document.getElementById('dFs').onclick=function(){fsFromDash=true;dashHide();setView(true);document.getElementById('zFull').click();};
+new MutationObserver(function(){if(fsFromDash&&!document.body.classList.contains('fs')){fsFromDash=false;dashShow();}}).observe(document.body,{attributes:true,attributeFilter:['class']});
 document.getElementById('dgPlay').onclick=function(){if(playing)exitPlay();else{enterPlay();}dashRender();};
-function setView(v){var b=document.body;b.classList.toggle('view',v);selObj=null;selRoom=null;var d=document.getElementById('deb');d.textContent='Done';
+function setView(v){var b=document.body;b.classList.toggle('view',v);selObj=null;selRoom=null;document.getElementById('deb').textContent='Done';
   if(v){if(!playing)enterPlay();}else if(playing)exitPlay();
   size();home();setHint();draw();setTimeout(function(){size();home();},120);}
+function goHome(){setView(true);dashShow();}
 function editOffice(){if(playing)exitPlay();if(dashOn)dashHide();setView(false);}
 document.getElementById('dgEdit').onclick=editOffice;document.getElementById('vEd').onclick=editOffice;document.getElementById('dEd').onclick=editOffice;
-document.getElementById('deb').onclick=function(){if(document.body.classList.contains('view'))editOffice();else setView(true);};
+document.getElementById('deb').onclick=function(){goHome();};
 /* swipe between pages: Office dashboard (swipe left) -> Profile, Profile (swipe right) -> Office dashboard */
 (function(){var sx=0,sy=0,lx=0,ly=0,ok=false;function bind(id,fn){var e=document.getElementById(id);e.addEventListener('touchstart',function(ev){var t=ev.touches[0];sx=lx=t.clientX;sy=ly=t.clientY;ok=ev.touches.length===1&&!(ev.target.closest&&ev.target.closest('.chips,input'));},{passive:true});
   e.addEventListener('touchmove',function(ev){var t=ev.touches[0];if(t){lx=t.clientX;ly=t.clientY;}},{passive:true});
@@ -1343,7 +1345,7 @@ document.getElementById('dProf').onclick=function(){document.getElementById('pro
   if(t==='prof'){document.getElementById('prof').onclick();return;}
   pp.style.display='none';
   if(t==='dash'){if(!dashOn)dashShow();}else{if(dashOn)dashHide();setView(true);}};});
-curMode='def';buildTools();load();size();home();setHint();setView(true);
+curMode='def';buildTools();load();size();home();setHint();document.body.classList.add('view');dashShow();
 /* ===== DATA MODEL + READ API (no server; for a future AI agent to read from outside) =====
    rooms:    [{id:'room', sc, sr, col}]   slot column/row on a 10x10 grid, each 6x6 squares; same colour + touching = one merged room
    objs:     [{id, c, r, rot, col?, on?}] id 'a_<name>' = an employee desk spot, 'lamp' has on/off, 'bed' etc; c,r = square on the 60x60 world
