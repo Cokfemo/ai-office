@@ -173,7 +173,8 @@ var pubBusy=false,lastPub=0,PHK='femo-photo-v1',PVK='femo-pubphoto-v1';
 function photoOn(){return rd(PVK,'')!=='0'&&/^data:image\//.test(rd(PHK,''));}
 function sig(){var h=handle(),on=rd(OK2,'')==='1';return h+(on?'1':'0')+(noFig?'':figNow()+(photoOn()?'p'+rd(PHK,'').length:'n'));}
 function tiny(cb){if(noFig||!photoOn()){cb('');return;}var im=new Image();im.onload=function(){try{var c=document.createElement('canvas');c.width=c.height=56;var g=c.getContext('2d');var m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;g.drawImage(im,sx,sy,m,m,0,0,56,56);var u=c.toDataURL('image/jpeg',0.6);if(u.length>12000)u=c.toDataURL('image/jpeg',0.35);cb(u.length<=12000&&u.indexOf('data:image/jpeg;base64,')===0?u:'');}catch(e){cb('');}};im.onerror=function(){cb('');};im.src=rd(PHK,'');}
-function publish(cb){var u=user(),h=handle();if(!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=rd(OK2,'')==='1';pubBusy=true;lastPub=Date.now();
+var OUTK='femo-hidden-v1';
+function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb||pubBusy){if(cb)cb(false);return;}var on=rd(OK2,'')==='1';pubBusy=true;lastPub=Date.now();
  tiny(function(ph){
  Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'publicProfiles',u.uid);var d={handle:h,uid:u.uid,ts:Date.now()};if(!noFig){d.fig=figNow();if(ph)d.photo=ph;}
   if(on){d.name=(($('ppName')&&$('ppName').value.trim())||'').slice(0,20);d.bio=(($('ppBio')&&$('ppBio').value.trim())||'').slice(0,80);}
@@ -232,6 +233,19 @@ if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';
  var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
  function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a tiny 56 pixel copy. Turning it off removes it from search within a few seconds.';}
  pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block')paintPh();},700);paintPh();
+ var sec3=document.createElement('div');sec3.className='sec';sec3.id='xPubD';sec3.innerHTML='<h3>DELETE MY PUBLIC DATA</h3><div class="st" id="xDelT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xDelB" style="width:100%;padding:12px;border-radius:12px;border:1px solid #6b2b35;background:#2a1218;color:#ffb3bd;font:inherit;font-size:14px;font-weight:bold;margin-top:10px"></button><div id="xDelM" style="font-size:12px;margin-top:8px"></div>';sec2.parentNode.insertBefore(sec3,sec2.nextSibling);
+ var dt=$('xDelT'),dbn=$('xDelB'),dm=$('xDelM');
+ function paintDel(){var hid=rd(OUTK,'')==='1';dt.textContent=hid?'You are hidden from Members and your public data was removed. Tap below to appear again.':'Removes you from Members search and deletes your public profile, public projects and friend requests from the server. Your @username stays yours. Likes and comments you wrote on other projects stay until you delete them in each project.';dbn.textContent=hid?'Show me in Members again':'Remove me from Members and delete my public data';}
+ dbn.onclick=function(){var u=user();if(!u||!Z.fb){dm.textContent='Sign in first.';return;}
+  if(rd(OUTK,'')==='1'){wr(OUTK,'');wr(LK,'');dm.textContent='You will appear in Members again shortly.';paintDel();publish();return;}
+  if(!confirm('Remove you from Members and delete your public profile, public projects and friend requests?'))return;
+  dbn.disabled=true;dm.style.color='#c9d3ee';dm.textContent='Deleting...';wr(OUTK,'1');
+  var pl=rd(PK,[]);if(Array.isArray(pl)){pl.forEach(function(x){if(x)x.pub=false;});wr(PK,pl);try{paintProj();}catch(e){}}wr('femo-pubprojs-v1',{});wr(LK,'');
+  var fails=0;function t(pr){return pr.catch(function(){fails++;});}
+  Z.fb().then(function(FB){var F=FB.F,db=FB.db;
+   return t(F.deleteDoc(F.doc(db,'publicProfiles',u.uid))).then(function(){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('from','==',u.uid))),F.getDocs(F.query(F.collection(db,'friendReqs'),F.where('to','==',u.uid)))]);}).then(function(r){var jobs=[];r.forEach(function(sn){sn.forEach(function(d){jobs.push(t(F.deleteDoc(d.ref)));});});return Promise.all(jobs);});
+  }).then(function(){dbn.disabled=false;dm.style.color=fails?'#ff9c9c':'#7ee2a8';dm.textContent=fails?'Hidden, but some items could not be deleted (the server blocked them). Nothing new will be published.':'Done. You are hidden and your public data was deleted.';paintDel();}).catch(function(){dbn.disabled=false;dm.style.color='#ff9c9c';dm.textContent='Could not reach the server. You are hidden on this phone and nothing new will be published. Try the delete again later.';paintDel();});};
+ setInterval(function(){if(set.style.display==='block'&&!dbn.disabled)paintDel();},700);paintDel();
  pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=rd(OK2,'')==='1';pb.disabled=true;wr(OK2,on?'':'1');
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
  setInterval(function(){if(set.style.display==='block'&&!pb.disabled&&pt.textContent.indexOf('Not saved')<0)paintPub();},700);paintPub();}
@@ -377,6 +391,7 @@ paint();
 var mem=$('xMem'),bar=$('xbar');if(!mem||!bar)return;
 var st=document.createElement('style');st.textContent=
 '#xBp{display:none;text-align:left}#xBp h2{font-size:20px;color:#fff;margin:14px 0 4px}#xBp .sub{font-size:12px;color:#8fa0c8;line-height:1.5;margin-bottom:10px}'+
+'#xBp .rw{flex-wrap:wrap}#xBp .rw b{flex:1 1 130px!important}'+
 '#xBp h4{font-size:11px;letter-spacing:1px;color:#8fa0c8;margin:18px 0 6px}#xBp .rw{display:flex;gap:10px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-top:8px}#xBp .rw b{flex:1;color:#fff;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis}'+
 '#xBp .rw button,#xMem .fb{padding:8px 12px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12.5px;font-weight:bold;touch-action:manipulation}#xBp .rw .y,#xMem .fb.y{background:#ffd23d;border-color:#ffd23d;color:#000}#xMem .fb:disabled{opacity:.6}'+
 '#xBp .lt{width:34px;height:34px;border-radius:50%;background:#232c44;color:#8fa0c8;font:bold 16px/34px Verdana;text-align:center;flex:none}'+
@@ -405,12 +420,12 @@ function paint(){var u=me(),h='<h2>Alerts</h2><div class="sub">Friend requests a
  if(!loaded&&!err){pane.innerHTML=h+'<div class="xnote">Checking...</div>';return;}
  var p=pend(),fr=inc.filter(function(r){return r.status==='accepted';}).map(function(r){return {r:r,n:r.fh};}).concat(out.filter(function(r){return r.status==='accepted';}).map(function(r){return {r:r,n:r.th};})),
  sent=out.filter(function(r){return r.status!=='accepted';});
- h+='<h4>FRIEND REQUESTS</h4>'+(p.length?p.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.fh||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.fh)+'</b><button class="y" data-a="ok" data-i="'+i+'">Accept</button><button data-a="no" data-i="'+i+'">Decline</button></div>';}).join(''):'<div class="xnote">No new requests.</div>');
+ h+='<h4>FRIEND REQUESTS</h4>'+(p.length?p.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.fh||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.fh)+'</b><button class="y" data-a="ok" data-i="'+i+'">Accept</button><button data-a="no" data-i="'+i+'">Decline</button><button data-a="blk" data-i="'+i+'">Block</button></div>';}).join(''):'<div class="xnote">No new requests.</div>');
  h+='<h4>FRIENDS</h4>'+(fr.length?fr.map(function(o,i){return '<div class="rw"><span class="lt">'+esc((o.n||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(o.n)+'</b><button data-a="rm" data-i="'+i+'">Remove</button></div>';}).join(''):'<div class="xnote">No friends yet. Find members in Members and tap Add friend.</div>');
- if(sent.length)h+='<h4>REQUESTS YOU SENT</h4>'+sent.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.th||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.th)+'</b><button data-a="cx" data-i="'+i+'">'+(r.status==='pending'?'Cancel':'Remove')+'</button></div>';}).join('');
+ if(sent.length)h+='<h4>REQUESTS YOU SENT</h4>'+sent.map(function(r,i){return '<div class="rw"><span class="lt">'+esc((r.th||'?').charAt(0).toUpperCase())+'</span><b>@'+esc(r.th)+'</b><button data-a="cx" data-i="'+i+'"'+(r.status==='declined'?' disabled':'')+'>'+(r.status==='pending'?'Cancel':r.status==='declined'?'Requested':'Remove')+'</button></div>';}).join('');
  pane.innerHTML=h;pane._p=p;pane._f=fr;pane._s=sent;paintBadge();}
 pane.onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(!b)return;var i=+b.getAttribute('data-i'),a=b.getAttribute('data-a');b.disabled=true;
- if(a==='ok')accept(pane._p[i]);else if(a==='no')decline(pane._p[i]);else if(a==='rm')del(pane._f[i].r);else if(a==='cx'){var r=pane._s[i];if(r.status==='declined'){b.disabled=false;return;}del(r);}};
+ if(a==='ok')accept(pane._p[i]);else if(a==='no')decline(pane._p[i]);else if(a==='blk'){if(confirm('Block @'+pane._p[i].fh+'? They cannot send you requests or comment on your projects.'))act(function(F,db,u){var r=pane._p[i];return F.setDoc(F.doc(db,'blocks',u.uid+'_'+r.from),{by:u.uid,who:r.from,ts:Date.now()}).then(function(){return F.deleteDoc(F.doc(db,'friendReqs',r.id));});});else b.disabled=false;}else if(a==='rm')del(pane._f[i].r);else if(a==='cx'){var r=pane._s[i];if(r.status==='declined'){b.disabled=false;return;}del(r);}};
 /* Add friend buttons in Members search results */
 function state(uid){var o=out.filter(function(r){return r.to===uid;})[0],i=inc.filter(function(r){return r.from===uid;})[0];
  if((o&&o.status==='accepted')||(i&&i.status==='accepted'))return 'friend';if(i&&i.status==='pending')return 'incoming';if(o)return 'sent';return 'none';}
@@ -454,7 +469,7 @@ function fbq(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
 function rows(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x){x.__id=d.id;a.push(x);}});return a;}
 /* publish / unpublish the member's own public projects */
 var syncing=false,msg='';
-function sync(){var u=me(),h=rd('femo-handle-v1','');if(!u||!h||rd('femo-handle-st-v1','')!=='claimed'||!Z.fb||syncing)return;
+function sync(){var u=me(),h=rd('femo-handle-v1','');if(rd('femo-hidden-v1','')==='1'||!u||!h||rd('femo-handle-st-v1','')!=='claimed'||!Z.fb||syncing)return;
  var list=rd(PKK,[]);if(!Array.isArray(list))list=[];var tr=rd(PBK,{});if(!tr||typeof tr!=='object')tr={};
  var want={};list.forEach(function(p){if(p&&p.pub&&p.id&&/^[A-Za-z0-9]+$/.test(p.id))want[p.id]=p;});
  var jobs=[];Object.keys(want).forEach(function(id){var p=want[id],sg=(p.name||'')+'|'+(p.desc||'');if(tr[id]!==sg)jobs.push(['set',id,p,sg]);});
@@ -471,23 +486,24 @@ setInterval(function(){if(!document.hidden)sync();},60000);setTimeout(sync,3000)
 /* viewer */
 var cur=null;
 function close(){pv.style.display='none';pv.innerHTML='';cur=null;}
-function open(uid,h,x){var u=me();if(!u){return;}pv.style.display='block';pv.scrollTop=0;cur={uid:uid,h:h,p:{}};
+function open(uid,h,x){var u=me();if(!u){return;}pv.style.display='block';pv.scrollTop=0;cur={uid:uid,h:h,p:{}};blocked=false;
  var av=(x&&x.photo&&x.photo.indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+x.photo+'">':esc((h||'?').charAt(0).toUpperCase());
- pv.innerHTML='<button class="bk" data-a="back">Back</button><div class="hd"><div class="av">'+av+'</div><div><b>@'+esc(h)+'</b>'+(x&&x.name?'<div style="font-size:12px;color:#c9d3ee">'+esc(x.name)+'</div>':'')+'</div></div><h4>PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
+ pv.innerHTML='<div style="display:flex;justify-content:space-between"><button class="bk" data-a="back">Back</button>'+(uid!==u.uid?'<button class="bk" data-a="blk" id="xBk">Block</button>':'')+'</div><div class="hd"><div class="av">'+av+'</div><div><b>@'+esc(h)+'</b>'+(x&&x.name?'<div style="font-size:12px;color:#c9d3ee">'+esc(x.name)+'</div>':'')+'</div></div><h4>PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',uid),F.limit(20)));}).then(function(sn){
   var a=rows(sn).sort(function(p,q){return (q.ts||0)-(p.ts||0);}),L=$('xPvL');if(!L||!cur||cur.uid!==uid)return;
   if(!a.length){L.innerHTML='<div class="note" style="margin-top:0">No public projects.</div>';return;}
   L.innerHTML=a.map(function(p){cur.p[p.__id]={likes:0,mine:false,open:false,cm:[]};return '<div class="pc" data-p="'+esc(p.__id)+'"><div class="t">'+esc(p.title)+'</div>'+(p.note?'<div class="n">'+esc(p.note)+'</div>':'')+'<div class="ac"><button class="lk" data-a="like">'+HEART+'<span>...</span></button><button data-a="cm">Comments</button></div><div class="cm" style="display:none"></div></div>';}).join('');
   a.forEach(function(p){loadLikes(p.__id);});
- }).catch(function(){var L=$('xPvL');if(L)L.innerHTML='<div class="er">Could not load. Public projects need the new server rules.</div>';});}
+ }).catch(function(){var L=$('xPvL');if(L)L.innerHTML='<div class="er">Could not load. Public projects need the new server rules.</div>';});
+ if(uid!==u.uid)fbq(function(F,db){return F.getDoc(F.doc(db,'blocks',u.uid+'_'+uid));}).then(function(d){blocked=!!(d&&d.exists&&d.exists());var b=$('xBk');if(b)b.textContent=blocked?'Unblock':'Block';}).catch(function(){});}
 function card(id){return pv.querySelector('.pc[data-p="'+id.replace(/"/g,'')+'"]');}
-function loadLikes(id){var u=me();fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',id,'likes'),F.limit(50)));}).then(function(sn){var a=rows(sn),s=cur&&cur.p[id];if(!s)return;s.likes=a.length;s.mine=a.some(function(x){return x.__id===u.uid;});paintLike(id);}).catch(function(){var c=card(id);if(c)c.querySelector('.lk span').textContent='-';});}
+function loadLikes(id){var u=me();fbq(function(F,db){return Promise.all([F.getDocs(F.query(F.collection(db,'publicProjects',id,'likes'),F.limit(50))),F.getDoc(F.doc(db,'publicProjects',id,'likes',u.uid))]);}).then(function(r){var a=rows(r[0]),s=cur&&cur.p[id];if(!s)return;s.likes=a.length;s.mine=a.some(function(x){return x.__id===u.uid;})||!!(r[1]&&r[1].exists&&r[1].exists());paintLike(id);}).catch(function(){var c=card(id);if(c)c.querySelector('.lk span').textContent='-';});}
 function paintLike(id){var c=card(id),s=cur&&cur.p[id];if(!c||!s)return;var b=c.querySelector('.lk');b.classList.toggle('on',s.mine);b.querySelector('span').textContent=s.likes>=50?'50+':String(s.likes);b.disabled=false;}
 function like(id){var u=me(),s=cur&&cur.p[id];if(!u||!s)return;var was=s.mine;s.mine=!was;s.likes=Math.max(0,s.likes+(was?-1:1));paintLike(id);
  fbq(function(F,db){var ref=F.doc(db,'publicProjects',id,'likes',u.uid);return was?F.deleteDoc(ref):F.setDoc(ref,{ts:Date.now()});}).catch(function(){s.mine=was;s.likes=Math.max(0,s.likes+(was?1:-1));paintLike(id);});}
 var lastC=0;
 function loadCm(id){var c=card(id);if(!c)return;var box=c.querySelector('.cm'),u=me(),s=cur.p[id];
- fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',id,'comments'),F.limit(30)));}).then(function(sn){
+ fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',id,'comments'),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){
   var a=rows(sn).sort(function(p,q){return (p.ts||0)-(q.ts||0);});s.cm=a;
   var own=cur.uid===u.uid;
   box.innerHTML=(a.length?a.map(function(x,i){var mine=x.uid===u.uid;return '<div class="cr"><b>@'+esc(x.handle)+'</b> '+esc(x.text)+(mine||own?'<a class="x" data-a="cdel" data-i="'+i+'">Delete</a>':'<a class="x" data-a="crep" data-i="'+i+'">Report</a>')+'</div>';}).join(''):'<div class="note" style="margin-top:0">No comments yet.</div>')+
@@ -497,11 +513,12 @@ function er(c,t){var e=c.querySelector('.er');if(e)e.textContent=t;}
 function send(id){var c=card(id),u=me(),h=rd('femo-handle-v1','');if(!c||!u)return;var inp=c.querySelector('.ci input'),t=(inp.value||'').trim();
  if(!h){er(c,'Pick your @username first.');return;}if(!t){return;}if(t.length>140)t=t.slice(0,140);
  if(Date.now()-lastC<15000){er(c,'Please wait a few seconds between comments.');return;}
- var used={};cur.p[id].cm.forEach(function(x){if(x.uid===u.uid)used[x.__id]=1;});var slot=-1;for(var k=0;k<3;k++){if(!used[u.uid+'_'+k]){slot=k;break;}}
- if(slot<0){er(c,'You can write up to 3 comments on one project. Delete one to write another.');return;}
- lastC=Date.now();er(c,'');
- fbq(function(F,db){return F.setDoc(F.doc(db,'publicProjects',id,'comments',u.uid+'_'+slot),{uid:u.uid,handle:h,text:t,ts:Date.now()});}).then(function(){loadCm(id);}).catch(function(){er(c,'Not sent. The server did not allow it.');});}
+ lastC=Date.now();er(c,'');var full=false;
+ fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',id,'comments'),F.where('uid','==',u.uid),F.limit(3))).then(function(sn){var used={};rows(sn).forEach(function(x){used[x.__id]=1;});var slot=-1;for(var k=0;k<3;k++){if(!used[u.uid+'_'+k]){slot=k;break;}}if(slot<0){full=true;return;}return F.setDoc(F.doc(db,'publicProjects',id,'comments',u.uid+'_'+slot),{uid:u.uid,handle:h,text:t,ts:Date.now()});});}).then(function(){if(full){er(c,'You can write up to 3 comments on one project. Delete one to write another.');return;}inp.value='';loadCm(id);}).catch(function(){er(c,'Not sent. The server did not allow it (you may be blocked, or the rules are not updated).');});}
+var blocked=false;
 pv.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');if(a==='back'){close();return;}
+ if(a==='blk'&&cur){var u0=me();if(!u0)return;var tg=cur.uid,was=blocked;if(!was&&!confirm('Block @'+cur.h+'? They cannot send you friend requests or comment on or like your projects. Existing friend links with them are removed.'))return;b.disabled=true;
+  fbq(function(F,db){var r=F.doc(db,'blocks',u0.uid+'_'+tg);if(was)return F.deleteDoc(r);return F.setDoc(r,{by:u0.uid,who:tg,ts:Date.now()}).then(function(){return Promise.all([F.deleteDoc(F.doc(db,'friendReqs',u0.uid+'_'+tg)).catch(function(){}),F.deleteDoc(F.doc(db,'friendReqs',tg+'_'+u0.uid)).catch(function(){})]);});}).then(function(){blocked=!was;b.disabled=false;b.textContent=blocked?'Unblock':'Block';}).catch(function(){b.disabled=false;b.textContent='Failed';});return;}
  var pc=b.closest('.pc'),id=pc&&pc.getAttribute('data-p');if(!id||!cur)return;var s=cur.p[id];
  if(a==='like')like(id);
  else if(a==='cm'){var box=pc.querySelector('.cm');s.open=!s.open;box.style.display=s.open?'block':'none';if(s.open)loadCm(id);}
