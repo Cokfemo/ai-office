@@ -227,4 +227,48 @@ var d=document.createElement('div');d.id='xChk';
 d.innerHTML='<div class="l">Security headers: <a href="https://securityheaders.com/?q=botzaar.github.io&followRedirects=on" target="_blank" rel="noopener">D</a> \u00b7 HTTPS: <a href="https://www.ssllabs.com/ssltest/analyze.html?d=botzaar.github.io" target="_blank" rel="noopener">B</a> \u00b7 checked 30 Nov 2026</div><div class="n">botzaar.github.io, via securityheaders.com and SSL Labs. GitHub Pages does not let us set extra security headers, so these are the grades the host gives.</div>';
 var stg=$('xSet');if(stg){var vs=$('xPub')||$('xVis');if(vs&&vs.parentNode===stg)stg.insertBefore(d,vs.nextSibling);else stg.appendChild(d);}
 })();
+
+/* Step 1: email + password, then Sign in with Google, then Sign up with Google */
+(function(){
+var s1=$('gS1'),gBtn=$('gBtn');if(!s1||!gBtn)return;
+var c3=document.createElement('style');c3.textContent=
+'#xAu input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:16px;font-family:inherit;text-align:left;margin-bottom:8px}'+
+'#xAu button.b{width:100%;padding:14px;border-radius:12px;border:0;font:inherit;font-size:15px;font-weight:bold;margin-top:8px;touch-action:manipulation}#xAu button:disabled{opacity:.55}'+
+'#xAu .y{background:#ffd23d;color:#000}#xAu .w{background:#fff;color:#111}#xAu .o{background:transparent;color:#fff;border:1px solid #fff!important}'+
+'#xAu .lk{font-size:12px;margin:10px 0 2px;display:flex;justify-content:space-between}#xAu .lk a{color:#8fd0ff;text-decoration:underline}'+
+'#xAu .or{font-size:11px;color:#6f7da3;margin:14px 0 4px}#xAu .ms{font-size:12px;line-height:1.45;margin-top:10px;text-align:left;min-height:16px}#xAu .ms.e{color:#ff8c8c}#xAu .ms.k{color:#8fe0a8}'+
+'#xVer{background:#2a2410;border:1px solid #ffd23d;border-radius:12px;padding:10px;margin:8px 0;font-size:12px;color:#ffe9a0;line-height:1.45;text-align:left}#xVer button{margin-top:8px;margin-right:8px;padding:8px 12px;border-radius:10px;border:1px solid #ffd23d;background:transparent;color:#ffd23d;font:inherit;font-size:12px;font-weight:bold}';
+document.head.appendChild(c3);
+var mode='in';
+var au=document.createElement('div');au.id='xAu';
+au.innerHTML='<input id="xAe" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the Google sign-in service. Botzaar never stores or sees it.</div>';
+var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
+t.innerHTML='<b style="color:#fff">Step 1 of 3.</b> Sign in or create your account.';
+gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
+var E=$('xAe'),P=$('xAp'),go=$('xAgo'),g1=$('xAg1'),g2=$('xAg2'),M=$('xAm');
+function msg(x,k){M.textContent=x;M.className='ms'+(k?' '+k:'');}
+function err(e){var c=e&&e.code||'';return ({'auth/invalid-email':'That email does not look right.','auth/missing-password':'Type your password.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'That email already has an account. Tap Sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign-in is not turned on yet. Use Google for now.','auth/user-disabled':'This account is disabled.'})[c]||'Could not sign in ('+(c||'error')+').';}
+function mood(m){mode=m;go.textContent=m==='in'?'Sign in':'Create account';$('xAmode').textContent=m==='in'?'Create account with email':'I already have an account';P.autocomplete=m==='in'?'current-password':'new-password';msg('');}
+$('xAmode').onclick=function(e){e.preventDefault();mood(mode==='in'?'up':'in');};
+go.onclick=function(){var em=E.value.trim(),pw=P.value;if(!em){msg('Type your email.','e');return;}if(!pw){msg('Type your password.','e');return;}
+ go.disabled=true;msg(mode==='in'?'Signing in...':'Creating your account...');
+ if(!Z.fb){go.disabled=false;msg('Sign-in is not ready. Reload the page.','e');return;}
+ Z.fb().then(function(FB){var A=FB.A;
+  var p=mode==='in'?A.signInWithEmailAndPassword(FB.auth,em,pw):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
+  return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
+ }).catch(function(e){P.value='';go.disabled=false;msg(err(e),'e');});};
+$('xAfg').onclick=function(e){e.preventDefault();var em=E.value.trim();if(!em){msg('Type your email above, then tap Forgot password.','e');return;}
+ Z.fb().then(function(FB){return FB.A.sendPasswordResetEmail(FB.auth,em);}).then(function(){msg('If that email has an account, a reset link is on its way. Check your inbox and spam.','k');}).catch(function(e){var c=e&&e.code||'';msg(c==='auth/invalid-email'?'That email does not look right.':c==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Use Google for now.':'If that email has an account, a reset link is on its way. Check your inbox and spam.',c==='auth/invalid-email'||c==='auth/operation-not-allowed'?'e':'k');});};
+function viaG(b){return function(){if(gBtn.disabled)return;b.textContent='Opening Google...';gBtn.click();setTimeout(function(){g1.textContent='Sign in with Google';g2.textContent='Sign up with Google';},4500);};}
+g1.onclick=viaG(g1);g2.onclick=viaG(g2);
+setInterval(function(){g1.disabled=g2.disabled=gBtn.disabled&&/Checking|Opening|No connection/.test(gBtn.textContent);if(/No connection/.test(gBtn.textContent))msg('Botzaar needs internet for the first sign-in. Connect and reload.','e');},400);
+/* verify-email notice for email accounts, in Profile */
+var ph=$('xHead');
+if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none';ph.parentNode.insertBefore(vb,ph.nextSibling);var cool=0;
+ vb.innerHTML='<b>Verify your email.</b> <span id="xVt"></span> You need it for friend requests.<br><button id="xVr">Send link again</button><button id="xVc">I verified it</button><div id="xVm" style="margin-top:6px"></div>';
+ $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
+ $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
+ function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified);vb.style.display=show?'block':'none';if(show)$('xVt').textContent='We sent a link to '+(u.email||'your email')+'.';}
+ setInterval(tickV,1500);tickV();}
+})();
 })();
