@@ -1339,7 +1339,7 @@ function setView(v){var b=document.body;b.classList.toggle('view',v);selObj=null
   if(v){if(!playing)enterPlay();}else if(playing)exitPlay();
   size();home();setHint();draw();setTimeout(function(){size();home();},120);}
 function goHome(){setView(true);dashShow();}
-function editOffice(){if(playing)exitPlay();if(dashOn)dashHide();if(homeDef){homeDef=false;curMode=realMode;undo.length=0;selObj=null;selRoom=null;load();}setView(false);}
+function editOffice(){if(playing)exitPlay();if(dashOn)dashHide();if(homeDef){homeDef=false;curMode='def';realMode='def';undo.length=0;selObj=null;selRoom=null;load();}setView(false);}
 document.getElementById('dgEdit').onclick=editOffice;document.getElementById('vEd').onclick=editOffice;document.getElementById('dEd').onclick=editOffice;
 document.getElementById('deb').onclick=function(){goHome();};
 /* swipe between pages: Office dashboard (swipe left) -> Profile, Profile (swipe right) -> Office dashboard */
