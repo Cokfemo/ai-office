@@ -528,11 +528,11 @@ function loadCm(id){var c=card(id);if(!c)return;var box=c.querySelector('.cm'),u
  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',id,'comments'),F.orderBy('ts','desc'),F.limit(30)));}).then(function(sn){
   var a=rows(sn).sort(function(p,q){return (p.ts||0)-(q.ts||0);});s.cm=a;
   var own=cur.uid===u.uid;
-  box.innerHTML=(a.length?a.map(function(x,i){var mine=x.uid===u.uid;return '<div class="cr"><b>@'+esc(x.handle)+'</b> '+esc(x.text)+(mine||own?'<a class="x" data-a="cdel" data-i="'+i+'">Delete</a>':'<a class="x" data-a="crep" data-i="'+i+'">Report</a>')+'</div>';}).join(''):'<div class="note" style="margin-top:0">No comments yet.</div>')+
+  box.innerHTML=(a.length?a.map(function(x,i){var mine=x.uid===u.uid;return '<div class="cr"><b>@'+esc(x.handle)+'</b> '+esc(x.text)+(mine||own?(mine?'<a class="x" data-a="cedit" data-i="'+i+'">Edit</a>':'')+'<a class="x" data-a="cdel" data-i="'+i+'">Delete</a>':'<a class="x" data-a="crep" data-i="'+i+'">Report</a>')+'</div>';}).join(''):'<div class="note" style="margin-top:0">No comments yet.</div>')+
   '<div class="ci"><input maxlength="140" placeholder="Write a comment (140 characters)" aria-label="Comment"><button data-a="csend">Send</button></div><div class="er"></div>';
  }).catch(function(){box.innerHTML='<div class="er">Could not load comments.</div>';});}
 function er(c,t){var e=c.querySelector('.er');if(e)e.textContent=t;}
-function send(id){var c=card(id),u=me(),h=rd('femo-handle-v1','');if(!c||!u)return;var inp=c.querySelector('.ci input'),t=(inp.value||'').trim();
+function send(id){var c=card(id),u=me(),h=rd('femo-handle-v1','');if(!c||!u)return;var inp=c.querySelector('.ci input'),t=(inp.value||'').trim();var sE=cur&&cur.p[id]&&cur.p[id].edit;if(sE){if(!t)return;if(t.length>140)t=t.slice(0,140);er(c,'');fbq(function(F,db){return F.updateDoc(F.doc(db,'publicProjects',id,'comments',sE),{text:t});}).then(function(){cur.p[id].edit=null;inp.value='';loadCm(id);}).catch(function(){er(c,'Not saved. Your comment is unchanged (the server may not allow edits yet).');});return;}
  if(!h){er(c,'Pick your @username first.');return;}if(!t){return;}if(t.length>140)t=t.slice(0,140);
  if(Date.now()-lastC<15000){er(c,'Please wait a few seconds between comments.');return;}
  lastC=Date.now();er(c,'');var full=false;
@@ -545,6 +545,7 @@ pv.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!
  if(a==='like')like(id);
  else if(a==='cm'){var box=pc.querySelector('.cm');s.open=!s.open;box.style.display=s.open?'block':'none';if(s.open)loadCm(id);}
  else if(a==='csend')send(id);
+ else if(a==='cedit'){var ex=s.cm[+b.getAttribute('data-i')];if(!ex)return;var ip=pc.querySelector('.ci input');ip.value=ex.text;ip.focus();s.edit=ex.__id;pc.querySelector('.ci button').textContent='Save';er(pc,'Editing your comment. Tap Save.');}
  else if(a==='cdel'){var x=s.cm[+b.getAttribute('data-i')];if(!x)return;fbq(function(F,db){return F.deleteDoc(F.doc(db,'publicProjects',id,'comments',x.__id));}).then(function(){loadCm(id);}).catch(function(){er(pc,'Could not delete.');});}
  else if(a==='crep'){var y=s.cm[+b.getAttribute('data-i')],u=me();if(!y||!u)return;b.textContent='Reporting...';fbq(function(F,db){return F.setDoc(F.doc(db,'reports',u.uid+'_'+id+'_'+y.__id),{reporter:u.uid,proj:id,cid:y.__id,ts:Date.now()});}).then(function(){b.textContent='Reported';b.removeAttribute('data-a');}).catch(function(){b.textContent='Report failed';});}};
 /* open a member from search */
