@@ -222,10 +222,16 @@ function tabGo(t){window.__bell=(t==='bl');
  else{closeAll();try{$('prof').onclick();}catch(x){pp.style.display='flex';}}
  tick();}
 var tabT=0;
-function tabFrom(e){var b=e.target.closest&&e.target.closest('button');if(!b)return false;tabT=Date.now();tabGo(b.getAttribute('data-t'));return true;}
+var lastTab='';
+function tabFrom(e){var b=e.target.closest&&e.target.closest('button');if(!b)return false;var t=b.getAttribute('data-t')||'';
+ if(t===lastTab&&Date.now()-tabT<150){tabT=Date.now();return true;}
+ lastTab=t;tabT=Date.now();
+ try{[].forEach.call(bar.children,function(x){x.classList.toggle('on',x.getAttribute('data-t')===t);});}catch(x){}
+ try{requestAnimationFrame(function(){try{tabGo(t);}catch(x){}});}catch(x){try{tabGo(t);}catch(y){}}
+ return true;}
 bar.addEventListener('pointerdown',function(e){if(e.button&&e.button!==0)return;if(tabFrom(e)){try{e.preventDefault();}catch(x){}}},false);
-bar.addEventListener('touchstart',function(e){if(Date.now()-tabT<600)return;tabFrom(e);},false);
-bar.onclick=function(e){if(Date.now()-tabT<600)return;tabFrom(e);};
+bar.addEventListener('touchstart',function(e){if(Date.now()-tabT<150)return;tabFrom(e);},false);
+bar.onclick=function(e){if(Date.now()-tabT<150)return;tabFrom(e);};
 function tick(){var ppo=pp.style.display==='flex',memo=mem.style.display==='block',tlo=!!($('xTl')&&$('xTl').style.display==='block'),show=ppo||memo||tlo||dashUp();
  var want=show?'flex':'none';if(bar.style.display!==want)bar.style.display=want;
  if(!ppo){add.style.display='none';set.style.display='none';}
@@ -1585,3 +1591,16 @@ var st=document.createElement('style');st.id='bzBrand82';st.textContent='[data-b
 function brand(){try{var all=document.querySelectorAll('div,span,h1,a');for(var i=0;i<all.length;i++){var el=all[i];if(el.children.length!==1)continue;if(el.classList&&el.classList.contains('bzW'))continue;var t=(el.textContent||'').replace(/\s+/g,'');if(!/ZAAR$/i.test(t)||t.length>12)continue;el.setAttribute('data-bzword','1');el.setAttribute('dir','ltr');try{el.style.setProperty('font-family','SilkB,Verdana,monospace','important');el.style.setProperty('letter-spacing','2px','important');el.style.setProperty('direction','ltr','important');el.style.setProperty('unicode-bidi','isolate','important');el.style.setProperty('border','0','important');el.style.setProperty('background','none','important');el.style.setProperty('padding','0','important');var sp0=el.children[0];if(sp0){sp0.style.setProperty('font-family','SilkB,Verdana,monospace','important');sp0.style.setProperty('color','#5fd0c4','important');}}catch(x){}var n=el.firstChild;if(n&&n.nodeType===3&&n.nodeValue.replace(/\s+/g,'')!=='BOT')n.nodeValue='BOT';var sp=el.children[0];if(sp&&sp.textContent.replace(/\s+/g,'')!=='ZAAR')sp.textContent='ZAAR';}}catch(e){}}
 setInterval(brand,700);setTimeout(brand,1200);
 })();
+/* v86: bottom bar answers on touch-down, no 300ms tap delay, no repaint stall. */
+(function(){var st=document.createElement('style');st.id='bzBar86';st.textContent='#xbar{touch-action:manipulation;-webkit-user-select:none;user-select:none;transform:translateZ(0)}'+
+'#xbar button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .08s linear,opacity .08s linear;will-change:color}'+
+'#xbar button:active{opacity:.72}'+
+'#xbar button.on{transition:none}';document.head.appendChild(st);})();
+/* v86: no black band above the tab bar; every full-screen panel scrolls clear of the bar. */
+(function(){var st=document.createElement('style');st.id='bzPad86';st.textContent='#xSetSave{background:transparent!important;border:0!important;box-shadow:none!important}'+
+'#xSet,#xAdd{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}'+
+'#xSet.v3{bottom:0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}'+
+'#xAdd.v3{bottom:0!important}'+
+'#xTl,#xBp,#xTlC,#xTlP,#xPv{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 120px)!important}'+
+'#pp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}'+
+'#xbar{background:#0a0d14!important}';document.head.appendChild(st);})();
