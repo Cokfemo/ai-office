@@ -991,3 +991,19 @@ if(grid){
   ['pointerup','pointercancel','touchend'].forEach(function(n){grid.addEventListener(n,function(){setTimeout(function(){grid.style.willChange='auto';},260);},{passive:true});});
 }
 })();
+
+/* v20: page zoom stays allowed. Keep the tab bar glued to the visual viewport when the page is pinch-zoomed. */
+(function(){
+  var vv=window.visualViewport;if(!vv)return;
+  var navs=function(){return document.querySelectorAll('.nav');};
+  function fit(){
+    var s=vv.scale||1,L=navs();
+    for(var i=0;i<L.length;i++){var n=L[i];
+      if(s<=1.01){n.style.transform='';n.style.transformOrigin='';continue;}
+      var lh=document.documentElement.clientHeight;
+      n.style.transformOrigin='0 100%';
+      n.style.transform='translate('+vv.offsetLeft+'px,'+(vv.offsetTop+vv.height-lh)+'px) scale('+(1/s)+')';
+    }
+  }
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
+})();
