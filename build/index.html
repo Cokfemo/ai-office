@@ -1653,7 +1653,7 @@ function apiPaint(){try{setTimeout(connPaint,0);}catch(x){}var st=document.getEl
   if(apiNew){k.style.display='block';k.style.whiteSpace='pre-wrap';k.style.textAlign='left';k.textContent=assistMsg(apiNew);c.style.display='';st.innerHTML='<b>Your key: '+apiNew+'</b><br>Safer route: send the message to your Instinct. It asks for a secure link. Open the link and enter the key there. This works with assistants that have secure links (like Instinct). Do not paste the key in a chat. The office shows API online when the first event arrives.';}
   else{k.style.display=c.style.display='none';st.textContent=apiErr||(apiTok?'Key ready (ending ...'+apiTok.slice(-4)+'). Your Instinct can push bot status. Revoke to cut it off at once.':'No key yet. Generate one to let your agent push real bot status.');}}
 function apiLoad(){if(!FB||!cUser)return;var q=FB.F.query(FB.F.collection(FB.db,'inbox'),FB.F.where('uid','==',cUser.uid));
-  FB.F.getDocs(q).then(function(sn){var ids=[];sn.forEach(function(d){ids.push(d.id);});apiTok=ids[0]||null;apiErr='';apiChecked=true;try{if(apiTok&&localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
+  FB.F.getDocs(q).then(function(sn){var ids=[];sn.forEach(function(d){ids.push(d.id);});apiTok=ids[0]||null;apiErr='';apiChecked=true;if(apiTok)linkAgents(apiTok);try{if(apiTok&&localStorage.getItem('femo-reconn')==='1')apiNew=apiTok;}catch(e){}apiPaint();apiListen();}).catch(function(e){apiErr='Cannot read keys yet ('+(e&&e.code||'error')+'). The Firestore rules may not be pasted yet.';apiChecked=true;apiPaint();});}
 function apiListen(){if(apiUnsub){try{apiUnsub();}catch(e){}apiUnsub=null;}LIVE.a={};LIVE.done=[];LIVE.ev=[];LIVE.ok=false;if(!apiTok||!FB){try{liveFix();}catch(x){}return;}
   var F=FB.F;apiUnsub=F.onSnapshot(F.query(F.collection(FB.db,'inbox',apiTok,'events'),F.orderBy('ts','desc'),F.limit(600)),function(sn){LIVE.ok=true;apiBack=0;var ev=[];sn.forEach(function(d){var x=d.data();if(x&&typeof x.bot==='string')ev.push(x);});ev.sort(function(p,q){return validTs(q.ts)-validTs(p.ts);});
     var a={},done=[],t0=new Date();t0.setHours(0,0,0,0);var MS={working:'working',waiting:'waiting',sleeping:'sleep'};
@@ -1714,9 +1714,13 @@ function keyBtn(id,after){var b=document.createElement('button');b.id=id;b.textC
 var iaCn=keyBtn('iaConn','iaRev');iaCn.textContent='Connect Instinct';iaCn.onclick=function(){try{localStorage.removeItem('femo-entered');}catch(e){}gateOff=false;gForce=true;gP=2;document.getElementById('gate').style.display='flex';gateState();};var gCK=keyBtn('gCopyK','gCopy'),iaCK=keyBtn('iaCopyK','iaCopy');
 function apiRand(){var u=new Uint8Array(24),s='';crypto.getRandomValues(u);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;}
 function apiDel(){if(!apiTok)return Promise.resolve();return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));}
+function linkAgents(tok){try{if(!FB||!cUser||!tok)return Promise.resolve(false);var F=FB.F,ref=F.doc(FB.db,'agents',tok);
+  return F.getDoc(ref).then(function(d){if(d&&d.exists())return true;
+    return F.setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false}).then(function(){return true;}).catch(function(e){try{console.log('agents link failed',e&&e.code);}catch(x){}return false;});
+  }).catch(function(e){try{console.log('agents read failed',e&&e.code);}catch(x){}return false;});}catch(e){return Promise.resolve(false);}}
 document.getElementById('iaGen').onclick=function(){if(!cUser)return;if(!consentAt()){if(!(document.getElementById('iaChk').checked||document.getElementById('gChk').checked))return;try{localStorage.setItem('femo-consent',new Date().toISOString());}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=this;g.disabled=true;var t=apiRand();
-  apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,created:Date.now()});}).then(function(){apiTok=t;apiNew=t;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+'). Paste the Firestore rules first.';apiNew=null;apiPaint();});};
-document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;apiDel().then(function(){apiTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
+  apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,created:Date.now()});}).then(function(){apiTok=t;apiNew=t;apiErr='';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+'). Paste the Firestore rules first.';apiNew=null;apiPaint();});};
+document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
 document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),this,'Copied','Copy message for my Instinct');};
 
 var _acSet=acSet;acSet=function(t,e){_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
@@ -1772,5 +1776,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script src="ext.js?v=37"></script></body>
+<script src="ext.js?v=38"></script></body>
                                                                                      </html>
