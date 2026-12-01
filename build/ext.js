@@ -1216,7 +1216,7 @@ var st=document.createElement('style');st.textContent=
 '#xSetN .lg button{height:42px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font:inherit;font-size:14px}#xSetN .lg button.on{background:#5fd0c4;border-color:#5fd0c4;color:#000;font-weight:bold}'+
 '#xSetN .cap{font-size:10.5px;letter-spacing:1.2px;color:#8fa0c8;font-weight:bold;margin:16px 4px 6px}'+
 '#xSetSave{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 60px);height:64px;z-index:140;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;background:#0b0e17;border-top:1px solid #1a2036}html.lang-ar #xSetSave{justify-content:flex-start}#xSetSave button{width:46px;height:46px;padding:0;border-radius:50%;border:0;background:#5fd0c4;color:#04120f;font:inherit;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}#xSetSave button:disabled{background:#1b2236;color:#5b6784;box-shadow:none}'+
-'#xSet.v3{bottom:calc(env(safe-area-inset-bottom,0px) + 60px)!important;padding-bottom:18px!important}#xSetMsg{font-size:12px;text-align:center;min-height:16px;margin-top:-4px;color:#7ee2a8}';
+'#xSet.v3{bottom:calc(env(safe-area-inset-bottom,0px) + 124px)!important;padding-bottom:18px!important}#xSetMsg{font-size:12px;text-align:center;min-height:16px;margin-top:-4px;color:#7ee2a8}';
 document.head.appendChild(st);
 function q(s){return set.querySelector(s);}
 function on(e){return !!(e&&e.classList.contains('on'));}
@@ -1454,7 +1454,7 @@ document.head.appendChild(st);})();
 /* v64: settings strings that were still English in every language (account block, API state). */
 (function(){
 var ADD={
-"ar":{"API linked":"تم ربط الـ API","Your office and profile are saved to your account, on any device you sign in on.":"مكتبك وبروفايلك محفوظين على حسابك، على أي جهاز تسجل دخول منه.",". Your office and profile are saved to your account, on any device you sign in on.":". مكتبك وبروفايلك محفوظين على حسابك، على أي جهاز تسجل دخول منه.","Not signed in. New here? Google creates your account automatically the first time you sign in.":"مش مسجل دخول. أول مرة؟ Google بيعمل حسابك أوتوماتيك أول ما تسجل دخول.","Save":"حفظ"},
+"ar":{"API linked":"تم ربط API","Show Instinct message (steps 2 and 3)":"عرض رسالة Instinct (الخطوتين ٢ و٣)","Your office and profile are saved to your account, on any device you sign in on.":"مكتبك وبروفايلك محفوظين على حسابك، على أي جهاز تسجل دخول منه.",". Your office and profile are saved to your account, on any device you sign in on.":". مكتبك وبروفايلك محفوظين على حسابك، على أي جهاز تسجل دخول منه.","Not signed in. New here? Google creates your account automatically the first time you sign in.":"مش مسجل دخول. أول مرة؟ Google بيعمل حسابك أوتوماتيك أول ما تسجل دخول.","Save":"حفظ"},
 "en":{},
 "it":{"API linked":"API collegata","Your office and profile are saved to your account, on any device you sign in on.":"Il tuo ufficio e il tuo profilo sono salvati sul tuo account, su qualsiasi dispositivo su cui accedi.",". Your office and profile are saved to your account, on any device you sign in on.":". Il tuo ufficio e il tuo profilo sono salvati sul tuo account, su qualsiasi dispositivo su cui accedi.","Not signed in. New here? Google creates your account automatically the first time you sign in.":"Non hai effettuato l'accesso. Nuovo qui? Google crea il tuo account automaticamente al primo accesso."},
 "fr":{"API linked":"API li\u00e9e","Your office and profile are saved to your account, on any device you sign in on.":"Votre bureau et votre profil sont enregistr\u00e9s sur votre compte, sur tout appareil o\u00f9 vous vous connectez.",". Your office and profile are saved to your account, on any device you sign in on.":". Votre bureau et votre profil sont enregistr\u00e9s sur votre compte, sur tout appareil o\u00f9 vous vous connectez.","Not signed in. New here? Google creates your account automatically the first time you sign in.":"Vous n'\u00eates pas connect\u00e9. Nouveau ici ? Google cr\u00e9e votre compte automatiquement \u00e0 la premi\u00e8re connexion."},
@@ -1465,11 +1465,13 @@ var ADD={
 "pt":{"API linked":"API ligada","Your office and profile are saved to your account, on any device you sign in on.":"Seu escrit\u00f3rio e seu perfil ficam salvos na sua conta, em qualquer aparelho em que voc\u00ea entrar.",". Your office and profile are saved to your account, on any device you sign in on.":". Seu escrit\u00f3rio e seu perfil ficam salvos na sua conta, em qualquer aparelho em que voc\u00ea entrar.","Not signed in. New here? Google creates your account automatically the first time you sign in.":"Voc\u00ea n\u00e3o est\u00e1 conectado. \u00c9 novo aqui? O Google cria sua conta automaticamente na primeira vez que voc\u00ea entrar."},
 "es":{"API linked":"API vinculada","Your office and profile are saved to your account, on any device you sign in on.":"Tu oficina y tu perfil se guardan en tu cuenta, en cualquier dispositivo donde inicies sesi\u00f3n.",". Your office and profile are saved to your account, on any device you sign in on.":". Tu oficina y tu perfil se guardan en tu cuenta, en cualquier dispositivo donde inicies sesi\u00f3n.","Not signed in. New here? Google creates your account automatically the first time you sign in.":"No has iniciado sesi\u00f3n. \u00bfEres nuevo? Google crea tu cuenta autom\u00e1ticamente la primera vez que inicias sesi\u00f3n."}
 };
+var PAT={"ar":[["^Key ending \\.\\.\\.(\\S+?)\\. Your Instinct sends bot status to this office\\.$","المفتاح بينتهي بـ ...$1. إنستنكت يبعت حالة البوتات للمكتب ده."]]};
+function mergeP(){var I=window.__bzI18N;if(!I||!I.P)return;for(var c in PAT){I.P[c]=PAT[c].concat(I.P[c]||[]);}}
 var done=false;
 function merge(){
   var I=window.__bzI18N;if(!I||!I.D)return false;
   for(var c in ADD){if(!I.D[c])I.D[c]={};for(var k in ADD[c])I.D[c][k]=ADD[c][k];}
   return true;
 }
-var n=0,iv=setInterval(function(){n++;if(merge()){clearInterval(iv);try{var l=document.documentElement.getAttribute('lang')||'en';if(l!=='en'&&window.__bzApplyLang)window.__bzApplyLang(l);}catch(e){}}if(n>120)clearInterval(iv);},250);
+var n=0,iv=setInterval(function(){n++;if(merge()){mergeP();clearInterval(iv);try{var l=document.documentElement.getAttribute('lang')||'en';if(l!=='en'&&window.__bzApplyLang)window.__bzApplyLang(l);}catch(e){}}if(n>120)clearInterval(iv);},250);
 })();
