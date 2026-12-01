@@ -287,7 +287,7 @@ $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(nav
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
 function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
- var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2=(hd?'<span style="font-family:Verdana,Arial,sans-serif;font-size:15px;font-weight:bold;direction:ltr;unicode-bidi:isolate">'+esc(String(hd).toUpperCase())+'</span>':esc(nm))+(window.__bzCeo?window.__bzCeo(hd):'');if(a.innerHTML!==n2)a.innerHTML=n2;var l2=(ac&&ac!=='Not signed in')?ac:(ln||'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+ var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2=(hd?'<span class="nmx" style="position:relative;display:inline-block;font-family:Verdana,Arial,sans-serif;font-size:16px;font-weight:bold;direction:ltr;unicode-bidi:isolate">'+esc(String(hd).toUpperCase())+'</span>':esc(nm))+(window.__bzCeo?window.__bzCeo(hd):'');if(a.innerHTML!==n2)a.innerHTML=n2;var l2=(ac&&ac!=='Not signed in')?ac:(ln||'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 setInterval(sync,1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
@@ -1629,3 +1629,49 @@ setInterval(bf,700);setTimeout(bf,1200);})();
 '#xBtns{margin-top:13px}'+
 '#xCn b{font-size:18px}'+
 '#xCn span{font-size:11px;line-height:1.618}';document.head.appendChild(st);})();
+/* v91: username sits exactly on the avatar axis; the badge hangs to its right without moving it. */
+(function(){var st=document.createElement('style');st.id='bzPf91';st.textContent='#xNm{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;justify-items:center!important;padding-left:0!important;padding-right:0!important;column-gap:0!important;direction:ltr!important}'+
+'#xNm>.nmx{grid-column:2;grid-row:1;justify-self:center}'+
+'#xNm>.bzW,#xNm>.ceoB{grid-column:3;grid-row:1;justify-self:start;position:static!important;margin:0 0 0 8px!important;font-size:8px!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;letter-spacing:.5px!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
+
+/* v92: the Settings screen names the exact build, so he can tell two builds apart. */
+(function(){window.__bzBuild='92';
+function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 92';if(e.textContent!==t)e.textContent=t;}
+setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
+
+/* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
+(function(){var st=document.createElement('style');st.id='bzBz92';st.textContent=
+'.bzW{font-size:7px!important;letter-spacing:0!important;padding:1px 3px!important}'+
+'.bzW span{font-size:7px!important}'+
+'#xNm .bzW{font-size:7px!important;padding:0!important;letter-spacing:.4px!important;margin:0 0 0 8px!important}'+
+'#xNm .bzW span{font-size:7px!important}';
+document.head.appendChild(st);})();
+
+/* v92: a refresh keeps the screen you were on (HQ, Timeline, Search, Profile, Settings). */
+(function(){
+var K='femo-scr-v1';
+function rd(){try{return JSON.parse(localStorage.getItem(K)||'null')||{};}catch(e){return {};}}
+function wr(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
+function bEl(){return document.getElementById('xbar');}
+function curTab(){var b=bEl();if(!b)return '';var on=b.querySelector('button.on');return on?on.getAttribute('data-t'):'';}
+function setOpen(){var s=document.getElementById('xSet');if(!s)return false;try{return getComputedStyle(s).display!=='none';}catch(e){return false;}}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var b=t.closest('#xbar button[data-t]');
+  if(b){wr({t:b.getAttribute('data-t'),set:0});return;}
+  if(t.closest('#xHam')){var s=rd();s.set=1;if(!s.t)s.t=curTab()||'pr';wr(s);return;}
+  if(t.closest('#xSetX,#ppBack')){var s2=rd();s2.set=0;wr(s2);return;}
+},true);
+function restore(){
+  var st=rd();if(!st.t||st.t==='hq')return true;
+  var b=bEl();if(!b)return false;
+  var vis=false;try{vis=getComputedStyle(b).display!=='none';}catch(e){}
+  if(!vis)return false;
+  if(curTab()!==st.t){var btn=b.querySelector('button[data-t="'+st.t+'"]');if(!btn)return false;try{btn.click();}catch(e){return false;}}
+  if(st.set&&!setOpen()){var h=document.getElementById('xHam');if(h)try{h.click();}catch(e){}}
+  return true;
+}
+var n=0,iv=setInterval(function(){n++;try{restore();}catch(e){}if(n>=15)clearInterval(iv);},400);
+window.addEventListener('pageshow',function(){setTimeout(function(){try{restore();}catch(e){}},250);});
+})();
