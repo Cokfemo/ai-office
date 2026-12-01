@@ -944,3 +944,39 @@ setInterval(function(){var pane=$('xBp');if(pane&&pane.style.display==='block'&&
 setInterval(function(){if(me()&&!document.hidden)load();},30000);
 setTimeout(load,4000);
 })();
+/* Botzaar smoothness layer: momentum scroll, 180ms overlay open animation, press feedback, lighter paint. */
+(function(){
+'use strict';
+var doc=document;
+var st=doc.createElement('style');
+st.textContent=
+ '#xTl,#xMem,#xPv,#xAdd,#xSet,#xCrop,#xTlC,#xTlP,#pp{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'+
+ '@keyframes xin{from{opacity:.01;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}'+
+ '.xin{animation:xin .18s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity}'+
+ '#pp .xc,#pp .xc .bt button,#xTl .tlJ,#xTl .tpB,#xMem .mc,#dIn>div,#dWait>div,#dDone>div,#xbar button{-webkit-tap-highlight-color:transparent}'+
+ '#pp .xc:active,#xTl .tlJ:active,#xTl .tpB:active,#xMem .mc:active{background:#121a2c}'+
+ '#pp .xc,#xTl .tlJ,#xMem .mc{transition:background .09s ease}'+
+ '#grid{will-change:auto}';
+doc.head.appendChild(st);
+var ids=['xTl','xMem','xPv','xAdd','xSet','xCrop','xTlC','xTlP'];
+var seen={};
+ids.forEach(function(id){
+  var el=doc.getElementById(id);
+  if(!el||!window.MutationObserver)return;
+  seen[id]=el.style.display;
+  new MutationObserver(function(){
+    var d=el.style.display;
+    if(d&&d!=='none'&&(!seen[id]||seen[id]==='none')){
+      el.classList.remove('xin');
+      requestAnimationFrame(function(){el.classList.add('xin');});
+    }
+    seen[id]=d;
+  }).observe(el,{attributes:true,attributeFilter:['style']});
+});
+/* the office canvas: only promote it while a gesture is running, so idle screens stay cheap */
+var grid=doc.getElementById('grid');
+if(grid){
+  ['pointerdown','touchstart'].forEach(function(n){grid.addEventListener(n,function(){grid.style.willChange='transform';},{passive:true});});
+  ['pointerup','pointercancel','touchend'].forEach(function(n){grid.addEventListener(n,function(){setTimeout(function(){grid.style.willChange='auto';},260);},{passive:true});});
+}
+})();
