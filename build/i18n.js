@@ -33,3 +33,8 @@ ko:{"SETTINGS":"\uc124\uc815","Language":"\uc5b8\uc5b4","Save":"\uc800\uc7a5","D
 };
 Object.keys(add).forEach(function(c){var d=I.D[c];if(!d)return;Object.keys(add[c]).forEach(function(k){d[k]=add[c][k];});});
 })();
+
+/* v46: Cairo for Arabic text. */
+(function(){try{var p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';document.head.appendChild(p);
+var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap';document.head.appendChild(l);
+var st=document.createElement('style');st.id='bzArFont';st.textContent="html.lang-ar body,html.lang-ar button,html.lang-ar input,html.lang-ar textarea,html.lang-ar select,html.lang-ar h1,html.lang-ar h2,html.lang-ar h3,html.lang-ar b,html.lang-ar span,html.lang-ar div{font-family:'Cairo',Verdana,Arial,sans-serif!important}";document.head.appendChild(st);}catch(e){}})();
