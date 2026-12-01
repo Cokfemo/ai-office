@@ -1156,7 +1156,7 @@ document.getElementById('bRem').onclick=function(){
 document.getElementById('bDone').onclick=function(){menu=false;selObj=null;selRoom=null;setHint();draw();};
 document.getElementById('undo').onclick=function(){if(!undo.length)return;var s=JSON.parse(undo.pop());pairs=s.p||{};mq=[];pend=null;rooms=s.r;objs=s.o;selObj=null;selRoom=null;changed();setHint();};
 saveBtn.onclick=persist;
-document.getElementById('clear').onclick=function(){if(!confirm(curMode==='def'?'Bring back the original Default office? Your edits to it will be lost.':'Start this build over with just the Boss room?'))return;snapshot();preset();selObj=null;selRoom=null;changed();setHint();home();};
+document.getElementById('clear').onclick=function(){__bzConfirm(curMode==='def'?'Bring back the original Default office? Your edits to it will be lost.':'Start this build over with just the Boss room?','Continue',function(){snapshot();preset();selObj=null;selRoom=null;changed();setHint();home();});};
 document.getElementById('zIn').onclick=function(){setZoom(TS*1.25,VW/2,VH/2);};
 document.getElementById('zOut').onclick=function(){setZoom(TS/1.25,VW/2,VH/2);};
 document.getElementById('zHome').onclick=home;
@@ -1390,9 +1390,9 @@ function empRow(nm,stt){return '<div class="task" data-n="'+nm+'" data-s="'+stt+
 function empDecor(){var box=document.getElementById('dIn'),ad=document.getElementById('empAdd'),eb=document.getElementById('empEd');if(!box)return;if(eb)eb.textContent=empEdit?'Done':'Edit';if(ad)ad.style.display=empEdit?'block':'none';if(!empEdit)return;
   [].forEach.call(box.querySelectorAll('.task[data-n]'),function(t){var nm=t.getAttribute('data-n'),boss=nm==='femo';t.classList.add('ee');var tb=document.createElement('div');tb.className='tb';while(t.firstChild)tb.appendChild(t.firstChild);var h=document.createElement('span');h.className='eh'+(boss?' no':'');h.textContent=boss?'\u2605':'\u2261';h.setAttribute('data-h',boss?'':'1');var a=document.createElement('div');a.className='ea';a.innerHTML='<button type="button" data-a="ren" aria-label="Rename">\u270E</button>'+(boss?'':'<button type="button" class="dl" data-a="del" aria-label="Delete">\u2715</button>');t.appendChild(h);t.appendChild(tb);t.appendChild(a);});}
 function empMsg(t){var m=document.getElementById('empMsg');if(!m)return;m.textContent=t;clearTimeout(empMsg.t);empMsg.t=setTimeout(function(){m.textContent='';},4000);}
-function empRename(nm){var v=prompt('New name for '+dispN(nm)+' (max 14 characters):',dispN(nm));if(v===null)return;v=v.replace(/[<>&"]/g,'').trim().slice(0,14);if(!v){delete EMPN[nm];}else EMPN[nm]=v;empSave();dashRender();}
+function empRename(nm){__bzPrompt('New name for '+dispN(nm)+' (max 14 characters):',dispN(nm),function(v){v=v.replace(/[<>&"]/g,'').trim().slice(0,14);if(!v){delete EMPN[nm];}else EMPN[nm]=v;empSave();dashRender();},'Rename employee');}
 function empDelete(nm,st){if(nm==='femo')return;if(st==='working'){empMsg('Employee is working. It can be removed when the work finishes.');return;}
-  if(!confirm('Remove '+dispN(nm)+' from the office? Their desk stays.'))return;var o=objs.filter(function(q){return q.id==='a_'+nm;})[0];if(!o)return;snapshot();objs.splice(objs.indexOf(o),1);EMPO=EMPO.filter(function(x){return x!==nm;});delete EMPN[nm];empSave();selObj=null;changed();dashRender();}
+  __bzConfirm('Remove '+dispN(nm)+' from the office? Their desk stays.','Remove',function(){var o=objs.filter(function(q){return q.id==='a_'+nm;})[0];if(!o)return;snapshot();objs.splice(objs.indexOf(o),1);EMPO=EMPO.filter(function(x){return x!==nm;});delete EMPN[nm];empSave();selObj=null;changed();dashRender();});}
 function empAdd(){var used={};objs.forEach(function(o){if(o.id.indexOf('a_')===0)used[o.id.slice(2)]=1;});var pool=AGN.filter(function(n){return n!=='femo'&&!used[n];});if(!pool.length){empMsg('All 11 characters are already in the office.');return;}
   var nm=pool[0],em=BY.employee,dk=BY.desk;if(!em||!dk){empMsg('Cannot add right now.');return;}
   for(var r=0;r<W-1;r++)for(var c=0;c<W;c++){if(canPlace(em,c,r,0,null)&&canPlace(dk,c,r+1,0,null)){snapshot();objs.push({id:'a_'+nm,c:c,r:r,rot:0});objs.push({id:'desk',c:c,r:r+1,rot:0,col:WOOD[0]});EMPO.push(nm);empSave();selObj=null;changed();dashRender();return;}}
@@ -1407,7 +1407,9 @@ function empAdd(){var used={};objs.forEach(function(o){if(o.id.indexOf('a_')===0
  function end(){if(!dg)return;var t=dg.t;t.classList.remove('dr');var ord=[].map.call(box.querySelectorAll('.task[data-n]'),function(r){return r.getAttribute('data-n');}).filter(function(n){return n!=='femo';});EMPO=ord;empSave();dg=null;empDrag=false;dashRender();}
  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
 })();
+function SW(id,v){var e=document.getElementById(id);if(!e)return;if(e.__v===v)return;e.__v=v;e.innerHTML=v;}
 function dashRender(){
+  if(document.hidden||!dashOn)return;
   var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;});var rest=ags.filter(function(o){return o.id!=='a_femo';});rest.sort(function(a,b){var x=EMPO.indexOf(a.id.slice(2)),y=EMPO.indexOf(b.id.slice(2));if(x<0)x=999;if(y<0)y=999;return x-y;});ags=ags.filter(function(o){return o.id==='a_femo';}).concat(rest);
   var ST=stAg(),inp='',wt='',dn='',chips='',nR=0,nW=0;
   ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
@@ -1424,20 +1426,20 @@ function dashRender(){
   var nd=(LIVE.done.length||isLive())?dl.length:((SJ&&SJ.counters&&SJ.counters.done)||dl.length);
   document.getElementById('cRun').textContent=nR;document.getElementById('cDone').textContent=nd;document.getElementById('cWait').textContent=nW;
   document.getElementById('nRun').textContent=nR+' working of '+ags.length;document.getElementById('nWait').textContent=nW;document.getElementById('nDone').textContent=nd;
-  document.getElementById('dChips').innerHTML=chips;
-  if(!empDrag){document.getElementById('dIn').innerHTML=inp||'<div class="em">No employees yet. Open the office and place some.</div>';empDecor();}
-  document.getElementById('dWait').innerHTML=wt?'<div class="wi" style="color:#5fd0c4">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>';document.getElementById('dHn').textContent=nd;
-  document.getElementById('dDone').innerHTML=dn||'<div class="em">Nothing yet.</div>';
+  SW('dChips',chips);
+  if(!empDrag){var iv=inp||'<div class="em">No employees yet. Open the office and place some.</div>';var die=document.getElementById('dIn');if(die&&die.__v!==iv){die.__v=iv;die.innerHTML=iv;empDecor();}}
+  SW('dWait',wt?'<div class="wi" style="color:#5fd0c4">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>');document.getElementById('dHn').textContent=nd;
+  SW('dDone',dn||'<div class="em">Nothing yet.</div>');
   var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
-  document.getElementById('dBr').innerHTML='BOT<b>ZAAR</b>';
+  SW('dBr','BOT<b>ZAAR</b>');
   var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');var on=isConn()&&LIVE.ok&&LIVE.ev.length>0,wt=isConn()&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');document.getElementById('dUpd').textContent=on?(quiet?(lastT?'Quiet. Last update '+agoTxt(lastT):'Quiet. No usable update time'):'API online'):(wt?'Waiting for Instinct':'API offline');var dot=lv.querySelector('i');if(dot)dot.style.background=on?(quiet?'#8fa0c8':'#3ddc84'):(wt?'#5fd0c4':'#ff4d4d');
-  document.getElementById('dgPlay').innerHTML=playing?'&#9632; Stop':'&#9654; Play';
+  SW('dgPlay',playing?'&#9632; Stop':'&#9654; Play');
   var pb=document.getElementById('prof'),db=document.getElementById('dProf');var bk=(BOSSG?'g':'b')+pb.style.background+atlasReady;if(db.getAttribute('data-k')!==bk){db.setAttribute('data-k',bk);var cl=CELLS[BOSSG?'bossg':'femo'];if(cl&&atlasReady){var cv=document.createElement('canvas');cv.width=cv.height=80;var cg=cv.getContext('2d');cg.imageSmoothingEnabled=false;var sw=CELLW*0.78;cg.drawImage(atlas,cl[0]+(CELLW-sw)/2,cl[1]+CELLH*0.03,sw,sw,0,0,80,80);cv.style.cssText='width:100%;height:100%;display:block;border-radius:50%';db.innerHTML='';db.appendChild(cv);}else db.innerHTML=pb.innerHTML;}db.style.overflow='hidden';db.style.background=pb.style.background;db.style.color=pb.style.color;db.style.borderColor=pb.style.borderColor;if(db.firstChild&&db.firstChild.tagName==='CANVAS'){db.style.background='transparent';db.style.border='0';db.style.width=db.style.height='58px';db.style.overflow='visible';db.firstChild.style.borderRadius='0';}try{if(db.firstChild&&db.firstChild.tagName==='CANVAS'&&(!pb.classList.contains('face')||pb.getAttribute('data-k')!==bk)){var c2=document.createElement('canvas');c2.width=c2.height=80;c2.getContext('2d').drawImage(db.firstChild,0,0);c2.style.cssText='width:100%;height:100%;display:block';pb.innerHTML='';pb.appendChild(c2);pb.classList.add('face');pb.setAttribute('data-k',bk);}}catch(e){window.__pfErr=String(e);}
   dashMap();
 }
 function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);
   if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
-  dashRender();clearInterval(dashT);dashT=setInterval(dashRender,1000);clearInterval(dashMapT);dashMapT=setInterval(dashMap,120);}
+  dashRender();clearInterval(dashT);dashT=setInterval(dashRender,1500);clearInterval(dashMapT);}
 function dashHide(){dashOn=false;document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
 function openView(){dashGo();}
 document.getElementById('dgOpen').onclick=openView;var fsFromDash=false,fsSeen=false;document.getElementById('dFs').onclick=function(){fsFromDash=true;fsSeen=false;dashHide();setView(true);document.getElementById('zFull').click();};
@@ -1642,7 +1644,7 @@ var _acPaint=acPaint;acPaint=function(){_acPaint();apiPaint();};
 var apiTok=null,apiNew=null,apiUnsub=null,apiFor=null,apiErr='',apiChecked=false,gDone=false;
 function connPaint(){var e=document.getElementById('iaRecv');if(!e)return;if(!cUser||!apiTok){e.style.display='none';return;}var n=LIVE.ev?LIVE.ev.length:0,t=0,h=function(x){var d=new Date(x);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};(LIVE.ev||[]).forEach(function(x){var v=validTs(x.ts);if(v>t)t=v;});
 e.style.display='block';e.innerHTML='<b>Connection</b><br>Listening for updates: '+(LIVE.ok?'yes':'not yet')+'<br>Events received: '+n+(n>=600?'+':'')+'<br>Last event received: '+(t?(h(t)+', '+agoTxt(t)):(n?'time unknown':'none yet'))+'<div style="font-size:10px;color:#8fa0c8;margin-top:6px">This shows only what Botzaar received. It cannot tell whether your assistant is still running. Updates arrive when a task starts, finishes or waits for your approval, not on a timer and not instantly. No updates while your assistant has no task for you is normal. Revoke cuts the connection at once.</div>';}
-setInterval(function(){try{connPaint();}catch(x){}},30000);
+setInterval(function(){try{connPaint();}catch(x){}},60000);
 function apiPaint(){try{setTimeout(connPaint,0);}catch(x){}var st=document.getElementById('iaSt'),g=document.getElementById('iaGen'),r=document.getElementById('iaRev'),c=document.getElementById('iaCopy'),k=document.getElementById('iaKey'),ac=document.getElementById('ppAcct');
   if(ac)ac.textContent=cUser?((cUser.displayName?cUser.displayName+' \u00b7 ':'')+(cUser.email||'signed in')):'Not signed in';
   if(!cUser){st.textContent='Sign in first to create a connection key.';g.disabled=true;r.style.display=c.style.display=k.style.display='none';apiFor=null;apiTok=null;return;}
@@ -1677,13 +1679,13 @@ bk.onclick=close;
 document.getElementById('lkConn').onclick=function(e){e.preventDefault();open('conn');};document.getElementById('lkPriv').onclick=function(e){e.preventDefault();open('priv');};
 function del(){var st=document.getElementById('infoSt');
   if(!cUser||!FB){st.textContent='Sign in first.';return;}
-  if(!confirm('Delete your cloud data? This cannot be undone.'))return;
+  __bzConfirm('Delete your cloud data? This cannot be undone.','Delete',function(){
   st.textContent='Deleting...';var F=FB.F,u=cUser,tok=apiTok;
   var p=Promise.resolve();
   if(tok)p=F.getDocs(F.collection(FB.db,'inbox',tok,'events')).then(function(sn){var q=[];sn.forEach(function(d){q.push(F.deleteDoc(d.ref));});return Promise.all(q);}).then(function(){return F.deleteDoc(F.doc(FB.db,'inbox',tok));});
   p.then(function(){return F.deleteDoc(F.doc(FB.db,'users',u.uid));}).then(function(){
     return FB.A.deleteUser(u).then(function(){st.textContent='Done. Cloud data and your sign-in account were deleted.';},function(){st.textContent='Cloud data deleted. Could not delete the sign-in account itself (sign in again, then retry). Signing you out.';return FB.A.signOut(FB.auth);});
-  }).catch(function(e){st.textContent='Could not delete: '+(e&&e.code||'error')+'. Nothing else was changed after that point.';});}
+  }).catch(function(e){st.textContent='Could not delete: '+(e&&e.code||'error')+'. Nothing else was changed after that point.';});});}
 })();
 
 var lfO=null;
@@ -1751,7 +1753,7 @@ var gP=0,gForce=false,gUrlDone=false;function gateState(){if(gateOff)return;var 
     else{kf.style.display='none';gCK.style.display='none';gT.innerHTML='<b style="color:#fff">Step 3 of 3.</b> Press Generate API key. You can press it again any time: a new key replaces the old one. Without a first event the office stays offline with all bots sleeping.';}}
   if(apiErr&&step===1){gT.textContent=apiErr;}}
 
-setInterval(function(){try{if(dashOn)dashRender();}catch(e){}},60000);
+
 document.getElementById('gCopy').onclick=function(){doCopy(assistMsg(),this,'Copied','Copy message for my Instinct',function(){gateState();});};
 document.getElementById('gChk').addEventListener('change',function(){gateState();});
 var _lf0=liveFix;liveFix=function(){_lf0.apply(this,arguments);gateState();};
@@ -1770,5 +1772,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
-<script src="ext.js?v=28"></script></body>
-    </html>
+<script src="ext.js?v=29"></script></body>
+                                                                                                                                                                                                                </html>
