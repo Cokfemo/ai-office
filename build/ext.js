@@ -1314,16 +1314,24 @@ function render(){
  if(!root)return;
  var a=items().map(norm);
  var days=[],seen={};
- a.forEach(function(x){var k=x.ts?dayKey(x.ts):'u';if(!seen[k]){seen[k]=1;days.push(k);}});
- var list=a.filter(function(x){return curDay==='all'||(x.ts?dayKey(x.ts):'u')===curDay;});
+ a.forEach(function(x){if(!x.ts)return;var k=dayKey(x.ts);if(!seen[k]){seen[k]=1;days.push(k);}});
+ days.sort(function(p,q){return p<q?1:-1;});
+ if(curDay==='all'||days.indexOf(curDay)<0)curDay=days[0]||'all';
+ var list=a.filter(function(x){return x.ts&&dayKey(x.ts)===curDay;});
  list.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
- var chips='<button class="bzChip'+(curDay==='all'?' on':'')+'" data-d="all">All</button>'+days.map(function(k){var ts=0;for(var i=0;i<a.length;i++){if((a[i].ts?dayKey(a[i].ts):'u')===k){ts=a[i].ts;break;}}return '<button class="bzChip'+(curDay===k?' on':'')+'" data-d="'+k+'">'+(k==='u'?'No date':esc(dayName(k,ts)))+'</button>';}).join('');
- var rows=list.length?list.map(function(x){
-   var when=x.ts?(fullDate(x.ts)+', '+timeStr(x.ts)):'time not sent';
-   var meta=(x.w||'Agent not named')+' \u00b7 '+when;
-   return '<div class="bzRow"><div class="bzRt">'+esc(x.t||'Untitled')+'</div><div class="bzRm">'+esc(meta)+(x.o?' \u00b7 '+esc(x.o):'')+'</div><div class="bzRd">'+(x.d?esc(x.d):'No detail sent for this item yet.')+'</div></div>';
- }).join(''):'<div class="bzEmpty">Nothing finished on this day.</div>';
- root.innerHTML='<div class="bzSheet" role="dialog" aria-modal="true"><div class="bzGrab"></div><div class="bzHd"><b>Done</b><button class="bzX" aria-label="Close">\u00d7</button></div><div class="bzChips">'+chips+'</div><div class="bzList">'+rows+'</div><div class="bzFoot">History covers what the office has recorded: '+a.length+' item'+(a.length===1?'':'s')+(days.length?' over '+days.length+' day'+(days.length===1?'':'s'):'')+'.</div></div>';
+ var chips=days.map(function(k){var ts=0;for(var i=0;i<a.length;i++){if(a[i].ts&&dayKey(a[i].ts)===k){ts=a[i].ts;break;}}return '<button class="bzChip'+(curDay===k?' on':'')+'" data-d="'+k+'">'+esc(dayName(k,ts))+'</button>';}).join('');
+ var rows='',last='';
+ list.forEach(function(x){
+   var k=dayKey(x.ts);
+   if(k!==last){last=k;rows+='<div class="bzDay">'+esc(fullDate(x.ts))+'</div>';}
+   var who=x.w||'\u2014';
+   rows+='<div class="bzRow"><div class="bzWho">'+esc(who)+(x.o?' \u00b7 '+esc(x.o):'')+'</div>'+
+     '<div class="bzRt">'+esc(x.t||'\u2014')+'</div>'+
+     '<div class="bzRd">'+esc(String(x.d||'\u2014').slice(0,240))+'</div>'+
+     '<div class="bzRm">'+esc(timeStr(x.ts)||'\u2014')+'</div></div>';
+ });
+ if(!rows)rows='<div class="bzEmpty">Nothing finished on this day.</div>';
+ root.innerHTML='<div class="bzSheet" role="dialog" aria-modal="true"><div class="bzGrab"></div><div class="bzHd"><b>Done</b><button class="bzX" aria-label="Close">\u00d7</button></div><div class="bzChips">'+chips+'</div><div class="bzList">'+rows+'</div><div class="bzFoot">'+a.length+' item'+(a.length===1?'':'s')+' over '+days.length+' day'+(days.length===1?'':'s')+'.</div></div>';
  var x=root.querySelector('.bzX');if(x)x.onclick=close;
  var sh=root.querySelector('.bzSheet');if(sh)sh.onclick=function(e){var b=e.target.closest('.bzChip');if(b){curDay=b.getAttribute('data-d');render();return;}var r=e.target.closest('.bzRow');if(r)r.classList.toggle('on');};
  root.onclick=function(e){if(e.target===root)close();};
@@ -1331,7 +1339,7 @@ function render(){
 function open(i){
  close();
  if(!document.getElementById('bzDoneCss')){var cs=document.createElement('style');cs.id='bzDoneCss';
-  cs.textContent='#bzDoneOv{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}#bzDoneOv .bzSheet{width:100%;max-height:78vh;overflow:auto;background:#0f1420;border-radius:18px 18px 0 0;padding:8px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.5);animation:bzUp .18s ease-out}#bzDoneOv .bzGrab{width:38px;height:4px;border-radius:2px;background:#2b3550;margin:6px auto 10px}#bzDoneOv .bzHd{display:flex;align-items:center;justify-content:space-between}#bzDoneOv .bzHd b{color:#fff;font-size:16px}#bzDoneOv .bzX{width:34px;height:34px;border:0;border-radius:50%;background:#1b2338;color:#c9d3ee;font-size:18px;line-height:1}#bzDoneOv .bzChips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}#bzDoneOv .bzChip{flex:none;border:1px solid #232c44;background:#131a2c;color:#c9d3ee;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;touch-action:manipulation}#bzDoneOv .bzChip.on{background:#5fd0c4;color:#08131a;border-color:#5fd0c4;font-weight:bold}#bzDoneOv .bzRow{border-bottom:1px solid #1b2338;padding:10px 0;touch-action:manipulation}#bzDoneOv .bzRt{color:#fff;font-size:13px;font-weight:bold}#bzDoneOv .bzRm{color:#8fa0c8;font-size:11px;margin-top:3px}#bzDoneOv .bzRd{display:none;color:#c9d3ee;font-size:12px;line-height:1.45;margin-top:6px;border-left:2px solid #5fd0c4;padding-left:8px}#bzDoneOv .bzRow.on .bzRd{display:block}#bzDoneOv .bzEmpty{color:#8fa0c8;font-size:12px;padding:14px 0}#bzDoneOv .bzFoot{color:#5d6a8c;font-size:10px;margin-top:12px}@keyframes bzUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}';
+  cs.textContent='#bzDoneOv{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}#bzDoneOv .bzSheet{width:100%;max-height:78vh;overflow:auto;background:#0f1420;border-radius:18px 18px 0 0;padding:8px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.5);animation:bzUp .18s ease-out}#bzDoneOv .bzGrab{width:38px;height:4px;border-radius:2px;background:#2b3550;margin:6px auto 10px}#bzDoneOv .bzHd{display:flex;align-items:center;justify-content:space-between}#bzDoneOv .bzHd b{color:#fff;font-size:16px}#bzDoneOv .bzX{width:34px;height:34px;border:0;border-radius:50%;background:#1b2338;color:#c9d3ee;font-size:18px;line-height:1}#bzDoneOv .bzChips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}#bzDoneOv .bzChip{flex:none;border:1px solid #232c44;background:#131a2c;color:#c9d3ee;border-radius:99px;padding:6px 12px;font:inherit;font-size:12px;touch-action:manipulation}#bzDoneOv .bzChip.on{background:#5fd0c4;color:#08131a;border-color:#5fd0c4;font-weight:bold}#bzDoneOv .bzRow{border-bottom:1px solid #1b2338;padding:10px 0;touch-action:manipulation}#bzDoneOv .bzRt{color:#fff;font-size:13px;font-weight:bold}#bzDoneOv .bzRm{color:#8fa0c8;font-size:11px;margin-top:3px}#bzDoneOv .bzRd{display:none;color:#c9d3ee;font-size:12px;line-height:1.45;margin-top:6px;border-left:2px solid #5fd0c4;padding-left:8px}#bzDoneOv .bzRow.on .bzRd{display:block}#bzDoneOv .bzDay{color:#5fd0c4;font-size:12px;font-weight:bold;margin:16px 0 4px}#bzDoneOv .bzWho{color:#c9d3ee;font-size:12px;margin-bottom:2px}#bzDoneOv .bzRd{display:block!important;border-left:0;padding-left:0;color:#a9b6d4}#bzDoneOv .bzEmpty{color:#8fa0c8;font-size:12px;padding:14px 0}#bzDoneOv .bzFoot{color:#5d6a8c;font-size:10px;margin-top:12px}@keyframes bzUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}';
   document.head.appendChild(cs);}
  root=document.createElement('div');root.id='bzDoneOv';document.body.appendChild(root);
  curDay='all';
