@@ -1615,3 +1615,17 @@ function tag(){var s=document.getElementById('xSet');if(!s)return;if(document.ge
  if(!v)try{v='build '+(window.__bzBuild||'');}catch(x){}
  var d=document.createElement('div');d.id='bzBld';d.textContent=v||'Botzaar';var first=s.querySelector('.cap');if(first)s.insertBefore(d,first);else s.appendChild(d);}
 setInterval(tag,900);setTimeout(tag,1500);})();
+/* v89: the boss is always the first row in the employees list. */
+(function(){function bf(){try{var d=document.getElementById('dIn');if(!d)return;var f=d.querySelector('.task[data-n="femo"]');if(!f)return;if(d.firstElementChild!==f)d.insertBefore(f,d.firstElementChild);}catch(e){}}
+setInterval(bf,700);setTimeout(bf,1200);})();
+/* v90: profile header order (avatar, name+badge, name/email, bio, stats) and golden-ratio spacing. */
+(function(){var st=document.createElement('style');st.id='bzPf90';st.textContent='#xHead{display:flex;flex-direction:column;align-items:center}'+
+'#xW{order:1;margin:0 auto 13px}'+
+'#xNm{order:2;margin:0 0 3px}'+
+'#xLn{order:3;margin:0 0 8px;line-height:1.618}'+
+'#xBio{order:4;margin:0 auto;max-width:302px;text-align:center;line-height:1.618;font-size:13px}'+
+'#xCn{order:5;margin-top:13px}'+
+'#xPvl{order:98}'+
+'#xBtns{margin-top:13px}'+
+'#xCn b{font-size:18px}'+
+'#xCn span{font-size:11px;line-height:1.618}';document.head.appendChild(st);})();
