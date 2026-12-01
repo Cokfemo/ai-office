@@ -1489,3 +1489,23 @@ var n=0,iv=setInterval(function(){n++;wrap();scan();if(n>200)clearInterval(iv);}
 try{new MutationObserver(function(){if(!busy)scan();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
 setTimeout(scan,1500);
 })();
+/* v70: the office screen scrolls clear of the fixed icon bar, so the last employee row is reachable. */
+(function(){try{var st=document.createElement('style');st.id='bzScr70';st.textContent='#dash .sc{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 78px)!important}';document.head.appendChild(st);}catch(e){}})();
+
+/* v70: a task can say where it came from and who assigned it (Tamer IT -> Boss -> employee). */
+(function(){
+var ADD={
+"ar":{"from":"من","assigned by":"وزّعها"},
+"it":{"from":"da","assigned by":"assegnato da"},
+"fr":{"from":"de","assigned by":"assigné par"},
+"zh":{"from":"来自","assigned by":"由…分配"},
+"ko":{"from":"보낸 사람","assigned by":"배정"},
+"hi":{"from":"से","assigned by":"द्वारा सौंपा"},
+"ru":{"from":"от","assigned by":"назначил"},
+"pt":{"from":"de","assigned by":"atribuído por"},
+"es":{"from":"de","assigned by":"asignado por"}
+};
+function tr(k){try{var L=document.documentElement.getAttribute('lang')||'en';var I=window.__bzI18N;if(L!=='en'&&I&&I.D&&I.D[L]&&I.D[L][k])return I.D[L][k];}catch(e){}return k;}
+window.__bzAttr=function(from,by){var p=[];if(from)p.push(tr('from')+' '+from);if(by)p.push(tr('assigned by')+' '+by);return p.length?(' · '+p.join(' · ')):'';};
+var n=0,iv=setInterval(function(){n++;var I=window.__bzI18N;if(I&&I.D){for(var c in ADD){if(!I.D[c])I.D[c]={};for(var k in ADD[c])I.D[c][k]=ADD[c][k];}clearInterval(iv);}if(n>120)clearInterval(iv);},250);
+})();
