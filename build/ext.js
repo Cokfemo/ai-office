@@ -1301,12 +1301,16 @@ try{if(window.__bzAvRefresh)window.__bzAvRefresh();}catch(e){}
 /* v35: DONE TODAY list and a bottom sheet with a day filter. Same feed the dashboard uses. */
 (function(){
 function esc(t){return String(t==null?'':t).replace(/[&<>]/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':'&gt;';});}
+function lang(){try{var a=document.documentElement.getAttribute('lang');if(a&&a.length>=2)return a.slice(0,2);var m=(document.documentElement.className||'').match(/lang-([a-z]{2})/);return m?m[1]:'en';}catch(e){return 'en';}}
+function L(k){try{var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[lang()];return (d&&d[k])||k;}catch(e){return k;}}
+var LOC={en:'en-GB',ar:'ar-EG-u-nu-latn',fr:'fr-FR',es:'es-ES',it:'it-IT',pt:'pt-BR',ru:'ru-RU',hi:'hi-IN',zh:'zh-CN',ko:'ko-KR'};
+function loc(){return LOC[lang()]||'en-GB';}
 function items(){var a=window.__bzDoneItems;return Array.isArray(a)?a:[];}
 function norm(x){if(x&&typeof x==='object')return {t:String(x.title||x.text||x.task||''),w:String(x.who||x.agent||x.name||''),ts:+x.ts||0,o:String(x.outcome||''),d:String(x.detail||'')};return {t:String(x==null?'':x),w:'',ts:0,o:'',d:''};}
 function dayKey(ts){var d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function dayName(k,ts){var n=new Date();var t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();var d=new Date(ts);var dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();var diff=Math.round((t0-dd)/86400000);if(diff===0)return 'Today';if(diff===1)return 'Yesterday';return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
-function timeStr(ts){if(!ts)return '';try{return new Date(ts).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
-function fullDate(ts){try{return new Date(ts).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
+function dayName(k,ts){var n=new Date();var t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();var d=new Date(ts);var dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();var diff=Math.round((t0-dd)/86400000);if(diff===0)return L('Today');if(diff===1)return L('Yesterday');return d.toLocaleDateString(loc(),{day:'numeric',month:'short'});}
+function timeStr(ts){if(!ts)return '';try{return new Date(ts).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit',hour12:false});}catch(e){return '';}}
+function fullDate(ts){try{return new Date(ts).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
 window.__bzT=function(ts){return timeStr(ts)||'time not sent';};
 var root=null,curDay='all';
 function close(){if(root&&root.parentNode)root.parentNode.removeChild(root);root=null;}
@@ -1323,15 +1327,15 @@ function render(){
  var rows='',last='';
  list.forEach(function(x){
    var k=dayKey(x.ts);
-   if(k!==last){last=k;rows+='<div class="bzDay">'+esc(fullDate(x.ts))+'</div>';}
+   if(k!==last){last=k;rows+='<div class="bzDay" dir="auto">'+esc(fullDate(x.ts))+'</div>';}
    var who=x.w||'\u2014';
-   rows+='<div class="bzRow"><div class="bzWho">'+esc(who)+(x.o?' \u00b7 '+esc(x.o):'')+'</div>'+
-     '<div class="bzRt">'+esc(x.t||'\u2014')+'</div>'+
-     '<div class="bzRd">'+esc(String(x.d||'\u2014').slice(0,240))+'</div>'+
-     '<div class="bzRm">'+esc(timeStr(x.ts)||'\u2014')+'</div></div>';
+   rows+='<div class="bzRow"><div class="bzWho" dir="auto">'+esc(who)+(x.o?' \u00b7 '+esc(L(x.o)):'')+'</div>'+
+     '<div class="bzRt" dir="auto">'+esc(x.t||'\u2014')+'</div>'+
+     '<div class="bzRd" dir="auto">'+esc(String(x.d||'\u2014').slice(0,240))+'</div>'+
+     '<div class="bzRm" dir="auto">'+esc(timeStr(x.ts)||'\u2014')+'</div></div>';
  });
- if(!rows)rows='<div class="bzEmpty">Nothing finished on this day.</div>';
- root.innerHTML='<div class="bzSheet" role="dialog" aria-modal="true"><div class="bzGrab"></div><div class="bzHd"><b>Done</b><button class="bzX" aria-label="Close">\u00d7</button></div><div class="bzChips">'+chips+'</div><div class="bzList">'+rows+'</div><div class="bzFoot">'+a.length+' item'+(a.length===1?'':'s')+' over '+days.length+' day'+(days.length===1?'':'s')+'.</div></div>';
+ if(!rows)rows='<div class="bzEmpty" dir="auto">'+esc(L('Nothing finished on this day.'))+'</div>';
+ root.innerHTML='<div class="bzSheet" role="dialog" aria-modal="true"><div class="bzGrab"></div><div class="bzHd"><b>'+esc(L('Done'))+'</b><button class="bzX" aria-label="Close">\u00d7</button></div><div class="bzChips">'+chips+'</div><div class="bzList">'+rows+'</div><div class="bzFoot">'+esc(L('ITEMS_DAYS').replace('{n}',a.length).replace('{d}',days.length))+'</div></div>';
  var x=root.querySelector('.bzX');if(x)x.onclick=close;
  var sh=root.querySelector('.bzSheet');if(sh)sh.onclick=function(e){var b=e.target.closest('.bzChip');if(b){curDay=b.getAttribute('data-d');render();return;}var r=e.target.closest('.bzRow');if(r)r.classList.toggle('on');};
  root.onclick=function(e){if(e.target===root)close();};
@@ -1542,3 +1546,7 @@ setTimeout(function(){var s=document.getElementById('xSet');if(!s)return;
  try{new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['style','class']});}catch(e){}
  setInterval(sync,700);sync();},2500);
 }catch(e){}})();
+/* v77: the Done sheet speaks the app language, and long languages wrap instead of clipping. */
+(function(){try{var st=document.createElement('style');st.id='bzWrap77';
+st.textContent='#bzDoneOv .bzRt,#bzDoneOv .bzRd,#bzDoneOv .bzWho,#bzDoneOv .bzChip,#bzDoneOv .bzDay{overflow-wrap:anywhere;word-break:break-word;hyphens:auto}#xbar button,#xSet button,#xSet .row span{overflow-wrap:anywhere;word-break:break-word}html.lang-hi button,html.lang-ru button,html.lang-hi .bzChip,html.lang-ru .bzChip{white-space:normal!important;line-height:1.25!important;height:auto!important;min-height:0!important;padding-top:6px!important;padding-bottom:6px!important}';
+document.head.appendChild(st);}catch(e){}})();
