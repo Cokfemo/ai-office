@@ -1405,3 +1405,29 @@ setTimeout(function(){bar();paintGrid();},800);
 (function(){try{var st=document.createElement('style');st.id='bzNoPills';
 st.textContent='#dash #deb,#dash #dbb,#deb,#dbb{display:none!important}';
 document.head.appendChild(st);}catch(e){}})();
+
+/* v49: the strip over the office map is a live status ticker. Thin, logo purple, cycles through
+   the employees (boss included) and says what each one is doing right now. */
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i);};
+var el=null,i=0;
+function rows(){var box=$('dIn');if(!box)return [];return [].slice.call(box.querySelectorAll('.task[data-n]'));}
+function name(r){var w=r.querySelector('.who');var t=w?w.textContent.replace(/\s+/g,' ').trim():'';if(!t){var n=r.getAttribute('data-n')||'';t=n?n.charAt(0).toUpperCase()+n.slice(1):'';}return t.replace(/\s*BOT\s*ZAAR\s*$/i,'').trim();}
+function doing(r){var t=r.querySelector('.t2');var v=t?t.textContent.replace(/\s+/g,' ').trim():'';return v.replace(/\s*\u00b7\s*\d{1,2}:\d{2}\s*$/,'');}
+function paint(){
+  var mw=document.querySelector('#dash .mw');if(!mw)return;
+  if(!el||!el.parentNode){el=document.createElement('div');el.id='bzTicker';
+    el.style.cssText='position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:22;max-width:calc(100% - 132px);height:24px;line-height:22px;padding:0 10px;border-radius:12px;background:rgba(106,61,240,.22);border:1px solid rgba(106,61,240,.65);color:#d9cdff;font-size:11px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:inherit;transition:opacity .25s';
+    mw.appendChild(el);}
+  var rs=rows();if(!rs.length){el.textContent='';el.style.opacity='0';return;}
+  if(i>=rs.length)i=0;
+  var r=rs[i],n=name(r),d=doing(r);
+  el.textContent=(n?n:'')+(d?' \u00b7 '+d:'');
+  el.style.opacity='1';
+  i++;
+  setTimeout(function(){if(el)el.style.opacity='0';},3800);
+}
+setInterval(paint,4200);
+setTimeout(paint,1500);
+})();
