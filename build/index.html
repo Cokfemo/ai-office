@@ -1038,6 +1038,7 @@ cv.addEventListener('pointerdown',function(e){
   var ids=Object.keys(ptrs);
   if(ids.length===1){startSingle(e);}
   else if(ids.length===2){
+    var a0=ptrs[ids[0]],b0=ptrs[ids[1]];if(Math.hypot(a0[0]-b0[0],a0[1]-b0[1])<36){delete ptrs[e.pointerId];try{cv.releasePointerCapture(e.pointerId);}catch(x){}return;}
     commitPan();drag=null;roomDrag=null;clearLP();var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
     gest={t:'pinch',d0:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z0:TS,w0:toWorld(mx,my),moved:true};draw();
   }
@@ -1048,7 +1049,7 @@ cv.addEventListener('pointermove',function(e){
   if(gest.t==='pinch'){
     var ids=Object.keys(ptrs);if(ids.length<2)return;
     var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,d=Math.hypot(a[0]-b[0],a[1]-b[1])||1;
-    TS=Math.max(MINTS,Math.min(MAXTS,gest.z0*d/gest.d0));PX=mx-(gest.w0[0]-gest.w0[1])*TS;PY=my-(gest.w0[0]+gest.w0[1])*TS/2;clampView();draw();return;
+    TS=Math.max(MINTS,Math.min(MAXTS,gest.z0*Math.max(0.25,Math.min(4,d/gest.d0))));PX=mx-(gest.w0[0]-gest.w0[1])*TS;PY=my-(gest.w0[0]+gest.w0[1])*TS/2;clampView();draw();return;
   }
   var dx=p[0]-gest.x,dy=p[1]-gest.y;
   if(!gest.moved&&Math.abs(dx)+Math.abs(dy)<6)return;
@@ -1714,5 +1715,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
-<script src="ext.js?v=17"></script></body>
-    </html>
+<script src="ext.js?v=18"></script></body>
+       </html>
