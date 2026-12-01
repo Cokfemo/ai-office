@@ -1520,5 +1520,5 @@ var n=0,iv=setInterval(function(){n++;var I=window.__bzI18N;if(I&&I.D){for(var c
 '#xSetMsg{position:fixed!important;left:16px!important;right:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 144px)!important;z-index:141!important;margin:0!important;text-align:center!important;font-size:12px!important;line-height:1.4!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}'+
 '#xSet .h #xSetX{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;left:10px!important}'+
 'html.lang-ar #xSet .h #xSetX{left:auto!important;right:10px!important}'+
-'html.lang-ar #xSetX::before{content:"\203A"!important}';
+'html.lang-ar #xSetX::before{content:"\\203A"!important}';
 document.head.appendChild(st);}catch(e){}})();
