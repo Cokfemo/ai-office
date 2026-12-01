@@ -1293,7 +1293,8 @@ window.__bzCeo=badge;
 window.__bzAvRefresh=(function(prev){return function(){if(prev){try{prev();}catch(e){}}refresh();};})(window.__bzAvRefresh);
 function deco(){
  var din=document.getElementById('dIn');
- if(din){[].forEach.call(din.querySelectorAll('.task[data-n="femo"]'),function(t){var w=t.querySelector('.who');if(w&&!w.querySelector('.bzW')&&!w.querySelector('.ceoB'))w.insertAdjacentHTML('beforeend',' '+badge('femo'));});}
+ /* v88: the employee list shows plain names only; the BOTZAAR badge lives in the profile header. */
+ if(din){[].forEach.call(din.querySelectorAll('.task[data-n="femo"] .bzW, .task[data-n="femo"] .ceoB'),function(b){try{b.remove();}catch(x){}});}
  profCss();
 }
 function profCss(){var html=av(rd('femo-handle-v1','')||'?',58),m=/src="([^"]+)"/.exec(html),url=m?m[1]:'';
@@ -1605,3 +1606,12 @@ setInterval(brand,700);setTimeout(brand,1200);
 '#xTl,#xBp,#xTlC,#xTlP,#xPv{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 120px)!important}'+
 '#pp{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important}'+
 '#xbar{background:#0a0d14!important}';document.head.appendChild(st);})();
+/* v88: no pure-black gaps anywhere; the build number is visible in Settings so a stale copy is obvious. */
+(function(){var st=document.createElement('style');st.id='bzBg88';st.textContent='html,body{background:#0b0e17!important}'+
+'#xSet,#xAdd,#xTl,#xBp,#pp,#xCrop{background-color:#0b0e17!important}'+
+'#bzBld{max-width:320px;margin:2px auto 10px;text-align:center;font-size:11px;color:#5b6784;letter-spacing:.5px}';document.head.appendChild(st);
+function tag(){var s=document.getElementById('xSet');if(!s)return;if(document.getElementById('bzBld'))return;
+ var v='';try{var e=document.getElementById('ver');v=e?String(e.textContent||'').trim():'';}catch(x){}
+ if(!v)try{v='build '+(window.__bzBuild||'');}catch(x){}
+ var d=document.createElement('div');d.id='bzBld';d.textContent=v||'Botzaar';var first=s.querySelector('.cap');if(first)s.insertBefore(d,first);else s.appendChild(d);}
+setInterval(tag,900);setTimeout(tag,1500);})();
