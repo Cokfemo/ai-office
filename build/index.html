@@ -168,8 +168,8 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 <div id="dash"><div class="sc"><header class="top"><div class="brand"><span id="dBr">BOT<b>ZAAR</b></span><small>Office dashboard</small></div><div class="rt"><div class="live" id="dLive"><i></i><span id="dUpd">LIVE</span></div><button class="pbtn" id="dProf" aria-label="Profile"></button></div></header>
 <div class="counters"><div class="cnt run"><b id="cRun">0</b><span>Running</span></div><div class="cnt done"><b id="cDone">0</b><span>Done today</span></div><div class="cnt wait"><b id="cWait">0</b><span>Needs you</span></div></div>
 <div class="mw"><canvas id="dMap"></canvas><button id="dEd" aria-label="Edit office">&#9998;</button><button id="dFs" aria-label="Open the office">&#x26F6;</button></div>
-<section class="panel" id="recPanel"><h2><span>RECENT REPORTS <span class="n" id="nRec">0</span></span><button type="button" id="recAll" class="empb">See all</button></h2><div id="dRec"></div></section><div class="chips" id="dChips"></div>
-<section class="panel"><h2><span>EMPLOYEES <span class="n" id="nRun">0</span></span><button type="button" id="empEd" class="empb">Edit</button></h2><div id="dIn"></div><div id="empAdd" style="display:none"><button type="button" id="empAddB" class="empb y">+ Add employee</button><div id="empMsg"></div></div></section>
+<div class="chips" id="dChips"></div>
+<section class="panel"><h2><span>EMPLOYEES <span class="n" id="nRun">0</span></span><button type="button" id="empEd" class="empb">Edit</button></h2><div id="dIn"></div><div id="empAdd" style="display:none"><button type="button" id="empAddB" class="empb y">+ Add employee</button><div id="empMsg"></div></div></section><section class="panel" id="recPanel"><h2><span>RECENT REPORTS <span class="n" id="nRec">0</span></span><button type="button" id="recAll" class="empb">See all</button></h2><div id="dRec"></div></section>
 <section class="panel"><h2>WAITING FOR YOU <span class="n" id="nWait">0</span></h2><div id="dWait"></div></section>
 <section class="panel"><h2>DONE TODAY <span class="n" id="nDone">0</span></h2><div id="dDone"></div></section>
 <section class="panel"><div style="display:flex;gap:8px"><button id="dRep" style="flex:1;background:#161c2e;color:#fff;border:1px solid #232c44;border-radius:10px;padding:10px;font:inherit;font-size:12px;font-weight:bold">Report</button><button id="dHist" style="flex:1;background:#12281f;color:#5df2a0;border:1px solid #1f5a3f;border-radius:10px;padding:10px;font:inherit;font-size:12px;font-weight:bold">Today done: <span id="dHn">0</span> &rsaquo;</button></div></section>
@@ -1780,5 +1780,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script src="ext.js?v=41"></script></body>
+<script src="ext.js?v=42"></script></body>
     </html>
