@@ -1498,7 +1498,7 @@ var n=0,iv=setInterval(function(){n++;if(merge()){mergeP();clearInterval(iv);try
    exactly BOTZAAR keeps its original markup and colours. */
 (function(){
 var store=new WeakMap(),busy=false;
-function scan(){var all=document.body?document.body.querySelectorAll('*'):[];for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length>2)continue;var t=(e.textContent||'').replace(/\s+/g,'');if(!t||t.length>12)continue;if(/^BOTZAAR$/i.test(t)){if(!store.has(e))store.set(e,e.innerHTML);else if(e.innerHTML!==store.get(e)&&!busy){busy=true;e.innerHTML=store.get(e);busy=false;}}}}
+function scan(){var all=document.body?document.body.querySelectorAll('*'):[];for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length>2)continue;var t=(e.textContent||'').replace(/\s+/g,'');if(!t||t.length>12)continue;if(/^BOTZAAR$/i.test(t)){try{e.setAttribute('dir','ltr');e.style.unicodeBidi='isolate';}catch(x){}if(!store.has(e))store.set(e,e.innerHTML);else if(e.innerHTML!==store.get(e)&&!busy){busy=true;e.innerHTML=store.get(e);busy=false;}}}}
 function wrap(){var f=window.__bzApplyLang;if(!f||f.__bzBrandWrapped)return false;window.__bzApplyLang=function(l){try{return f(l);}finally{try{scan();}catch(e){}}};window.__bzApplyLang.__bzBrandWrapped=1;return true;}
 var n=0,iv=setInterval(function(){n++;wrap();scan();if(n>200)clearInterval(iv);},250);
 try{new MutationObserver(function(){if(!busy)scan();}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
@@ -1553,3 +1553,33 @@ setTimeout(function(){var s=document.getElementById('xSet');if(!s)return;
 (function(){try{var st=document.createElement('style');st.id='bzWrap77';
 st.textContent='#bzDoneOv .bzRt,#bzDoneOv .bzRd,#bzDoneOv .bzWho,#bzDoneOv .bzChip,#bzDoneOv .bzDay{overflow-wrap:anywhere;word-break:break-word;hyphens:auto}#xbar button,#xSet button,#xSet .row span{overflow-wrap:anywhere;word-break:break-word}html.lang-hi button,html.lang-ru button,html.lang-hi .bzChip,html.lang-ru .bzChip{white-space:normal!important;line-height:1.25!important;height:auto!important;min-height:0!important;padding-top:6px!important;padding-bottom:6px!important}';
 document.head.appendChild(st);}catch(e){}})();
+
+/* v82: the alerts screen gets a real header with a back button, clears the status bar,
+   and aligns right in Arabic like the rest of the app. */
+(function(){
+var st=document.createElement('style');st.id='bzAl82';st.textContent=
+'#xBp{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}'+
+'#xBpH{display:flex;align-items:center;gap:10px;padding:4px 14px 10px;position:sticky;top:0;background:#0b0e17;z-index:4}'+
+'#xBpH b{font-size:15px;color:#fff;font-weight:bold}'+
+'#xBpH button{height:32px;min-width:34px;padding:0 10px;border-radius:16px;border:1px solid #2c3656;background:#10141f;color:#e8ecf4;font:inherit;font-size:16px;line-height:1}'+
+'html.lang-ar #xBpH{flex-direction:row-reverse}html.lang-ar #xBp{direction:rtl;text-align:right}'+
+'html.lang-ar #xBp .xnote,html.lang-ar #xBp .n1,html.lang-ar #xBp .n2{text-align:right}'+
+'html.lang-ar .xnote{text-align:right}';
+document.head.appendChild(st);
+function hdr(){var p=document.getElementById('xBp');if(!p)return;
+ var h=document.getElementById('xBpH');
+ if(!h){h=document.createElement('div');h.id='xBpH';h.innerHTML='<button id="xBpX" aria-label="Back">\u2039</button><b>Alerts</b>';}
+ if(p.firstChild!==h)p.insertBefore(h,p.firstChild);
+ var t=p.querySelector('h2');if(t)t.style.display='none';
+ var x=document.getElementById('xBpX');
+ if(x&&!x.__w){x.__w=1;x.onclick=function(){p.style.display='none';try{var b=document.querySelector('#xbar button[data-t="hq"]');if(b)b.click();}catch(e){}};}
+}
+setInterval(hdr,700);setTimeout(hdr,1200);
+})();
+
+/* v82: the wordmark stays BOTZAAR in every language and never reorders in Arabic. */
+(function(){
+var st=document.createElement('style');st.id='bzBrand82';st.textContent='[data-bzword],[data-bzword] *{font-family:SilkB,Verdana,monospace!important;letter-spacing:2px!important;direction:ltr!important;unicode-bidi:isolate!important}';document.head.appendChild(st);
+function brand(){try{var all=document.querySelectorAll('div,span,h1,a');for(var i=0;i<all.length;i++){var el=all[i];if(el.children.length!==1)continue;var t=(el.textContent||'').replace(/\s+/g,'');if(!/ZAAR$/i.test(t)||t.length>12)continue;el.setAttribute('data-bzword','1');el.setAttribute('dir','ltr');var n=el.firstChild;if(n&&n.nodeType===3&&n.nodeValue.replace(/\s+/g,'')!=='BOT')n.nodeValue='BOT';var sp=el.children[0];if(sp&&sp.textContent.replace(/\s+/g,'')!=='ZAAR')sp.textContent='ZAAR';}}catch(e){}}
+setInterval(brand,700);setTimeout(brand,1200);
+})();
