@@ -18,8 +18,8 @@ var HT=['.XX...XX.','XXXX.XXXX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','..XXXXX..',
 var HEART=(function(){var r='';for(var y=0;y<8;y++)for(var x=0;x<9;x++){if(HT[y][x]!=='X')continue;var e=false;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(ny<0||ny>7||nx<0||nx>8||HT[ny][nx]!=='X')e=true;});r+='<rect class="'+(e?'o':'i')+'" x="'+x+'" y="'+y+'" width="1" height="1"/>';}return '<svg width="16" height="14" viewBox="0 0 9 8" shape-rendering="crispEdges" style="image-rendering:pixelated;vertical-align:middle">'+r+'</svg>';})();
 var css=document.createElement('style');css.textContent=
 '.nav{display:none!important}#dash .sc{padding-bottom:84px!important}'+
-'#xbar{position:fixed;left:0;right:0;bottom:0;z-index:130;display:none;background:#0a0d14;border-top:1px solid #1d2438;padding:0 6px calc(6px + env(safe-area-inset-bottom));touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;gap:4px}'+
-'#xbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;background:none;border:0;border-radius:12px;margin:4px 0;color:#6f7da3;font:inherit;font-size:11px;font-weight:bold;padding:6px 0 5px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background .08s ease,transform .08s ease}#xbar button.on{color:#5fd0c4}#xbar button:active{background:#161d2f;transform:scale(.95)}#xbar button:active svg{opacity:.6}#xbar svg{display:block;margin:0 auto 3px}'+
+'#xbar{position:fixed;left:0;right:0;bottom:0;z-index:130;display:none;background:#0a0d14;border-top:1px solid #1d2438;padding:0 6px calc(4px + env(safe-area-inset-bottom));touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;gap:4px}'+
+'#xbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;background:none;border:0;border-radius:12px;margin:3px 0;color:#6f7da3;font:inherit;font-size:0;font-weight:bold;padding:9px 0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background .08s ease,transform .08s ease}#xbar button.on{color:#5fd0c4}#xbar button:active{background:#161d2f;transform:scale(.95)}#xbar button:active svg{opacity:.6}#xbar svg{display:block;margin:0 auto}'+
 '#xHam{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:3;width:42px;height:42px;border-radius:50%;border:1px solid #2c3656;background:#10141f;color:#e8ecf4;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation}'+
 '#pp .xst{display:flex;justify-content:space-around;margin:10px 0;padding:10px;background:#131a2c;border:1px solid #232c44;border-radius:14px}#pp .xst div{text-align:center}#pp .xst b{display:block;font-size:18px;color:#fff}#pp .xst span{font-size:10px;color:#8fa0c8}'+
 '#pp .xnote{font-size:10.5px;color:#8fa0c8;line-height:1.45;margin-top:8px}'+
@@ -150,7 +150,7 @@ document.body.appendChild(mem);
 /* bottom bar */
 var bar=document.createElement('div');bar.id='xbar';bar.style.cssText+=';';
 var IC={hq:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M3 21h18"/></svg>',mem:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',tl:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v10H8l-4 4V5z"/></svg>',pr:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'};
-bar.innerHTML='<button data-t="tl">'+IC.tl+'Timeline</button><button data-t="hq">'+IC.hq+'HQ</button><button data-t="mem">'+IC.mem+'Members</button><button data-t="pr">'+IC.pr+'Profile</button>';
+bar.innerHTML='<button data-t="tl" aria-label="Timeline">'+IC.tl+'</button><button data-t="hq" aria-label="HQ">'+IC.hq+'</button><button data-t="mem" aria-label="Search">'+IC.mem+'</button><button data-t="pr" aria-label="Profile">'+IC.pr+'</button>';
 bar.style.display='none';document.body.appendChild(bar);
 function dashUp(){try{return !!Z.dash();}catch(e){return false;}}
 function closeAll(){pp.style.display='none';mem.style.display='none';add.style.display='none';set.style.display='none';var _t=$('xTl');if(_t)_t.style.display='none';var _c=$('xTlC');if(_c)_c.style.display='none';var _w=$('xTlP');if(_w)_w.style.display='none';}
@@ -327,35 +327,42 @@ var EK='femo-emailfind-v1';
  pb.onclick=function(){var u=user();if(!u||!Z.fb||!handle())return;var on=rd(OK2,'')==='1';pb.disabled=true;wr(OK2,on?'':'1');
   publish(function(ok){pb.disabled=false;if(!ok){wr(OK2,on?'1':'');pt.innerHTML='<span style="color:#ff8c8c">Not saved. The server does not allow it yet (it needs the Firestore rules). Nothing was published.</span>';return;}paintPub();});};
  setInterval(function(){if(set.style.display==='block'&&!pb.disabled&&pt.textContent.indexOf('Not saved')<0)paintPub();},700);paintPub();}
-/* Members search */
+/* Members search: live client-side filter over the public directory + server email/project search */
 var mem=$('xMem');
-if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#5fd0c4">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><input class="sr" id="xSr" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Email, username or project"><div id="xSl"></div><div class="xnote" style="text-align:left;margin-top:14px">Search finds a member by @username or by their full email (only if they turned that on, and the email is never shown), and Public projects by the start of the name. Private projects never show.</div>';
- var sr=$('xSr'),sl=$('xSl'),tm=0;
- function msg(t){sl.innerHTML='<div class="xnote" style="text-align:left;margin-top:12px">'+t+'</div>';}
+if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#5fd0c4">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><div class="srw"><svg class="sic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input class="sr" id="xSr" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Search members by name or @username"><button type="button" id="xSrX" aria-label="Clear search" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="xSl"><div id="xSlM"></div><div id="xSlP"></div></div><div class="xnote" style="text-align:left;margin-top:14px">Search filters the member list as you type, by name or @username. A full email finds a member only if they turned email search on, and the email is never shown. Private projects never show.</div>';
+ var st2=document.createElement('style');st2.textContent='.srw{position:relative;display:flex;align-items:center;margin-top:8px}.srw .sic{position:absolute;left:11px;color:#6f7da3;pointer-events:none}.srw .sr{flex:1;padding-left:34px;padding-right:38px;margin-top:0}#xSrX{position:absolute;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:#232c44;color:#c9d3ee;align-items:center;justify-content:center;padding:0;touch-action:manipulation}';document.head.appendChild(st2);
+ var sr=$('xSr'),srx=$('xSrX'),sl=$('xSl'),slM=$('xSlM'),slP=$('xSlP'),tm=0,dir=null,dirTry=false,dirErr='';
+ function msg(t){slM.innerHTML='<div class="xnote" style="text-align:left;margin-top:12px">'+t+'</div>';}
  function srcCv(v){var pr=$('prof'),pp=$('pp'),e=$(v==='girl'?'bfG':'bfB');var c=e&&e.querySelector('canvas');if(!c&&pr&&pp&&pp.style.display!=='flex'){try{pr.click();pp.style.display='none';}catch(x){}e=$(v==='girl'?'bfG':'bfB');c=e&&e.querySelector('canvas');}return c;}
  function paintAv(a){var els=sl.querySelectorAll('.av');for(var k=0;k<els.length;k++){var x=a[+els[k].getAttribute('data-i')],v=x&&(x.fig==='girl'||x.fig==='boy')?x.fig:'',el=els[k];if(x&&typeof x.photo==='string'&&x.photo.length<=12000&&x.photo.indexOf('data:image/jpeg;base64,')===0){var im=document.createElement('img');im.alt='';im.src=x.photo;el.appendChild(im);el.className='av ph2';continue;}var c=v?srcCv(v):null;if(c){var d=document.createElement('canvas');d.width=92;d.height=128;var g=d.getContext('2d');g.imageSmoothingEnabled=false;try{g.drawImage(c,0,0);el.appendChild(d);continue;}catch(e){}}el.textContent=(x&&x.handle?x.handle.charAt(0):'?').toUpperCase();el.className='av ph';}}
- function run(raw){if(raw.length<2){sl.innerHTML='';return;}var u=user();if(!u||!Z.fb){msg('Sign in with Google to search.');return;}
-  if(searches>=30){msg('Search limit reached for now. Try again later.');return;}searches++;msg('Searching...');
-  if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)){crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw.toLowerCase())).then(function(b){var hs=Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');return Z.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'emailLookup',hs));});}).then(function(d){
+ function row(x,i){return '<div class="mr" data-u="'+esc(x.uid||'')+'" data-h="'+esc(x.handle)+'"><i class="av" data-i="'+i+'"></i><div class="tx"><b>@'+esc(x.handle)+'</b>'+(x.name?'<span>'+esc(x.name)+'</span>':'')+(x.bio?'<span>'+esc(x.bio)+'</span>':'')+'</div></div>';}
+ function filt(v){v=(v||'').trim().toLowerCase();if(!dir)return [];if(!v)return dir;return dir.filter(function(x){return (x.handle||'').toLowerCase().indexOf(v)>=0||(x.name||'').toLowerCase().indexOf(v)>=0;});}
+ function paintDir(a,q){if(!a.length){msg(dirErr||(dir?(q?'No member matches \u2018'+esc(q)+'\u2019.':'No members here yet.'):(user()?'Checking...':'Sign in with Google to see members.')));return;}
+  slM.innerHTML='<div class="xnote" style="text-align:left;margin:12px 0 4px;font-weight:bold;letter-spacing:1px">MEMBERS</div>'+a.map(row).join('');paintAv(a);}
+ function loadDir(){var u=user();if(!u||!Z.fb){paintDir([],'');return;}
+  Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'publicProfiles'),F.limit(50)));}).then(function(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.handle){x.uid=x.uid||d.id;a.push(x);}});a.sort(function(p,q2){return (p.handle||'').localeCompare(q2.handle||'');});dir=a;dirErr='';paintDir(filt(sr.value),sr.value);}).catch(function(){dir=[];dirErr='The member list is not switched on yet. It needs a server rule first.';paintDir([],'');});}
+ function maybeDir(){if(!dirTry){dirTry=true;loadDir();}}
+ sr.addEventListener('focus',maybeDir);
+ setInterval(function(){if(mem.style.display==='block')maybeDir();},1500);
+ srx.onclick=function(){sr.value='';srx.style.display='none';slP.innerHTML='';paintDir(filt(''),'');sr.focus();};
+ function run(raw){if(raw.length<2){slP.innerHTML='';return;}var u=user();if(!u||!Z.fb)return;
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)){if(searches>=30){msg('Search limit reached for now. Try again later.');return;}searches++;msg('Searching...');
+   crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw.toLowerCase())).then(function(b){var hs=Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');return Z.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'emailLookup',hs));});}).then(function(d){
     if(!d||!d.exists||!d.exists()){msg('No member found for that email. They may not have turned email search on.');return;}
     var x=d.data()||{};if(!x.handle||!x.uid){msg('No member found for that email.');return;}
-    sl.innerHTML='<div class="xnote" style="text-align:left;margin:12px 0 4px;font-weight:bold;letter-spacing:1px">MEMBER</div><div class="mr" data-u="'+esc(x.uid)+'" data-h="'+esc(x.handle)+'"><i class="av" data-i="0"></i><div class="tx"><b>@'+esc(x.handle)+'</b></div></div>';paintAv([{handle:x.handle}]);
+    slM.innerHTML='<div class="xnote" style="text-align:left;margin:12px 0 4px;font-weight:bold;letter-spacing:1px">MEMBER</div><div class="mr" data-u="'+esc(x.uid)+'" data-h="'+esc(x.handle)+'"><i class="av" data-i="0"></i><div class="tx"><b>@'+esc(x.handle)+'</b></div></div>';paintAv([{handle:x.handle}]);
    }).catch(function(){msg('Email search is not switched on yet. It needs a server rule first.');});return;}
-  var hv=raw.toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,''),cap=raw.charAt(0).toUpperCase()+raw.slice(1).toLowerCase(),vars=[];[raw,raw.toLowerCase(),cap,raw.toUpperCase()].forEach(function(v){if(vars.indexOf(v)<0)vars.push(v);});
+  if(searches>=30)return;searches++;
+  var cap=raw.charAt(0).toUpperCase()+raw.slice(1).toLowerCase(),vars=[];[raw,raw.toLowerCase(),cap,raw.toUpperCase()].forEach(function(v){if(vars.indexOf(v)<0)vars.push(v);});
   Z.fb().then(function(FB){var F=FB.F,db=FB.db;
-   var pm=hv.length>=2?F.getDocs(F.query(F.collection(db,'publicProfiles'),F.where('handle','>=',hv),F.where('handle','<=',hv+'\uf8ff'),F.limit(10))).catch(function(){return null;}):Promise.resolve(null);
-   var pj=Promise.all(vars.map(function(v){return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('title','>=',v),F.where('title','<=',v+'\uf8ff'),F.limit(10))).catch(function(){return null;});}));
-   return Promise.all([pm,pj]);}).then(function(r){
-   var a=[];if(r[0])r[0].forEach(function(d){var x=d.data();if(x&&x.handle)a.push(x);});
-   var pjs=[],seen={};r[1].forEach(function(sn){if(!sn)return;sn.forEach(function(d){var x=d.data();if(x&&x.title&&x.uid&&!seen[d.id]){seen[d.id]=1;x.__id=d.id;pjs.push(x);}});});pjs=pjs.slice(0,10);
-   if(!r[0]&&r[1].every(function(x){return !x;})){msg('Search is not switched on yet. It needs a server rule first. Nothing is shown until then.');return;}
-   if(!a.length&&!pjs.length){msg('No member or Public project found. Members are matched by @username, projects by the start of the name.');return;}
-   var h='';
-   if(a.length)h+='<div class="xnote" style="text-align:left;margin:12px 0 4px;font-weight:bold;letter-spacing:1px">MEMBERS</div>'+a.map(function(x,i){return '<div class="mr" data-u="'+esc(x.uid||'')+'" data-h="'+esc(x.handle)+'"><i class="av" data-i="'+i+'"></i><div class="tx"><b>@'+esc(x.handle)+'</b>'+(x.name?'<span>'+esc(x.name)+'</span>':'')+(x.bio?'<span>'+esc(x.bio)+'</span>':'')+'</div></div>';}).join('');
-   if(pjs.length)h+='<div class="xnote" style="text-align:left;margin:12px 0 4px;font-weight:bold;letter-spacing:1px">PUBLIC PROJECTS</div>'+pjs.map(function(p){return '<div class="mr pj" data-pu="'+esc(p.uid)+'" data-h="'+esc(p.handle||'')+'" data-p="'+esc(p.__id)+'"><div class="tx"><b>'+esc(p.title)+'</b><span>by @'+esc(p.handle||'')+'</span>'+(p.note?'<span>'+esc(p.note)+'</span>':'')+'</div></div>';}).join('');
-   sl.innerHTML=h;paintAv(a);
-  }).catch(function(){msg('Search is not switched on yet. It needs a server rule first. Nothing is shown until then.');});}
- sr.oninput=function(){var v=sr.value.trim().slice(0,40);clearTimeout(tm);tm=setTimeout(function(){run(v);},400);};}
+   return Promise.all(vars.map(function(v){return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('title','>=',v),F.where('title','<=',v+'\uf8ff'),F.limit(10))).catch(function(){return null;});}));}).then(function(r){
+   var pjs=[],seen={};r.forEach(function(sn){if(!sn)return;sn.forEach(function(d){var x=d.data();if(x&&x.title&&x.uid&&!seen[d.id]){seen[d.id]=1;x.__id=d.id;pjs.push(x);}});});pjs=pjs.slice(0,10);
+   if(!pjs.length){slP.innerHTML='';return;}
+   slP.innerHTML='<div class="xnote" style="text-align:left;margin:12px 0 4px;font-weight:bold;letter-spacing:1px">PUBLIC PROJECTS</div>'+pjs.map(function(p){return '<div class="mr pj" data-pu="'+esc(p.uid)+'" data-h="'+esc(p.handle||'')+'" data-p="'+esc(p.__id)+'"><div class="tx"><b>'+esc(p.title)+'</b><span>by @'+esc(p.handle||'')+'</span>'+(p.note?'<span>'+esc(p.note)+'</span>':'')+'</div></div>';}).join('');
+  }).catch(function(){slP.innerHTML='';});}
+ sr.oninput=function(){var v=sr.value.trim().slice(0,80);srx.style.display=v?'flex':'none';
+  if(dir)paintDir(filt(v),v);
+  clearTimeout(tm);tm=setTimeout(function(){run(v);},400);};}
 })();
 
 
@@ -537,10 +544,10 @@ var st=document.createElement('style');st.textContent=
 '#xBp h4{font-size:11px;letter-spacing:1px;color:#8fa0c8;margin:18px 0 6px}#xBp .rw{display:flex;gap:10px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-top:8px}#xBp .rw b{flex:1;color:#fff;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis}'+
 '#xBp .rw button,#xMem .fb{padding:8px 12px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12.5px;font-weight:bold;touch-action:manipulation}#xBp .rw .y,#xMem .fb.y{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xMem .fb:disabled{opacity:.6}'+
 '#xBp .lt{width:34px;height:34px;border-radius:50%;background:#232c44;color:#8fa0c8;font:bold 16px/34px Verdana;text-align:center;flex:none}'+
-'#xBadge{position:absolute;top:0;right:calc(50% - 22px);min-width:16px;height:16px;border-radius:8px;background:#ff5b5b;color:#fff;font-size:10px;font-weight:bold;line-height:16px;text-align:center;padding:0 3px;display:none}#xbar button{position:relative}';
+'#xBadge{position:absolute;top:4px;right:calc(50% - 24px);min-width:16px;height:16px;border-radius:8px;background:#ff5b5b;color:#fff;font-size:10px;font-weight:bold;line-height:16px;text-align:center;padding:0 3px;display:none}#xbar button{position:relative}';
 document.head.appendChild(st);
 var IB='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/></svg>';
-var bb=document.createElement('button');bb.setAttribute('data-t','bl');bb.innerHTML=IB+'Alerts<span id="xBadge"></span>';
+var bb=document.createElement('button');bb.setAttribute('data-t','bl');bb.setAttribute('aria-label','Alerts');bb.innerHTML=IB+'<span id="xBadge"></span>';
 var pb=bar.querySelector('[data-t="pr"]');bar.insertBefore(bb,pb);
 var pane=document.createElement('div');pane.id='xBp';mem.appendChild(pane);
 var inc=[],out=[],loaded=false,err='',busy=false,lastLoad=0,seen={};
