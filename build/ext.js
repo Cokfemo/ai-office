@@ -1426,7 +1426,7 @@ function paint(){
   el.textContent=(n?n:'')+(d?' \u00b7 '+d:'');
   el.style.opacity='1';
   i++;
-  setTimeout(function(){if(el)el.style.opacity='0';},3800);
+  setTimeout(function(){if(el)el.style.opacity='.35';},3900);
 }
 setInterval(paint,4200);
 setTimeout(paint,1500);
