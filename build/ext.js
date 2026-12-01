@@ -1522,3 +1522,15 @@ var n=0,iv=setInterval(function(){n++;var I=window.__bzI18N;if(I&&I.D){for(var c
 'html.lang-ar #xSet .h #xSetX{left:auto!important;right:10px!important}'+
 'html.lang-ar #xSetX::before{content:"\\203A"!important}';
 document.head.appendChild(st);}catch(e){}})();
+
+/* v75: settings is a full screen of settings only. Nothing from the profile shows through it. */
+(function(){try{
+var st=document.createElement('style');st.id='bzSet75';
+st.textContent='#xSet{z-index:120!important}html.bzSetOpen #pp,html.bzSetOpen #dash,html.bzSetOpen #xTl,html.bzSetOpen #xMem{visibility:hidden!important}html.bzSetOpen #xSet{visibility:visible!important}';
+document.head.appendChild(st);
+function sync(){var s=document.getElementById('xSet');if(!s)return;var open=false;try{open=getComputedStyle(s).display!=='none';}catch(e){}
+ var h=document.documentElement;if(open)h.classList.add('bzSetOpen');else h.classList.remove('bzSetOpen');}
+setTimeout(function(){var s=document.getElementById('xSet');if(!s)return;
+ try{new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['style','class']});}catch(e){}
+ setInterval(sync,700);sync();},2500);
+}catch(e){}})();
