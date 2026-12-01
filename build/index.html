@@ -231,6 +231,20 @@ poly([[a[0], a[1] - h1], [b[0], b[1] - h1], [c[0], c[1] - h1], [e[0], e[1] - h1]
 poly([[e[0], e[1] - h0], [c[0], c[1] - h0], [c[0], c[1] - h1], [e[0], e[1] - h1]], cLeft);
 poly([[b[0], b[1] - h0], [c[0], c[1] - h0], [c[0], c[1] - h1], [b[0], b[1] - h1]], cRight);
 }
+function RTP(gx, gy, w, d, r) {
+const Pt = function(x, y) {
+if (r === 1) return [gx + d - y, gy + x];
+if (r === 2) return [gx + w - x, gy + d - y];
+if (r === 3) return [gx + y, gy + w - x];
+return [gx + x, gy + y];
+};
+const RT = function(x, y, ww, hh) { const a = Pt(x, y), b = Pt(x + ww, y + hh); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])]; };
+const sw = (r & 1) === 1;
+const BX = function(x, y, ww, hh, hPx, cT, cL, cR) { const q = RT(x, y, ww, hh); isoBox(q[0], q[1], q[2], q[3], hPx, cT, sw ? cR : cL, sw ? cL : cR); };
+const BS = function(x, y, ww, hh, h0, h1, cT, cL, cR) { const q = RT(x, y, ww, hh); isoSlab(q[0], q[1], q[2], q[3], h0, h1, cT, sw ? cR : cL, sw ? cL : cR); };
+const PP = function(x, y) { const q = Pt(x, y); return P(q[0], q[1]); };
+return { Pt: Pt, RT: RT, BX: BX, BS: BS, PP: PP, sw: sw };
+}
 function desk(gx, gy, color, big, r) {
 r = r || 0;
 const w = big ? 2.4 : 1.5, d = big ? 1.05 : 0.8;
@@ -324,7 +338,20 @@ r('#36a055', -2, -12, 4, 4); r('#36a055', -3, -11, 6, 3);       // upper crown
 r('#5fd67d', -3, -11, 2, 2); r('#5fd67d', -4, -8, 2, 1);        // light spots
 r('#1d5a32', 1, -7, 3, 2); r('#1d5a32', 2, -9, 2, 1);           // shade side
 }
-function sofa(gx, gy, color, flip) {
+function sofa(gx, gy, color, flip, r) {
+r = r || 0;
+if (r & 1) {
+const T = RTP(gx, gy, 1.9, 0.85, r);
+const c1 = shade(color, 1.05), c2 = shade(color, 0.85), c3 = shade(color, 0.7), ph = ts * 0.38;
+const back = function() { T.BX(0, 0, 1.9, 0.22, ts * 0.8, shade(color, 1.1), c2, c3); };
+if (r === 3) back(); // backrest on the far side
+T.BX(0, 0, 1.9, 0.85, ph, c1, c2, c3);
+T.BX(0, 0, 0.2, 0.85, ts * 0.58, shade(color, 1.1), c2, c3);
+T.BX(1.7, 0, 0.2, 0.85, ts * 0.58, shade(color, 1.1), c2, c3);
+T.BS(0.3, 0.15, 0.4, 0.26, ph, ph + ts * 0.14, '#f0c27a', '#c99a55', '#a87c3f');
+if (r === 1) back(); // backrest on the near side, over the seat
+return;
+}
 const c1 = shade(color, 1.05), c2 = shade(color, 0.85), c3 = shade(color, 0.7), seam = shade(color, 0.55), ph = ts * 0.38;
 const line = (a, b, w) => { ctx.strokeStyle = seam; ctx.lineWidth = w || 1.3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
 const H = (x, y, h) => { const q = P(gx + x, gy + y); return [q[0], q[1] - h]; };
@@ -345,8 +372,19 @@ isoBox(gx + 1.7, gy, 0.2, 0.85, ts * 0.58, shade(color, 1.1), c2, c3);
 line(H(0.95, 0.22, ph), H(0.95, 0.85, ph)); line(H(0.95, 0.85, 0), H(0.95, 0.85, ph));
 pillow(0.3, 0.35);
 }
-function counter(gx, gy) {
+function counter(gx, gy, r) {
 const ch = ts * 0.74;
+if (r) {
+const T = RTP(gx, gy, 2.2, 0.8, r);
+T.BX(0, 0, 2.2, 0.8, ch, '#8a6a45', '#6b5036', '#54402e');
+T.BS(-0.05, -0.05, 2.3, 0.9, ch, ch + ts * 0.1, '#cfd6e6', '#9aa3bb', '#7a84a0');
+const top = ch + ts * 0.1;
+T.BX(0.25, 0.15, 0.5, 0.4, ts * 0.3 + top, '#2a3248', '#1b2234', '#141a28');
+const q = T.PP(0.55, 0.55); ctx.fillStyle = '#ff5d5d'; ctx.fillRect(Math.round(q[0]) - 1, Math.round(q[1] - top - ts * 0.15), 2, 2);
+const m = T.PP(1.2, 0.4); ctx.fillStyle = '#f4f7fd'; ctx.fillRect(Math.round(m[0]) - 2, Math.round(m[1] - top) - 4, 4, 4); ctx.fillStyle = '#6b4a2f'; ctx.fillRect(Math.round(m[0]) - 1, Math.round(m[1] - top) - 4, 2, 1);
+const f = T.PP(1.7, 0.4); ctx.fillStyle = '#5fd67d'; ctx.beginPath(); ctx.arc(f[0], f[1] - top - 3, 3, 0, 7); ctx.fill(); ctx.fillStyle = '#3a2818'; ctx.fillRect(Math.round(f[0]) - 2, Math.round(f[1] - top) - 1, 4, 2);
+return;
+}
 isoBox(gx, gy, 2.2, 0.8, ch, '#8a6a45', '#6b5036', '#54402e');
 const Y0 = gy + 0.8, S = (u, h) => { const q = P(gx + u, Y0); return [q[0], q[1] - h]; };
 [[0.1, 1.05], [1.15, 2.1]].forEach(d => {
@@ -372,12 +410,29 @@ poly(ring(ts * 0.5, 0.5), shade(c, 1.12));
 const q = P(cx - 0.12, cy - 0.12); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(q[0], q[1] - ts * 0.5, 3, 1.4, -0.4, 0, 7); ctx.fill();
 const d = P(cx, cy); ctx.fillStyle = shade(c, 0.78); ctx.beginPath(); ctx.ellipse(d[0] + 1, d[1] - ts * 0.42, 2.2, 1, 0, 0, 7); ctx.fill();
 }
-function meetTable(gx, gy) {
-[0.35, 1.3, 2.25, 3.2].forEach(x => wchair(gx + x + 0.25, gy + 0.15, 'n'));
-table(gx + 0.45, gy + 1.0, 4.0, 1.9);
-[0.35, 1.3, 2.25, 3.2].forEach(x => wchair(gx + x + 0.25, gy + 3.0, 's'));
+function meetTable(gx, gy, r) {
+r = r || 0;
+const T = RTP(gx, gy, 4.9, 3.9, r);
+const dirs = ['n', 'e', 's', 'w'];
+const dN = T.Pt(2.45, 0.5), dT = T.Pt(2.45, 1.95);
+const northFar = (dN[0] + dN[1]) <= (dT[0] + dT[1]);
+const rowN = function() { [0.35, 1.3, 2.25, 3.2].forEach(function(x) { const q = T.RT(x + 0.25, 0.15, 0.7, 0.7); wchair(q[0], q[1], dirs[(0 + r) & 3]); }); };
+const rowS = function() { [0.35, 1.3, 2.25, 3.2].forEach(function(x) { const q = T.RT(x + 0.25, 3.0, 0.7, 0.7); wchair(q[0], q[1], dirs[(2 + r) & 3]); }); };
+const tbl = function() { const q = T.RT(0.45, 1.0, 4.0, 1.9); table(q[0], q[1], q[2], q[3], 0); };
+if (northFar) { rowN(); tbl(); rowS(); } else { rowS(); tbl(); rowN(); }
 }
-function tv(gx, gy) {
+function tv(gx, gy, r) {
+r = r || 0;
+if (r) {
+const T = RTP(gx, gy, 1.5, 0.6, r), gl = r === 3;
+T.BX(0.35, 0.25, 0.8, 0.42, ts * 0.1, '#2a3248', '#1b2234', '#141a28');
+T.BX(0.62, 0.36, 0.26, 0.2, ts * 0.5, '#1d2438', '#141a28', '#10151f');
+const q = T.RT(0.02, 0.2, 1.46, 0.2);
+isoSlab(q[0], q[1], q[2], q[3], ts * 0.5, ts * 2.0, '#0d1018', '#12151f', gl ? '#3d8fd4' : '#0d1018');
+const q2 = T.RT(0.06, 0.2, 1.38, 0.14);
+isoSlab(q2[0], q2[1], q2[2], q2[3], ts * 0.62, ts * 1.88, '#0a0d15', '#0d1018', gl ? '#67b8f0' : '#12151f');
+return;
+}
 const Y0 = gy + 0.45;
 const S = (u, h, dy) => { const q = P(gx + u, Y0 + (dy || 0)); return [q[0], q[1] - ts * h]; };
 const base = (u0, w, d, hh) => isoBox(gx + u0, gy + 0.25, w, d, ts * hh, '#2a3248', '#1b2234', '#141a28');
@@ -405,7 +460,17 @@ ctx.moveTo(g1[0], g1[1]); ctx.lineTo(g2[0], g2[1]); ctx.lineTo(g3[0], g3[1]); ct
 ctx.restore();
 const led = S(0.75, H0 + 0.05); ctx.fillStyle = '#5dff9a'; ctx.fillRect(Math.round(led[0]) - 1, Math.round(led[1]) - 1, 2, 2);
 }
-function arcade(gx, gy) {
+function arcade(gx, gy, r) {
+r = r || 0;
+if (r) {
+const T = RTP(gx, gy, 0.9, 0.9, r), gl = r === 3;
+T.BX(0.02, 0.05, 0.86, 0.8, ts * 1.95, '#4a3590', '#34256a', '#241a4c');
+const qs = T.RT(0.06, 0.78, 0.78, 0.05);
+isoSlab(qs[0], qs[1], qs[2], qs[3], ts * 1.08, ts * 1.72, '#0a0c14', '#0d1020', gl ? '#2f8fd4' : '#14102c');
+const qm = T.RT(0.03, 0.8, 0.84, 0.05);
+isoSlab(qm[0], qm[1], qm[2], qm[3], ts * 1.78, ts * 2.0, '#2a0f46', '#1c0f34', gl ? '#ff5de1' : '#2a0f46');
+return;
+}
 const k = ts / 28, Y0 = gy + 0.85, X1 = gx + 0.88;
 const S = (u, h, dy) => { const q = P(gx + u, Y0 + (dy || 0)); return [q[0], q[1] - ts * h]; };
 const R = (v, h) => { const q = P(X1, gy + 0.05 + v); return [q[0], q[1] - ts * h]; };
@@ -440,26 +505,30 @@ poly([S(0.48, 0.46), S(0.58, 0.46), S(0.58, 0.34), S(0.48, 0.34)], '#c7ccd8');
 dot(S(0.35, 0.44), 2, 2, '#ff3b3b'); dot(S(0.53, 0.44), 2, 2, '#ff3b3b'); dot(S(0.35, 0.37), 3, 1, '#222'); dot(S(0.53, 0.37), 3, 1, '#222');
 poly([S(0.02, 0.16), S(0.86, 0.16), S(0.86, 0.0), S(0.02, 0.0)], '#1c1440');
 }
-function pooltable(gx, gy) {
-isoSlab(gx - 0.1, gy - 0.1, 2.4, 1.4, ts * 0.42, ts * 0.6, '#7d5233', '#5e3d24', '#4c3018');
-isoSlab(gx + 0.06, gy + 0.06, 2.08, 1.08, ts * 0.6, ts * 0.66, '#2f8f5e', '#256e47', '#1d5a39');
-[[gx, gy], [gx + 2.2, gy], [gx, gy + 1.2], [gx + 2.2, gy + 1.2]].forEach(c => {
-const pp = P(c[0], c[1]);
+function pooltable(gx, gy, r) {
+r = r || 0;
+const T = RTP(gx, gy, 2.2, 1.2, r);
+T.BS(-0.1, -0.1, 2.4, 1.4, ts * 0.42, ts * 0.6, '#7d5233', '#5e3d24', '#4c3018');
+T.BS(0.06, 0.06, 2.08, 1.08, ts * 0.6, ts * 0.66, '#2f8f5e', '#256e47', '#1d5a39');
+[[0, 0], [2.2, 0], [0, 1.2], [2.2, 1.2]].forEach(function(c) {
+const pp = T.PP(c[0], c[1]);
 ctx.fillStyle = '#10131f';
 ctx.beginPath(); ctx.arc(pp[0], pp[1] - ts * 0.62, 1.8, 0, 7); ctx.fill();
 });
-[[gx + 0.7, gy + 0.45, '#f2f4f8'], [gx + 1.4, gy + 0.7, '#5fd0c4'], [gx + 1.15, gy + 0.35, '#ff5d5d']].forEach(b => {
-const pp = P(b[0], b[1]);
+[[0.7, 0.45, '#f2f4f8'], [1.4, 0.7, '#5fd0c4'], [1.15, 0.35, '#ff5d5d']].forEach(function(b) {
+const pp = T.PP(b[0], b[1]);
 ctx.fillStyle = b[2];
 ctx.beginPath(); ctx.arc(pp[0], pp[1] - ts * 0.7, 1.6, 0, 7); ctx.fill();
 });
 }
-function bedH(gx, gy, color, dd, wd) {
+function bedH(gx, gy, color, dd, wd, r) {
+r = r || 0;
 const bw = wd || 1.1, ws = bw / 1.1;
 const d = dd || 2.1;
-isoBox(gx, gy, bw, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
-isoSlab(gx + 0.06, gy + 0.06, bw - 0.12, d - 0.12, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
-const pcx = gx + bw / 2, pcy = gy + d - 0.38, hx = 0.38 * ws, hy = 0.22, base = ts * 0.52;
+const T = RTP(gx, gy, bw, d, r);
+T.BX(0, 0, bw, d, ts * 0.4, '#39415c', '#262e47', '#1d2338');
+T.BS(0.06, 0.06, bw - 0.12, d - 0.12, ts * 0.4, ts * 0.52, shade(color, 0.9), shade(color, 0.7), shade(color, 0.55));
+const pc = T.Pt(bw / 2, d - 0.38), pcx = pc[0], pcy = pc[1], hx = (r & 1) ? 0.22 : 0.38 * ws, hy = (r & 1) ? 0.38 * ws : 0.22, base = ts * 0.52;
 const ring = (lift, k) => { const pts = []; for (let i = 0; i < 40; i++) { const t = i / 40 * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t);
 const x = Math.sign(c) * Math.pow(Math.abs(c), 0.3) * hx * k, y = Math.sign(sn) * Math.pow(Math.abs(sn), 0.3) * hy * k; const q = P(pcx + x, pcy + y); pts.push([q[0], q[1] - lift]); } return pts; };
 poly(ring(base, 1.04), '#b9c2d6', null, 0);
@@ -467,12 +536,14 @@ poly(ring(base + ts * 0.12, 1.0), '#c9d1e2', null, 0);
 poly(ring(base + ts * 0.2, 0.9), '#f4f7fd', 'rgba(150,160,185,.8)', 1);
 poly(ring(base + ts * 0.22, 0.45), 'rgba(255,255,255,.9)', null, 0);
 }
-function pingpong(gx, gy) {
+function pingpong(gx, gy, r) {
+r = r || 0;
+const FR = RTP(gx, gy, 2.4, 1.3, r);
 const lh = ts * 0.5, th = ts * 0.66, W2 = 2.4, D2 = 1.3, lw = 0.1;
-[[gx + 0.1, gy + 0.1], [gx + W2 - lw - 0.1, gy + 0.1], [gx + 0.1, gy + D2 - lw - 0.1], [gx + W2 - lw - 0.1, gy + D2 - lw - 0.1]]
-.forEach(l => isoBox(l[0], l[1], lw, lw, lh, '#2b3040', '#20242f', '#181c26'));
-isoSlab(gx, gy, W2, D2, lh, th, '#2b6cb0', '#1d4e84', '#173d68');
-const T = (x, y) => { const q = P(gx + x, gy + y); return [q[0], q[1] - th]; };
+[[0.1, 0.1], [W2 - lw - 0.1, 0.1], [0.1, D2 - lw - 0.1], [W2 - lw - 0.1, D2 - lw - 0.1]]
+.forEach(l => FR.BX(l[0], l[1], lw, lw, lh, '#2b3040', '#20242f', '#181c26'));
+FR.BS(0, 0, W2, D2, lh, th, '#2b6cb0', '#1d4e84', '#173d68');
+const T = (x, y) => { const q = FR.PP(x, y); return [q[0], q[1] - th]; };
 ctx.strokeStyle = '#e8ecf4'; ctx.lineWidth = 1.2;
 const b0 = T(0.06, 0.06), b1 = T(W2 - 0.06, 0.06), b2 = T(W2 - 0.06, D2 - 0.06), b3 = T(0.06, D2 - 0.06);
 ctx.beginPath(); ctx.moveTo(b0[0], b0[1]); ctx.lineTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]); ctx.closePath(); ctx.stroke();
@@ -484,17 +555,28 @@ ctx.strokeStyle = '#1d2438'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(n0
 const bl = T(0.55, 0.85); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(bl[0]) - 1, Math.round(bl[1]) - 3, 2, 2);
 const pd = T(1.85, 0.4); ctx.fillStyle = '#ff5d5d'; ctx.beginPath(); ctx.ellipse(pd[0], pd[1] - 2, 3, 2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#c9a070'; ctx.fillRect(Math.round(pd[0]) - 1, Math.round(pd[1]), 2, 3);
 }
-function table(gx, gy, w, d) {
+function table(gx, gy, w, d, r) {
+r = r || 0;
+const FR = RTP(gx, gy, w, d, r);
 const lh = ts * 0.5, th = ts * 0.7, lw = 0.1;
-[[gx + 0.08, gy + 0.08], [gx + w - lw - 0.08, gy + 0.08], [gx + 0.08, gy + d - lw - 0.08], [gx + w - lw - 0.08, gy + d - lw - 0.08]]
-.forEach(l => isoBox(l[0], l[1], lw, lw, lh, '#4a3320', '#3a2818', '#2d1f12'));
-isoSlab(gx, gy, w, d, lh, th, '#8a6240', '#5e4029', '#4a3320');
-isoSlab(gx + 0.04, gy + 0.04, w - 0.08, d - 0.08, th - 1, th, '#9a7048', '#9a7048', '#9a7048');
-const c1 = P(gx + w * 0.3, gy + d * 0.45); ctx.fillStyle = '#f4f7fd'; ctx.fillRect(Math.round(c1[0]) - 2, Math.round(c1[1] - th) - 4, 4, 4);
+[[0.08, 0.08], [w - lw - 0.08, 0.08], [0.08, d - lw - 0.08], [w - lw - 0.08, d - lw - 0.08]]
+.forEach(l => FR.BX(l[0], l[1], lw, lw, lh, '#4a3320', '#3a2818', '#2d1f12'));
+FR.BS(0, 0, w, d, lh, th, '#8a6240', '#5e4029', '#4a3320');
+FR.BS(0.04, 0.04, w - 0.08, d - 0.08, th - 1, th, '#9a7048', '#9a7048', '#9a7048');
+const c1 = FR.PP(w * 0.3, d * 0.45); ctx.fillStyle = '#f4f7fd'; ctx.fillRect(Math.round(c1[0]) - 2, Math.round(c1[1] - th) - 4, 4, 4);
 ctx.fillStyle = '#c9d1e2'; ctx.fillRect(Math.round(c1[0]) + 2, Math.round(c1[1] - th) - 3, 1, 2);
-const c2 = P(gx + w * 0.65, gy + d * 0.6); ctx.fillStyle = '#5fd0c4'; ctx.beginPath(); ctx.ellipse(c2[0], c2[1] - th, 4.5, 2.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#e8ecf4'; ctx.beginPath(); ctx.ellipse(c2[0], c2[1] - th - 0.6, 3.2, 1.5, 0, 0, 7); ctx.fill();
+const c2 = FR.PP(w * 0.65, d * 0.6); ctx.fillStyle = '#5fd0c4'; ctx.beginPath(); ctx.ellipse(c2[0], c2[1] - th, 4.5, 2.2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#e8ecf4'; ctx.beginPath(); ctx.ellipse(c2[0], c2[1] - th - 0.6, 3.2, 1.5, 0, 0, 7); ctx.fill();
 }
-function whiteboard(gx, gy) {
+function whiteboard(gx, gy, r) {
+r = r || 0;
+if (r) {
+const T = RTP(gx, gy, 1.6, 0.4, r), gl = r === 3;
+T.BX(0.15, 0.14, 0.1, 0.12, ts * 0.32, '#39415c', '#262e47', '#1d2338');
+T.BX(1.35, 0.14, 0.1, 0.12, ts * 0.32, '#39415c', '#262e47', '#1d2338');
+const q = T.RT(0.05, 0.1, 1.5, 0.2);
+isoSlab(q[0], q[1], q[2], q[3], ts * 0.3, ts * 1.25, '#39415c', '#2a3048', gl ? '#e8ecf4' : '#2a3048');
+return;
+}
 const p = P(gx, gy);
 ctx.fillStyle = '#39415c'; ctx.fillRect(p[0] - 8, p[1] - 4.5, 2, 4.5); ctx.fillRect(p[0] + 6, p[1] - 4.5, 2, 4.5);
 ctx.fillStyle = '#39415c'; ctx.fillRect(p[0] - 9, p[1] - 20.5, 18, 16.5); ctx.fillStyle = '#e8ecf4'; ctx.fillRect(p[0] - 8, p[1] - 19.5, 16, 14.5);
@@ -540,21 +622,21 @@ add({id:'room',n:'Room',g:'Room (6x6, auto walls and doors)',room:true,cols:ROOM
 function obj(id,n,w,d,call,o){o=o||{};add({id:id,n:n,g:'Furniture',w:w,d:d,call:call,mir:o.mir!==false,nrot:o.nrot||0,cols:o.cols||null,pv:o.pv||0});}
 obj('desk','Desk',1.5,0.8,function(x,y,r,c){DW=c;desk(x,y,'#2ee6c8',false,r);},{cols:WOOD,nrot:4});
 obj('bigdesk','Boss desk',2.4,1.05,function(x,y,r,c){DW=c;desk(x,y,'#ffb35d',true,r);},{cols:['#7a4a2a'].concat(WOOD.slice(1)),nrot:4});
-obj('meet','Meeting table',4.9,3.9,function(x,y){meetTable(x,y);});
+obj('meet','Meeting table',4.9,3.9,function(x,y,r){meetTable(x,y,r);},{nrot:4});
 obj('chair','Chair',0.7,0.7,function(x,y,r){wchair(x,y,['n','e','s','w'][r]);},{mir:false,nrot:4});
-obj('sofa','Sofa',1.9,0.85,function(x,y,r,c){sofa(x,y,c,r<2);},{nrot:4,cols:['#6a7fa8','#a8825a','#5a8a6a','#9a5a6a','#555d70','#c9c2b0']});
-obj('tv','Big screen',1.5,0.6,function(x,y){tv(x,y);});
-obj('pool','Pool table',2.2,1.2,function(x,y){pooltable(x,y);});
-obj('arcade','Arcade',0.9,0.9,function(x,y){arcade(x,y);});
-obj('pong','Ping-pong',2.4,1.3,function(x,y){pingpong(x,y);});
-obj('orb','Central AI',3.8,3.8,function(x,y){orb(x,y);},{mir:false});
-obj('lamp','Floor lamp',0.5,0.5,function(x,y,r,c){lamp(x,y,parseFloat(c));},{mir:false,pv:9});
-obj('plant','Plant',0.5,0.5,function(x,y){plant(x,y);},{mir:false});
-obj('table','Table',1.2,1.0,function(x,y){table(x,y,1.2,1.0);});
-obj('wb','Whiteboard',1.6,0.4,function(x,y){whiteboard(x,y);});
-obj('bed','Bed',1.1,1.5,function(x,y,r,c){bedH(x,y,c,1.5);},{cols:['#c9a0ff','#5dd8ff','#ff8c9a','#8affc0','#5fd0c4','#d8dce6']});
-obj('bean','Beanbag',0.8,0.8,function(x,y,r,c){beanbag(x,y,c);},{mir:false,cols:['#ff5d8f','#5dd8ff','#5fd0c4','#8affc0','#b06bff','#ff8c42']});
-obj('counter','Counter',2.2,0.8,function(x,y){counter(x,y);});
+obj('sofa','Sofa',1.9,0.85,function(x,y,r,c){sofa(x,y,c,r>=2,r);},{nrot:4,cols:['#6a7fa8','#a8825a','#5a8a6a','#9a5a6a','#555d70','#c9c2b0']});
+obj('tv','Big screen',1.5,0.6,function(x,y,r){tv(x,y,r);},{nrot:4});
+obj('pool','Pool table',2.2,1.2,function(x,y,r){pooltable(x,y,r);},{nrot:4});
+obj('arcade','Arcade',0.9,0.9,function(x,y,r){arcade(x,y,r);},{nrot:4});
+obj('pong','Ping-pong',2.4,1.3,function(x,y,r){pingpong(x,y,r);},{nrot:4});
+obj('orb','Central AI',3.8,3.8,function(x,y){orb(x,y);},{mir:false,nrot:4});
+obj('lamp','Floor lamp',0.5,0.5,function(x,y,r,c){lamp(x,y,parseFloat(c));},{mir:false,pv:9,nrot:4});
+obj('plant','Plant',0.5,0.5,function(x,y){plant(x,y);},{mir:false,nrot:4});
+obj('table','Table',1.2,1.0,function(x,y,r){table(x,y,1.2,1.0,r);},{nrot:4});
+obj('wb','Whiteboard',1.6,0.4,function(x,y,r){whiteboard(x,y,r);},{nrot:4});
+obj('bed','Bed',1.1,1.5,function(x,y,r,c){bedH(x,y,c,1.5,undefined,r);},{cols:['#c9a0ff','#5dd8ff','#ff8c9a','#8affc0','#5fd0c4','#d8dce6'],nrot:4});
+obj('bean','Beanbag',0.8,0.8,function(x,y,r,c){beanbag(x,y,c);},{mir:false,cols:['#ff5d8f','#5dd8ff','#5fd0c4','#8affc0','#b06bff','#ff8c42'],nrot:4});
+obj('counter','Counter',2.2,0.8,function(x,y,r){counter(x,y,r);},{nrot:4});
 var AGN=['femo','max','ruby','mia','leo','theo','owen','finn','lily','hazel','jack','emma'];
 AGN.forEach(function(id){
 add({id:'a_'+id,n:id.charAt(0).toUpperCase()+id.slice(1),g:'Agents',agent:id,w:1,d:1,mir:false,hidden:true});
@@ -1459,6 +1541,8 @@ function dashShow(){if(!homeDef){realMode=curMode;curMode='def';homeDef=true;und
 if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;try{GATEMSG=(j&&j.gate&&typeof j.gate.message==='string')?String(j.gate.message):'';}catch(e){}if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
 dashRender();clearInterval(dashT);dashT=setInterval(function(){if(!window.__bzEmpEdit)dashRender();},1500);clearInterval(dashMapT);}
 function dashHide(){dashOn=false;window.__bzFocus='';document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
+window.__bzObjs=function(list){try{if(dashOn)dashHide();if(playing)exitPlay();}catch(x){}rooms=[];pairs={};objs=list.map(function(o){return {id:o[0],c:o[1],r:o[2],rot:o[3]||0};});rebuild();draw();};
+window.__bzView=function(v,px,py){TS=v;PX=px;PY=py;draw();};
 function openView(){dashGo();}
 document.getElementById('dgOpen').onclick=openView;var fsFromDash=false,fsSeen=false;document.getElementById('dFs').onclick=function(){fsFromDash=true;fsSeen=false;dashHide();setView(true);document.getElementById('zFull').click();};
 new MutationObserver(function(){if(fsFromDash){if(document.body.classList.contains('fs'))fsSeen=true;else if(fsSeen){fsFromDash=false;fsSeen=false;dashShow();}}}).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -1681,8 +1765,7 @@ var C='<h2>How to connect</h2><p>Connect your Instinct so the bots in this offic
 var inf=document.getElementById('info'),bd=document.getElementById('infoBody'),bk=document.getElementById('infoBack');
 function open(k){bd.innerHTML=k==='priv'?P:C;inf.style.display='block';bk.style.display='block';inf.scrollTop=0;var d=document.getElementById('infoDel');if(d)d.onclick=del;}
 function close(){inf.style.display='none';bk.style.display='none';}
-bk.onclick=close;
-[].forEach.call(document.querySelectorAll('.gl'),function(a){a.onclick=function(e){e.preventDefault();open(a.getAttribute('data-i'));};});
+bk.onclick=close;[].forEach.call(document.querySelectorAll('.gl'),function(a){a.onclick=function(e){e.preventDefault();open(a.getAttribute('data-i'));};});
 document.getElementById('lkConn').onclick=function(e){e.preventDefault();open('conn');};document.getElementById('lkPriv').onclick=function(e){e.preventDefault();open('priv');};
 function del(){var st=document.getElementById('infoSt');
 if(!cUser||!FB){st.textContent='Sign in first.';return;}
@@ -1775,5 +1858,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script src="i18n.js?v=99"></script><script src="ext.js?v=99"></script></body>
+<script src="i18n.js?v=100"></script><script src="ext.js?v=100"></script></body>
 </html>
