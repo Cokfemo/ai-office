@@ -1286,7 +1286,7 @@ function deco(){
 function profCss(){var html=av(rd('femo-handle-v1','')||'?',58),m=/src="([^"]+)"/.exec(html),url=m?m[1]:'';
  if(!url)return;var el=document.getElementById('bzProf');
  if(!el){el=document.createElement('style');el.id='bzProf';document.head.appendChild(el);}
- var css='#dProf{background-image:url("'+url+'")!important;background-size:cover!important;background-position:center!important;border-radius:50%!important}#dProf canvas{display:none!important}';
+ var css='/* v45: the HQ corner keeps the boss character from the office atlas, not the robot avatar. */';
  if(el.textContent!==css)el.textContent=css;}
 var t0=0;function soon(){if(t0)return;t0=setTimeout(function(){t0=0;try{deco();}catch(e){}},150);}
 var seen={};
