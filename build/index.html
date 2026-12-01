@@ -1337,6 +1337,7 @@ function drawSim(g,a){
   if(down)drawZ(g,q[0],q[1]-hh-TS*0.2,now);
   if(a.nodesk){var by=q[1]-hh-TS*0.35+Math.sin(now/260)*2;g.save();g.fillStyle='#ff4d4d';g.beginPath();g.arc(q[0],by,TS*0.42,0,6.3);g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.font='bold '+Math.round(TS*0.62)+'px Verdana';g.textAlign='center';g.textBaseline='middle';g.fillText('!',q[0],by+1);g.restore();}
   if(a.st==='work'&&a.sit>0.9&&capN<30){var ctx0=capText(a.spr);if(ctx0){capN++;g.save();g.font='bold '+Math.max(6,Math.round(TS*0.34))+'px Verdana';g.textAlign='center';var tw=g.measureText(ctx0).width+8,cx0=Math.min(Math.max(q[0],tw/2+3),g.canvas.width/(window.devicePixelRatio||1)-tw/2-3),cy=q[1]-hh-TS*0.1;g.fillStyle='rgba(10,14,26,.8)';g.fillRect(cx0-tw/2,cy-TS*0.42,tw,TS*0.5);g.fillStyle='#cfe0ff';g.fillText(ctx0,cx0,cy-TS*0.04);g.restore();}}
+  if(a.st==='work'&&a.sit>0.9&&!moving){var tq=P(a.x,a.y);var ty=tq[1]-hh-TS*0.18;var step=Math.floor(now/260)%3;for(var di=0;di<3;di++){g.save();g.globalAlpha=(step===di?1:0.32);g.fillStyle='#5fd0c4';g.beginPath();g.arc(tq[0]+(di-1)*TS*0.24,ty,TS*0.085,0,6.3);g.fill();g.restore();}}
   if(a.tag&&a.tag>now){var nm=dispN(a.spr),sttx=(a.st==='sleepbed'||a.st==='sleepdesk')?'sleeping':(moving?'walking':(a.st==='work'?'working':'resting')),tx=nm+' - '+sttx;
     var inf=empInfo[a.spr]||{},ls=[tx];if(a.nodesk)ls=[nm+' - no desk','Add a desk for this bot'];else{if(inf.status)ls.push(String(inf.status));if(inf.detail)ls.push(String(inf.detail));if(inf.channel)ls.push('Channel: '+inf.channel);}
     g.save();g.font='bold 9px Verdana';g.textAlign='center';ls=ls.map(function(t){t=String(t);return t.length>22?t.slice(0,21)+'\u2026':t;});var w=0;ls.forEach(function(t){w=Math.max(w,g.measureText(t).width);});w+=10;var lx=Math.min(Math.max(q[0],w/2+3),g.canvas.width/(window.devicePixelRatio||1)-w/2-3);var lh=13,h=ls.length*lh+2,ly=q[1]-hh-TS*0.9-(ls.length-1)*lh;g.fillStyle='rgba(10,14,26,.9)';g.fillRect(lx-w/2,ly-10,w,h);g.strokeStyle='#5fd0c4';g.lineWidth=1;g.strokeRect(lx-w/2,ly-10,w,h);g.fillStyle='#e8ecf4';ls.forEach(function(t,k){g.fillStyle=k===0?'#e8ecf4':'#9fb0d8';g.fillText(t,lx,ly+k*lh);});g.restore();}
@@ -1384,6 +1385,7 @@ function dashMap(){}
 var EMPN={},EMPO=[],empEdit=false,empDrag=false;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}
 function empSave(){try{localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
 function dispN(nm){return EMPN[nm]||(nm==='hazel'?'API':nm.charAt(0).toUpperCase()+nm.slice(1));}
+window.__bzName=function(k){try{return dispN(String(k||''));}catch(e){return String(k||'');}};
 
 /* ===== v26 Employees edit: rename, delete, add, drag reorder, boss pinned ===== */
 function empRow(nm,stt){return '<div class="task" data-n="'+nm+'" data-s="'+stt+'">';}
@@ -1422,7 +1424,7 @@ function dashRender(){
     else if(stt==='waiting'){nW++;wt+='<div class="wi"><b>'+N+'</b> '+dEsc(task)+tmTag(j)+'</div>';}
     else inp+=empRow(nm,stt)+'<div class="t1"><span class="who">'+N+'</span><span class="pct" style="color:'+(stt==='sleep'?(j.stale?'#9aa3b8':'#5da9ff'):'#5fd0c4')+'">'+(stt==='sleep'?(j.stale?'unavailable':'sleeping'):'resting')+'</span></div><div class="t2">'+dEsc(task)+tmTag(j)+'</div></div>';
   });
-  var dl=LIVE.done.concat(isLive()?[]:((SJ&&SJ.doneList)||[]));if(window.__bzDoneSeed)dl=window.__bzDoneSeed;window.__bzDoneItems=dl;dl.forEach(function(t,i){var o=(t&&typeof t==='object')?t:null;var ti=o?(o.title||o.text||o.task||''):String(t);var who=o?(o.who||o.agent||o.name||''):'';var ts=o?(+o.ts||0):0;var meta=who?dEsc(who):'';if(ts)meta+=(meta?' \u00b7 ':'')+(window.__bzT?window.__bzT(ts):'');dn+='<div class="di" data-i="'+i+'">'+dEsc(ti)+(meta?'<span class="dm">'+meta+'</span>':'')+'</div>';});
+  var dl=LIVE.done.concat(isLive()?[]:((SJ&&SJ.doneList)||[]));if(window.__bzDoneSeed)dl=window.__bzDoneSeed;window.__bzDoneItems=dl;dl.forEach(function(t,i){var o=(t&&typeof t==='object')?t:null;var ti=o?(o.title||o.text||o.task||''):String(t);var who=o?(o.who||o.agent||o.name||''):'';var ts=o?(+o.ts||0):0;if(who&&window.__bzName)who=window.__bzName(who)||who;var meta=who?dEsc(who):'';if(ts)meta+=(meta?' \u00b7 ':'')+(window.__bzT?window.__bzT(ts):'');dn+='<div class="di" data-i="'+i+'">'+dEsc(ti)+(meta?'<span class="dm">'+meta+'</span>':'')+'</div>';});
   var nd=(LIVE.done.length||isLive())?dl.length:((SJ&&SJ.counters&&SJ.counters.done)||dl.length);
   document.getElementById('cRun').textContent=nR;document.getElementById('cDone').textContent=nd;document.getElementById('cWait').textContent=nW;
   document.getElementById('nRun').textContent=nR+' working of '+ags.length;document.getElementById('nWait').textContent=nW;document.getElementById('nDone').textContent=nd;
