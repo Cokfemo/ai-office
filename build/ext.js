@@ -1199,7 +1199,7 @@ if(grid){
 })();
 
 /* v26: MY PROJECTS header = 3-column grid, + truly centered */
-(function(){var s=document.createElement('style');s.textContent='#xProjSec>h3{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;font-size:12px!important;white-space:nowrap}#xProjSec>h3 .xplus{grid-column:2;justify-self:center;position:static!important;margin:0!important}#xProjSec>h3 .xpe{grid-column:3;justify-self:end;position:static!important;margin:0!important}';document.head.appendChild(s);})();
+(function(){var s=document.createElement('style');s.textContent='#xProjSec>h3{display:flex!important;align-items:center;gap:8px;font-size:12px!important;white-space:nowrap}#xProjSec>h3 .xplus{margin-inline-start:auto!important;position:static!important;flex:none;width:34px;height:34px}#xProjSec>h3 .xpe{margin-inline-start:0!important;margin-right:0!important;margin-left:0!important;float:none!important;position:static!important;flex:none;height:34px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}';document.head.appendChild(s);})();
 
 /* v26: Edit profile tidy: one column, even 12px rhythm, aligned fields, swatches on the 42px scale in an even grid */
 (function(){var s=document.createElement('style');s.textContent='#xEdit{padding:16px!important}#xEdit.open{display:flex!important;flex-direction:column;gap:12px}#xEdit input{height:44px;padding:0 12px!important;margin:0!important;box-sizing:border-box;text-align:left!important}#xEdit .cs{display:grid!important;grid-template-columns:repeat(4,42px);justify-content:space-between;gap:12px!important;margin:4px 0!important}#xEdit .cs button{width:42px!important;height:42px!important}#xEdit .bf{justify-content:space-between!important;margin:0!important;font-size:14px!important}#xEdit .bf span{flex:1;text-align:left}#xEdit .bf button{margin-left:10px}#xEdit .ok{margin:4px 0 0!important;height:44px;padding:0!important}';document.head.appendChild(s);})();
@@ -1610,10 +1610,14 @@ setInterval(brand,700);setTimeout(brand,1200);
 (function(){var st=document.createElement('style');st.id='bzBg88';st.textContent='html,body{background:#0b0e17!important}'+
 '#xSet,#xAdd,#xTl,#xBp,#pp,#xCrop{background-color:#0b0e17!important}'+
 '#bzBld{max-width:320px;margin:2px auto 10px;text-align:center;font-size:11px;color:#5b6784;letter-spacing:.5px}';document.head.appendChild(st);
-function tag(){var s=document.getElementById('xSet');if(!s)return;if(document.getElementById('bzBld'))return;
+function tag(){var s=document.getElementById('xSet');if(!s)return;
  var v='';try{var e=document.getElementById('ver');v=e?String(e.textContent||'').trim():'';}catch(x){}
  if(!v)try{v='build '+(window.__bzBuild||'');}catch(x){}
- var d=document.createElement('div');d.id='bzBld';d.textContent=v||'Botzaar';var first=s.querySelector('.cap');if(first)s.insertBefore(d,first);else s.appendChild(d);}
+ var d=document.getElementById('bzBld');if(!d){d=document.createElement('div');d.id='bzBld';}
+ d.textContent=v||'Botzaar';
+ var n=document.getElementById('xSetN');
+ if(n){if(d.parentNode!==n||n.firstChild!==d)n.insertBefore(d,n.firstChild);}
+ else if(!d.parentNode)s.appendChild(d);}
 setInterval(tag,900);setTimeout(tag,1500);})();
 /* v89: the boss is always the first row in the employees list. */
 (function(){function bf(){try{var d=document.getElementById('dIn');if(!d)return;var f=d.querySelector('.task[data-n="femo"]');if(!f)return;if(d.firstElementChild!==f)d.insertBefore(f,d.firstElementChild);}catch(e){}}
@@ -1636,8 +1640,8 @@ setInterval(bf,700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='92';
-function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 92';if(e.textContent!==t)e.textContent=t;}
+(function(){window.__bzBuild='93';
+function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 93';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
@@ -1674,4 +1678,41 @@ function restore(){
 }
 var n=0,iv=setInterval(function(){n++;try{restore();}catch(e){}if(n>=15)clearInterval(iv);},400);
 window.addEventListener('pageshow',function(){setTimeout(function(){try{restore();}catch(e){}},250);});
+})();
+
+/* v93: the + glyph on every round add button is an exactly centered SVG cross, not a font glyph. */
+(function(){
+var PLUS='<svg viewBox="0 0 24 24" width="58%" height="58%" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>';
+var st=document.createElement('style');st.id='bzPl93';st.textContent='.bzPlusC{display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding:0!important;flex:none}.bzPlusC svg{display:block;pointer-events:none}';
+document.head.appendChild(st);
+function fix(){[].forEach.call(document.querySelectorAll('button'),function(b){
+  if(b.__bzPlus)return;
+  if((b.textContent||'').trim()!=='+')return;
+  var cs;try{cs=getComputedStyle(b);}catch(e){return;}
+  var w=parseFloat(cs.width)||0,br=parseFloat(cs.borderTopLeftRadius)||0;
+  var round=cs.borderTopLeftRadius.indexOf('%')>0||(w>0&&br>=w/2-1);
+  if(!round)return;
+  b.__bzPlus=1;b.innerHTML=PLUS;b.classList.add('bzPlusC');
+});}
+setInterval(fix,900);setTimeout(fix,400);setTimeout(fix,1600);
+})();
+
+/* v93: a Done button in the bottom hint bar leaves Build/Edit mode and returns to the office dashboard. */
+(function(){
+var st=document.createElement('style');st.id='bzHd93';st.textContent=
+'#hqDone{display:none;flex:none;height:30px;padding:0 14px;border-radius:8px;border:1px solid #5fd0c4;background:#123c36;color:#5fd0c4;font:inherit;font-size:12px;font-weight:bold;touch-action:manipulation}'+
+'body:not(.view):not(.play):not(.hasel) #hqDone{display:block}';
+document.head.appendChild(st);
+function mk(){
+  if(document.getElementById('hqDone'))return;
+  var bot=document.getElementById('bot');if(!bot)return;
+  var b=document.createElement('button');b.id='hqDone';b.type='button';b.textContent='Done';b.setAttribute('aria-label','Done');
+  b.addEventListener('click',function(){
+    try{var d=document.getElementById('deb');if(d){d.click();return;}}catch(e){}
+    try{document.body.classList.add('view');var p=document.getElementById('tPlay');if(p&&!document.body.classList.contains('play'))p.click();}catch(e){}
+  });
+  bot.appendChild(b);
+  try{if(window.__bzTrNode)window.__bzTrNode(b);}catch(e){}
+}
+mk();setTimeout(mk,1200);setTimeout(mk,3000);
 })();
