@@ -185,7 +185,7 @@ var css2=document.createElement('style');css2.textContent=
 '#xBtns{display:flex;gap:10px;margin:0 0 14px}#xBtns button{flex:1;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation}#xBtns .y{background:#5fd0c4;border-color:#5fd0c4;color:#000}'+
 '#xEdit{display:none;background:#131a2c;border:1px solid #232c44;border-radius:14px;padding:12px;margin-bottom:14px}#xEdit.open{display:block}';
 document.head.appendChild(css2);
-window.__bzCeo=function(h){return String(h||'').toLowerCase()==='femo'?'<span class="ceoB">CEO</span>':'';};
+window.__bzCeo=function(h){return String(h||'').toLowerCase()==='femo'?'<span class="ceoB">FOUNDER</span>':'';};
 var head=document.createElement('div');head.id='xHead';
 head.innerHTML='<div class="xw" id="xW"></div><div class="nm" id="xNm"></div><div class="ln" id="xLn"></div><div class="pv" id="xPvl">Private profile</div><div class="xcn" id="xCn"><div><b id="xCp">0</b><span>Projects</span></div><div><b id="xCr">-</b><span>Followers</span></div><div><b id="xCf">-</b><span>Following</span></div></div><div class="bio" id="xBio"></div>';
 box.insertBefore(head,card);
