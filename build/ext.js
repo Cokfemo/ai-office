@@ -1303,6 +1303,7 @@ function norm(x){if(x&&typeof x==='object')return {t:String(x.title||x.text||x.t
 function dayKey(ts){var d=new Date(ts);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function dayName(k,ts){var n=new Date();var t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();var d=new Date(ts);var dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();var diff=Math.round((t0-dd)/86400000);if(diff===0)return 'Today';if(diff===1)return 'Yesterday';return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});}
 function timeStr(ts){if(!ts)return '';try{return new Date(ts).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function fullDate(ts){try{return new Date(ts).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
 window.__bzT=function(ts){return timeStr(ts)||'time not sent';};
 var root=null,curDay='all';
 function close(){if(root&&root.parentNode)root.parentNode.removeChild(root);root=null;}
@@ -1315,7 +1316,7 @@ function render(){
  list.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
  var chips='<button class="bzChip'+(curDay==='all'?' on':'')+'" data-d="all">All</button>'+days.map(function(k){var ts=0;for(var i=0;i<a.length;i++){if((a[i].ts?dayKey(a[i].ts):'u')===k){ts=a[i].ts;break;}}return '<button class="bzChip'+(curDay===k?' on':'')+'" data-d="'+k+'">'+(k==='u'?'No date':esc(dayName(k,ts)))+'</button>';}).join('');
  var rows=list.length?list.map(function(x){
-   var when=x.ts?(dayKey(x.ts)===dayKey(Date.now())?timeStr(x.ts):dayName(dayKey(x.ts),x.ts)+', '+timeStr(x.ts)):'time not sent';
+   var when=x.ts?(fullDate(x.ts)+', '+timeStr(x.ts)):'time not sent';
    var meta=(x.w||'Agent not named')+' \u00b7 '+when;
    return '<div class="bzRow"><div class="bzRt">'+esc(x.t||'Untitled')+'</div><div class="bzRm">'+esc(meta)+(x.o?' \u00b7 '+esc(x.o):'')+'</div><div class="bzRd">'+(x.d?esc(x.d):'No detail sent for this item yet.')+'</div></div>';
  }).join(''):'<div class="bzEmpty">Nothing finished on this day.</div>';
