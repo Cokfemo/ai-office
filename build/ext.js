@@ -1007,3 +1007,12 @@ if(grid){
   }
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
 })();
+
+/* v21 diagnostic: while the page is zoomed, count map pointer events so a screenshot of the Profile build label shows what the browser delivered */
+(function(){
+  var g=document.getElementById('grid'),vv=window.visualViewport,l=document.getElementById('bldno');if(!g||!vv||!l)return;
+  var c={d:0,m:0,c:0,u:0};
+  function show(){l.textContent='Build v21 | zoom '+(vv.scale||1).toFixed(2)+' | d'+c.d+' m'+c.m+' c'+c.c+' u'+c.u;}
+  [['pointerdown','d'],['pointermove','m'],['pointercancel','c'],['pointerup','u']].forEach(function(p){g.addEventListener(p[0],function(){if((vv.scale||1)>1.01){c[p[1]]++;show();}},{passive:true,capture:true});});
+  vv.addEventListener('resize',show);show();
+})();
