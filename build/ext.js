@@ -1199,7 +1199,7 @@ if(grid){
 })();
 
 /* v26: MY PROJECTS header = 3-column grid, + truly centered */
-(function(){var s=document.createElement('style');s.textContent='#xProjSec>h3{display:flex!important;align-items:center;gap:8px;font-size:12px!important;white-space:nowrap}#xProjSec>h3 .xplus{margin-inline-start:auto!important;position:static!important;flex:none;width:34px;height:34px}#xProjSec>h3 .xpe{margin-inline-start:0!important;margin-right:0!important;margin-left:0!important;float:none!important;position:static!important;flex:none;height:34px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}';document.head.appendChild(s);})();
+(function(){var s=document.createElement('style');s.textContent='#xProjSec>h3{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px;font-size:12px!important;white-space:nowrap}#xProjSec>h3 .xplus{grid-column:2;grid-row:1;justify-self:center;position:static!important;margin:0!important;width:34px;height:34px}#xProjSec>h3 .xpe{grid-column:3;grid-row:1;justify-self:end;position:static!important;margin:0!important;float:none!important;height:34px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}';document.head.appendChild(s);})();
 
 /* v26: Edit profile tidy: one column, even 12px rhythm, aligned fields, swatches on the 42px scale in an even grid */
 (function(){var s=document.createElement('style');s.textContent='#xEdit{padding:16px!important}#xEdit.open{display:flex!important;flex-direction:column;gap:12px}#xEdit input{height:44px;padding:0 12px!important;margin:0!important;box-sizing:border-box;text-align:left!important}#xEdit .cs{display:grid!important;grid-template-columns:repeat(4,42px);justify-content:space-between;gap:12px!important;margin:4px 0!important}#xEdit .cs button{width:42px!important;height:42px!important}#xEdit .bf{justify-content:space-between!important;margin:0!important;font-size:14px!important}#xEdit .bf span{flex:1;text-align:left}#xEdit .bf button{margin-left:10px}#xEdit .ok{margin:4px 0 0!important;height:44px;padding:0!important}';document.head.appendChild(s);})();
@@ -1640,8 +1640,8 @@ setInterval(bf,700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='93';
-function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 93';if(e.textContent!==t)e.textContent=t;}
+(function(){window.__bzBuild='94';
+function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 94';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
