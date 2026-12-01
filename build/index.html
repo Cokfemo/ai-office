@@ -1699,7 +1699,7 @@ function liveFix(){var secs=[].slice.call(document.querySelectorAll('#pp .sec'))
     var st=0,c=new Date();c.setHours(0,0,0,0);while(days[c.getFullYear()+'-'+c.getMonth()+'-'+c.getDate()]){st++;c=new Date(c.getTime()-864e5);}
     var A=[['First task','Finished a first task',dn.length>=1],['10 tasks','Finish 10 tasks',dn.length>=10],['100 tasks','Finish 100 tasks',dn.length>=100],['Full team','12 bots finished tasks',Object.keys(bots).length>=12],['Night shift','A task finished after midnight',night>=1],['Streak 7','Tasks done 7 days in a row',st>=7]];
     sa.setAttribute('data-live','1');sa.innerHTML='<h3>ACHIEVEMENTS '+em+'</h3><div class="ach">'+A.map(function(a){return '<div class="ac'+(a[2]?'':' lk')+'"><b>'+a[0]+'</b>'+(a[2]?'':'Locked: ')+a[1]+'</div>';}).join('')+'</div>';}
-  if(sd){sd.style.display='none';sd=null;}/* v26: Achievements and Finished projects hidden by request (code kept) */if(sa){sa.style.display='none';sa=null;}
+/* v26: Achievements and Finished projects hidden by request (code kept) */if(sa){sa.style.display='none';sa=null;}
   if(sd){var fp=dn.filter(function(e){return String(e.bot).toLowerCase()!=='setup';}),rc=fp.slice(0,30);sd.setAttribute('data-live','1');sd.innerHTML='<h3>FINISHED PROJECTS '+em+'</h3>'+(rc.length?rc.map(function(e){var d=new Date(validTs(e.ts)||0),hm=hhmm(e.ts);return '<div class="pj"><b style="color:#8fd0ff">'+dEsc(String(e.task||'Project'))+'</b><small style="display:block;color:#8fa0c8;margin-top:2px">'+dEsc(String(e.bot))+' \u00b7 '+(hm?d.toLocaleDateString()+' '+hm:'no time')+'</small></div>';}).join(''):'<div class="st" style="font-size:11px;color:#8fa0c8">Nothing finished yet. When your Instinct finishes a project it sends one finish event, and it appears here.</div>');}
 }
 
