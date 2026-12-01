@@ -1347,7 +1347,7 @@ var KEY='femo-lang-v1';
 var NAMES={'English':'en','\u0627\u0644\u0639\u0631\u0628\u064a\u0629':'ar','Italiano':'it','Fran\u00e7ais':'fr','\u4e2d\u6587':'zh','\ud55c\uad6d\uc5b4':'ko','\u0939\u093f\u0928\u094d\u0926\u0940':'hi','\u0420\u0443\u0441\u0441\u043a\u0438\u0439':'ru','Portugu\u00eas':'pt','Espa\u00f1ol':'es'};
 function savedLang(){try{return JSON.parse(localStorage.getItem(KEY))||'en';}catch(e){return 'en';}}
 var cur=savedLang(),dirty=false,bypass=false;
-if(!window.__bzI18N){var sc=document.createElement('script');sc.src='i18n.js?v=58';sc.onload=function(){try{if(cur!=='en')window.__bzApplyLang(cur);}catch(e){}};document.head.appendChild(sc);}
+if(!window.__bzI18N){var sc=document.createElement('script');sc.src='i18n.js?v=59';sc.onload=function(){try{if(cur!=='en')window.__bzApplyLang(cur);}catch(e){}};document.head.appendChild(sc);}
 function paintGrid(){
   [].forEach.call(document.querySelectorAll('#xLang .xlgb'),function(b){var c=NAMES[(b.textContent||'').trim()];var on=(c===cur);
     b.style.background=on?'#5fd0c4':'#161c2e';b.style.borderColor=on?'#5fd0c4':'#2b3560';b.style.color=on?'#000':'#fff';b.style.fontWeight=on?'bold':'normal';});
@@ -1441,5 +1441,5 @@ setTimeout(paint,1500);
 "html.lang-ar .r .n,html.lang-ar .r .dt,html.lang-ar .r .ds,html.lang-ar .r .lk{text-align:right}"+
 "html.lang-ar .r .lg{display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;line-height:1.1;white-space:normal;overflow-wrap:anywhere;padding:2px}"+
 "html.lang-ar .r .ow{justify-content:flex-start}"+
-"html.lang-ar .ds,html.lang-ar .dt{text-align:right}";
+"html.lang-ar .ds,html.lang-ar .dt{text-align:right}html.lang-ar .bzW,html.lang-ar #dBr{direction:ltr;unicode-bidi:isolate;display:inline-block}";
 document.head.appendChild(st);})();
