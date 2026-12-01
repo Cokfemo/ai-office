@@ -281,7 +281,7 @@ $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(nav
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
 function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
- var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2=(hd?'<span style="font-family:Verdana,Arial,sans-serif;font-size:15px;font-weight:bold;direction:ltr;unicode-bidi:isolate">'+esc(hd)+'</span>':esc(nm))+(window.__bzCeo?window.__bzCeo(hd):'');if(a.innerHTML!==n2)a.innerHTML=n2;var l2=(ac&&ac!=='Not signed in')?ac:(ln||'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+ var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2=(hd?'<span style="font-family:Verdana,Arial,sans-serif;font-size:15px;font-weight:bold;direction:ltr;unicode-bidi:isolate">'+esc(String(hd).toUpperCase())+'</span>':esc(nm))+(window.__bzCeo?window.__bzCeo(hd):'');if(a.innerHTML!==n2)a.innerHTML=n2;var l2=(ac&&ac!=='Not signed in')?ac:(ln||'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 setInterval(sync,1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
@@ -1578,7 +1578,7 @@ setInterval(hdr,700);setTimeout(hdr,1200);
 })();
 
 /* v83: profile header badge is a full pixel wordmark, not a chip; the visibility line is hidden. */
-(function(){var st=document.createElement('style');st.id='bzPf83';st.textContent='#xNm .bzW{font-size:10px!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;margin-inline-start:8px!important;letter-spacing:1px!important;vertical-align:baseline!important;line-height:1.1!important}#xNm .bzW span{font-size:10px!important}#xPvl{display:none!important}#xNm{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;-webkit-text-size-adjust:100%}';document.head.appendChild(st);})();
+(function(){var st=document.createElement('style');st.id='bzPf83';st.textContent='#xNm .bzW{font-size:10px!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;margin-inline-start:8px!important;letter-spacing:1px!important;vertical-align:baseline!important;line-height:1.1!important}#xNm .bzW span{font-size:10px!important}#xPvl{display:none!important}#xNm{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;-webkit-text-size-adjust:100%;direction:ltr!important;unicode-bidi:isolate!important}';document.head.appendChild(st);})();
 /* v82: the wordmark stays BOTZAAR in every language and never reorders in Arabic. */
 (function(){
 var st=document.createElement('style');st.id='bzBrand82';st.textContent='[data-bzword],[data-bzword] *{font-family:SilkB,Verdana,monospace!important;letter-spacing:2px!important;direction:ltr!important;unicode-bidi:isolate!important}';document.head.appendChild(st);
