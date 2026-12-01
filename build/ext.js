@@ -1490,7 +1490,7 @@ document.head.appendChild(st);}catch(e){}})();
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i);};
-var el=null,i=0,reduce=false;try{reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+var el=null,i=0,reduce=false,timer=null;try{reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 function rows(){var box=$('dIn');if(!box)return [];return [].slice.call(box.querySelectorAll('.task[data-n]'));}
 function name(r){var w=r.querySelector('.who');var t=w?w.textContent.replace(/\s+/g,' ').trim():'';if(!t){var n=r.getAttribute('data-n')||'';t=n?n.charAt(0).toUpperCase()+n.slice(1):'';}return t.replace(/\s*BOT\s*ZAAR\s*$/i,'').trim();}
 function doing(r){var t=r.querySelector('.t2');var v=t?t.textContent.replace(/\s+/g,' ').trim():'';return v.replace(/\s*\u00b7\s*\d{1,2}:\d{2}\s*$/,'');}
@@ -1503,31 +1503,35 @@ function paint(){
   try{var mr=mw.getBoundingClientRect(),fr=$('dFs').getBoundingClientRect(),er=$('dEd').getBoundingClientRect();
     if(fr.width>0)el.style.right=Math.max(8,mr.right-fr.left+8)+'px';
     if(er.width>0)el.style.left=Math.max(8,er.right-mr.left+8)+'px';}catch(e){}
-  var rs=rows().filter(function(r){var s=(r.getAttribute('data-s')||'').toLowerCase();return s==='working'||s==='waiting';});if(!rs.length){el.textContent='';el.style.opacity='0';window.__bzFocus='';return;}
+  var rs=rows().filter(function(r){var s=(r.getAttribute('data-s')||'').toLowerCase();return s==='working'||s==='waiting';});if(!rs.length){if(timer){clearInterval(timer);timer=null;}el.textContent='';el.style.opacity='0';window.__bzFocus='';return;}
   if(i>=rs.length)i=0;
   var r=rs[i],n=name(r),d=doing(r);
   var full=(n?n:'')+(d?' \u00b7 '+trAct(d):'');
   window.__bzFocus=String(r.getAttribute('data-n')||n||'').replace(/\s+/g,'').toLowerCase();
   i++;
+  if(timer){clearInterval(timer);timer=null;}
+  var isRtl=/^[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(full.trim());
+  el.style.direction=isRtl?'rtl':'ltr';
+  el.style.textAlign=isRtl?'right':'left';
+  /* v98: typewriter restored (his call): fit the string first while hidden, then type it
+     out; the start is never clipped because the text grows from the first character. */
   el.style.opacity='0';
-  setTimeout(function(){
-    var isRtl=/^[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(full.trim());
-    el.style.direction=isRtl?'rtl':'ltr';
-    el.style.textAlign=isRtl?'right':'left';
-    el.textContent=full;
-    var w=el.clientWidth-8;
-    if(w>=60){
-      var tw=function(s){try{var rg=document.createRange();rg.selectNodeContents(el);el.textContent=s;rg.selectNodeContents(el);return rg.getBoundingClientRect().width;}catch(e){return 0;}};
-      var fw=tw(full);
-      if(fw<=0){if(full.length>40)el.textContent=full.slice(0,39)+'...';}
-      else if(fw>w){
-        var lo=1,hi=full.length;
-        while(lo<hi){var m=(lo+hi)>>1;if(tw(full.slice(0,m)+'...')<=w)lo=m+1;else hi=m;}
-        el.textContent=full.slice(0,Math.max(1,lo-1))+'...';
-      }
+  el.textContent=full;
+  var fit=full,w=el.clientWidth-8;
+  if(w>=60){
+    var tw=function(s){try{el.textContent=s;var rg=document.createRange();rg.selectNodeContents(el);return rg.getBoundingClientRect().width;}catch(e){return 0;}};
+    var fw=tw(full);
+    if(fw<=0){if(full.length>40)fit=full.slice(0,39)+'...';}
+    else if(fw>w){
+      var lo=1,hi=full.length;
+      while(lo<hi){var m=(lo+hi)>>1;if(tw(full.slice(0,m)+'...')<=w)lo=m+1;else hi=m;}
+      fit=full.slice(0,Math.max(1,lo-1))+'...';
     }
-    el.style.opacity='1';
-  },reduce?0:140);
+  }
+  if(reduce){el.textContent=fit;el.style.opacity='1';return;}
+  var pos=0,len=fit.length,step=Math.max(18,Math.min(55,Math.floor(2200/Math.max(1,len))));
+  el.textContent='';el.style.opacity='1';
+  timer=setInterval(function(){pos++;el.textContent=fit.slice(0,pos);if(pos>=len){clearInterval(timer);timer=null;}},step);
 }
 setInterval(paint,4300);
 setTimeout(paint,1500);
@@ -1707,7 +1711,7 @@ setInterval(bf,700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='97';
+(function(){window.__bzBuild='98';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
