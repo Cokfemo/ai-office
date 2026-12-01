@@ -1338,3 +1338,82 @@ function open(i){
 }
 window.__bzDoneSheet=open;
 })();
+
+/* v44 Settings: real language switch with instant preview, fixed Save bar, save/discard guard. */
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i);};
+var pp=$('pp');if(!pp)return;
+var KEY='femo-lang-v1';
+var LANGS=[['en','English'],['ar','\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],['fr','Fran\u00e7ais'],['es','Espa\u00f1ol'],['it','Italiano'],['pt','Portugu\u00eas'],['ru','\u0420\u0443\u0441\u0441\u043a\u0438\u0439'],['hi','\u0939\u093f\u0928\u094d\u0926\u0940'],['zh','\u4e2d\u6587'],['ko','\ud55c\uad6d\uc5b4']];
+function savedLang(){try{return JSON.parse(localStorage.getItem(KEY))||'en';}catch(e){return 'en';}}
+var cur=savedLang(),dirty=false,open=false,bypass=false;
+if(!window.__bzI18N){var sc=document.createElement('script');sc.src='i18n.js';sc.onload=function(){try{if(cur!=='en')window.__bzApplyLang(cur);}catch(e){}};document.head.appendChild(sc);}
+function label(c){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===c)return LANGS[i][1];return 'English';}
+function build(){
+  if($('setSec'))return;var box=pp.querySelector('.box');if(!box)return;
+  var hm=null,secs=box.querySelectorAll('.sec');
+  for(var i=0;i<secs.length;i++){var h=secs[i].querySelector('h3');if(h&&/HOME MAP/.test(h.textContent)){hm=secs[i];break;}}
+  var d=document.createElement('div');d.className='sec';d.id='setSec';
+  d.innerHTML='<h3>SETTINGS</h3>'
+   +'<div style="font-size:11px;color:#8fa0c8;margin-bottom:6px">Language</div>'
+   +'<button type="button" id="setLangBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:11px 12px;color:#e8ecf4;font:inherit;font-size:13px;text-align:left;touch-action:manipulation"><span id="setLangCur">English</span><span style="color:#8fa0c8">\u25be</span></button>'
+   +'<div id="setLangList" style="display:none;margin-top:6px;background:#0b0e17;border:1px solid #232c44;border-radius:10px;overflow:hidden"></div>';
+  var ft=null,kids=box.children;for(var q=0;q<kids.length;q++){var t=(kids[q].textContent||'');if(t.indexOf('Botzaar 2026')>=0||kids[q].id==='ver'){ft=kids[q];break;}}
+  if(hm&&hm.parentNode)hm.parentNode.insertBefore(d,hm);else if(ft&&ft.parentNode)ft.parentNode.insertBefore(d,ft);else box.appendChild(d);
+  LANGS.forEach(function(L){
+    var b=document.createElement('button');b.type='button';b.setAttribute('data-c',L[0]);
+    b.style.cssText='display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #1b2338;padding:11px 12px;color:#e8ecf4;font:inherit;font-size:13px;touch-action:manipulation';
+    b.textContent=L[1];b.onclick=function(){pick(L[0]);};
+    $('setLangList').appendChild(b);
+  });
+  $('setLangBtn').onclick=function(){open=!open;$('setLangList').style.display=open?'block':'none';};
+  var ok=$('ppOk');if(ok)ok.style.display='none';
+  ['ppName','ppAge','ppBio'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',function(){dirty=true;paint();});});
+  paint();
+}
+function paint(){
+  var e=$('setLangCur');if(e)e.textContent=label(cur);
+  [].forEach.call(document.querySelectorAll('#setLangList button'),function(b){var on=b.getAttribute('data-c')===cur;b.style.background=on?'#12281f':'transparent';b.style.color=on?'#5df2a0':'#e8ecf4';});
+  var sb=$('setBar');var pv='none';try{pv=getComputedStyle(pp).display;}catch(e){}if(sb)sb.style.display=(pv&&pv!=='none')?'block':'none';
+}
+function bar(){
+  if($('setBar'))return;var b=document.createElement('div');b.id='setBar';
+  b.style.cssText='position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:130;display:none;padding:8px 14px;background:linear-gradient(180deg,rgba(11,14,23,0),#0b0e17 30%)';
+  b.innerHTML='<button id="setSave" style="width:100%;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#04120f;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation">Save</button>';
+  document.body.appendChild(b);$('setSave').onclick=function(){saveNow();};
+}
+function saveNow(){
+  try{localStorage.setItem(KEY,JSON.stringify(cur));}catch(e){}
+  dirty=false;var ok=$('ppOk');if(ok){ok.style.display='none';try{ok.click();}catch(e){}}paint();
+}
+function pick(c){cur=c;dirty=(c!==savedLang());try{window.__bzApplyLang(c);}catch(e){}paint();}
+function revert(){cur=savedLang();try{window.__bzApplyLang(cur);}catch(e){}dirty=false;paint();}
+function dlg(onSave,onDiscard){
+  var o=$('setDlg');
+  if(!o){o=document.createElement('div');o.id='setDlg';
+    o.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(4,7,14,.72);display:flex;align-items:center;justify-content:center;padding:24px';
+    o.innerHTML='<div style="width:100%;max-width:320px;background:#10141f;border:1px solid #232c44;border-radius:14px;padding:16px;color:#e8ecf4;font-family:Verdana,Arial,sans-serif">'
+     +'<div style="font-size:15px;font-weight:bold;margin-bottom:6px">Save your changes?</div>'
+     +'<div style="font-size:12px;color:#8fa0c8;line-height:1.45">You changed something and did not tap Save.</div>'
+     +'<div style="display:flex;gap:8px;margin-top:14px"><button id="setDlgSave" style="flex:1;padding:12px;border-radius:10px;border:0;background:#5fd0c4;color:#04120f;font:inherit;font-size:13px;font-weight:bold">Save</button>'
+     +'<button id="setDlgDis" style="flex:1;padding:12px;border-radius:10px;border:1px solid #3a4468;background:transparent;color:#c9d3ee;font:inherit;font-size:13px">Discard</button></div></div>';
+    document.body.appendChild(o);
+  }
+  o.style.display='flex';
+  $('setDlgSave').onclick=function(){o.style.display='none';onSave();};
+  $('setDlgDis').onclick=function(){o.style.display='none';onDiscard();};
+}
+function askThen(go){
+  dlg(function(){saveNow();go();},function(){revert();go();});
+}
+document.addEventListener('click',function(e){
+  if(bypass)return;
+  var t=e.target&&e.target.closest?e.target.closest('#xbar button,#ppBack'):null;
+  if(!t)return;if(pp.style.display!=='flex'||!dirty)return;
+  e.preventDefault();e.stopPropagation();
+  askThen(function(){bypass=true;try{t.click();}finally{setTimeout(function(){bypass=false;},60);}});
+},true);
+setInterval(function(){build();paint();},700);
+setTimeout(function(){build();bar();paint();},600);
+})();
