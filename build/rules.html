@@ -83,13 +83,14 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.uid == uid
         &amp;&amp; request.resource.data.handle is string
         &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid
-        &amp;&amp; request.resource.data.keys().hasOnly(['handle', 'uid', 'name', 'bio', 'ts', 'fig', 'photo'])
+        &amp;&amp; request.resource.data.keys().hasOnly(['handle', 'uid', 'name', 'bio', 'ts', 'fig', 'photo', 'robotColour'])
         &amp;&amp; (!('name' in request.resource.data) || (request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt;= 20))
         &amp;&amp; (!('bio' in request.resource.data) || (request.resource.data.bio is string &amp;&amp; request.resource.data.bio.size() &lt;= 80))
         &amp;&amp; (!('fig' in request.resource.data) || request.resource.data.fig in ['boy', 'girl'])
         &amp;&amp; (!('photo' in request.resource.data) || request.resource.data.photo is string)
         &amp;&amp; (!('photo' in request.resource.data) || request.resource.data.photo.size() &lt;= 12000)
-        &amp;&amp; (!('photo' in request.resource.data) || request.resource.data.photo.matches('^data:image/jpeg;base64,.*'));
+        &amp;&amp; (!('photo' in request.resource.data) || request.resource.data.photo.matches('^data:image/jpeg;base64,.*'))
+        &amp;&amp; (!('robotColour' in request.resource.data) || (request.resource.data.robotColour is string &amp;&amp; request.resource.data.robotColour.matches('^#[0-9A-Fa-f]{6}$')));
       allow delete: if request.auth != null &amp;&amp; request.auth.uid == uid;
     }
 
@@ -216,6 +217,15 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.title.size() &gt;= 1 &amp;&amp; request.resource.data.title.size() &lt;= 40
           &amp;&amp; request.resource.data.note is string &amp;&amp; request.resource.data.note.size() &lt;= 120))
         &amp;&amp; request.resource.data.ts is int;
+      // The owner can edit the words of their own text post; nothing else about it changes.
+      allow update: if request.auth != null
+        &amp;&amp; pid.matches('^' + request.auth.uid + '_.+')
+        &amp;&amp; request.resource.data.uid == request.auth.uid
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ts', 'edited'])
+        &amp;&amp; request.resource.data.text is string
+        &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 280
+        &amp;&amp; request.resource.data.ts is int
+        &amp;&amp; (!('edited' in request.resource.data) || request.resource.data.edited is bool);
       allow delete: if request.auth != null &amp;&amp; pid.matches('^' + request.auth.uid + '_.+');
 
       // One like per person per post (the like's id is the person's uid). Unlike is allowed.
