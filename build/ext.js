@@ -57,7 +57,7 @@ window.__bzShowPhoto=showPhoto;
 var card=$('ppCard');
 var st=document.createElement('div');st.className='xst';st.innerHTML='<div><b id="xN1">0</b><span>My projects</span></div><div><b id="xN2">0</b><span>Finished by bots</span></div>';
 var sec=document.createElement('div');sec.className='sec';sec.id='xProjSec';sec.setAttribute('data-k','xp');sec.style.marginBottom='14px';
-sec.innerHTML='<h3>MY PROJECTS <button class="xplus" id="xPlus" aria-label="Add project">+</button><button class="xpe" id="xPrivEdit" type="button">Edit</button></h3><div id="xPL"></div><div class="xnote">Saved on this phone, and to your account when you sign in. The heart is your own favorite mark, only you see it. Projects are private (lock). Tap Edit to switch a project to Public. Signed-in members who open your profile can see its name and short note (not the link or photo), like it and comment on it.</div><div class="xnote" id="xPubMsg" style="color:#ff9c9c"></div>';
+sec.innerHTML='<h3>MY PROJECTS <button class="xplus" id="xPlus" aria-label="Add project">+</button><button class="xpe" id="xPrivEdit" type="button">Edit</button></h3><div id="xPL"></div><div class="xnote" id="xPubMsg" style="color:#ff9c9c"></div>';
 if(card&&card.parentNode){card.parentNode.insertBefore(st,card.nextSibling);card.parentNode.insertBefore(sec,st.nextSibling);}
 function projs(){var a=rd(PK,[]);return Array.isArray(a)?a:[];}
 var privMode=false;
@@ -329,7 +329,7 @@ var EK='femo-emailfind-v1';
  setInterval(function(){if(set.style.display==='block'&&!pb.disabled&&pt.textContent.indexOf('Not saved')<0)paintPub();},700);paintPub();}
 /* Members search: live client-side filter over the public directory + server email/project search */
 var mem=$('xMem');
-if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#5fd0c4">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><div class="srw"><svg class="sic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input class="sr" id="xSr" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Search by username / project / email"><button type="button" id="xSrX" aria-label="Clear search" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="xSl"><div id="xSlM"></div><div id="xSlP"></div></div><div class="xnote" style="text-align:left;margin-top:14px">Search by username, project or email. Members show up once you type. An email finds a member only if they turned email search on, and the email is never shown. Private projects never show.</div>';
+if(mem){mem.innerHTML='<div style="font-family:SilkB,Verdana;font-size:26px;letter-spacing:2px;color:#fff">BOT<span style="color:#5fd0c4">ZAAR</span></div><div style="font-size:12px;color:#8fa0c8;margin:6px 0 0">Members</div><div class="srw"><svg class="sic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input class="sr" id="xSr" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Search by username / project / email"><button type="button" id="xSrX" aria-label="Clear search" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="xSl"><div id="xSlM"></div><div id="xSlP"></div></div>';
  var st2=document.createElement('style');st2.textContent='.srw{position:relative;display:flex;align-items:center;margin-top:8px}.srw .sic{position:absolute;left:11px;color:#6f7da3;pointer-events:none}#xMem .srw .sr{flex:1;padding:11px 40px 11px 40px;margin-top:0;font-size:14px;font-weight:400;color:#c9d3ee;line-height:1.2}#xMem .srw .sr::placeholder{font-size:13px;color:#7f8db3}.srw .sic{left:14px!important}#xSrX{position:absolute;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:#232c44;color:#c9d3ee;align-items:center;justify-content:center;padding:0;touch-action:manipulation}';document.head.appendChild(st2);
  var sr=$('xSr'),srx=$('xSrX'),sl=$('xSl'),slM=$('xSlM'),slP=$('xSlP'),tm=0,dir=null,dirTry=false,dirErr='';
  function msg(t){slM.innerHTML='<div class="xnote" style="text-align:left;margin-top:12px">'+t+'</div>';}
@@ -1014,7 +1014,7 @@ if(grid){
 
 /* v21 diagnostic: while the page is zoomed, count map pointer events so a screenshot of the Profile build label shows what the browser delivered */
 (function(){
-  var g=document.getElementById('grid'),vv=window.visualViewport,l=document.getElementById('bldno');if(!g||!vv||!l)return;
+  var g=document.getElementById('grid'),vv=window.visualViewport,l=document.getElementById('bldno');if(!g||!vv||!l)return;if(!/[?&]debug=1/.test(location.search)){l.style.display='none';return;}
   var c={d:0,m:0,c:0,u:0};
   function show(){l.textContent='Build v26 | zoom '+(vv.scale||1).toFixed(2)+' | d'+c.d+' m'+c.m+' c'+c.c+' u'+c.u;}
   [['pointerdown','d'],['pointermove','m'],['pointercancel','c'],['pointerup','u']].forEach(function(p){g.addEventListener(p[0],function(){if((vv.scale||1)>1.01){c[p[1]]++;show();}},{passive:true,capture:true});});
@@ -1048,3 +1048,6 @@ if(grid){
     var p=document.getElementById('xTlCBP');if(p)p.addEventListener('click',function(){setTimeout(function(){grow(t);},400);setTimeout(function(){grow(t);},1500);});}
   hook();new MutationObserver(hook).observe(document.body,{childList:true,subtree:true});
 })();
+
+/* v26: MY PROJECTS header = 3-column grid, + truly centered */
+(function(){var s=document.createElement('style');s.textContent='#xProjSec>h3{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;font-size:12px!important;white-space:nowrap}#xProjSec>h3 .xplus{grid-column:2;justify-self:center;position:static!important;margin:0!important}#xProjSec>h3 .xpe{grid-column:3;justify-self:end;position:static!important;margin:0!important}';document.head.appendChild(s);})();
