@@ -171,28 +171,41 @@ service cloud.firestore {
         allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
       }
 
-      // At most 3 comments per person per project (ids &lt;uid&gt;_0, _1, _2). Own comments can be edited (text only).
+      // Comments: up to 3 top-level (ids &lt;uid&gt;_0.._2) and 3 replies (ids &lt;uid&gt;_3.._5) per person per project. Edit your own text. The writer or the project owner can delete.
       match /comments/{cid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
           &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; cid.matches('^' + request.auth.uid + '_[0-2]$')
-          &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts'])
+          &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts', 'reply'])
+          &amp;&amp; request.resource.data.keys().hasAll(['uid', 'handle', 'text', 'ts'])
+          &amp;&amp; (('reply' in request.resource.data)
+            ? (cid.matches('^' + request.auth.uid + '_[3-5]$') &amp;&amp; request.resource.data.reply is string &amp;&amp; request.resource.data.reply.size() &gt;= 1 &amp;&amp; request.resource.data.reply.size() &lt;= 80)
+            : cid.matches('^' + request.auth.uid + '_[0-2]$'))
           &amp;&amp; request.resource.data.uid == request.auth.uid
           &amp;&amp; request.resource.data.handle is string
           &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
           &amp;&amp; request.resource.data.text is string
           &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 140
           &amp;&amp; request.resource.data.ts is int;
-        // Edit your own comment: only the text can change (uid, handle, time stay), same 1-140 limit, same block check.
         allow update: if request.auth != null
           &amp;&amp; resource.data.uid == request.auth.uid
-          &amp;&amp; cid.matches('^' + request.auth.uid + '_[0-2]$')
+          &amp;&amp; cid.matches('^' + request.auth.uid + '_[0-5]$')
           &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
           &amp;&amp; request.resource.data.text is string
           &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 140;
         allow delete: if request.auth != null &amp;&amp; (resource.data.uid == request.auth.uid || get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid == request.auth.uid);
+
+        // One like per person per comment (the like's id is the person's uid). Unlike is allowed.
+        match /likes/{lid} {
+          allow read: if request.auth != null;
+          allow create: if request.auth != null
+            &amp;&amp; lid == request.auth.uid
+            &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
+            &amp;&amp; request.resource.data.keys().hasOnly(['ts'])
+            &amp;&amp; request.resource.data.ts is int;
+          allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
+        }
       }
     }
 
@@ -239,20 +252,42 @@ service cloud.firestore {
         allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
       }
 
-      // At most 3 comments per person per post (ids &lt;uid&gt;_0, _1, _2). No editing; the writer or the post owner can delete.
+      // Comments: up to 3 top-level (ids &lt;uid&gt;_0.._2) and 3 replies (ids &lt;uid&gt;_3.._5) per person per post. Edit your own text. The writer or the post owner can delete. Replies carry the id of the comment they answer.
       match /comments/{cid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
           &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; cid.matches('^' + request.auth.uid + '_[0-2]$')
-          &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts'])
+          &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts', 'reply'])
+          &amp;&amp; request.resource.data.keys().hasAll(['uid', 'handle', 'text', 'ts'])
+          &amp;&amp; (('reply' in request.resource.data)
+            ? (cid.matches('^' + request.auth.uid + '_[3-5]$') &amp;&amp; request.resource.data.reply is string &amp;&amp; request.resource.data.reply.size() &gt;= 1 &amp;&amp; request.resource.data.reply.size() &lt;= 80)
+            : cid.matches('^' + request.auth.uid + '_[0-2]$'))
           &amp;&amp; request.resource.data.uid == request.auth.uid
           &amp;&amp; request.resource.data.handle is string
           &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
           &amp;&amp; request.resource.data.text is string
           &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 300
           &amp;&amp; request.resource.data.ts is int;
+        allow update: if request.auth != null
+          &amp;&amp; resource.data.uid == request.auth.uid
+          &amp;&amp; cid.matches('^' + request.auth.uid + '_[0-5]$')
+          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+          &amp;&amp; request.resource.data.text is string
+          &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 300
+          &amp;&amp; (!('edited' in request.resource.data) || request.resource.data.edited is bool);
         allow delete: if request.auth != null &amp;&amp; (resource.data.uid == request.auth.uid || get(/databases/$(database)/documents/posts/$(pid)).data.uid == request.auth.uid);
+
+        // One like per person per comment (the like's id is the person's uid). Unlike is allowed.
+        match /likes/{lid} {
+          allow read: if request.auth != null;
+          allow create: if request.auth != null
+            &amp;&amp; lid == request.auth.uid
+            &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
+            &amp;&amp; request.resource.data.keys().hasOnly(['ts'])
+            &amp;&amp; request.resource.data.ts is int;
+          allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
+        }
       }
 
       // One share per person per post (the share's id is the person's uid).
