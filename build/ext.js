@@ -1255,7 +1255,7 @@ function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q
  [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',!!D[k]);b.setAttribute('aria-checked',D[k]?'true':'false');b.disabled=(k==='nick'&&q('#xPubB').disabled)||(k==='ph'&&q('#xPhB').disabled&&false)||(k==='em'&&q('#xEmB').disabled);});
  [].forEach.call(N.querySelectorAll('#xHmSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===D.hm);});
  [].forEach.call(N.querySelectorAll('#xLgG button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===D.lang);});
- var sv=$('xSetSave');if(sv){sv.style.display='flex';sv.firstChild.disabled=busy||same(A,D);sv.firstChild.setAttribute('data-st',busy?'saving':'save');sv.firstChild.textContent=busy?'\u22ef':'\u2713';sv.firstChild.setAttribute('aria-label',L('Save'));sv.firstChild.setAttribute('title',L('Save'));}}
+ var sv=$('xSetSave');if(sv){var _v=false;try{_v=getComputedStyle(set).display!=='none';}catch(e){}sv.style.display=_v?'flex':'none';sv.firstChild.disabled=busy||same(A,D);sv.firstChild.setAttribute('data-st',busy?'saving':'save');sv.firstChild.textContent=busy?'\u22ef':'\u2713';sv.firstChild.setAttribute('aria-label',L('Save'));sv.firstChild.setAttribute('title',L('Save'));}}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function flip(el,key,want){if(!el||el.disabled)return Promise.resolve(false);if(on(el)===want)return Promise.resolve(true);el.click();var n=0;return (function poll(){return wait(250).then(function(){n++;if(on(el)===want)return true;if(n>16)return false;return poll();});})();}
 function save(){if(busy)return;var A=actual(),fails=[];busy=true;paint();var p=Promise.resolve();
@@ -1351,6 +1351,9 @@ var NAMES={'English':'en','\u0627\u0644\u0639\u0631\u0628\u064a\u0629':'ar','Ita
 function savedLang(){try{return JSON.parse(localStorage.getItem(KEY))||'en';}catch(e){return 'en';}}
 var cur=savedLang(),dirty=false,bypass=false;
 if(!window.__bzI18N){var sc=document.createElement('script');sc.src='i18n.js?v=68';sc.onload=function(){try{if(cur!=='en')window.__bzApplyLang(cur);}catch(e){}};document.head.appendChild(sc);}
+/* v69: the saved language must be on screen from the first paint, not only after a manual switch. */
+function startLang(){if(cur==='en')return true;try{if(window.__bzApplyLang){window.__bzApplyLang(cur);document.documentElement.setAttribute('lang',cur);document.documentElement.className=(document.documentElement.className||'').replace(/\blang-[a-z]{2}\b/g,'').trim()+(cur!=='en'?' lang-'+cur:'');return true;}}catch(e){}return false;}
+if(!startLang()){var _k=0,_t=setInterval(function(){_k++;if(startLang()||_k>120)clearInterval(_t);},250);}
 function paintGrid(){
   [].forEach.call(document.querySelectorAll('#xLang .xlgb'),function(b){var c=NAMES[(b.textContent||'').trim()];var on=(c===cur);
     b.style.background=on?'#5fd0c4':'#161c2e';b.style.borderColor=on?'#5fd0c4':'#2b3560';b.style.color=on?'#000':'#fff';b.style.fontWeight=on?'bold':'normal';});
@@ -1400,7 +1403,7 @@ document.addEventListener('click',function(e){
 },true);
 /* v68: the save icon must NOT persist the language before the settings save runs, or the language step sees no change and never applies. */
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#xLgG button[data-l]'):null;if(!b)return;cur=b.getAttribute('data-l');dirty=(cur!==savedLang());paintGrid();/* v68: tapping a language previews it at once; the check icon commits it. */try{if(window.__bzApplyLang)window.__bzApplyLang(cur);}catch(x){}setTimeout(paintGrid,30);},true);
-setInterval(function(){bar();paintGrid();},900);
+setInterval(function(){bar();paintGrid();var _sv=document.getElementById('xSetSave'),_st=document.getElementById('xSet');if(_sv&&_st){var _open=false;try{_open=getComputedStyle(_st).display!=='none';}catch(e){}if(_open){_sv.style.display='flex';}else{_sv.style.display='none';}}},900);
 setTimeout(function(){bar();paintGrid();},800);
 })();
 
