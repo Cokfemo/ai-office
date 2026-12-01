@@ -837,7 +837,7 @@ window.__bzRobotImg=robotImg;
 window.__bzRobotImg=robotImg;
 var ICO={lk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21C7 16.5 3 13 3 8.8 3 5.9 5.2 4 7.5 4c1.7 0 3.4 1 4.5 2.6C13.1 5 14.8 4 16.5 4 18.8 4 21 5.9 21 8.8c0 4.2-4 7.7-9 12.2z"/></svg>',cm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v10H8l-4 4V5z"/></svg>',sh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>'};
 var st=document.createElement('style');st.textContent=
-'#xTl{position:fixed;inset:0;z-index:120;background:#000;overscroll-behavior:contain;overflow-y:auto;display:none;padding:22px 14px 110px;font-family:Verdana,Arial,sans-serif;color:#e8ecf4}'+
+'#xTl{position:fixed;inset:0;z-index:120;background:#000;overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden;display:none;padding:22px 14px 110px;font-family:Verdana,Arial,sans-serif;color:#e8ecf4}'+
 '.tlP{padding:16px 2px 14px;border-bottom:1px solid #141416;contain:content}'+'.tlP.sk{animation:skp 1.1s ease-in-out infinite;pointer-events:none}'+'.tlP.sk .skH{display:flex;align-items:center}'+'.tlP.sk .skA{display:inline-block;width:26px;height:26px;border-radius:50%;background:#1b2233}'+'.tlP.sk .skL{display:inline-block;width:72px;height:10px;border-radius:5px;background:#1b2233;margin-left:8px}'+'.tlP.sk .skB{height:11px;border-radius:5px;background:#1b2233;margin:10px 0 0}'+'@keyframes skp{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}'+
 '.tlH{display:flex;align-items:center;gap:10px}'+
 '.tlAv{width:40px;height:44px;border-radius:9px;background:#0e0e10;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}'+
@@ -856,6 +856,8 @@ var st=document.createElement('style');st.textContent=
 '.tlR button.on{color:#5fd0c4}'+
 '.tlR button.on svg path{fill:#5fd0c4}'+
 '.tlR svg{width:17px;height:17px}'+
+'.tlB,.tlN,.tlJ .tx b,.tlJ .tx small{overflow-wrap:anywhere;word-break:break-word}'+
+'.tlP{overflow-x:clip}'+
 '.tlE{text-align:center;color:#5d6a8c;font-size:12px;padding:34px 10px;line-height:1.6}'+
 '.tlCm{margin:10px 0 0 50px;border-top:1px dotted #26262c;padding-top:8px;display:none}'+
 '.tlCm .cr{font-size:12px;color:#c9d3ee;margin:6px 0;line-height:1.5}'+
@@ -1485,6 +1487,16 @@ setTimeout(function(){bar();paintGrid();},800);
 st.textContent='#dash #deb,#dash #dbb,#deb,#dbb{display:none!important}';
 document.head.appendChild(st);}catch(e){}})();
 
+/* v99: no page pinch/double-tap zoom anywhere except the office map canvas.
+   The sideways Timeline shift he saw was the page sitting slightly pinch-zoomed. */
+(function(){
+try{document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});}catch(x){}
+try{document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});}catch(x){}
+try{document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});}catch(x){}
+var _lt=0;
+try{document.addEventListener('touchend',function(e){var n=Date.now();if(n-_lt<320&&!(e.target&&e.target.closest&&e.target.closest('#grid,.crA,.crZ'))&&e.cancelable)e.preventDefault();_lt=n;},{passive:false});}catch(x){}
+})();
+
 /* v49: the strip over the office map is a live status ticker. Thin, logo purple, cycles through
    the employees (boss included) and says what each one is doing right now. */
 (function(){
@@ -1711,7 +1723,7 @@ setInterval(bf,700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='98';
+(function(){window.__bzBuild='99';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
