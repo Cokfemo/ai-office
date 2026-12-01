@@ -154,8 +154,9 @@ function cmClick(e,box){var b=e.target.closest&&e.target.closest('[data-k]');if(
   var full=false;fbq2(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects',pid,'comments'),F.where('uid','==',u.uid),F.limit(3))).then(function(sn){var used={};cmRows(sn).forEach(function(x){used[x.__id]=1;});var sl=-1;for(var q=0;q<3;q++){if(!used[u.uid+'_'+q]){sl=q;break;}}if(sl<0){full=true;return;}return F.setDoc(F.doc(db,'publicProjects',pid,'comments',u.uid+'_'+sl),{uid:u.uid,handle:h,text:t2,ts:Date.now(),replyTo:box._reply||''});});}).then(function(){if(full){cmEr(box,'You can write up to 3 comments on one project. Delete one to write another.');return;}cmRender(box,i);}).catch(function(){cmEr(box,'Not sent. The project may not be published yet (wait a minute after setting it Public), or the server did not allow it.');});return true;}
  return true;}
 var pd=document.createElement('div');pd.id='xPd';document.body.appendChild(pd);
+function bzCompHtml(p){if(!/botzaar/i.test(String(p&&p.name||'')))return '';var ev=window.__bzDoneEv||[],bt=window.__bzBZT||{},rows=[];ev.forEach(function(e){var k=String(e.b||'').toLowerCase(),list=bt[k]||bt[k.replace(/\s+/g,'')]||[];var t=String(e.task||'').toLowerCase(),hit=false;list.forEach(function(tk){var a=String(tk[0]).toLowerCase();if(t&&(t.indexOf(a)>=0||a.indexOf(t)>=0))hit=true;});if(hit)rows.push(e);});if(!rows.length)return '';var L=(document.documentElement.getAttribute('lang')||'en');var HD={en:'Completed',ar:'المهام اللي خلصت',es:'Completado',fr:'Terminé',hi:'पूरा हुआ',it:'Completati',ko:'완료됨',pt:'Concluído',ru:'Завершено',zh:'已完成'}[L]||'Completed';return '<h3>'+HD+'</h3>'+rows.map(function(e){var tm=e.ts?new Date(e.ts).toLocaleString():'';return '<div dir="auto" style="padding:8px 0;border-bottom:1px solid #1d2438;font-size:13px;line-height:1.45;overflow-wrap:anywhere;color:#e8ecf4"><b style="color:#5fd0c4">&#10003;</b> '+esc(e.task)+(tm?'<div style="font-size:10.5px;color:#7d8bb0;margin-top:2px">'+esc(tm)+'</div>':'')+'</div>';}).join('');}
 function openDetail(i){var p=projs()[i];if(!p)return;var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,68);var d=new Date(p.ts||0).toLocaleDateString();
- pd.innerHTML='<button class="bk" data-d="back">&larr; Back</button><div class="hd"><div class="lg">'+lg+'</div><div style="min-width:0"><h2>'+esc(p.name)+'</h2><div class="mt">Created '+esc(d)+' &middot; '+(p.pub?'Public':'Private, only you')+'</div></div></div>'+(p.link?'<div class="lk">'+esc(p.link)+'</div>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'<h3>Comments</h3><div class="xcm" data-i="'+i+'"></div>';
+ pd.innerHTML='<button class="bk" data-d="back">&larr; Back</button><div class="hd"><div class="lg">'+lg+'</div><div style="min-width:0"><h2>'+esc(p.name)+'</h2><div class="mt">Created '+esc(d)+' &middot; '+(p.pub?'Public':'Private, only you')+'</div></div></div>'+(p.link?'<div class="lk">'+esc(p.link)+'</div>':'')+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+bzCompHtml(p)+'<h3>Comments</h3><div class="xcm" data-i="'+i+'"></div>';
  pd.style.display='block';pd.scrollTop=0;cmRender(pd.querySelector('.xcm'),i);}
 pd.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-d="back"]');if(b){pd.style.display='none';pd.innerHTML='';paintProj();return;}cmClick(e,pd.querySelector('.xcm'));});
 function paintProj(){var a=projs(),L=$('xPL');if(!L)return;$('xN1').textContent=a.length;
@@ -1723,7 +1724,7 @@ setInterval(bf,700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='100';
+(function(){window.__bzBuild='101';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
