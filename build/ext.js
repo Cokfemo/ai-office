@@ -484,7 +484,6 @@ function paint(uid,h){cur={uid:uid,h:h};var w=document.getElementById('xFw');if(
  else if(o.status==='pending')hh+='<button data-f="cancel">Requested</button>';
  else hh+='<button data-f="unf">Following</button>';
  if(i&&i.status==='pending')hh+='<button class="y" data-f="acc">Accept follow request</button><button data-f="dec">Decline</button>';
- if(i&&i.status==='accepted')hh+='<span class="s">Follows you</span>';
  var chg=w.__h!==undefined&&w.__h!==hh;
  if(w.__h!==hh){w.__h=hh;w.innerHTML=hh;if(chg){w.classList.remove('chg');void w.offsetWidth;w.classList.add('chg');}}
  [].forEach.call(w.querySelectorAll('button'),function(b){b.onclick=function(){var k=b.getAttribute('data-f');
@@ -1746,7 +1745,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='112';
+(function(){window.__bzBuild='113';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
