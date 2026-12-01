@@ -203,7 +203,7 @@ var BOSSG=false;try{BOSSG=localStorage.getItem('femo-bossfig')==='girl';}catch(e
 var atlas=new Image(), atlasReady=false; atlas.onload=function(){try{var cz=document.createElement('canvas');cz.width=atlas.width;cz.height=atlas.height+420;var cx=cz.getContext('2d');cx.drawImage(atlas,0,0);
     var im=cx.getImageData(560,1260,280,420),dd=im.data;for(var i=0;i<dd.length;i+=4){if(dd[i+3]<10)continue;var r=dd[i],g=dd[i+1],b=dd[i+2];if(b>150&&b>g+35&&r>g+5&&b>=r){var l=(r+g+b)/3;dd[i]=l*0.42;dd[i+1]=l*0.42;dd[i+2]=l*0.46;}}
     cx.putImageData(im,840,1680);var bi=cx.getImageData(0,0,280,420),bd=bi.data;for(var j=0;j<bd.length;j+=4){if(bd[j+3]<10)continue;var br=bd[j],bg=bd[j+1],bb=bd[j+2];if(bb>br+8&&bb>=bg&&(bb-br)>=8&&bb<190){var bl=(br+bg+bb)/3;bd[j]=bl*0.42;bd[j+1]=bl*0.42;bd[j+2]=bl*0.46;}}cx.putImageData(bi,0,0);[[280,1680,0,2100,0],[560,1680,280,2100,1]].forEach(function(q){var si=cx.getImageData(q[0],q[1],280,420),sd=si.data;for(var k=0;k<sd.length;k+=4){if(sd[k+3]<10)continue;var R=sd[k],G=sd[k+1],B=sd[k+2],hit=q[4]?(R>G+10&&B>G+10):(B>R+8&&B>=G);if(hit){var L=(R+G+B)/3;sd[k]=L*0.42;sd[k+1]=L*0.42;sd[k+2]=L*0.46;}}cx.putImageData(si,q[2],q[3]);});atlas=cz;}catch(e){}
-  atlasReady=true;buildTools();updateSw();draw();}; atlas.src='../sprites.png';
+  atlasReady=true;buildTools();updateSw();draw();}; atlas.src='../1-sprites.png';
 /* ===== real drawing code, copied unchanged from the office (app.js) ===== */
 function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
@@ -1714,5 +1714,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){scrollTo(0,0);},true);['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){e.scrollLeft=0;e.scrollTop=0;});});
 </script>
-<script src="ext.js?v=16"></script></body>
-       </html>
+<script src="ext.js?v=17"></script></body>
+    </html>
