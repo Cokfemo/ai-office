@@ -169,7 +169,7 @@ body.fs.view #prof,body.fs #prof{display:none!important}#prof.face{background:tr
 <div class="counters"><div class="cnt run"><b id="cRun">0</b><span>Running</span></div><div class="cnt done"><b id="cDone">0</b><span>Done today</span></div><div class="cnt wait"><b id="cWait">0</b><span>Needs you</span></div></div>
 <div class="mw"><canvas id="dMap"></canvas><button id="dEd" aria-label="Edit office">&#9998;</button><button id="dFs" aria-label="Open the office">&#x26F6;</button></div>
 <div class="chips" id="dChips"></div>
-<section class="panel"><h2><span>EMPLOYEES <span class="n" id="nRun">0</span></span><button type="button" id="empEd" class="empb">Edit</button></h2><div id="dIn"></div><div id="empAdd" style="display:none"><button type="button" id="empAddB" class="empb y">+ Add employee</button><div id="empMsg"></div></div></section><section class="panel" id="recPanel"><h2><span>RECENT REPORTS <span class="n" id="nRec">0</span></span><button type="button" id="recAll" class="empb">See all</button></h2><div id="dRec"></div></section>
+<section class="panel"><h2><span>EMPLOYEES <span class="n" id="nRun">0</span></span><button type="button" id="empEd" class="empb">Edit</button></h2><div id="dIn"></div><div id="empAdd" style="display:none"><button type="button" id="empAddB" class="empb y">+ Add employee</button><div id="empMsg"></div></div></section>
 <section class="panel"><h2>WAITING FOR YOU <span class="n" id="nWait">0</span></h2><div id="dWait"></div></section>
 <section class="panel"><h2>DONE TODAY <span class="n" id="nDone">0</span></h2><div id="dDone"></div></section>
 <section class="panel"><div style="display:flex;gap:8px"><button id="dRep" style="flex:1;background:#161c2e;color:#fff;border:1px solid #232c44;border-radius:10px;padding:10px;font:inherit;font-size:12px;font-weight:bold">Report</button><button id="dHist" style="flex:1;background:#12281f;color:#5df2a0;border:1px solid #1f5a3f;border-radius:10px;padding:10px;font:inherit;font-size:12px;font-weight:bold">Today done: <span id="dHn">0</span> &rsaquo;</button></div></section>
@@ -1430,10 +1430,7 @@ function dashRender(){
   if(!empDrag){var iv=inp||'<div class="em">No employees yet. Open the office and place some.</div>';var die=document.getElementById('dIn');if(die&&die.__v!==iv){die.__v=iv;die.innerHTML=iv;empDecor();}}
   SW('dWait',wt?'<div class="wi" style="color:#5fd0c4">Hey boss, something needs your OK. Contact your agent.</div>'+wt:'<div class="em">All clear. Nothing needs your OK right now.</div>');document.getElementById('dHn').textContent=nd;
   SW('dDone',dn||'<div class="em">Nothing yet.</div>');if(!window.__bzDoneBound){window.__bzDoneBound=1;var _dd=document.getElementById('dDone');if(_dd)_dd.addEventListener('click',function(e){var r=e.target.closest('.di');if(r&&window.__bzDoneSheet)window.__bzDoneSheet(+r.getAttribute('data-i'));});var _dh=document.getElementById('dHist');if(_dh)_dh.addEventListener('click',function(){if(window.__bzDoneSheet)window.__bzDoneSheet(-1);});}
-  var _rc=dl.slice(0,3).map(function(t,i){var o=(t&&typeof t==='object')?t:null;var ti=o?(o.title||o.text||o.task||''):String(t);var who=o?(o.who||o.agent||o.name||''):'';var ts=o?(+o.ts||0):0;var meta=who?dEsc(who):'';if(ts)meta+=(meta?' \u00b7 ':'')+(window.__bzT?window.__bzT(ts):'');return '<div class="di" data-i="'+i+'">'+dEsc(ti)+(meta?'<span class="dm">'+meta+'</span>':'')+'</div>';}).join('');
-  SW('dRec',_rc||'<div class="em">No finished work yet today. It shows here as it lands.</div>');
-  var _nr=document.getElementById('nRec');if(_nr)_nr.textContent=dl.length;
-  if(!window.__bzRecBound){window.__bzRecBound=1;var _ra=document.getElementById('recAll');if(_ra)_ra.onclick=function(){if(window.__bzDoneSheet)window.__bzDoneSheet(-1);};var _rr=document.getElementById('dRec');if(_rr)_rr.addEventListener('click',function(e){var r=e.target.closest('.di');if(r&&window.__bzDoneSheet)window.__bzDoneSheet(+r.getAttribute('data-i'));});}
+
   var pn='';try{pn=(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name)||'';}catch(e){}
   SW('dBr','BOT<b>ZAAR</b>');
   var lv=document.getElementById('dLive');lv.className='live'+(playing?'':' off');var on=isConn()&&LIVE.ok&&LIVE.ev.length>0,wt=isConn()&&!on,lastT=0,quiet=false;LIVE.ev.forEach(function(x){var v=validTs(x.ts);if(v>lastT)lastT=v;});quiet=on&&(!lastT||Date.now()-lastT>LIVE_EXP);lv.className='live'+(on&&!quiet?'':' off');document.getElementById('dUpd').textContent=on?(quiet?(lastT?'Quiet. Last update '+agoTxt(lastT):'Quiet. No usable update time'):'API online'):(wt?((cUser&&apiChecked&&!apiTok)?(GATEMSG||GATE_DEFAULT):'Waiting for Instinct'):'API offline');var dot=lv.querySelector('i');if(dot)dot.style.background=on?(quiet?'#8fa0c8':'#3ddc84'):(wt?((cUser&&apiChecked&&!apiTok)?'#ff4d4d':'#5fd0c4'):'#ff4d4d');
@@ -1780,5 +1777,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script src="ext.js?v=42"></script></body>
+<script src="ext.js?v=43"></script></body>
     </html>
