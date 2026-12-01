@@ -76,7 +76,7 @@ Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'
       F.getDocs(F.query(F.collection(db,'inbox'),F.where('uid','==',u.uid),F.limit(1))).then(function(sn){
         var tok=null;sn.forEach(function(d){if(!tok)tok=d.id;});
         if(!tok){say('No connection key found. Open the office, generate the key, then come back.',true);btn.disabled=false;return;}
-        return F.setDoc(F.doc(db,'agents',tok),{uid:u.uid,label:'status reporter',created:Date.now(),revoked:false}).then(function(){
+        return F.setDoc(F.doc(db,'agents',tok),{uid:u.uid,ownerId:u.uid,label:'status reporter',created:Date.now(),revoked:false}).then(function(){
           say('Linked. The status reporter keeps working with this key.');
           btn.textContent='Agent key linked';
         });
