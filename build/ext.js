@@ -1347,7 +1347,7 @@ var KEY='femo-lang-v1';
 var NAMES={'English':'en','\u0627\u0644\u0639\u0631\u0628\u064a\u0629':'ar','Italiano':'it','Fran\u00e7ais':'fr','\u4e2d\u6587':'zh','\ud55c\uad6d\uc5b4':'ko','\u0939\u093f\u0928\u094d\u0926\u0940':'hi','\u0420\u0443\u0441\u0441\u043a\u0438\u0439':'ru','Portugu\u00eas':'pt','Espa\u00f1ol':'es'};
 function savedLang(){try{return JSON.parse(localStorage.getItem(KEY))||'en';}catch(e){return 'en';}}
 var cur=savedLang(),dirty=false,bypass=false;
-if(!window.__bzI18N){var sc=document.createElement('script');sc.src='i18n.js';sc.onload=function(){try{if(cur!=='en')window.__bzApplyLang(cur);}catch(e){}};document.head.appendChild(sc);}
+if(!window.__bzI18N){var sc=document.createElement('script');sc.src='i18n.js?v=52';sc.onload=function(){try{if(cur!=='en')window.__bzApplyLang(cur);}catch(e){}};document.head.appendChild(sc);}
 function paintGrid(){
   [].forEach.call(document.querySelectorAll('#xLang .xlgb'),function(b){var c=NAMES[(b.textContent||'').trim()];var on=(c===cur);
     b.style.background=on?'#5fd0c4':'#161c2e';b.style.borderColor=on?'#5fd0c4':'#2b3560';b.style.color=on?'#000':'#fff';b.style.fontWeight=on?'bold':'normal';});
@@ -1418,7 +1418,7 @@ function doing(r){var t=r.querySelector('.t2');var v=t?t.textContent.replace(/\s
 function paint(){
   var mw=document.querySelector('#dash .mw');if(!mw)return;
   if(!el||!el.parentNode){el=document.createElement('div');el.id='bzTicker';
-    el.style.cssText='position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:22;max-width:calc(100% - 132px);height:24px;line-height:22px;padding:0 10px;border-radius:12px;background:rgba(106,61,240,.22);border:1px solid rgba(106,61,240,.65);color:#d9cdff;font-size:11px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:inherit;transition:opacity .25s';
+    el.style.cssText='position:absolute;top:7px;right:52px;left:62px;z-index:22;height:20px;line-height:20px;text-align:right;direction:rtl;background:none;border:0;padding:0;border-radius:0;color:#8b5cf6;font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:inherit;transition:opacity .25s';
     mw.appendChild(el);}
   var rs=rows();if(!rs.length){el.textContent='';el.style.opacity='0';return;}
   if(i>=rs.length)i=0;
