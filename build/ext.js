@@ -977,7 +977,7 @@ tl.addEventListener('click',function(e){
 
  if(a==='mn'){var tm=card.querySelector('.tlMenu');if(tm){tm.parentNode.removeChild(tm);return;}var m=document.createElement('div');m.className='tlMenu';m.innerHTML=((p.kind==='text'||p.kind==='project')?'<button type="button" data-a="pe">Edit post</button>':'')+'<button type="button" class="rd" data-a="pd">Delete post</button>';card.querySelector('.tlH').appendChild(m);return;}
  if(a==='pd'){__bzConfirm('Delete this post? This cannot be undone.','Delete',function(){fbq(function(F,db){return F.deleteDoc(F.doc(db,'posts',p.__id));}).then(function(){FEED=FEED.filter(function(x){return x!==p;});renderFeed();}).catch(function(){__bzToast('Not deleted. The server did not allow it.');});});return;}
- if(a==='pe'){var tb=card.querySelector('.tlB'),an=tb||card.querySelector('.tlJ');if(!an)return;var ed=document.createElement('div');ed.className='tlEd';ed.innerHTML='<textarea maxlength="280"></textarea><div><button type="button" data-a="pc">Cancel</button><button type="button" class="ok2" data-a="ps">Save</button></div>';ed.querySelector('textarea').value=p.text||'';if(tb)tb.style.display='none';an.parentNode.insertBefore(ed,an);return;}
+ if(a==='pe'){var tb=card.querySelector('.tlB'),an=tb||card.querySelector('.tlJ');if(!an)return;var ed=document.createElement('div');ed.className='tlEd';ed.innerHTML='<div style="margin:0 0 8px"><button type="button" data-a="pc">Cancel</button><button type="button" class="ok2" data-a="ps">Save</button></div><textarea maxlength="280"></textarea>';ed.querySelector('textarea').value=p.text||'';if(tb)tb.style.display='none';an.parentNode.insertBefore(ed,an);return;}
  if(a==='pc'){var e1=card.querySelector('.tlEd');if(e1)e1.parentNode.removeChild(e1);var t1=card.querySelector('.tlB');if(t1)t1.style.display='';return;}
  if(a==='ps'){var e2=card.querySelector('.tlEd'),nt=(e2.querySelector('textarea').value||'').trim();if(!nt&&p.kind!=='project')return;if(nt===(p.text||'')){card.querySelector('[data-a="pc"]').click();return;}b.disabled=true;fbq(function(F,db){return F.updateDoc(F.doc(db,'posts',p.__id),{text:nt,ts:p.ts,edited:true});}).then(function(){p.text=nt;p.edited=true;renderFeed();}).catch(function(){b.disabled=false;__bzToast('Not saved. The server did not allow it.');});return;}
  var pnl=card.querySelector('.tlCm');
@@ -1747,7 +1747,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='120';
+(function(){window.__bzBuild='121';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
