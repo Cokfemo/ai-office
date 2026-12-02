@@ -107,6 +107,33 @@ b.textContent=label;b.disabled=dis;
 wall.innerHTML='<b>Subscribe to open your live office</b><p>The live office and connecting your agent are part of the Botzaar subscription: 1 Pi for 30 days. Your profile and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>'+(S.msg?'<p style="margin:10px 0 0;color:#ff8a8a">'+esc(S.msg)+'</p>':'');
 }
 
+/* ---- Continue with Pi on the first screen ---- */
+function piLogin(set){
+set('Signing in with Pi...');
+var go=S.token?Promise.resolve():auth();
+return go.then(function(){
+if(!S.token)throw new Error('pi');
+return call('/auth/pi','POST',{});
+}).then(function(j){
+if(!j||!j.email||!j.password)throw new Error('pi');
+return window.__bz.fb().then(function(FB){var A=FB.A;
+return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
+var c=e&&e.code||'';
+if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
+throw e;});});
+}).then(function(){set('');}).catch(function(){set('Pi sign-in did not work. Tap to try again, or use email below.',1);});
+}
+function mountGate(){
+var e=$('xAe');if(!e||e.__pi||!e.parentNode)return;e.__pi=1;
+var c=e.parentNode;
+var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='button';b.textContent='Continue with Pi';b.style.cssText='margin:0 0 6px';
+var m=document.createElement('div');m.id='piGm';m.style.cssText='font-size:12px;color:#c7d2ee;line-height:1.45;margin:0 0 10px;min-height:2px';
+b.onclick=function(){if(b.disabled)return;b.disabled=true;piLogin(function(t,er){m.textContent=t;m.style.color=er?'#ff8a8a':'#c7d2ee';if(t==='' || er)b.disabled=false;}).then(function(){b.disabled=false;});};
+c.insertBefore(m,e);c.insertBefore(b,m);
+['xAg1','xAg2'].forEach(function(i){var g=$(i);if(g)g.style.display='none';});
+}
+setInterval(mountGate,1200);
+
 window.__pi={state:S,auth:auth,pay:pay,refresh:refresh,paint:paint};
 function start(){tag();paint();auth();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,300);
