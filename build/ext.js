@@ -300,7 +300,13 @@ paintHead();
 ['ppName','ppAge','ppBio','ppCs'].forEach(function(i){var e=$(i);if(e)ed.appendChild(e);});
 var bf=pp.querySelector('.bf');if(bf)ed.appendChild(bf);
 var ok=$('ppOk');if(ok){var nt=ok.nextElementSibling;ed.appendChild(ok);if(nt&&nt.tagName==='P')ed.appendChild(nt);}
-$('xEd').onclick=function(){var o=ed.classList.toggle('open');this.textContent=o?'Close':'Edit profile';if(o)ed.scrollIntoView({block:'nearest'});};
+function fillProf(){try{var p=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}'),x=JSON.parse(localStorage.getItem('femo-profile-extra')||'{}');var n=$('ppName'),a=$('ppAge'),b2=$('ppBio');var ch=false;
+ if(n&&n.value!==String(p.name||'')){n.value=String(p.name||'').slice(0,20);ch=true;}
+ if(a&&a.value!==String(x.age||'')){a.value=String(x.age||'').slice(0,2);ch=true;}
+ if(b2&&b2.value!==String(x.bio||'')){b2.value=String(x.bio||'').slice(0,80);ch=true;}
+ if(ch)[n,a,b2].forEach(function(el){if(el)try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}});}catch(e){}}
+fillProf();
+$('xEd').onclick=function(){var o=ed.classList.toggle('open');this.textContent=o?'Close':'Edit profile';if(o){fillProf();ed.scrollIntoView({block:'nearest'});}};
 if(ok)ok.addEventListener('click',function(){setTimeout(function(){ed.classList.remove('open');$('xEd').textContent='Edit profile';sync();},400);});
 $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(navigator.share){navigator.share({title:'Botzaar',url:u}).catch(function(){});return;}}catch(x){}try{navigator.clipboard.writeText(u).then(function(){b.textContent='Link copied';setTimeout(function(){b.textContent='Share';},1500);});}catch(x){}};
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
@@ -1288,8 +1294,7 @@ if(grid){
 (function(){
   var g=document.getElementById('grid'),vv=window.visualViewport,l=document.getElementById('bldno');if(!g||!vv||!l)return;if(!/[?&]debug=1/.test(location.search)){l.style.display='none';return;}
   var c={d:0,m:0,c:0,u:0};
-  function show(){l.textContent='Build v28 | zoom '+(vv.scale||1).toFixed(2)+' | d'+c.d+' m'+c.m+' c'+c.c+' u'+c.u;}
-  [['pointerdown','d'],['pointermove','m'],['pointercancel','c'],['pointerup','u']].forEach(function(p){g.addEventListener(p[0],function(){if((vv.scale||1)>1.01){c[p[1]]++;show();}},{passive:true,capture:true});});
+  function show(){l.textContent='Build v28 | zoom '+(vv.scale||1).toFixed(2)+' | d'+c.d+' m'+c.m+' c'+c.c+' u'+c.u;}  [['pointerdown','d'],['pointermove','m'],['pointercancel','c'],['pointerup','u']].forEach(function(p){g.addEventListener(p[0],function(){if((vv.scale||1)>1.01){c[p[1]]++;show();}},{passive:true,capture:true});});
   vv.addEventListener('resize',show);show();
 })();
 
@@ -1298,7 +1303,8 @@ if(grid){
   var st=document.createElement('style');
   st.textContent='body.fs #fsx{top:calc(max(env(safe-area-inset-top,0px),12px) + 10px)!important;height:34px!important;min-width:42px}body.fs #dbb,body.fs #deb{top:calc(max(env(safe-area-inset-top,0px),12px) + 10px)!important;height:34px!important;min-width:42px}';
   document.head.appendChild(st);
-  var vv=window.visualViewport;if(!vv)return;  function fit(){
+  var vv=window.visualViewport;if(!vv)return;
+  function fit(){
     var s=vv.scale||1,lw=document.documentElement.clientWidth,on=s>1.01&&document.body.classList.contains('fs');
     [['fsx',1],['dbb',0],['deb',0]].forEach(function(p){var n=document.getElementById(p[0]);if(!n)return;
       if(!on){n.style.transform='';n.style.transformOrigin='';return;}
@@ -1799,7 +1805,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='135';
+(function(){window.__bzBuild='136';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
