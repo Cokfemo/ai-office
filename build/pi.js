@@ -3,7 +3,7 @@
 var UA=navigator.userAgent||'';
 var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search);
 if(!isPi)return;
-var API=(window.BZ_PI_API||'').replace(/\/+$/,'');
+var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
 var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false};
 var $=function(i){return document.getElementById(i);};
