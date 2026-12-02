@@ -188,7 +188,7 @@ var RCOLS=['#5fd0c4','#5da9ff','#2ee6c8','#ff8c8c','#b58cff','#ffd166','#ff9f43'
 function normLink(l){l=String(l||'').trim();if(!l)return '';if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(l))l='https://'+l.replace(/^\/+/,'');return l.replace(/^(https?):\/\/([^\/?#]+)/i,function(m,sc,h){return sc.toLowerCase()+'://'+h.toLowerCase();});}
 function paintAp(){var el=add.querySelector('#xAp');if(!el)return;if(aph){el.innerHTML='<img src="'+aph+'" alt="">';}else{var nv=add.querySelector('#xAn');el.innerHTML=robot((nv&&nv.value.trim())||'new',42,arc);}}
 function paintCol(){var c=add.querySelector('#xAcol');if(!c)return;c.innerHTML=RCOLS.map(function(k){return '<button type="button" data-c="'+k+'" aria-label="Color" style="width:34px;height:34px;border-radius:50%;background:'+k+';border:2px solid '+(arc===k?'#fff':'#2c3656')+';padding:0;touch-action:manipulation"></button>';}).join('');}
-(function(){var ap=add.querySelector('#xAp'),cl=add.querySelector('#xAcol');if(ap)ap.onclick=function(){if(aph)return;if(cl.style.display==='flex'){cl.style.display='none';}else{paintCol();cl.style.display='flex';}};if(cl)cl.onclick=function(e){var b=e.target.closest?e.target.closest('button[data-c]'):null;if(!b)return;arc=b.getAttribute('data-c');paintCol();paintAp();};})();
+(function(){var ap=add.querySelector('#xAp'),cl=add.querySelector('#xAcol');if(ap)ap.onclick=function(){if(aph)return;if(cl.style.display==='flex'){cl.style.display='none';}else{paintCol();cl.style.display='flex';}};if(cl)cl.onclick=function(e){var b=e.target.closest?e.target.closest('button[data-c]'):null;if(!b)return;arc=b.getAttribute('data-c');paintAp();cl.style.display='none';};add.addEventListener('click',function(e){if(!cl||cl.style.display==='none')return;var t=e.target;if(t.closest&&(t.closest('#xAp')||t.closest('#xAcol')))return;cl.style.display='none';});})();
 setTimeout(function(){try{if(rd('femo-fix147','')==='1')return;var a=projs();if(!a.length)return;var ch=false;a.forEach(function(p){if(!p)return;if(/^\s*botzaart\s*$/i.test(p.name||'')){p.name='Botzaar';ch=true;}if(/botzaart\.github\.(com|io)/i.test(p.link||'')){p.link='https://botzaar.github.io';ch=true;}});if(ch){wr(PK,a);try{paintProj();}catch(e){}try{window.__bzPubSync();}catch(e){}}wr('femo-fix147','1');}catch(e){}},4000);
 function addTitle(t,b){var h=add.querySelector('.h');if(h&&h.lastChild)h.lastChild.textContent=t;var sb=add.querySelector('button.y');if(sb)sb.textContent=b;var hh=add.querySelector('#xAhint');if(hh)hh.textContent=t==='Edit project'?'The created date stays the same.':'The created date is today.';}
 function openAdd(){editI=-1;addTitle('Add project','Save project');resetAdd();add.style.display='block';add.scrollTop=0;}
@@ -1849,7 +1849,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='147';
+(function(){window.__bzBuild='148';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
