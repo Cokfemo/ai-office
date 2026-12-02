@@ -669,7 +669,7 @@ var st=document.createElement('style');st.textContent=
 '#xBp .rw{flex-wrap:wrap}#xBp .rw b{flex:1 1 130px!important}'+
 '#xBp h4{font-size:11px;letter-spacing:1px;color:#8fa0c8;margin:18px 0 6px}#xBp .rw{display:flex;gap:10px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-top:8px}#xBp .rw b{flex:1;color:#fff;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis}'+
 '#xBp .rw button,#xBp .n3 button,#xMem .fb{padding:8px 12px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12.5px;font-weight:bold;touch-action:manipulation}#xBp .rw .y,#xBp .n3 .y,#xMem .fb.y{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xMem .fb:disabled{opacity:.6}'+
-'#xBp .nl{margin-top:6px}#xBp .ne{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #1a2036}#xBp .nx{flex:1;min-width:0}#xBp .n1{font-size:13px;color:#e8ecf4;line-height:1.4}#xBp .n1 b{color:#fff}#xBp .n2{font-size:10px;color:#6b7aa0;margin-top:3px}#xBp .n3{display:flex;gap:10px;margin-top:10px}#xBp .ne .lt{width:42px;height:42px;line-height:42px;font-size:16px}'+
+'#xBp .nl{margin-top:6px}#xBp .ne{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #1a2036}#xBp .nx{flex:1;min-width:0}#xBp .n1{font-size:13px;color:#e8ecf4;line-height:1.4}#xBp .n1 b{color:#fff}#xBp .n2{font-size:10px;color:#6b7aa0;margin-top:3px}#xBp .n3{display:flex;gap:10px;margin-top:10px}#xBp .ne .lt{width:42px;height:42px;line-height:42px;font-size:16px;display:flex;align-items:center;justify-content:center;overflow:hidden}'+
 '#xBp .lt{width:34px;height:34px;border-radius:50%;background:#232c44;color:#8fa0c8;font:bold 16px/34px Verdana;text-align:center;flex:none}'+
 '#xBadge{position:absolute;top:4px;right:calc(50% - 24px);min-width:16px;height:16px;border-radius:8px;background:#ff5b5b;color:#fff;font-size:10px;font-weight:bold;line-height:16px;text-align:center;padding:0 3px;display:none}#xbar button{position:relative}';
 document.head.appendChild(st);
@@ -701,8 +701,19 @@ function paint(){var u=me(),h='<h2>Alerts</h2>';
  out.forEach(function(r){if(r.status==='accepted')items.push({ts:r.ts||0,h:r.th,t:'accepted your friend request',act:-1,u:r.to});});
  (window.__bzNotesList?window.__bzNotesList():[]).forEach(function(n){var w=n.kind==='like'?'liked your post':n.kind==='reply'?'replied to your comment':n.kind==='clike'?'liked your comment':n.kind==='pcomment'?'commented on your project':n.kind==='comment'?'commented on your post':'shared your post';items.push({ts:n.ts||0,h:n.fromHandle,t:w,act:-1,u:n.uid||''});});
  items.sort(function(x,y){return ((y.act>=0?1:0)-(x.act>=0?1:0))||(y.ts-x.ts);});
- h+=items.length?'<div class="nl">'+items.map(function(it){return '<div class="ne" data-u="'+esc(it.u||'')+'" data-h="'+esc(it.h||'')+'" style="cursor:pointer"><span class="lt" style="overflow:hidden;padding:0">'+(window.__bzId?window.__bzId.av(it.h||'?',34):esc((it.h||'?').charAt(0).toUpperCase()))+'</span><div class="nx"><div class="n1"><b dir="ltr">'+esc(it.h||'member')+'</b>'+bdg(it.h)+' '+esc(it.t)+'</div><div class="n2">'+esc(fmtT(it.ts))+'</div>'+(it.act>=0?'<div class="n3"><button class="y" data-a="ok" data-i="'+it.act+'">Accept</button><button data-a="no" data-i="'+it.act+'">Decline</button></div>':'')+'</div></div>';}).join('')+'</div>':'<div class="xnote">No alerts yet. Friend requests, likes and comments will appear here and stay here.</div>';
- pane.innerHTML=h;pane._p=p;paintBadge();}
+ h+=items.length?'<div class="nl">'+items.map(function(it){return '<div class="ne" data-u="'+esc(it.u||'')+'" data-h="'+esc(it.h||'')+'" style="cursor:pointer"><span class="lt" style="overflow:hidden;padding:0">'+(window.__bzId?window.__bzId.av(it.h||'?',40):esc((it.h||'?').charAt(0).toUpperCase()))+'</span><div class="nx"><div class="n1"><b dir="ltr">'+esc(it.h||'member')+'</b>'+bdg(it.h)+' '+esc(it.t)+'</div><div class="n2">'+esc(fmtT(it.ts))+'</div>'+(it.act>=0?'<div class="n3"><button class="y" data-a="ok" data-i="'+it.act+'">Accept</button><button data-a="no" data-i="'+it.act+'">Decline</button></div>':'')+'</div></div>';}).join('')+'</div>':'<div class="xnote">No alerts yet. Friend requests, likes and comments will appear here and stay here.</div>';
+ pane.innerHTML=h;pane._p=p;paintBadge();hydNe();}
+var _nec={};
+function hydNe(){if(!Z.fb)return;var rows=pane.querySelectorAll('.ne');if(!rows.length)return;
+ Z.fb().then(function(FB){var F=FB.F;
+  function paint(row,p,hh){var lt=row.querySelector('.lt');if(!lt||!p)return;
+   if(p.photo&&String(p.photo).indexOf('data:image/')===0){lt.innerHTML='<img alt="" src="'+p.photo+'" style="width:42px;height:42px;object-fit:cover;border-radius:50%;display:block">';}
+   else if(p.robotColour&&window.__bzRobotImg){lt.innerHTML=window.__bzRobotImg(hh||'?',40,p.robotColour);}}
+  function prof(uid){_nec=_nec||{};if(!_nec[uid])_nec[uid]=F.getDoc(F.doc(FB.db,'publicProfiles',uid)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):null;}).catch(function(){_nec[uid]=null;return null;});return _nec[uid];}
+  [].forEach.call(rows,function(row){var uid=row.getAttribute('data-u')||'',hh=row.getAttribute('data-h')||'';
+   if(uid){prof(uid).then(function(p){paint(row,p,hh);});return;}
+   if(!hh)return;F.getDoc(F.doc(FB.db,'handles',String(hh).toLowerCase())).then(function(d){var x=(d&&d.exists&&d.exists())?(d.data()||{}):null;if(x&&x.uid){row.setAttribute('data-u',x.uid);prof(x.uid).then(function(p){paint(row,p,hh);});}}).catch(function(){});});
+ }).catch(function(){});}
 pane.onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-a]');if(b){var i=+b.getAttribute('data-i'),a=b.getAttribute('data-a');b.disabled=true;if(a==='ok')accept(pane._p[i]);else if(a==='no')decline(pane._p[i]);return;}var rw=e.target.closest&&e.target.closest('.ne');if(!rw)return;var uid=rw.getAttribute('data-u')||'',hh=rw.getAttribute('data-h')||'';if(!hh||!window.__bzOpenPv)return;if(uid){window.__bzOpenPv(uid,hh,{});return;}if(Z.fb)Z.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'handles',String(hh).toLowerCase()));}).then(function(d){if(d&&d.exists&&d.exists()){var x=d.data()||{};if(x.uid)window.__bzOpenPv(x.uid,hh,{});}}).catch(function(){});};
 /* Add friend buttons in Members search results */
 function state(uid){var o=out.filter(function(r){return r.to===uid;})[0],i=inc.filter(function(r){return r.from===uid;})[0];
@@ -1811,7 +1822,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='141';
+(function(){window.__bzBuild='142';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
