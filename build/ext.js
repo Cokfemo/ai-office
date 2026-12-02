@@ -923,7 +923,7 @@ function postEl(p){
  var d=document.createElement('div');d.className='tlP';d._p=p;
  if(p.kind==='project'&&p.pid){try{var pls=rd('femo-projects-v1',[]);if(Array.isArray(pls)){pls.forEach(function(q){if(q&&String(q.id||q.name)===String(p.pid)){if(q.name)p.title=q.name;if(typeof q.desc==='string')p.note=q.desc;}});}}catch(e){}}
  var body=p.kind==='project'
-  ?'<div class="tlJ"><div class="tx"><span class="tag">PROJECT</span>'+'<b dir="auto">'+esc(p.title)+'</b><small dir="auto">'+esc(p.note||'')+'</small></div><span class="tb">'+robotImg(p.title||'x',42)+'</span><span class="go">&rsaquo;</span></div>'+(p.text?'<div class="tlB" dir="auto">'+esc(p.text)+'</div>':'')
+  ?(p.text?'<div class="tlB" dir="auto">'+esc(p.text)+'</div>':'')+'<div class="tlJ"><div class="tx"><span class="tag">PROJECT</span>'+'<b dir="auto">'+esc(p.title)+'</b><small dir="auto">'+esc(p.note||'')+'</small></div><span class="tb">'+robotImg(p.title||'x',42)+'</span><span class="go">&rsaquo;</span></div>'
   :'<div class="tlB" dir="auto">'+esc(p.text)+'</div>';
  var u0=me(),mine=!!(u0&&p.uid===u0.uid),ph=mine?(rd('femo-photo-v1','')||''):'';
  var av=window.__bzId?window.__bzId.av(p.handle||p.uid||'?',26):'';
@@ -1747,7 +1747,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='122';
+(function(){window.__bzBuild='123';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
