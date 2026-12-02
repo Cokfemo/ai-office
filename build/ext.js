@@ -223,6 +223,7 @@ function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, b
  else if(t==='mem'||t==='bl'){closeAll();mem.style.display='block';}
  else{closeAll();try{$('prof').onclick();}catch(x){pp.style.display='flex';}}
  try{if(window.__bzSyncAlerts)window.__bzSyncAlerts();}catch(xs){}
+ try{if(window.__bzHdr)window.__bzHdr();}catch(xh){}
  tick();}
 var tabT=0;
 var lastTab='';
@@ -1202,6 +1203,7 @@ st.textContent=
  '#xTl,#xMem,#xPv,#xAdd,#xSet,#xCrop,#xTlC,#xTlP,#pp{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'+
  '@keyframes xin{from{opacity:.01;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}'+
  '.xin{animation:xin .18s cubic-bezier(.22,.61,.36,1) both;will-change:transform,opacity}'+
+ '#xMem.xin{animation:none!important;will-change:auto}'+
  '#pp .xc,#pp .xc .bt button,#xTl .tlJ,#xTl .tpB,#xMem .mc,#dIn>div,#dWait>div,#dDone>div,#xbar button{-webkit-tap-highlight-color:transparent}'+
  '#pp .xc:active,#xTl .tlJ:active,#xTl .tpB:active,#xMem .mc:active{background:#121a2c}'+
  '#pp .xc,#xTl .tlJ,#xMem .mc{transition:background .09s ease}'+
@@ -1321,8 +1323,8 @@ var st=document.createElement('style');st.textContent=
 '#xSetN .sw:after{content:"";position:absolute;left:5px;top:5px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}'+
 '#xSetN .sw.on{background:#5fd0c4}#xSetN .sw.on:after{transform:translateX(16px)}#xSetN .sw:disabled{opacity:.4}'+
 '#xSetN .seg{display:flex;gap:0;border:1px solid #232c44;border-radius:10px;overflow:hidden;flex:none}'+
-'#xSetN .seg button{height:34px;padding:0 14px;border:0;background:#10141f;color:#8fa0c8;font:inherit;font-size:12px}#xSetN .seg button.on{background:#5fd0c4;color:#000;font-weight:bold}'+
-'#xSetN .lg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}'+'#xSetN .lg button{height:42px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font:inherit;font-size:14px}#xSetN .lg button.on{background:#5fd0c4;border-color:#5fd0c4;color:#000;font-weight:bold}'+
+'#xSetN .seg button{height:34px;padding:0 14px;border:0;background:#10141f;color:#8fa0c8;font:inherit;font-size:12px}#xSetN .seg button.on{background:#5fd0c4;color:#000;font-weight:bold}'+'#xSetN .lg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0}'+
+'#xSetN .lg button{height:42px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font:inherit;font-size:14px}#xSetN .lg button.on{background:#5fd0c4;border-color:#5fd0c4;color:#000;font-weight:bold}'+
 '#xSetN .cap{font-size:10.5px;letter-spacing:1.2px;color:#8fa0c8;font-weight:bold;margin:16px 4px 6px}'+
 '#xSetSave{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 60px);height:64px;z-index:140;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;background:#0b0e17;border-top:1px solid #1a2036}html.lang-ar #xSetSave{justify-content:flex-start}#xSetSave button{width:46px;height:46px;padding:0;border-radius:50%;border:0;background:#5fd0c4;color:#04120f;font:inherit;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}#xSetSave button:disabled{background:#1b2236;color:#5b6784;box-shadow:none}'+
 '#xSet.v3{bottom:calc(env(safe-area-inset-bottom,0px) + 136px)!important;padding-bottom:18px!important}#xSetMsg{font-size:12px;text-align:center;min-height:16px;margin-top:-4px;color:#7ee2a8}';
@@ -1715,6 +1717,8 @@ function hdr(){var p=document.getElementById('xBp');if(!p)return;
  var x=document.getElementById('xBpX');
  if(x&&!x.__w){x.__w=1;x.onclick=function(){p.style.display='none';try{var b=document.querySelector('#xbar button[data-t="hq"]');if(b)b.click();}catch(e){}};}
 }
+window.__bzHdr=hdr;try{var _bp=document.getElementById('xBp');if(_bp)new MutationObserver(function(){var hh=document.getElementById('xBpH');if(!hh||_bp.firstChild!==hh)hdr();}).observe(_bp,{childList:true});}catch(e){}
+hdr();
 setInterval(function(){if(!document.hidden)hdr();},700);setTimeout(hdr,1200);
 })();
 
@@ -1773,7 +1777,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='131';
+(function(){window.__bzBuild='132';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
