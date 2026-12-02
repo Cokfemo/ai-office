@@ -69,7 +69,7 @@ function shrink(file,size,cb){if(!file||file.size>15e6){cb(null);return;}var r=n
 /* pixel robot */
 var BOT=['....AA......','.....A......','..BBBBBBBB..','.BBBBBBBBBB.','.BKKKKKKKKB.','.BKEEKKEEKB.','.BKEEKKEEKB.','.BKKKKKKKKB.','.BBBBBBBBBB.','..BBBBBBBB..','..B.B..B.B..','..BB....BB..'];
 var PAL=[['#5fd0c4','#2ee6c8'],['#5da9ff','#5fd0c4'],['#2ee6c8','#ff8c8c'],['#ff8c8c','#5fd0c4'],['#b58cff','#2ee6c8']];
-function robot(seed,size){var h=0,s=String(seed);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var p=PAL[h%PAL.length],m={B:p[0],A:p[0],K:'#0b0f1c',E:p[1]},r='';for(var y=0;y<12;y++)for(var x=0;x<12;x++){var c=BOT[y][x];if(c!=='.')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+m[c]+'"/>';}return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 12 12" shape-rendering="crispEdges" style="display:block;image-rendering:pixelated">'+r+'</svg>';}
+function robot(seed,size){var h=0,s=String(seed);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var p=PAL[h%PAL.length],m={B:p[0],A:p[0],K:'#0b0f1c',E:p[1]},r='';for(var y=0;y<12;y++)for(var x=0;x<12;x++){var c=BOT[y][x];if(c!=='.')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+m[c]+'"/>';}return '<svg width="'+size+'" height="'+size+'" viewBox="-3.7 -3.7 19.4 19.4" shape-rendering="crispEdges" style="display:block;image-rendering:pixelated">'+r+'</svg>';}
 /* pixel heart */
 var HT=['.XX...XX.','XXXX.XXXX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','..XXXXX..','...XXX...','....X....'];
 var HEART=(function(){var r='';for(var y=0;y<8;y++)for(var x=0;x<9;x++){if(HT[y][x]!=='X')continue;var e=false;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1];if(ny<0||ny>7||nx<0||nx>8||HT[ny][nx]!=='X')e=true;});r+='<rect class="'+(e?'o':'i')+'" x="'+x+'" y="'+y+'" width="1" height="1"/>';}return '<svg width="16" height="14" viewBox="0 0 9 8" shape-rendering="crispEdges" style="image-rendering:pixelated;vertical-align:middle">'+r+'</svg>';})();
@@ -843,7 +843,7 @@ function rd(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:
 function ago(ts){var s=Math.max(1,Math.floor((Date.now()-(ts||0))/1000));if(s<60)return 'now';var m=Math.floor(s/60);if(m<60)return m+'m';var h=Math.floor(m/60);if(h<24)return h+'h';return Math.floor(h/24)+'d';}
 var BOT=['....AA......','.....A......','..BBBBBBBB..','.BBBBBBBBBB.','.BKKKKKKKKB.','.BKEEKKEEKB.','.BKEEKKEEKB.','.BKKKKKKKKB.','.BBBBBBBBBB.','..BBBBBBBB..','..B.B..B.B..','..BB....BB..'];
 var PAL=[['#5fd0c4','#2ee6c8'],['#5da9ff','#5fd0c4'],['#2ee6c8','#ff8c8c'],['#ff8c8c','#5fd0c4'],['#b58cff','#2ee6c8']];
-function robot(seed,size,col){var h=0,s=String(seed);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var p=col?[col,'#eaf1ff']:PAL[h%PAL.length],m={B:p[0],A:p[0],K:'#0b0f1c',E:p[1]},r='';for(var y=0;y<12;y++)for(var x=0;x<12;x++){var c=BOT[y][x];if(c!=='.')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+m[c]+'"/>';}return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 12 12" shape-rendering="crispEdges" style="display:block;image-rendering:pixelated">'+r+'</svg>';}
+function robot(seed,size,col){var h=0,s=String(seed);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var p=col?[col,'#eaf1ff']:PAL[h%PAL.length],m={B:p[0],A:p[0],K:'#0b0f1c',E:p[1]},r='';for(var y=0;y<12;y++)for(var x=0;x<12;x++){var c=BOT[y][x];if(c!=='.')r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+m[c]+'"/>';}return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="-3.7 -3.7 19.4 19.4" shape-rendering="crispEdges" style="display:block;image-rendering:pixelated">'+r+'</svg>';}
 var RIMG={};
 function robotImg(seed,size,col){var k=seed+'|'+size+'|'+(col||'');if(RIMG[k])return RIMG[k];var u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(robot(seed,size,col));RIMG[k]='<img src="'+u+'" width="'+size+'" height="'+size+'" alt="" style="display:block;image-rendering:pixelated">';return RIMG[k];}
 window.__bzRobotImg=robotImg;
@@ -1747,7 +1747,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='114';
+(function(){window.__bzBuild='115';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
