@@ -1862,9 +1862,7 @@ var iaCn=keyBtn('iaConn','iaRev');iaCn.textContent='Connect Instinct';iaCn.oncli
 function apiRand(){var u=new Uint8Array(24),s='';crypto.getRandomValues(u);for(var i=0;i<u.length;i++)s+=('0'+u[i].toString(16)).slice(-2);return s;}
 function apiDel(){if(!apiTok)return Promise.resolve();return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));}
 function linkAgents(tok){try{if(!FB||!cUser||!tok)return Promise.resolve(false);var F=FB.F,ref=F.doc(FB.db,'agents',tok);
-return F.getDoc(ref).then(function(d){if(d&&d.exists())return true;
-return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',created:Date.now(),revoked:false}).catch(function(e){return setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false});}).then(function(){return true;}).catch(function(e){try{console.log('agents link failed',e&&e.code);}catch(x){}return false;});
-}).catch(function(e){try{console.log('agents read failed',e&&e.code);}catch(x){}return false;});}catch(e){return Promise.resolve(false);}}
+return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e){return F.setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e2){try{console.log('agents link failed',e2&&e2.code);}catch(x){}return false;});});}catch(e){return Promise.resolve(false);}}
 document.getElementById('iaGen').onclick=function(){if(!cUser)return;if(!consentAt()){if(!(document.getElementById('iaChk').checked||document.getElementById('gChk').checked))return;try{localStorage.setItem('femo-consent',new Date().toISOString());}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=this;g.disabled=true;var t=apiRand();
 apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,created:Date.now()});});}).then(function(){apiTok=t;apiNew=t;apiErr='';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+'). Paste the Firestore rules first.';apiNew=null;apiPaint();});};
 document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
@@ -1919,5 +1917,5 @@ window.__b={rot:function(id,r){objs.forEach(function(o){if(o.id===id)o.rot=r;});
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script src="i18n.js?v=116"></script><script src="ext.js?v=116"></script></body>
+<script src="i18n.js?v=116"></script><script src="ext.js?v=117"></script></body>
 </html>
