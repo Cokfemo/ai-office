@@ -1811,7 +1811,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
-(function(){window.__bzBuild='140';
+(function(){window.__bzBuild='141';
 function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
@@ -1921,3 +1921,12 @@ window.__bzOpenFl=function(kind){
 };
 })();
 ;(function(){var st=document.createElement('style');st.id='bzPxName';st.textContent='.tlN,.cr>b[dir=ltr],.tx>b[dir=ltr],.n1>b[dir=ltr],.rw>b[dir=ltr],.rw>div>b[dir=ltr]{font-family:SilkB,Verdana!important;letter-spacing:1px}.tlN{font-size:13px}';document.head.appendChild(st);})();
+;(function(){var vv=window.visualViewport;if(!vv)return;var SEL='#xPv,#pp,#xMem,#xTlC,#xTlP,#xTl';var cur=null;
+function host(el){try{return el&&el.closest?el.closest(SEL):null;}catch(e){return null;}}
+function kh(){return Math.max(0,window.innerHeight-vv.height-vv.offsetTop);}
+function fit(){var k=kh();if(!cur)return;if(k>80)cur.style.height=(window.innerHeight-k)+'px';}
+function rst(){var k=kh();if(cur&&k<=80){cur.style.height='';if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))cur=null;}}
+function into(){var a=document.activeElement;if(!cur||!a||!/^(INPUT|TEXTAREA)$/.test(a.tagName))return;try{a.scrollIntoView({block:'center'});}catch(e){}}
+document.addEventListener('focusin',function(e){var h=host(e.target);if(!h||!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(h.id==='xTl')return;cur=h;[60,200,400,700].forEach(function(t){setTimeout(function(){fit();into();},t);});},true);
+document.addEventListener('focusout',function(){setTimeout(function(){if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){if(cur){cur.style.height='';cur=null;}}},200);},true);
+vv.addEventListener('resize',function(){rst();fit();setTimeout(into,40);setTimeout(into,320);});})();
