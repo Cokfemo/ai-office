@@ -1,9 +1,9 @@
 /* Botzaar x Pi Network. Runs only inside Pi Browser (or with ?pi=1 for testing). */
 (function(){
 var UA=navigator.userAgent||'';
-var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search);
+var TESTNET=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';return /minepi\.com|pinet\.com/.test(ao+' '+document.referrer);}catch(e){return false;}})();
+var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search)||TESTNET;
 if(!isPi)return;
-var TESTNET=/[?&]pinet=test\b/.test(location.search)||(function(){try{return window.self!==window.top;}catch(e){return true;}})();
 var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
 var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false};
