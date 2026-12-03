@@ -1867,7 +1867,7 @@ document.head.appendChild(st);})();
 
 /* v93: Pi Network badge beside the username for accounts that sign in with Pi. */
 (function(){
-function piB(){return '<span class="piB" dir="ltr"><svg viewBox="0 0 24 24" style="height:.95em;width:auto;display:inline-block;vertical-align:-0.14em" role="img" aria-label="Pi Network"><path fill="#a873ff" d="M4 4.5h16v3h-4.1l-1.2 12h-3l1.2-12H9.4l-1.2 12h-3l1.2-12H4z"/></svg></span>';}
+function piB(){return '<span class="piB" dir="ltr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAMAAAC7IEhfAAAAMFBMVEUAAAADAQD+sSb/tyjxqCT/vimMYxUgFwQPCwFFMAlbQA14UxG4gRspHQWpdhnRkh996jefAAABtUlEQVR42p1V2W7EIAwEX9zk//+2HF65DaKq6gcUsqPJeHyse4fXcL+GPy5XWGxFRpQWDXrCfO5EyCOQqGev0AOXH2RkoBHAyPjk8frEhYqIVEtqIbRUKo1rbc6/cYkGTJpxNJlv0jvBDIC1LXucnvMbAHkhjQ8AymlPAQDlVH0EOJWf+QHQd50Vseyrj9HPIyq0IFZnAsdNH4WouET0ROMwmQ8qv3edWVxmhjirvlTh441QnJYhiyQXRIoLz1Pj/IZRdlbCGEKIMbR5hARIcVFydysiqcJCQABgB8Wlkml3SCMu0+HM8DN4CJqJM6T9gNvUjkCbjNZB4rUYXBZQtkT/IJaBRtk2RzVoipQPMCwgQB5AlsEBpC4cwBGhtbgZk+ZxApvT8IJ8AVoyS/kBtGT8tOcKNHum4TwMvwB34fTSV0/cgFpCawoFvrL+0RTD6uXkyWhtdjRuZygusf44om9ChdooZAlDliR3jII2EMCvw2Wmoo6rjbWOK2oxTCZgDa8F0BFM4LFS3GWlmM7PkgojUumfJXVZe/xZe6xr77pIAXkG6CK9r+a0V3Nag/efZf/nv48v140Plqa3dhcAAAAASUVORK5CYII=" alt="Pi Network" style="height:1em;width:1em;display:inline-block;vertical-align:-0.12em;border-radius:50%"></span>';}
 function isPi(){try{return localStorage.getItem('femo-pi-v1')==='1';}catch(e){return false;}}
 window.__bzPiB=piB;
 window.__bzPiMe=function(){return isPi()?piB():'';};
