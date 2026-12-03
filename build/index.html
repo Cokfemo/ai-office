@@ -167,7 +167,7 @@ var creep=Math.min(85,8+(Date.now()-t0)/40);return Math.max(t,creep);}
 function paint(){rf.style.clipPath="inset("+(100-Math.min(100,cur))+"% 0 0 0)";}
 function tick2(){var done=l.getAttribute("data-done")==="1";if(done){cur+=(100-cur)*0.3+0.6;if(cur>99)cur=100;}else{cur+=(target-cur)*0.1+0.12;if(cur>target)cur=target;}
 paint();if(l.style.display!=="none"&&cur<100){target=tgt();raf=requestAnimationFrame(tick2);}else{raf=0;}}
-function f(){var on=l.style.display!=="none";r.style.display=on?"block":"none";if(sb)sb.style.display=on?"none":"";var wm=document.getElementById("gWm");if(wm)wm.style.display=on?"none":"";var w=document.querySelector("#gWm svg");if(w&&!on)w.style.height="34px";var sp=document.getElementById("gSp");if(sp)sp.style.flex=on?"0 0 calc(38.2vh - 78px)":"1 0 12px";
+function f(){var on=l.style.display!=="none";r.style.display=on?"block":"none";if(sb)sb.style.display=on?"none":"";var wm=document.getElementById("gWm");if(wm)wm.style.display="";var w=document.querySelector("#gWm svg");if(w)w.style.height=on?"15px":"34px";var sp=document.getElementById("gSp");if(sp)sp.style.flex=on?"0 0 calc(38.2vh - 78px)":"1 0 12px";
 if(on&&!wasOn){if(l.getAttribute("data-done")==="1"){cur=100;paint();}else{t0=Date.now();cur=8;target=8;}if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(tick2);}
 if(!on&&wasOn&&raf){cancelAnimationFrame(raf);raf=0;}
 wasOn=on;}
@@ -1966,5 +1966,5 @@ window.__b={cel:function(b,t){bzCel(b,t);},waits:function(x){LIVE.waits=x;try{da
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=1',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=164"></script><script src="pi.js?v=8"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=1',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=165"></script><script src="pi.js?v=8"></script></body>
 </html>
