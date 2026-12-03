@@ -3,6 +3,7 @@
 var UA=navigator.userAgent||'';
 var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search);
 if(!isPi)return;
+var TESTNET=/[?&]pinet=test\b/.test(location.search)||(function(){try{return window.self!==window.top;}catch(e){return true;}})();
 var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
 var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false};
@@ -45,7 +46,7 @@ ps.addEventListener('click',function(e){if(e.target&&e.target.id==='piBtn')act()
 /* ---- backend ---- */
 function call(path,method,body){
 if(!API)return Promise.reject(new Error('no-backend'));
-return fetch(API+path,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||'')},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j&&j.error||('http '+r.status));return j;});});
+return fetch(API+path,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j&&j.error||('http '+r.status));return j;});});
 }
 function refresh(){
 if(!S.token)return Promise.resolve();
@@ -66,8 +67,8 @@ try{if(p&&p.identifier)call('/payments/incomplete','POST',{paymentId:p.identifie
 function auth(){
 S.busy=true;S.msg='';paint();
 return loadSdk().then(function(){
-try{window.Pi.init({version:'2.0'});}catch(e){}
-return window.Pi.authenticate(['username','payments'],onIncomplete);
+var cfg={version:'2.0'};if(TESTNET)cfg.sandbox=true;var ini;try{ini=Promise.resolve(window.Pi.init(cfg));}catch(e){ini=Promise.resolve();}
+return ini.catch(function(){}).then(function(){return window.Pi.authenticate(['username','payments'],onIncomplete);});
 }).then(function(a){
 S.user=a&&a.user||null;S.token=a&&a.accessToken||null;S.busy=false;paint();return refresh();
 }).catch(function(e){S.busy=false;S.msg=(e&&e.message==='sdk')?'Could not load Pi. Open Botzaar inside Pi Browser.':'Pi sign-in was not completed. Tap to try again.';paint();});
