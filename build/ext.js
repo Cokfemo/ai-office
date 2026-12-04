@@ -1275,10 +1275,9 @@ function row(p,a){var el=$('xTlF');if(!el)return null;var ds=el.children;for(var
 /* v372: a notification opens the real post in the Timeline, scrolled to it and highlighted; a comment
    notification also opens that post's comments so the comment is visible. */
 window.__bzOpenPost=function(pid,kind){
- try{var sp=document.getElementById('xTlSP');if(sp&&sp.style.display==='block')closeFind();}catch(e){}
- try{closeAll();}catch(e){}
- try{tabGo('tl');}catch(e){}
  var feed=document.getElementById('xTlF');
+ /* switch to the Timeline through the bottom bar, the same path a real tap takes */
+ try{var tb=document.querySelector('#xbar button[data-t="tl"]');if(tb)tb.click();else{var t0=document.getElementById('xTl');if(t0)t0.style.display='block';}}catch(e){}
  function findCard(){if(!feed)return null;for(var i=0;i<feed.children.length;i++){var c=feed.children[i];if(c&&c._p&&String(c._p.__id)===String(pid))return c;}return null;}
  function reveal(card){if(!card)return;
   try{card.scrollIntoView({block:'center'});}catch(e){}
@@ -1287,13 +1286,15 @@ window.__bzOpenPost=function(pid,kind){
   if(kind==='comment'||kind==='pcomment'||kind==='reply'){
    var b=card.querySelector('[data-a="cm"]'),pnl=card.querySelector('.tlCm');
    if(b&&pnl&&pnl.style.display!=='block'){try{b.click();}catch(e){}}}}
- var c0=findCard();if(c0){reveal(c0);return;}
+ function fetchAndShow(){
  try{fbq(function(F,db){return F.getDoc(F.doc(db,'posts',String(pid)));}).then(function(d){
   if(!d||!d.exists||!d.exists())return;var x=d.data()||{};x.__id=String(pid);
   var c1=findCard();if(c1){reveal(c1);return;}
   var el=postEl(x);if(feed)feed.insertBefore(el,feed.firstChild);
   reveal(el);
- }).catch(function(){});}catch(e){}
+ }).catch(function(){});}catch(e){}}
+ function attempt(n){var c=findCard();if(c){reveal(c);return;}if(n>0){setTimeout(function(){attempt(n-1);},400);return;}fetchAndShow();}
+ attempt(6);
 };
 function paintRow(p){var u=me(),lb=row(p,'lk'),cb=row(p,'cm'),sb=row(p,'sh');if(!lb)return;var lk=(p._lk||[]).length,cm=(p._cm||[]).length,sh=(p._sh||[]).length;lb.querySelector('span').textContent=lk;cb.querySelector('span').textContent=cm;sb.querySelector('span').textContent=sh;lb.classList.toggle('on',!!(u&&(p._lk||[]).some(function(x){return x.__id===u.uid;})));sb.classList.toggle('on',!!(u&&(p._sh||[]).some(function(x){return x.__id===u.uid;})));}
 function loadCounts(p){p._cnt=1;fbq(function(F,db){var id=p.__id;return Promise.all([F.getDocs(F.query(F.collection(db,'posts',id,'likes'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'comments'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'shares'),F.limit(80)))]);}).then(function(r){p._lk=r2(r[0]);p._cm=r2(r[1]);p._sh=r2(r[2]);paintRow(p);}).catch(function(){});}
