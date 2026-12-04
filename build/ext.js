@@ -848,6 +848,7 @@ A.forEach(function(a){var b=document.createElement('button');b.type='button';b.i
 var title=s2.firstElementChild;s2.insertBefore(bx,title.nextSibling);
 var permDone0=0;var CHK='femo-assistant-set-v1';try{var CK3=Z.clk();if(CK3.indexOf(CHK)<0)CK3.push(CHK);if(CK3.indexOf(AK)<0)CK3.push(AK);}catch(e){}
 var chosen=false;try{chosen=localStorage.getItem(CHK)==='1';}catch(e){}
+try{var _sv=localStorage.getItem(AK);if(_sv){for(var _si=0;_si<A.length;_si++){if(A[_si].id===_sv){cur=A[_si];picked=true;break;}}}}catch(e){}
 var pl=document.createElement('div');pl.id='xPl';pl.innerHTML='<b style="color:#fff">Step 3 of 6.</b> Allow the connection.';var gCons=$('gCons'),gChk=$('gChk');
 if(gCons)s2.insertBefore(pl,gCons);
 var pn=document.createElement('button');pn.type='button';pn.id='xPn';pn.textContent='Next';
@@ -876,6 +877,22 @@ function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var on=s2.sty
  gGo.style.display='none';
  if(!nx5){nx5=document.createElement('button');nx5.type='button';nx5.id='xNx5';nx5.textContent='Next';nx5.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold';nx5.onclick=function(){try{gGo.click();}catch(e){}};gGo.parentNode.appendChild(nx5);}
  nx5.style.display='';if(nx5.parentNode.lastChild!==nx5)nx5.parentNode.appendChild(nx5);}
+
+/* v424: right after an email signup the app has not registered the signed-in user yet, so the key button returns without doing anything. Reload once, and never silently. */
+try{
+ var _ago2=document.getElementById('xAgo');
+ if(_ago2&&!_ago2.__bzr){_ago2.__bzr=1;_ago2.addEventListener('click',function(){try{sessionStorage.setItem('bzSignup','1');}catch(e){}setTimeout(function(){try{if(window.__bzTok)return;if(sessionStorage.getItem('bzAuthR'))return;sessionStorage.setItem('bzAuthR','1');location.reload();}catch(e){}},4000);},true);}
+ var _gen2=document.getElementById('gGen');
+ if(_gen2&&!_gen2.__bzr){_gen2.__bzr=1;_gen2.addEventListener('click',function(){
+   setTimeout(function(){try{
+     if(window.__bzTok)return;
+     var box=document.getElementById('gKey');
+     if(!box)return;
+     var er=document.getElementById('gKeyErr');
+     if(!er){er=document.createElement('div');er.id='gKeyErr';er.style.cssText='color:#ff9c9c;font-size:12px;margin:6px 0 0';box.parentNode.insertBefore(er,box.nextSibling);}
+     er.textContent=T('We could not make your key yet. Press Allow and connect once more.');
+   }catch(e){}},5000);},true);}
+}catch(e){}
 var permDone=false;
 function mode(){var gN=$('gNext'),mp=!!gN&&gN.style.display!=='none';var xp=mp?!chosen:false,xq=mp&&chosen&&!permDone;if(xp!==s2.classList.contains('xp'))s2.classList.toggle('xp',xp);if(xq!==s2.classList.contains('xq'))s2.classList.toggle('xq',xq);}
 try{new MutationObserver(mode).observe(s2,{attributes:true,subtree:true,childList:true,attributeFilter:['style']});}catch(e){}
