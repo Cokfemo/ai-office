@@ -602,13 +602,6 @@ try{
   au.innerHTML='<button class="b y" id="xApi" style="margin-top:4px">Sign in with Pi</button><div class="ms" id="xApiM"></div>';
   document.getElementById('xApi').onclick=_piGo;
   var _gb=document.getElementById('gBtn');if(_gb)_gb.style.display='none';
- }else{
-  var _g2=document.getElementById('xAg2');
-  var pb=document.createElement('button');pb.type='button';pb.className='b o';pb.id='xApi';pb.textContent='Sign in with Pi';pb.style.marginTop='8px';
-  if(_g2&&_g2.parentNode)_g2.parentNode.insertBefore(pb,_g2.nextSibling);else au.appendChild(pb);
-  var mm=document.createElement('div');mm.className='ms';mm.id='xApiM';
-  pb.parentNode.insertBefore(mm,pb.nextSibling);
-  pb.onclick=_piGo;
  }
 }catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
