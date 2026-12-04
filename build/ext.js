@@ -811,6 +811,7 @@ var s2=$('gS2'),gk=$('gKey'),gc=$('gCopy');if(!s2||!gk||!gc)return;
 var AK='femo-assistant-v1';
 var SV=function(p){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff" aria-hidden="true"><path d="'+p+'"/></svg>';};
 var L=function(t){return '<span class="xl">'+t+'</span>';};
+function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
 var LEGACY=false;/* Muse, Grok and Other stay in the code behind this flag. Set it true to show them again. */
 var TB='<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)">';
 var SVc=function(p,c){return TB+'<svg viewBox="0 0 24 24" width="16" height="16" fill="'+c+'" aria-hidden="true"><path d="'+p+'"/></svg></span>';};
@@ -864,10 +865,12 @@ function xf(t){if(cur.id==='instinct')return t;
  t=t.replace('<API KEY> is the key I enter in that secure link.','<API KEY> is the key I will enter in the safe place you tell me about.');
  return t.replace(/^Hi,/,'Hi '+cur.n+',');}
 function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){if(n.parentNode===gk||n.parentNode===gc||bx.contains(n))continue;var o=orig.get(n);if(o===undefined||(n.nodeValue!==o&&n.nodeValue.indexOf('Instinct')>=0)){if(n.nodeValue.indexOf('Instinct')<0&&o===undefined)continue;o=n.nodeValue;orig.set(n,o);}if(o.indexOf('Instinct')>=0){var v=cur.id==='instinct'?o:o.replace(/Instinct/g,cur.n);if(n.nodeValue!==v)n.nodeValue=v;}}}
-function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=picked?cur.note:'';n.style.display=(picked&&cur.note)?'':'none';var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?'Pick a tool':(cur.off?'Coming soon. Pick Instinct':'Next'));}
+function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=picked?cur.note:'';n.style.display=(picked&&cur.note)?'':'none';var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':'Next'));}
 function a2(s){return s;}
 var gSt2=$('gSt2');
-function lab(){if(!gSt2)return;var h=gSt2.innerHTML,n=h.replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
+function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
+ if(!window.__bzTok&&s2.style.display!=='none'){var _g4=document.getElementById('gNext');var _stp=(_g4&&_g4.style.display!=='none')?'4':'5';var _msg=cur.mcp?(T('Make your key with Allow and connect. Then the MCP link for')+' '+cur.n+' '+T('appears here, ready to copy.')):T('Copy this message and send it to your Instinct, then make your key with Allow and connect.');var _t='<b style="color:#fff">Step '+_stp+' of 6.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
+ var n=h.replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
 function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var on=s2.style.display!=='none'&&gG.style.display!=='none';var nx5=$('xNx5');
  if(!on){if(nx5)nx5.style.display='none';return;}
  gGo.style.display='none';
@@ -884,11 +887,10 @@ function tick(){mode();if(s2.style.display==='none')return;
  names();
  var lbl=cur.off?'Coming soon':'Copy message for my '+cur.n;
 if(cur.mcp&&gk&&gk.style.display!=='none'){
- var _k=(typeof apiNew!=='undefined'&&apiNew)||(typeof apiTok!=='undefined'&&apiTok)||'';
- var _u='https://botzaar-mcp.femotest1.workers.dev/mcp/'+(_k||'YOUR_KEY');
- var _w='MCP link for '+cur.n+'\n\n'+_u+'\n\n'+( _k?'Copy it and paste it in '+cur.n+'.':'Make your key next, then copy the link here.');
- if(gk.textContent!==_w)gk.textContent=_w;
- lbl='Copy MCP link';}
+ var _k=window.__bzTok||'';
+ if(_k){var _u='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k;var _w=T('MCP link for')+' '+cur.n+'\n\n'+_u+'\n\n'+T('Copy it and paste it in')+' '+cur.n+'.';if(gk.textContent!==_w)gk.textContent=_w;gk.style.display='';}
+ else if(gk.textContent.indexOf('/mcp/')>=0){gk.style.display='none';}
+ lbl=T('Copy MCP link');}
 if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}
  gc.disabled=!!cur.off;gc.style.opacity=cur.off?'.5':'1';}
 /* v306: one Back button for onboarding steps 2 to 5 (step 6 has its own below). */
