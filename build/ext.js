@@ -866,7 +866,7 @@ function xf(t){if(cur.id==='instinct')return t;
  t=t.replace('<API KEY> is the key I enter in that secure link.','<API KEY> is the key I will enter in the safe place you tell me about.');
  return t.replace(/^Hi,/,'Hi '+cur.n+',');}
 function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){if(n.parentNode===gk||n.parentNode===gc||bx.contains(n))continue;var o=orig.get(n);if(o===undefined||(n.nodeValue!==o&&n.nodeValue.indexOf('Instinct')>=0)){if(n.nodeValue.indexOf('Instinct')<0&&o===undefined)continue;o=n.nodeValue;orig.set(n,o);}if(o.indexOf('Instinct')>=0){var v=cur.id==='instinct'?o:o.replace(/Instinct/g,cur.n);if(n.nodeValue!==v)n.nodeValue=v;}}}
-function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=picked?cur.note:'';n.style.display=(picked&&cur.note)?'':'none';var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':'Next'));}
+function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=picked?(cur.mcp?(T(NOTE_MCP)+cur.n+'.'):cur.note):'';n.style.display=(picked&&cur.note)?'':'none';var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?T('Pick a tool'):(cur.off?'Coming soon. Pick Instinct':'Next'));}
 function a2(s){return s;}
 var gSt2=$('gSt2');
 function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
@@ -908,7 +908,7 @@ function mcpBox(){var b=document.getElementById('gMcpC');if(b)return b;if(!gk||!
 if(cur.mcp&&gk&&gk.style.display!=='none'){
  var _k=window.__bzTok||'';
  if(_k){var _u='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k;var _w=T('MCP link for')+' '+cur.n+'\n\n'+_u+'\n\n'+T('Copy it and paste it in')+' '+cur.n+'.';if(gk.textContent!==_w)gk.textContent=_w;gk.style.display='';}
- else if(gk.textContent.indexOf('/mcp/')>=0){gk.style.display='none';}
+ else {gk.style.display='none';if(gk.textContent.indexOf('/mcp/')<0)gk.textContent='';}
  var _cb=mcpBox();if(_cb){_cb.style.display=_k?'':'none';if(_k&&!_cb.textContent)_cb.textContent=T('Copy');}
  lbl=T('Copy MCP link');}
 if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}

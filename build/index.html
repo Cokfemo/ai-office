@@ -2008,7 +2008,7 @@ function apiRand(){var u=new Uint8Array(24),s='';crypto.getRandomValues(u);for(v
 function apiDel(){if(!apiTok)return Promise.resolve();return FB.F.deleteDoc(FB.F.doc(FB.db,'inbox',apiTok));}
 function linkAgents(tok){try{if(!FB||!cUser||!tok)return Promise.resolve(false);var F=FB.F,ref=F.doc(FB.db,'agents',tok);
 return F.setDoc(ref,{uid:cUser.uid,ownerId:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e){return F.setDoc(ref,{uid:cUser.uid,label:'status reporter',created:Date.now(),revoked:false},{merge:true}).then(function(){return true;}).catch(function(e2){try{console.log('agents link failed',e2&&e2.code);}catch(x){}return false;});});}catch(e){return Promise.resolve(false);}}
-document.getElementById('iaGen').onclick=function(){if(!cUser)return;if(!consentAt()){if(!(document.getElementById('iaChk').checked||document.getElementById('gChk').checked))return;try{localStorage.setItem('femo-consent',new Date().toISOString());}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=this;g.disabled=true;var t=apiRand();
+document.getElementById('iaGen').onclick=function(){if(!cUser){try{cUser=(window.FB&&FB.auth&&FB.auth.currentUser)||null;}catch(e){}}if(!cUser)return;if(!consentAt()){if(!(document.getElementById('iaChk').checked||document.getElementById('gChk').checked))return;try{localStorage.setItem('femo-consent',new Date().toISOString());}catch(e){}try{cPushT&&clearTimeout(cPushT);}catch(e){}}var g=this;g.disabled=true;var t=apiRand();
 apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+'). Paste the Firestore rules first.';apiNew=null;apiPaint();});};
 document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=window.__bzTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
 document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),this,'Copied','Copy message for my Instinct');};
@@ -2071,7 +2071,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='424';
+   var cur='425';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2083,5 +2083,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=181"></script><script src="ext.js?v=424"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=182"></script><script src="ext.js?v=425"></script><script src="pi.js?v=12"></script></body>
 </html>
