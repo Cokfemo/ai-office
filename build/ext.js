@@ -654,7 +654,7 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
  Z.fb().then(function(FB){var A=FB.A;
   var p=mode==='in'?A.signInWithEmailAndPassword(FB.auth,em,pw):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
- }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();
+ }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
   if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
   else if(/missing-password|weak-password|wrong-password|invalid-credential|user-not-found/.test(_c)){fmsg('p',err(e));}
   else{msg(err(e),'e');}});};
