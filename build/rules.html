@@ -409,8 +409,11 @@ service cloud.firestore {
 var b=document.getElementById('cp'),t=document.getElementById('tx');
 function ok(){b.textContent='Copied';b.className='ok';setTimeout(function(){b.textContent='Copy all rules';b.className='';},2500);}
 b.onclick=function(){
-  var txt=t.value;
-  function fallback(){t.focus();t.select();t.setSelectionRange(0,txt.length);var d=false;try{d=document.execCommand('copy');}catch(e){d=false;}if(d)ok();else{b.textContent='Select all, then Copy';}}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok).catch(fallback);}else{fallback();}
+  var txt=t.value,settled=false;
+  function done(){if(settled)return;settled=true;ok();}
+  function fallback(){if(settled)return;settled=true;try{t.focus();t.select();t.setSelectionRange(0,txt.length);if(document.execCommand('copy')){ok();return;}}catch(e){}b.textContent='Selected: press Copy';}
+  setTimeout(function(){if(!settled)fallback();},900);
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(fallback);return;}}catch(e){}
+  fallback();
 };
 </script></body></html>
