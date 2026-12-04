@@ -2077,7 +2077,8 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 /* v91: username sits exactly on the avatar axis; the badge hangs to its right without moving it. */
 (function(){var st=document.createElement('style');st.id='bzPf91';st.textContent='#xNm{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;justify-items:center!important;padding-left:0!important;padding-right:0!important;column-gap:0!important;direction:ltr!important}'+
 '#xNm>.nmx{grid-column:2;grid-row:1;justify-self:center}'+
-'#xNm>.bzW,#xNm>.ceoB{grid-column:3;grid-row:1;justify-self:start;position:static!important;margin:0 0 0 8px!important;font-size:8px!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;letter-spacing:.5px!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm>.bzW{grid-column:3;grid-row:1;justify-self:start;position:static!important;margin:0 0 0 8px!important;font-size:8px!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;letter-spacing:.5px!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm>.ceoB{grid-column:3;grid-row:1;justify-self:start;position:static!important;margin:0 0 0 8px!important;font-size:7px!important;padding:1px 4px!important;border:0!important;background:#d4af37!important;color:#141005!important;border-radius:2px!important;letter-spacing:0!important;vertical-align:middle!important;line-height:1!important;white-space:nowrap!important;display:inline-block!important}'+
 '#xNm>.bzW span{font-size:8px!important}';document.head.appendChild(st);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
