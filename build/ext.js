@@ -30,8 +30,8 @@ window.__T=function(el,en){window.__bzSetT(el,en);};
    close();
    var d=document.createElement('div');d.id='bzDlgO';
    var h='<div id="bzDlg" role="dialog" aria-modal="true">';
-   if(o.title)h+='<div id="bzDlgT">'+o.title+'</div>';
-   if(o.msg)h+='<div id="bzDlgM">'+o.msg+'</div>';
+   if(o.title)h+='<div id="bzDlgT">'+window.__bzArDyn(o.title)+'</div>';
+   if(o.msg)h+='<div id="bzDlgM">'+window.__bzArDyn(o.msg)+'</div>';
    if(o.prompt)h+='<input id="bzDlgI" type="text" autocomplete="off" value="'+(o.value||'')+'">';
    h+='<div id="bzDlgB"><button type="button" id="bzDlgC">'+(o.cancel||'Cancel')+'</button><button type="button" id="bzDlgK" class="ok'+(o.danger?' dg':'')+'">'+(o.ok||'OK')+'</button></div></div>';
    d.innerHTML=h;document.body.appendChild(d);ov=d;
@@ -45,6 +45,13 @@ window.__T=function(el,en){window.__bzSetT(el,en);};
    setTimeout(function(){if(inp){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(x){}}},40);
   });
  }
+ window.__bzArDyn=function(s){var t=String(s==null?'':s);try{if(document.documentElement.getAttribute('lang')!=='ar')return t;}catch(e){return t;}var m;
+  if(m=t.match(/^New name for (.+) \(max 14 characters\):$/))return 'اسم جديد لـ '+m[1]+' (١٤ حرف كحد أقصى):';
+  if(m=t.match(/^Remove (.+) from the office\? Their desk stays\.$/))return 'أشيل '+m[1]+' من المكتب؟ مكتبه يفضل.';
+  if(m=t.match(/^Stop following (.+)\?$/))return 'أوقف متابعة '+m[1]+'؟';
+  if(m=t.match(/^Your Botzaar name \(2 to 20 characters\):$/))return 'اسمك في بوتزار (من ٢ لـ ٢٠ حرف):';
+  if(m=t.match(/^Delete this comment\?$/))return 'أمسح التعليق ده؟';
+  return t;};
  function dg(l){return /^(Delete|Remove|Stop|Block|Clear|Continue|Sign out|Reset)$/.test(l||'');}
  window.__bzAsk=ask;
  window.__bzConfirm=function(msg,ok,fn,title){ask({title:title||'',msg:msg,ok:ok||'OK',danger:dg(ok)}).then(function(v){if(v&&fn)fn();});};

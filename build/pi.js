@@ -118,8 +118,10 @@ return go.then(function(){
 if(!S.token)throw new Error('pi');
 return call('/auth/pi','POST',{});
 }).then(function(j){
-if(!j||!j.email||!j.password)throw new Error('pi');
+if(!j)throw new Error('pi');
 return window.__bz.fb().then(function(FB){var A=FB.A;
+if(j.customToken)return A.signInWithCustomToken(FB.auth,j.customToken);
+if(!j.email||!j.password)throw new Error('pi');
 return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
 var c=e&&e.code||'';
 if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
@@ -138,7 +140,7 @@ var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='b
 var m=document.createElement('div');m.id='piGm';m.style.cssText='font-size:12px;color:#c7d2ee;line-height:1.45;margin:0 0 10px;min-height:2px';
 b.onclick=function(){if(b.disabled)return;b.disabled=true;piLogin(function(t,er){m.textContent=t;m.style.color=er?'#ff8a8a':'#c7d2ee';if(t==='' || er)b.disabled=false;}).then(function(){b.disabled=false;});};
 if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.appendChild(b);c.appendChild(m);}
-/* keep the Google buttons on the sign-in screen */
+/* keep the Google buttons on the sign-in screen: members whose account was made with Google need them */
 }
 setInterval(mountGate,1200);
 
