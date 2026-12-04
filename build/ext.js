@@ -625,7 +625,11 @@ function del(a,b,skip){var u=me();if(!u)return;var prev;
 function acc(uid,skip){var prev=inn[uid];if(!prev)return;inn[uid]={status:'accepted',h:prev.h};bump();
  if(!skip){try{if(window.__bzFrActs)window.__bzFrActs.mirrorAccept(uid);}catch(e){}}
  later(uid,function(){return fb(function(F,db){return F.updateDoc(F.doc(db,'follows',uid+'_'+me().uid),{status:'accepted'});}).catch(function(){inn[uid]=prev;bump();err2('Could not save.');});});}
-function err2(t){var e=document.getElementById('xFw');if(e){var d=e.querySelector('.e');if(!d){d=document.createElement('div');d.className='e';e.appendChild(d);}d.textContent=t;}}
+function putBack(uid,h){var u=me(),mh=myH();if(!u||!mh){err2('Pick your @username first.');return;}
+ if(inn[uid])inn[uid]={status:'accepted',h:inn[uid].h||h};
+ out[uid]={status:'accepted',h:h};bump();
+ later(uid,function(){return fb(function(F,db){return F.setDoc(F.doc(db,'follows',u.uid+'_'+uid),{follower:u.uid,followee:uid,followerHandle:mh,followeeHandle:h,status:'accepted',ts:Date.now()});}).catch(function(){delete out[uid];bump();err2('Could not save.');});});}
+ function err2(t){var e=document.getElementById('xFw');if(e){var d=e.querySelector('.e');if(!d){d=document.createElement('div');d.className='e';e.appendChild(d);}d.textContent=t;}}
 function paint(uid,h){cur={uid:uid,h:h};var w=document.getElementById('xFw');if(!w)return;var u=me();if(!u)return;
  if(!loaded){w.innerHTML='<span class="s">'+(err?esc(err):'Checking...')+'</span>';if(!busy&&!err)load();return;}
  var o=out[uid],i=inn[uid],hh='';
@@ -638,7 +642,7 @@ function paint(uid,h){cur={uid:uid,h:h};var w=document.getElementById('xFw');if(
  var chg=w.__h!==undefined&&w.__h!==hh;
  if(w.__h!==hh){w.__h=hh;w.innerHTML=hh;if(chg){w.classList.remove('chg');void w.offsetWidth;w.classList.add('chg');}}
  [].forEach.call(w.querySelectorAll('button'),function(b){b.onclick=function(){var k=b.getAttribute('data-f');
-  if(k==='req')put(uid,h);else if(k==='fb'){acc(uid);put(uid,h);}else if(k==='cancel'||k==='unf'){if(k==='unf'){__bzConfirm('Stop following '+h+'?','Stop',function(){del(u.uid,uid);});}else{del(u.uid,uid);}}else if(k==='dec')del(uid,u.uid);};});}
+  if(k==='req'){if(inn[uid])putBack(uid,h);else put(uid,h);}else if(k==='fb'){acc(uid);putBack(uid,h);}else if(k==='cancel'||k==='unf'){if(k==='unf'){__bzConfirm('Stop following '+h+'?','Stop',function(){del(u.uid,uid);});}else{del(u.uid,uid);}}else if(k==='dec')del(uid,u.uid);};});}
 window.__bzFw={paint:paint};window.__bzFwLoad=function(cb){load(cb);};window.__bzFwData=function(){return {out:out,inn:inn,loaded:loaded};};
 /* v354: follower/following counts are denormalized on the member's OWN profile doc, because the rules only let a member read their own follow rows. Each side writes only itself, so no rules change is needed. */
 window.__bzCntSync=function(){var u=me();if(!u||!Z.fb||!loaded)return;var fi=0,fo=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;});var pc=-1;try{var _pl=JSON.parse(localStorage.getItem('femo-projects-v1'));if(Array.isArray(_pl))pc=_pl.length;}catch(e){}var key='femo-cnt-v1',sig=fi+'/'+fo+'/'+pc;var old='';try{old=localStorage.getItem(key)||'';}catch(e){}if(old===sig)return;fb(function(F,db){var t=Date.now();return Promise.all([F.setDoc(F.doc(db,'publicProfiles',u.uid),{fcnt:fi,wcnt:fo,cntTs:t},{merge:true}),F.setDoc(F.doc(db,'profileCounts',u.uid),(pc>=0?{fcnt:fi,wcnt:fo,pcnt:pc,ts:t}:{fcnt:fi,wcnt:fo,ts:t}),{merge:true})]);}).then(function(){try{localStorage.setItem(key,sig);}catch(e){}}).catch(function(){});};setInterval(function(){try{window.__bzCntSync();}catch(e){}},5000);
@@ -2427,8 +2431,26 @@ var fl=document.createElement('div');fl.id='xFl';document.body.appendChild(fl);
 function closeFl(){fl.style.display='none';fl.innerHTML='';}
 fl.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
  if(a==='back'){closeFl();return;}
+ if(a==='fbk'){fbkTap(b);return;}
  if(a==='row'){var uid=b.getAttribute('data-u'),h=b.getAttribute('data-h'),img=b.querySelector('.av img'),nm=(b.querySelector('.nm2')||{}).textContent||'';closeFl();if(window.__bzOpenPv)window.__bzOpenPv(uid,h,{photo:(img&&String(img.src).indexOf('data:image/jpeg')===0)?img.src:'',name:nm});}};
 window.__bzCloseFl=function(){fl.style.display='none';};
+ try{var _st=document.createElement('style');_st.textContent='.rw .fbk{margin-inline-start:auto;background:#5fd0c4;color:#111;border:0;border-radius:8px;font:inherit;font-size:11px;font-weight:bold;padding:6px 10px;flex:none}.rw .fbk.done{background:#1c2b3a;color:#8fa0c8}';document.head.appendChild(_st);}catch(e){}
+ function LBL(k){try{if(window.__bzI18N&&window.__bzI18N.D){var lg=(document.documentElement.getAttribute('lang')||'en').slice(0,2);var d=window.__bzI18N.D[lg];if(d&&d[k])return d[k];}}catch(e){}return k;}
+ function afterFl(){try{var dd=window.__bzFwData&&window.__bzFwData();if(!dd||!dd.out)return;[].forEach.call(fl.querySelectorAll('.fbk'),function(b){var u=b.getAttribute('data-u'),st=dd.out[u]&&dd.out[u].status;if(st==='accepted'){b.style.display='none';}else if(st==='pending'){b.textContent=LBL('Requested');b.disabled=true;}});}catch(e){}}
+ function fbkTap(b){var uid=b.getAttribute('data-u'),h=b.getAttribute('data-h'),Z=window.__bz;if(!Z||!Z.fb||!uid)return;
+  var u=Z.user();if(!u){return;}
+  b.disabled=true;b.textContent='...';
+  var mh='';try{mh=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}
+  Z.fb().then(function(FB){var F=FB.F,db=FB.db;
+   var jobs=[F.setDoc(F.doc(db,'follows',u.uid+'_'+uid),{follower:u.uid,followee:uid,followerHandle:mh,followeeHandle:h,status:'accepted',ts:Date.now()})];
+   try{var dd=window.__bzFwData&&window.__bzFwData();if(dd&&dd.inn&&dd.inn[uid]&&dd.inn[uid].status==='pending'){jobs.push(F.updateDoc(F.doc(db,'follows',uid+'_'+u.uid),{status:'accepted'}).catch(function(){}));}}catch(e){}
+   return Promise.all(jobs);}).then(function(){
+   try{var dd=window.__bzFwData&&window.__bzFwData();if(dd){if(dd.out)dd.out[uid]={status:'accepted',h:h};if(dd.inn&&dd.inn[uid])dd.inn[uid].status='accepted';}}catch(e){}
+   try{if(window.__bzFw&&window.__bzFw.paint)window.__bzFw.paint();}catch(e){}
+   try{if(window.__bzCntSync)window.__bzCntSync();}catch(e){}
+   b.textContent=LBL('Following');b.disabled=true;b.classList.add('done');
+  }).catch(function(){b.disabled=false;b.textContent=LBL('Follow back');});}
+ try{new MutationObserver(function(){afterFl();}).observe(fl,{childList:true});}catch(e){}
 window.__bzOpenFlFor=function(uid,kind){
  if(!window.__bz||!window.__bz.fb||!uid)return;
  var key=(kind==='following')?'follower':'followee';
@@ -2438,14 +2460,14 @@ window.__bzOpenFlFor=function(uid,kind){
   var a=[];sn.forEach(function(d){var x=d.data();if(!x||x.status!=='accepted')return;a.push({uid:String(x[uk]||''),h:String(x[hk]||'')});});
   a.sort(function(p,q){return p.h.localeCompare(q.h);});
   fl.style.display='block';fl.scrollTop=0;
-  fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>'+(a.length?a.map(function(x){return '<div class="rw" data-a="row" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'"><i class="av">'+(window.__bzRobotImg?window.__bzRobotImg(x.h||'?',34,''):esc(String(x.h||'?').charAt(0).toUpperCase()))+'</i><div><b dir="ltr">'+(window.__bzDN&&x.h?window.__bzDN(x.h):esc(x.h))+'</b><span class="nm2"></span></div></div>';}).join(''):'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>');
+  fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>'+(a.length?a.map(function(x){return '<div class="rw" data-a="row" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'"><i class="av">'+(window.__bzRobotImg?window.__bzRobotImg(x.h||'?',34,''):esc(String(x.h||'?').charAt(0).toUpperCase()))+'</i><div><b dir="ltr">'+(window.__bzDN&&x.h?window.__bzDN(x.h):esc(x.h))+'</b><span class="nm2"></span></div>'+(kind==='followers'?'<button type="button" class="fbk" data-a="fbk" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'">'+LBL('Follow back')+'</button>':'')+'</div>';}).join(''):'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>');
  }).catch(function(){fl.style.display='block';fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2><div class="nt">Could not load this list. Sign in and try again.</div>';});
 };
 window.__bzOpenFl=function(kind){
  var L=window.__bzFwLists?window.__bzFwLists():{followers:[],following:[]};
  var a=((kind==='following'?L.following:L.followers)||[]).slice().sort(function(p,q){return String(p.h||'').localeCompare(String(q.h||''));});
  fl.style.display='block';fl.scrollTop=0;
- fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>'+(a.length?a.map(function(x){return '<div class="rw" data-a="row" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'"><i class="av">'+(window.__bzRobotImg?window.__bzRobotImg(x.h||'?',34,''):esc(String(x.h||'?').charAt(0).toUpperCase()))+'</i><div><b dir="ltr">'+(window.__bzDN&&x.h?window.__bzDN(x.h):esc(x.h))+'</b><span class="nm2"></span></div></div>';}).join(''):'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>');
+ fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>'+(a.length?a.map(function(x){return '<div class="rw" data-a="row" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'"><i class="av">'+(window.__bzRobotImg?window.__bzRobotImg(x.h||'?',34,''):esc(String(x.h||'?').charAt(0).toUpperCase()))+'</i><div><b dir="ltr">'+(window.__bzDN&&x.h?window.__bzDN(x.h):esc(x.h))+'</b><span class="nm2"></span></div>'+(kind==='followers'?'<button type="button" class="fbk" data-a="fbk" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'">'+LBL('Follow back')+'</button>':'')+'</div>';}).join(''):'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>');
  if(a.length&&Z.fb)Z.fb().then(function(FB){var F=FB.F;a.slice(0,50).forEach(function(x){
   F.getDoc(F.doc(FB.db,'publicProfiles',x.uid)).then(function(d){if(!d||!d.exists||!d.exists())return;var p=d.data()||{};var rw=fl.querySelector('.rw[data-u="'+String(x.uid).replace(/"/g,'')+'"]');if(!rw)return;
    var av=rw.querySelector('.av');if(p.photo&&String(p.photo).indexOf('data:image/')===0){if(av)av.innerHTML='<img alt="" src="'+p.photo+'">';}else if(p.robotColour&&window.__bzRobotImg&&av){av.innerHTML=window.__bzRobotImg(x.h||'?',34,p.robotColour);}
