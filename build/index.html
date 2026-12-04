@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Botzaar">
-<link rel="apple-touch-icon" href="icon180.png?v=107"><link rel="manifest" href="manifest.json?v=107">
+<link rel="preconnect" href="https://accounts.google.com" crossorigin><link rel="dns-prefetch" href="https://accounts.google.com"><link rel="preconnect" href="https://apis.google.com" crossorigin><link rel="dns-prefetch" href="https://apis.google.com"><link rel="preconnect" href="https://agent-hq-a5d21.firebaseapp.com" crossorigin><link rel="dns-prefetch" href="https://agent-hq-a5d21.firebaseapp.com"><link rel="apple-touch-icon" href="icon180.png?v=107"><link rel="manifest" href="manifest.json?v=107">
 <link rel="icon" type="image/png" sizes="32x32" href="icon32.png?v=107">
 <meta property="og:title" content="Botzaar"><meta property="og:description" content="Build your bot office."><meta property="og:type" content="website"><meta property="og:url" content="https://cokfemo.github.io/ai-office/build/"><meta property="og:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=107"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Botzaar"><meta name="twitter:description" content="Build your bot office."><meta name="twitter:image" content="https://cokfemo.github.io/ai-office/build/share1200.png?v=107">
 <title>Botzaar - Build your office</title>
@@ -174,8 +174,8 @@ function f(){var on=l.style.display!=="none";r.style.display=on?"block":"none";i
 if(on&&!wasOn){if(l.getAttribute("data-done")==="1"){cur=100;paint();}else{t0=Date.now();cur=8;target=8;}if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(tick2);}
 if(!on&&wasOn&&raf){cancelAnimationFrame(raf);raf=0;}
 wasOn=on;}
-f();new MutationObserver(f).observe(l,{attributes:true,attributeFilter:["style"]});})();</script><div id="gS1" style="display:none;width:100%;max-width:300px"><div style="font-size:13px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 1 of 3.</b> Sign in with Google.</div><button id="gBtn" disabled style="width:100%;padding:14px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:bold">Checking sign-in...</button><div id="gSt" style="font-size:12px;color:#8fa0c8;margin-top:14px">Sign in with Google to open your office. New here? The same button creates your account.</div><div style="margin-top:16px;font-size:12px"><a href="#" class="gl" data-i="priv" style="color:#8fa0c8">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" class="gl" data-i="conn" style="color:#8fa0c8">How to connect</a></div></div>
-<div id="gS2" style="display:none;width:100%;max-width:300px"><div style="font-size:15px;font-weight:bold;margin-bottom:6px">Connect Instinct</div><div id="gSt2" style="font-size:12px;color:#8fa0c8;margin-bottom:12px">Create a connection key so your agent can send real bot status to this office.</div><div id="gCons" style="text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:10px;font-size:11px;color:#c9d3ee;line-height:1.45">Your Instinct will send this to your Botzaar office when it starts a task, finishes it, or waits for your approval: <b>bot name, task text, state (working, waiting, sleeping), progress, done, time</b>. Nothing else. Do not put private details in task text.<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:#fff;font-size:12px"><input type="checkbox" id="gChk" style="margin-top:2px;flex:none;width:18px;height:18px"><span>I allow my Instinct to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.</span></label></div><div id="gKey" style="display:none;word-break:break-all;background:#0b0e17;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font-size:11px;color:#5fd0c4;margin-bottom:10px"></div><button id="gGen" style="width:100%;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold">Allow and connect</button><button id="gCopy" style="display:none;width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold">Copy message for my Instinct</button><button id="gGo" style="display:none;width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold">Enter my office</button></div></div>
+f();new MutationObserver(f).observe(l,{attributes:true,attributeFilter:["style"]});})();</script><div id="gS1" style="display:none;width:100%;max-width:302px"><div style="font-size:13px;color:#8fa0c8;margin-bottom:10px"><b style="color:#fff">Step 1 of 3.</b> Sign in with Google.</div><button id="gBtn" disabled style="width:100%;padding:14px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:bold">Checking sign-in...</button><div id="gSt" style="font-size:12px;color:#8fa0c8;margin-top:14px">Sign in with Google to open your office. New here? The same button creates your account.</div><div style="margin-top:16px;font-size:12px"><a href="#" class="gl" data-i="priv" style="color:#8fa0c8">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" class="gl" data-i="conn" style="color:#8fa0c8">How to connect</a></div></div>
+<div id="gS2" style="display:none;width:100%;max-width:302px"><div style="font-size:15px;font-weight:bold;margin-bottom:6px">Connect Instinct</div><div id="gSt2" style="font-size:12px;color:#8fa0c8;margin-bottom:12px">Create a connection key so your agent can send real bot status to this office.</div><div id="gCons" style="text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:10px;font-size:11px;color:#c9d3ee;line-height:1.45">Your Instinct will send this to your Botzaar office when it starts a task, finishes it, or waits for your approval: <b>bot name, task text, state (working, waiting, sleeping), progress, done, time</b>. Nothing else. Do not put private details in task text.<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;color:#fff;font-size:12px"><input type="checkbox" id="gChk" style="margin-top:2px;flex:none;width:18px;height:18px"><span>I allow my Instinct to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.</span></label></div><div id="gKey" style="display:none;word-break:break-all;background:#0b0e17;border:1px solid #5fd0c4;border-radius:8px;padding:8px;font-size:11px;color:#5fd0c4;margin-bottom:10px"></div><button id="gGen" style="width:100%;padding:13px;border-radius:12px;border:1px solid #5da9ff;background:#1f3358;color:#fff;font:inherit;font-size:14px;font-weight:bold">Allow and connect</button><button id="gCopy" style="display:none;width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:14px;font-weight:bold">Copy message for my Instinct</button><button id="gGo" style="display:none;width:100%;margin-top:8px;padding:13px;border-radius:12px;border:0;background:#3ddc84;color:#111;font:inherit;font-size:14px;font-weight:bold">Enter my office</button></div></div>
 <div id="top"><h1>Build <b>your office</b></h1><span class="sp"></span>
 <button id="tBuild" class="on">Build</button><button id="tEdit">Edit</button><button id="undo">Undo</button><button id="save">Save</button><button id="clear">Reset</button><button id="tStart">Start</button><button id="tPlay">&#9654; Play</button></div>
 <div id="main"><div id="tools"></div><div id="stage"><canvas id="grid"></canvas><div id="sw"></div><button id="vEd" aria-label="Edit office"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l5 5-3 3-5-5z" fill="currentColor"/><path d="M12.5 9.5L5 17"/><path d="M4 18l2 2"/><path d="M9.5 5.5l4-2.5 6 6-2.5 4"/></svg></button><button id="dbb" aria-label="Dashboard">&#8962; Home</button><button id="deb">Edit office</button><button id="prof" aria-label="Profile"></button><button id="fsx" aria-label="Close full screen">Close</button><button id="fsH" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4.2"/></svg></button><div id="fsn"></div><div id="zb"><button id="zFull" aria-label="Full screen">Full</button><button id="zIn">+</button><button id="zOut">-</button><button id="zHome">&#8962;</button></div></div></div>
@@ -198,7 +198,7 @@ f();new MutationObserver(f).observe(l,{attributes:true,attributeFilter:["style"]
 <div class="sec"><h3>PROJECTS DONE BY YOUR BOTS <em>DEMO DATA</em></h3><div class="pj"><a href="https://example.com/demo/reel" target="_blank" rel="noopener">Weekly reel edit and publish</a><small>Done by Leo and Mia, demo link</small></div><div class="pj"><a href="https://example.com/demo/numbers" target="_blank" rel="noopener">Daily numbers report</a><small>Done by Finn, demo link</small></div><div class="pj"><a href="https://example.com/demo/inbox" target="_blank" rel="noopener">Inbox triage and replies</a><small>Done by Emma, demo link</small></div><div class="pj"><a href="https://example.com/demo/sound" target="_blank" rel="noopener">Finger-pick sound update</a><small>Done by Max, demo link</small></div><div class="pj"><a href="https://example.com/demo/characters" target="_blank" rel="noopener">New character sheet</a><small>Done by Ruby, demo link</small></div><div class="em" style="color:#8fa0c8;font-size:10px;margin-top:8px">Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.</div></div>
 <div style="text-align:center;color:#5d6a8c;font-size:10px;padding:18px 0 4px">&copy; Botzaar 2026 &nbsp;&middot;&nbsp; <a href="#" id="lkPriv" style="color:#8fa0c8;text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="#" id="lkConn" style="color:#8fa0c8;text-decoration:underline">How to connect</a></div></div><div id="ppBar">Profile</div><button id="ppBack">&larr; Back</button></div>
 <script>
-var BUILD='2026-12-04 10:05 EET';
+var BUILD='2026-12-04 12:45 EET';
 (function(){var K='femo-dbg',L=[];try{L=JSON.parse(sessionStorage.getItem(K)||'[]');}catch(e){}
 try{if(/[?&]debug/.test(location.search))document.body.classList.add('dbg');}catch(e){}
 function paint(){var t='BUILD v0.7 '+BUILD+' | '+L.slice(-5).join(' | ');var e=document.getElementById('fsdbg');if(e)e.textContent=t;var v=document.getElementById('verdbg');if(v)v.textContent=L.slice(-6).join('\n');}
@@ -279,8 +279,8 @@ const lw = 0.09;
 [[0.08, 0.08], [w - lw - 0.08, 0.08], [0.08, d - lw - 0.08], [w - lw - 0.08, d - lw - 0.08]]
 .forEach(l => BX(l[0], l[1], lw, lw, topH, '#2b3040', '#20242f', '#181c26'));
 if (big) {
-BX(0.05, 0.08, 0.6, d - 0.16, topH, '#4e301b', '#3d2415', '#2e1a0f');
-BX(w - 0.65, 0.08, 0.6, d - 0.16, topH, '#4e301b', '#3d2415', '#2e1a0f');
+BX(0.05, 0.08, 0.6, d - 0.16, topH, '#4e302b', '#3d2415', '#2e1a0f');
+BX(w - 0.65, 0.08, 0.6, d - 0.16, topH, '#4e302b', '#3d2415', '#2e1a0f');
 BS(-0.08, -0.06, w + 0.16, d + 0.12, topH, topH + th * 1.4, shade(DW,1), shade(DW,0.76), shade(DW,0.6));
 BS(0.5, 0.18, w - 1.0, d - 0.36, topH + th * 1.4, topH + th * 1.55, '#2b3140', '#222733', '#1b1f29');
 } else
@@ -524,7 +524,7 @@ poly([S(0.02, 0.16), S(0.86, 0.16), S(0.86, 0.0), S(0.02, 0.0)], '#1c1440');
 function pooltable(gx, gy, r) {
 r = r || 0;
 const T = RTP(gx, gy, 2.2, 1.2, r);
-T.BS(-0.1, -0.1, 2.4, 1.4, ts * 0.42, ts * 0.6, '#7d5233', '#5e3d24', '#4c3018');
+T.BS(-0.1, -0.1, 2.4, 1.4, ts * 0.42, ts * 0.6, '#7d5233', '#5e3d24', '#4c3028');
 T.BS(0.06, 0.06, 2.08, 1.08, ts * 0.6, ts * 0.66, '#2f8f5e', '#256e47', '#1d5a39');
 [[0, 0], [2.2, 0], [0, 1.2], [2.2, 1.2]].forEach(function(c) {
 const pp = T.PP(c[0], c[1]);
@@ -807,7 +807,7 @@ function persist(){if(homeDef&&!homeMine())return;try{localStorage.setItem(KEYS[
 function changed(){saveBtn.textContent='Save';saveBtn.className='';persist();rebuild();draw();}
 var homeDef=false,realMode='def';function homeMine(){try{return localStorage.getItem('femo-home-src')!=='default';}catch(e){return true;}}
 function load(){var ok=false;KEY=KEYS[curMode];mq=[];pend=null;try{var d=(homeDef&&!homeMine())?null:JSON.parse(localStorage.getItem(KEYS[curMode])||'null');if(d&&d.r&&d.o){pairs=(d.p&&typeof d.p==='object')?d.p:null;rooms=d.r.map(function(r){if(ZMAP[r.id]){return {id:'room',sc:r.sc,sr:r.sr,col:ZMAP[r.id]};}return r;}).filter(function(r){return r.id==='room';});objs=d.o.filter(function(o){return BY[o.id];});if(rooms.length===1&&objs.length===3&&objs.some(function(o){return o.id==='orb'&&o.rot===0&&((o.c===25&&o.r===26)||(o.c===24&&o.r===26));}))objs=objs.filter(function(o){return o.id!=='orb';});ok=true;if(curMode==='def')rooms.forEach(function(r){if(r.sc===4&&r.sr===1&&String(r.col).toLowerCase()==='#2ee6c8'&&objs.some(function(o){return o.id==='a_emma';}))r.col='#4de3c2';});}}catch(e){}if(!ok)preset();else if(!pairs)migratePairs();rebuild();}
-var VW=300,VH=400,dpr=1,VOID='#0d1320',MINTS=7,MAXTS=88;
+var VW=302,VH=400,dpr=1,VOID='#0d1320',MINTS=7,MAXTS=88;
 function toWorld(x,y){var a=(x-PX)/TS,b=(y-PY)/(TS/2);return [(a+b)/2,(b-a)/2];}
 function clampPair(px,py){var u=px+2*py,v=px-2*py,TSW=2*TS*W,OV=64,uMax=0,uMin=VW+2*VH-TSW,vMin=VW,vMax=-2*VH+TSW;uMin=OV-TSW;uMax=VW+2*VH-OV;vMin=-2*VH+OV;vMax=VW-OV+TSW;u=Math.max(uMin,Math.min(uMax,u));v=Math.max(vMin,Math.min(vMax,v));return [(u+v)/2,(u-v)/4];}
 function clampView(){var q=clampPair(PX,PY);PX=q[0];PY=q[1];}
@@ -1483,31 +1483,13 @@ document.getElementById('stOwn').onclick=function(){startWith('own');};
 document.getElementById('tStart').onclick=function(){document.getElementById('start').style.display='flex';};
 document.getElementById('tPlay').onclick=function(){if(playing)exitPlay();else enterPlay();};
 document.getElementById('tBuild').onclick=function(){if(playing)exitPlay();else setMode('build');};
-function hhmm(t){var v=validTs(t);if(!v)return '';var d=new Date(v);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}function tmTag(j){var h=hhmm(j&&j.ts);return h?'<span class="tm"> \u00b7 '+h+'</span>':'';}var LIVE_EXP=12*60000;function validTs(t){return (typeof t==='number'&&isFinite(t)&&t>1e12&&t<=Date.now()+300000)?t:0;}function agoTxt(t){var m=Math.max(1,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':(m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago');}var LIVE={a:{},done:[],ev:[],ok:false};var GATE_DEFAULT='Access denied. This agent key is not linked to the office or has been revoked, so nothing was accepted. Agent: tell your owner on your usual channel, for example WhatsApp, that you cannot enter the HQ and need a new API key from Botzaar, Profile, Instinct API. Then stop retrying until you have one.';var GATEMSG=GATE_DEFAULT;function isLive(){return true;}function isConn(){return !!apiTok;}/* v238: the office shows a real employee working while work is really in flight. It reads work.json, the status file the worker writes when it starts and finishes a task. No file, or one whose timestamp is older than 15 minutes, means nobody is shown working. */
-(function(){
-  var TTL=15*60*1000, cache=null;
-  function desks(){try{return hqStaff();}catch(e){return [];}}
-  window.__bzWork=function(){ if(!cache)return null; if(Date.now()-cache.ts>TTL)return null; return cache; };
-  function pull(){
-    fetch('work.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(w){
-      if(!w||String(w.state)!=='working'){cache=null;return;}
-      var ts=Number(w.ts)||0; if(!ts||Date.now()-ts>TTL){cache=null;return;}
-      var ds=desks(), want=String(w.bot||'').toLowerCase();
-      var nm = ds.indexOf(want)>=0 ? want : (ds[0]||'');
-      if(!nm){cache=null;return;}
-      cache={nm:nm,task:String(w.task||'Working').slice(0,80),ts:ts};
-      try{dashRender();}catch(e){}
-    }).catch(function(){cache=null;});
-  }
-  pull(); setInterval(pull,20000);
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull();});
-})();
-function stAg(){var o={},b=isLive()?{}:((SJ&&SJ.agents)||{}),k;for(k in b)o[k]=b[k];for(k in LIVE.a){var m={},p=o[k]||{},q;for(q in p)m[q]=p[q];for(q in LIVE.a[k])m[q]=LIVE.a[k][q];if(m.status==='working'&&!m.conn&&!m.ts){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Update time unknown';}else if(m.ts&&Date.now()-m.ts>LIVE_EXP){if(m.status==='working'&&!m.conn){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Last update '+agoTxt(m.ts);}else if(m.status==='waiting'){m.task=(m.task||'')+' (updated '+agoTxt(m.ts)+')';}}o[k]=m;}try{var _w=window.__bzWork&&window.__bzWork();if(_w&&_w.nm){var _m=o[_w.nm]||{};_m.status='working';_m.task=_w.task;_m.ts=_w.ts;_m.conn=1;_m.stale=undefined;o[_w.nm]=_m;}}catch(e){}return o;}
+function hhmm(t){var v=validTs(t);if(!v)return '';var d=new Date(v);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}function tmTag(j){var h=hhmm(j&&j.ts);return h?'<span class="tm"> \u00b7 '+h+'</span>':'';}var LIVE_EXP=12*60000;function validTs(t){return (typeof t==='number'&&isFinite(t)&&t>1e12&&t<=Date.now()+302000)?t:0;}function agoTxt(t){var m=Math.max(1,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':(m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago');}var LIVE={a:{},done:[],ev:[],ok:false};var GATE_DEFAULT='Access denied. This agent key is not linked to the office or has been revoked, so nothing was accepted. Agent: tell your owner on your usual channel, for example WhatsApp, that you cannot enter the HQ and need a new API key from Botzaar, Profile, Instinct API. Then stop retrying until you have one.';var GATEMSG=GATE_DEFAULT;function isLive(){return true;}function isConn(){return !!apiTok;}function stAg(){var o={},b=isLive()?{}:((SJ&&SJ.agents)||{}),k;for(k in b)o[k]=b[k];for(k in LIVE.a){var m={},p=o[k]||{},q;for(q in p)m[q]=p[q];for(q in LIVE.a[k])m[q]=LIVE.a[k][q];if(m.status==='working'&&!m.conn&&!m.ts){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Update time unknown';}else if(m.ts&&Date.now()-m.ts>LIVE_EXP){if(m.status==='working'&&!m.conn){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Last update '+agoTxt(m.ts);}else if(m.status==='waiting'){m.task=(m.task||'')+' (updated '+agoTxt(m.ts)+')';}}o[k]=m;}return o;}
 var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function dashMap(){}
 var EMPN={},EMPO=[],empEdit=false,empDrag=false;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}
 function empSave(){try{localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
+window.__bzSetBossName=function(n){n=String(n||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(!n)return;EMPN.femo=n;empSave();try{dashRender();}catch(e){}};
 function dispN(nm){return EMPN[nm]||(nm==='hazel'?'API':nm.charAt(0).toUpperCase()+nm.slice(1));}
 function clnT(t){t=String(t==null?'':t);var m=t.match(/^\s*([^:\n]{1,20})\s*:\s*/);if(!m)return t;var p=m[1].trim().toLowerCase();for(var i=1;i<arguments.length;i++){var k=String(arguments[i]||'').toLowerCase(),d='';try{d=String(dispN(arguments[i])||'').toLowerCase();}catch(x){}if(k&&(p===k||p===d))return t.slice(m[0].length);}return t;}
 window.__bzCln=clnT;
@@ -1691,14 +1673,14 @@ e.addEventListener('touchmove',function(ev){var t=ev.touches[0];if(t){lx=t.clien
 e.addEventListener('touchend',function(ev){if(!ok)return;ok=false;var t=ev.changedTouches[0],ex=(t&&t.clientX)||lx,ey=(t&&t.clientY)||ly,dx=ex-sx,dy=ey-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)fn(dx);},{passive:true});}
 bind('pp',function(dx){if(dx>0)document.getElementById('pp').style.display='none';});document.getElementById('ppBack').onclick=function(){document.getElementById('pp').style.display='none';};})();
 document.getElementById('dbb').onclick=dashShow;
-function rpPct(nm,j){if(typeof j.progress==='number')return Math.round(j.progress*100);if(isLive())return null;var hs=0;for(var q=0;q<nm.length;q++)hs=(hs*31+nm.charCodeAt(q))%97;return (20+hs+Math.floor(Date.now()/3000))%101;}
+function rpPct(nm,j){if(typeof j.progress==='number')return Math.round(j.progress*100);if(isLive())return null;var hs=0;for(var q=0;q<nm.length;q++)hs=(hs*31+nm.charCodeAt(q))%97;return (20+hs+Math.floor(Date.now()/3020))%101;}
 var rpTm=0;
 function rpTick(){var ST=stAg();Array.prototype.forEach.call(document.querySelectorAll('#rpL .rpf'),function(e){var n=e.getAttribute('data-n'),p=rpPct(n,ST[n]||{});e.style.width=p+'%';var t=document.querySelector('#rpL .rpp[data-n="'+n+'"]');if(t)t.textContent=p+'%';});}
 var ecW=null,ecT=0;
 function empCardHide(){if(ecW)ecW.style.display='none';}
 function empCardPlace(){if(!ecW)return;var vv=window.visualViewport,sc=vv?vv.scale||1:1;if(sc<=1.01){ecW.style.transform='';return;}var lh=document.documentElement.clientHeight;ecW.style.transformOrigin='0 100%';ecW.style.transform='translate('+vv.offsetLeft+'px,'+(vv.offsetTop+vv.height-lh)+'px) scale('+(1/sc)+')';}
 function empCard(a){
-if(!ecW){ecW=document.createElement('div');ecW.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483000;pointer-events:none;display:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';document.body.appendChild(ecW);
+if(!ecW){ecW=document.createElement('div');ecW.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483020;pointer-events:none;display:none;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';document.body.appendChild(ecW);
 var gr=document.getElementById('grid');if(gr)gr.addEventListener('pointerdown',empCardHide,{passive:true,capture:true});
 if(window.visualViewport){window.visualViewport.addEventListener('resize',empCardPlace);window.visualViewport.addEventListener('scroll',empCardPlace);}}
 var nm=dispN(a.spr),moving=false;
@@ -1785,7 +1767,7 @@ function face(){var cv=document.getElementById('ppFace'),g=cv.getContext('2d');g
 function card(){document.getElementById('ppNick').textContent=nm.value.trim()||'Boss';document.getElementById('ppSub').textContent=ag.value?('Age '+ag.value+' · CEO'):'CEO';document.getElementById('ppAbout').textContent=bi.value;face();}
 [nm,ag,bi].forEach(function(e){e.addEventListener('input',card);});
 document.getElementById('bfB').addEventListener('click',function(){setTimeout(face,0);});document.getElementById('bfG').addEventListener('click',function(){setTimeout(face,0);});
-pr.onclick=function(){try{liveFix();}catch(e){}try{document.getElementById('ver').firstChild.nodeValue='Botzaar v0.7 \u00b7 build '+BUILD;__dbgPaint();}catch(e){}o();ag.value=X.age;bi.value=X.bio;card();setTimeout(card,300);};
+pr.onclick=function(){try{liveFix();}catch(e){}try{document.getElementById('ver').firstChild.nodeValue='Botzaar v0.7 \u00b7 build '+BUILD;__dbgPaint();}catch(e){}o();ag.value=X.age;bi.value=X.bio;card();setTimeout(card,302);};
 document.getElementById('ppOk').addEventListener('click',function(){X.age=String(ag.value||'').replace(/\D/g,'').slice(0,2);X.bio=bi.value.slice(0,80);try{localStorage.setItem(XK,JSON.stringify(X));}catch(e){}});
 var P=[['Botzaar app','Phone-first office dashboard','Live'],['Leh Keda YouTube channel','Scripts, reels and uploads','Active'],['Finger-pick update','Video waiting for your OK','Waiting'],['Pi ecosystem daily numbers','Daily report','Active']];
 if(0)document.getElementById('ppProj').innerHTML=P.map(function(p){return '<div style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px"><div><b style="font-size:13px">'+p[0]+'</b><div style="font-size:11px;color:#8fa0c8">'+p[1]+'</div></div><span style="font-size:11px;color:'+(p[2]==='Waiting'?'#5fd0c4':'#3ddc84')+'">'+p[2]+'</span></div>';}).join('');
@@ -1830,33 +1812,59 @@ function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.class
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
 function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/firebasejs/13.4.0/';
 fbLoading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]).then(function(m){
-var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};try{m[1].setPersistence(_au,m[1].browserLocalPersistence).catch(function(){});}catch(e){}
-FB.A.onAuthStateChanged(FB.auth,function(u){cUser=u;authRes=true;try{localStorage.setItem('femo-cloud',u?'1':'0');}catch(e){}acPaint();if(u)cloudSync();});
+var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};function _rr(){try{m[1].getRedirectResult(_au).then(function(r){},function(e){var c=(e&&e.code)||'';try{acSet('Google sign-in did not complete'+(c?' ('+c+')':'')+'. Tap Sign in again, or use email and password.',true);}catch(x){}});}catch(e){}}
+try{m[1].setPersistence(_au,m[1].browserLocalPersistence).then(function(){window.__bzPersist='local';_rr();},function(){window.__bzPersist='memory';_rr();});}catch(e){window.__bzPersist='memory';_rr();}
+var KEEPK=/^femo-(lang-v1|pi-v1|consent|cloud|reconn|entered|dbg|owner-uid|bak-.*)$/;
+function idKeys(){var a=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('femo-')===0&&!KEEPK.test(k))a.push(k);}return a;}
+function stashTo(tag){var o={},ks=idKeys();ks.forEach(function(k){o[k]=localStorage.getItem(k);localStorage.removeItem(k);});if(ks.length)localStorage.setItem('femo-bak-'+tag,JSON.stringify(o));}
+function restoreFrom(tag){var s=localStorage.getItem('femo-bak-'+tag);if(!s)return;try{var o=JSON.parse(s);Object.keys(o).forEach(function(k){localStorage.setItem(k,o[k]);});localStorage.removeItem('femo-bak-'+tag);}catch(e){}}
+function hasIdent(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');return !!h||localStorage.getItem('femo-handle-st-v1')!==null;}catch(e){return true;}}
+function lcH(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
+function hOwn(u,h){return FB.F.getDoc(FB.F.doc(FB.db,'handles',h)).then(function(sn){return sn.exists()?String((sn.data()||{}).uid||'')===u.uid:null;}).catch(function(){return null;});}
+function scrubRec(u){try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{handle:'',name:'',bio:'',photo:'',fig:'',piUid:'',piUser:'',piBadge:false,pi:0},{merge:true}).catch(function(){});}catch(e){}}
+window.__bzHOwn=hOwn;window.__bzScrub=scrubRec;
+function sanitize(u,cb){var h=lcH();if(!h){cb(false);return;}hOwn(u,h).then(function(ok){if(ok===false){stashTo('bad');try{localStorage.removeItem('femo-pi-v1');}catch(e){}scrubRec(u);cb(true);}else cb(false);});}
+function ownGate(u,cb){try{var ow=localStorage.getItem('femo-owner-uid');if(ow===u.uid){cb(false);return;}
+var done=function(rl){try{localStorage.setItem('femo-owner-uid',u.uid);}catch(e){}cb(rl);};
+if(ow){stashTo(ow);restoreFrom(u.uid);done(true);return;}
+if(!hasIdent()){done(false);return;}
+var lh='';try{lh=String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){}
+FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(sn){var rh=sn.exists()?String((sn.data()||{}).handle||'').toLowerCase():'';if(rh&&lh&&rh===lh){done(false);}else{stashTo('legacy');restoreFrom(u.uid);done(true);}}).catch(function(){stashTo('legacy');restoreFrom(u.uid);done(true);});}catch(e){cb(false);}}
+FB.A.onAuthStateChanged(FB.auth,function(u){if(!u){cUser=null;authRes=true;try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();return;}
+ownGate(u,function(rl){if(rl){location.reload();return;}sanitize(u,function(bad){if(bad){location.reload();return;}cUser=u;authRes=true;try{localStorage.setItem('femo-cloud','1');}catch(e){}acPaint();cloudSync();});});});
 return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
-function cloudApply(d){var ch=false;CLK.forEach(function(k){if(typeof d[k]==='string'){try{if(localStorage.getItem(k)!==d[k]){localStorage.setItem(k,d[k]);ch=true;}}catch(e){}}});return ch;}
+var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
+function cleanProj(v){try{var a=JSON.parse(v);if(!Array.isArray(a))return v;var me=cUser&&cUser.uid;a=a.filter(function(p){return p&&(!p.uid||p.uid===me);});return JSON.stringify(a);}catch(e){return null;}}
+function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(typeof d[k]!=='string')return;if(legacy&&IDK.test(k))return;var v=d[k];if(k==='femo-projects-v1'){v=cleanProj(v);if(v===null)return;}try{if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);ch=true;}}catch(e){}});return ch;}
 function cloudSync(){if(!FB||!cUser||cBusy)return;cBusy=true;acSet('Syncing...');
 var ref=FB.F.doc(FB.db,'users',cUser.uid);
 FB.F.getDoc(ref).then(function(snap){
-if(snap.exists()&&snap.data().data){var ch=cloudApply(snap.data().data);cBusy=false;acPaint();
-if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');location.reload();return;}
-sessionStorage.removeItem('femo-cloud-reload');}
-else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid}).then(function(){cBusy=false;acPaint();});}
+if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
+return (lg||!chh?Promise.resolve(false):window.__bzHOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});window.__bzScrub(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
+if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');if(window.__bzPersist==='memory'){try{window.__bzPaintHead&&window.__bzPaintHead();}catch(e){}try{if(window.__bz&&window.__bz.show)window.__bz.show('home');}catch(e){}return;}setTimeout(function(){location.reload();},1200);return;}
+sessionStorage.removeItem('femo-cloud-reload');if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
+else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).then(function(){cBusy=false;acPaint();});}
 }).catch(function(e){cBusy=false;acSet('Could not sync: '+dEsc(e&&e.code||e&&e.message||'error')+'. Your changes stay on this phone.',true);});}
 function cloudPush(){if(!FB||!cUser||(homeDef&&!homeMine()))return;clearTimeout(cPushT);cPushT=setTimeout(function(){if(!FB||!cUser)return;
-FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid}).catch(function(e){acSet('Could not save to your account: '+dEsc(e&&e.code||'error'),true);});},1500);}
+FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(e){acSet('Could not save to your account: '+dEsc(e&&e.code||'error'),true);});},1500);}
 var _persist=persist;persist=function(){_persist.apply(this,arguments);cloudPush();};
 document.getElementById('ppOk').addEventListener('click',function(){setTimeout(cloudPush,50);});
+try{(function(){var gb=document.getElementById('gBtn'),ab=document.getElementById('acBtn');
+function pre(){try{if(cUser)return;acSet('Opening Google...');var l=document.getElementById('gSt');if(l)l.textContent='Opening Google...';}catch(e){}}
+['pointerdown','touchstart','mousedown'].forEach(function(ev){if(gb)gb.addEventListener(ev,pre,{passive:true});if(ab)ab.addEventListener(ev,pre,{passive:true});});})();}catch(e){}
 document.getElementById('acBtn').onclick=function(){var b=document.getElementById('acBtn');
-if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=null;apiNew=null;document.getElementById('gate').style.display='flex';gateState();})();};FB.A.signOut(FB.auth).then(_so).catch(_so);return;}
+if(cUser){try{localStorage.setItem('femo-reconn','1');localStorage.removeItem('femo-entered');}catch(e){}b.disabled=true;var _so=function(){try{if(window.__gHideT){clearTimeout(window.__gHideT);window.__gHideT=null;}}catch(e){}try{localStorage.setItem('femo-cloud','0');}catch(e){}acPaint();var _n=0;(function _wg(){if(cUser&&_n++<40){setTimeout(_wg,250);return;}gateOff=false;gForce=false;gP=0;gTouched=false;apiTok=null;apiNew=null;document.getElementById('gate').style.display='flex';gateState();})();};FB.A.signOut(FB.auth).then(_so).catch(_so);return;}
 if(!FB){b.disabled=true;acSet('Loading sign-in...');fbLoad().then(function(){acPaint();acSet('Ready. Tap Sign in / Sign up with Google again.');}).catch(function(){acPaint();acSet('Could not load sign-in. Check your connection and try again.',true);});return;}
 b.disabled=true;acSet('Opening Google...');
 var pr=new FB.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
 var _mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&window.innerWidth<900);
-if(_mob){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acPaint();acSet('Sign in failed: '+dEsc((e2&&e2.code)||'error'),true);});return;}
-FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();}).catch(function(e){acPaint();var c=e&&e.code||'';
+var _sa=false;try{_sa=(navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);}catch(e){}
+/* v293: the Google window is used on phones too. The redirect return loses the sign-in when the helper origin's storage is partitioned, so it is only a fallback now. */
+window.__bzSigning=Date.now();try{gateState();}catch(e0){}
+FB.A.signInWithPopup(FB.auth,pr).then(function(){acPaint();}).catch(function(e){window.__bzSigning=0;acPaint();try{gateState();}catch(e0){}var c=e&&e.code||'';
 if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/web-storage-unsupported'||c==='auth/cancelled-popup-request'){acSet('Opening Google...');FB.A.signInWithRedirect(FB.auth,pr).catch(function(e2){acPaint();acSet('Sign in failed: '+dEsc((e2&&e2.code)||c||'error'),true);});return;}
-acSet(c==='auth/popup-blocked'?'Safari blocked the Google window. Allow pop-ups for this site and tap again.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Sign in cancelled.':c==='auth/unauthorized-domain'?'This site is not allowed yet in Firebase (authorized domains).':c==='auth/operation-not-allowed'?'Google sign-in is not turned on yet in Firebase.':'Sign in failed: '+dEsc(c||'error'),true);});};
+acSet(_sa?('Google cannot finish inside the home-screen app. Open Botzaar once in Safari, sign in, set a password in Settings, then sign in here with your email and password.'):c==='auth/popup-blocked'?'Safari blocked the Google window. Allow pop-ups for this site and tap again.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'Sign in cancelled.':c==='auth/unauthorized-domain'?'This site is not allowed yet in Firebase (authorized domains).':c==='auth/operation-not-allowed'?'Google sign-in is not turned on yet in Firebase.':'Sign in failed: '+dEsc(c||'error'),true);});};
 document.getElementById('prof').addEventListener('click',function(){fbLoad().then(acPaint).catch(function(){});});
 try{if(localStorage.getItem('femo-cloud')==='1')setTimeout(function(){fbLoad().catch(function(){});},800);}catch(e){}
 var _acPaint=acPaint;acPaint=function(){_acPaint();apiPaint();};
@@ -1945,15 +1953,18 @@ document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;va
 document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),this,'Copied','Copy message for my Instinct');};
 var _acSet=acSet;acSet=function(t,e){_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
 var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))gTouched=true;},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
-function gateHide(){gateOff=true;gForce=false;apiNew=null;try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';}
+window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
+function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(!gateOff)return;var g=document.getElementById('gate');if(document.visibilityState==='hidden'){try{document.getElementById('gS1').style.display='none';document.getElementById('gS2').style.display='none';document.getElementById('gLoad').style.display='block';}catch(e){}g.style.display='flex';}else{g.style.display='none';}});
 var gP=0,gForce=false,gUrlDone=false;function gateState(){if(gateOff||window.__gHideT)return;var s1=document.getElementById('gS1'),s2=document.getElementById('gS2'),b=document.getElementById('gBtn');
 var ret=false;try{ret=localStorage.getItem('femo-cloud')==='1'&&!gForce&&!gTouched;}catch(e){}var ld=document.getElementById('gLoad');
-if(ret&&(!authRes||(cUser&&!apiChecked))&&Date.now()-gT0<12000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
+if(ret&&(!authRes||(cUser&&!apiChecked))&&Date.now()-gT0<20000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,2500);return;}
 ld.style.display='none';
-if(!cUser){s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
+if(!cUser&&window.__bzSigning&&Date.now()-window.__bzSigning<120000){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,1500);return;}
+if(!cUser){window.__bzSigning=0;s1.style.display='';s2.style.display='none';b.disabled=false;b.textContent='Sign in / Sign up with Google';return;}
 var skip=false;try{skip=localStorage.getItem('femo-ia-skip')==='1';}catch(e){}
-if(!apiChecked){s1.style.display='';s2.style.display='none';b.disabled=true;b.textContent='Opening your office...';return;}
+if(!apiChecked){if(window.__bzSigning){s1.style.display='none';s2.style.display='none';ld.style.display='block';clearTimeout(gLT);gLT=setTimeout(gateState,1000);return;}s1.style.display='';s2.style.display='none';b.disabled=true;b.textContent='Opening your office...';return;}
+window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;gP=2;}}
@@ -1994,5 +2005,20 @@ window.__b={cel:function(b,t){bzCel(b,t);},waits:function(x){LIVE.waits=x;try{da
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=269"></script><script src="pi.js?v=11"></script></body>
+<script>(function(){
+ function go(){
+  try{
+   var cur='318';
+   fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
+    var want=x[1];if(want===cur)return;
+    var k='bzv-'+want;
+    try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}
+    location.replace(location.pathname+'?v='+want+'&t='+Date.now());
+   }).catch(function(){});
+  }catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=3')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=3',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=128"></script><script src="ext.js?v=318"></script><script src="pi.js?v=12"></script></body>
 </html>
