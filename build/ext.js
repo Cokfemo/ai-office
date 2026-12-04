@@ -886,12 +886,16 @@ function tick(){mode();if(s2.style.display==='none')return;
  if(base&&gk.style.display!=='none'){var want=xf(base);if(gk.textContent!==want)gk.textContent=want;}
  names();
  var lbl=cur.off?'Coming soon':'Copy message for my '+cur.n;
+/* v423: copy button sits inside the link field itself */
+function mcpBox(){var b=document.getElementById('gMcpC');if(b)return b;if(!gk||!gk.parentNode)return null;var wrap=document.createElement('div');wrap.id='gMcpW';wrap.style.cssText='position:relative;width:100%';gk.parentNode.insertBefore(wrap,gk);wrap.appendChild(gk);gk.style.paddingRight='70px';gk.style.position='relative';b=document.createElement('button');b.type='button';b.id='gMcpC';b.style.cssText='display:none;position:absolute;top:6px;right:6px;padding:7px 10px;border-radius:8px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:11px;font-weight:bold;cursor:pointer';wrap.appendChild(b);b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();var txt=gk.textContent.split('\n').filter(function(x){return x.indexOf('http')===0;})[0]||'';var done=function(){b.textContent=T('Copied');setTimeout(function(){b.textContent=T('Copy');},1400);};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,done);}else{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}}catch(x){}};return b;}
 if(cur.mcp&&gk&&gk.style.display!=='none'){
  var _k=window.__bzTok||'';
  if(_k){var _u='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k;var _w=T('MCP link for')+' '+cur.n+'\n\n'+_u+'\n\n'+T('Copy it and paste it in')+' '+cur.n+'.';if(gk.textContent!==_w)gk.textContent=_w;gk.style.display='';}
  else if(gk.textContent.indexOf('/mcp/')>=0){gk.style.display='none';}
+ var _cb=mcpBox();if(_cb){_cb.style.display=_k?'':'none';if(_k&&!_cb.textContent)_cb.textContent=T('Copy');}
  lbl=T('Copy MCP link');}
 if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}
+ if(cur.mcp&&gc.style.display!=='none')gc.style.display='none';
  gc.disabled=!!cur.off;gc.style.opacity=cur.off?'.5':'1';}
 /* v306: one Back button for onboarding steps 2 to 5 (step 6 has its own below). */
 var bk=document.createElement('button');bk.type='button';bk.id='xBk';bk.textContent='Back';bk.style.cssText='display:none;width:100%;max-width:302px;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation';
