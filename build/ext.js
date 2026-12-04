@@ -611,7 +611,7 @@ function load(cb){var u=me();if(!u||!Z.fb||busy||inflight){if(cb)cb();return;}bu
  }).catch(function(){err='Follow is not switched on yet. It needs new server rules.';}).then(function(){busy=false;try{window.__bzPaintBadge();}catch(e){}paintQ();if(cur)paint(cur.uid,cur.h);try{if(window.__bzFrKick)window.__bzFrKick();}catch(e2){}if(cb)cb();});}
 function bump(){var fo=0,fi=0,p=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;else if(inn[k].status==='pending')p++;});
  window.__bzFolCnt={followers:fi,following:fo};window.__bzFolPend=p;try{window.__bzPaintBadge();}catch(e){}paintQ();if(cur)paint(cur.uid,cur.h);
- var u=me();if(u&&cur&&cur.uid===u.uid){var Cr=document.getElementById('xPcR'),Cf=document.getElementById('xPcF');if(Cr)Cr.textContent=String(fi);if(Cf)Cf.textContent=String(fo);}}
+ var Cr=document.getElementById('xPcR'),Cf=document.getElementById('xPcF'),inPv=function(e){try{return !!(e&&e.closest&&e.closest('#xPv'));}catch(_e){return false;}};if(Cr&&!inPv(Cr))Cr.textContent=String(fi);if(Cf&&!inPv(Cf))Cf.textContent=String(fo);}
 function later(uid,job){inflight++;var done=function(){inflight--;if(!inflight)load();};ops[uid]=(ops[uid]||Promise.resolve()).then(job).then(done,done);ops[uid]=ops[uid].catch(function(){});}
 function put(uid,h,skip){var u=me(),mh=myH();if(!u||!mh){err2('Pick your @username first.');return;}
  out[uid]={status:'pending',h:h};bump();
