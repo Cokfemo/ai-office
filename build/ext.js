@@ -604,6 +604,7 @@ try{
   if(_a2&&_a2.parentNode)_a2.parentNode.removeChild(_a2);
   var _orr=au.querySelector('.or');if(_orr&&_orr.parentNode)_orr.parentNode.removeChild(_orr);
   var _gb=document.getElementById('gBtn');if(_gb)_gb.style.display='none';
+  var _go=document.getElementById('xAgo');if(_go)_go.textContent='Pi sign in';
  }
 }catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
