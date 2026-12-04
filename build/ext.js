@@ -865,6 +865,10 @@ function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block
    loadLikes(sid);loadCm(sid);}).catch(function(){var L=$('xPvL');if(L)L.innerHTML='<div class="er">Could not load this project.</div>';});return;}
  if(x&&x._private){window.__bzPvPrivate=1;var _n0=document.getElementById('xPvNm');if(_n0){_n0.style.display='none';_n0.textContent='';}var _b0=document.getElementById('xPvBio');if(_b0){_b0.style.display='none';_b0.textContent='';}var _hd=pv.querySelector('.hd2');if(_hd&&!document.getElementById('xPvLock')){var _d=document.createElement('div');_d.id='xPvLock';_d.style.cssText='margin-top:6px;font-size:12px;color:#8fa0c8';_d.textContent='Private profile \u00b7 name and bio hidden';_hd.insertBefore(_d,_hd.querySelector('.cn2')||null);}}
  window.__bzPvPrivate=(x&&x._private)?1:0;
+ try{var _cr=pv.querySelector('#xPcR'),_cf=pv.querySelector('#xPcF');
+  if(_cr){_cr.parentNode.style.cursor='pointer';_cr.parentNode.onclick=function(){if(window.__bzOpenFlFor)window.__bzOpenFlFor(uid,'followers');};}
+  if(_cf){_cf.parentNode.style.cursor='pointer';_cf.parentNode.onclick=function(){if(window.__bzOpenFlFor)window.__bzOpenFlFor(uid,'following');};}
+ }catch(e){}
  var av=(x&&x.photo&&x.photo.indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+x.photo+'">':(window.__bzRobotImg?window.__bzRobotImg(h||'?',110,''):esc((h||'?').charAt(0).toUpperCase()));
  pv.innerHTML=(uid!==u.uid?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+esc(String(h).toUpperCase())+(window.__bzCeo?window.__bzCeo(h):'')+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(uid!==u.uid?'<div id="xFw"></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
  if(uid!==u.uid&&window.__bzFw)window.__bzFw.paint(uid,h);
@@ -2159,8 +2163,19 @@ fl.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!
  if(a==='back'){closeFl();return;}
  if(a==='row'){var uid=b.getAttribute('data-u'),h=b.getAttribute('data-h'),img=b.querySelector('.av img'),nm=(b.querySelector('.nm2')||{}).textContent||'';closeFl();if(window.__bzOpenPv)window.__bzOpenPv(uid,h,{photo:(img&&String(img.src).indexOf('data:image/jpeg')===0)?img.src:'',name:nm});}};
 window.__bzCloseFl=function(){fl.style.display='none';};
+window.__bzOpenFlFor=function(uid,kind){
+ if(!Z.fb||!uid)return;
+ var key=(kind==='following')?'follower':'followee';
+ var hk=(kind==='following')?'followeeHandle':'followerHandle';
+ var uk=(kind==='following')?'followee':'follower';
+ fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'follows'),F.where(key,'==',uid),F.limit(200)));}).then(function(sn){
+  var a=[];sn.forEach(function(d){var x=d.data();if(!x||x.status!=='accepted')return;a.push({uid:String(x[uk]||''),h:String(x[hk]||'')});});
+  a.sort(function(p,q){return p.h.localeCompare(q.h);});
+  fl.style.display='block';fl.scrollTop=0;
+  fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>'+(a.length?a.map(function(x){return '<div class="rw" data-a="row" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'"><i class="av">'+(window.__bzRobotImg?window.__bzRobotImg(x.h||'?',34,''):esc(String(x.h||'?').charAt(0).toUpperCase()))+'</i><div><b dir="ltr">'+esc(x.h)+'</b><span class="nm2"></span></div></div>';}).join(''):'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>');
+ }).catch(function(){});
+};
 window.__bzOpenFl=function(kind){
- if(window.__bzPvPrivate)return;
  var L=window.__bzFwLists?window.__bzFwLists():{followers:[],following:[]};
  var a=((kind==='following'?L.following:L.followers)||[]).slice().sort(function(p,q){return String(p.h||'').localeCompare(String(q.h||''));});
  fl.style.display='block';fl.scrollTop=0;
