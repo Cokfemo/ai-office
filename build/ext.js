@@ -235,7 +235,7 @@ bar.innerHTML='<button data-t="tl" aria-label="Timeline">'+IC.tl+'</button><butt
 bar.style.display='none';document.body.appendChild(bar);
 function dashUp(){try{return !!Z.dash();}catch(e){return false;}}
 function closeAll(){dbg('closeAll by '+stk());pp.style.display='none';mem.style.display='none';add.style.display='none';set.style.display='none';try{var _spc=document.getElementById('xTlSP');if(_spc)_spc.style.display='none';}catch(xc){}var _t=$('xTl');if(_t)_t.style.display='none';var _c=$('xTlC');if(_c)_c.style.display='none';var _w=$('xTlP');if(_w)_w.style.display='none';try{if(window.__bzClosePv)window.__bzClosePv();}catch(x2){}try{if(window.__bzCloseFl)window.__bzCloseFl();}catch(x3){}}
-function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, by '+stk());dbg('tabGo('+t+') by '+stk());window.__bell=(t==='bl');
+function tabGo(t){try{var _pb=document.querySelector('#xbar button.on');window.__bzTabPrev=_pb?_pb.getAttribute('data-t'):'';}catch(xp){}if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, by '+stk());dbg('tabGo('+t+') by '+stk());window.__bell=(t==='bl');
  try{var _ae=document.activeElement;if(_ae&&/^(INPUT|TEXTAREA)$/.test(_ae.tagName)&&!bar.contains(_ae))_ae.blur();}catch(x0){}
  [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
  if(t==='hq'){closeAll();try{if(!dashUp())Z.show();}catch(x){}}
@@ -244,7 +244,7 @@ function tabGo(t){if(Date.now()-tabT>600)unexpl('tabGo('+t+') with no tab tap, b
   if(!_open)closeAll();
   /* v364: the Find page lives inside #xTl. From any other tab #xTl is display:none, so Find lit the
      tab and showed nothing. Show the container for Find and remember that we did. */
-  try{var _tlc=document.getElementById('xTl');if(_tlc&&_tlc.style.display==='none'){var _tlOn=!!document.querySelector('#xbar [data-t=tl].on');_tlc.style.display='block';_tlc.setAttribute('data-findonly',_tlOn?'tl':'other');}}catch(xt){}
+  try{var _tlc=document.getElementById('xTl');if(_tlc&&_tlc.style.display==='none'){var _tlOn=(window.__bzTabPrev==='tl');_tlc.style.display='block';_tlc.setAttribute('data-findonly',_tlOn?'tl':'other');}}catch(xt){}
   var _fo=false;try{if(window.__tlFind){window.__tlFind();_fo=true;}}catch(xf){_fo=false;}
   if(!_fo){var _s2=document.getElementById('xTlSP');if(_s2)_s2.style.display='block';else mem.style.display='block';}
   [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.getAttribute('data-t')==='mem');});}
