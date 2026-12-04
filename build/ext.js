@@ -2839,3 +2839,16 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  setInterval(function(){if(!build())return;move();paint();},1200);build();move();paint();
 }catch(e){}})();
+/* v324: Pi gets the same one-line "can't be undone" confirm as Google before it links. */
+(function(){try{
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('#xPiB');if(!b||b.disabled)return;
+  if(b.__ok){b.__ok=false;return;}
+  e.stopImmediatePropagation();e.preventDefault();
+  var c=document.getElementById('xPiC');
+  if(!c){c=document.createElement('div');c.id='xPiC';c.style.cssText='margin-top:8px;font-size:12px;color:#ffd479';b.parentNode.insertBefore(c,b.nextSibling);}
+  if(!b.__arm){b.__arm=true;c.textContent="This can't be undone. Tap again to link Pi.";b.textContent='Link anyway';
+   setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';b.textContent='Link Pi to this account';}},8000);return;}
+  b.__arm=false;c.textContent='';b.__ok=true;b.click();
+ },true);
+}catch(e){}})();
