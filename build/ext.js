@@ -867,7 +867,7 @@ function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block
    L.innerHTML='<div class="pc" data-p="'+esc(sid)+'">'+pcHead(p,h)+'<div class="ac"><button class="lk" data-a="like">'+HEART+'<span>...</span></button></div><div class="cm" style="display:block"></div></div>';
    loadLikes(sid);loadCm(sid);}).catch(function(){var L=$('xPvL');if(L)L.innerHTML='<div class="er">Could not load this project.</div>';});return;}
   var av=(x&&x.photo&&x.photo.indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+x.photo+'">':(window.__bzRobotImg?window.__bzRobotImg(h||'?',110,''):esc((h||'?').charAt(0).toUpperCase()));
- pv.innerHTML=(uid!==u.uid?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+esc(String(h).toUpperCase())+(window.__bzCeo?window.__bzCeo(h):'')+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(uid!==u.uid?'<div id="xFw"></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
+ pv.innerHTML=(uid!==u.uid?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+esc(String(h).toUpperCase())+(window.__bzCeo?window.__bzCeo(h,(x&&typeof x.piBadge==='boolean')?x.piBadge:undefined):'')+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(uid!==u.uid?'<div id="xFw"></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
  if(uid!==u.uid&&window.__bzFw)window.__bzFw.paint(uid,h);
  window.__bzPvPrivate=(x&&x._private)?1:0;
  try{var _cr=pv.querySelector('#xPcR'),_cf=pv.querySelector('#xPcF');
@@ -2434,11 +2434,12 @@ document.head.appendChild(st);})();
 /* v243: the Show Pi badge switch now swaps the chip beside the name. On = the Pi mark in Pi purple, off = the BOTZAAR wordmark. Same chip box and position either way, so the name stays centred on the avatar axis. */
 (function(){
   var orig=window.__bzCeo;
-  window.__bzCeo=function(h){
+  window.__bzCeo=function(h,remote){
     if(String(h||'').toLowerCase()!=='femo')return orig?orig(h):'';
     if(window.__bzFounder)return orig?orig(h):'';
     var on=true;
-    try{var b=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');if(b===false)on=false;}catch(e){}
+    if(typeof remote==='boolean')on=remote;
+    else{try{var b=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');if(b===false)on=false;}catch(e){}}
     if(!on)return orig?orig(h):'';
     return '<span class="bzW piW" dir="ltr" role="img" aria-label="Pi"><span class="piM">\u03c0</span><span class="piT">PI</span></span>';
   };
