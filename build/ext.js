@@ -729,7 +729,7 @@ try{
  if(_pb){
   /* Inside Pi Browser the Google buttons used to be removed, which locked out members whose
      account was created with Google. Keep them: Google stays available, and Pi is added next to it. */
-  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, or with your email or Google.';
+  t.innerHTML=(window.__bzPiLine?window.__bzPiLine():'<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, or with your email.');
   var _a1=document.getElementById('xAg1'),_a2=document.getElementById('xAg2');
   if(_a1)_a1.style.display='';
   if(_a2)_a2.style.display='none';
@@ -3110,6 +3110,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var s1=document.getElementById('gS1');if(!s1)return;
  var L=document.documentElement.getAttribute('lang')||'en';
  var PI={en:'Sign in with Pi, or with your email.',ar:'\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644 \u0628\u0640Pi\u060c \u0623\u0648 \u0628\u0628\u0631\u064a\u062f\u0643.',it:'Accedi con Pi o con la tua email.',fr:'Connectez-vous avec Pi ou avec votre e-mail.',es:'Inicia sesi\u00f3n con Pi o con tu correo.',pt:'Entre com Pi ou com seu e-mail.',ru:'\u0412\u043e\u0439\u0434\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 Pi \u0438\u043b\u0438 \u043f\u043e \u0441\u0432\u043e\u0435\u0439 \u043f\u043e\u0447\u0442\u0435.',hi:'Pi \u0938\u0947 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902, \u092f\u093e \u0905\u092a\u0928\u0947 \u0908\u092e\u0947\u0932 \u0938\u0947\u0964',zh:'\u4f7f\u7528 Pi \u767b\u5f55\uff0c\u6216\u4f7f\u7528\u4f60\u7684\u90ae\u7bb1\u767b\u5f55\u3002',ko:'Pi\ub85c \ub85c\uadf8\uc778\ud558\uac70\ub098 \uc774\uba54\uc77c\ub85c \ub85c\uadf8\uc778\ud558\uc138\uc694.'};
+ window.__bzPiLine=function(){var L2=document.documentElement.getAttribute('lang')||'en';return '<b style="color:#fff">Step 1 of 6.</b> '+(PI[L2]||PI.en);};
  var t=null;
  [].forEach.call(s1.children,function(c){if(!t&&c.id!=='bzGLogo'&&/Step 1 of 6/i.test(c.textContent||''))t=c;});
  if(t){var b=t.querySelector('b');
