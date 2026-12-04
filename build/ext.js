@@ -1283,7 +1283,7 @@ window.__bzOpenPost=function(pid,kind){
   window.__bzHiPid=String(pid);
   try{card.scrollIntoView({block:'center'});}catch(e){}
   card.style.transition='box-shadow .3s';card.style.boxShadow='0 0 0 2px #5fd0c4';card.style.borderRadius='14px';
-  setTimeout(function(){window.__bzHiPid='';try{var bx=document.getElementById('xTlF');[].forEach.call(bx?bx.children:[],function(c){c.style.boxShadow='';});}catch(e){}},3000);
+  setTimeout(function(){window.__bzHiPid='';try{var bx=document.getElementById('xTlF');[].forEach.call(bx?bx.children:[],function(c){c.style.boxShadow='';});}catch(e){}},1000);
   if(kind==='comment'||kind==='pcomment'||kind==='reply'){
    var b=card.querySelector('[data-a="cm"]'),pnl=card.querySelector('.tlCm');
    if(b&&pnl&&pnl.style.display!=='block'){try{b.click();}catch(e){}}}}
