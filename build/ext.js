@@ -2323,13 +2323,9 @@ build();
 '#xNm>.nmx{position:relative!important}'+
 '#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;overflow:visible!important}';
 document.head.appendChild(st);})();
-/* v233: the profile photo is a small step bigger (116 -> 128px) on the public profile and on the member's own page. */
-(function(){var st=document.createElement('style');st.id='bzPf233';st.textContent=
-'#xPv .av2{width:128px!important;height:128px!important;margin:4px auto 12px!important;font:bold 50px/128px Verdana!important}'+
-'#xPv .av2 img{width:128px!important;height:128px!important}'+
-'#xPv .av2 svg{width:128px!important;height:128px!important}'+
-'#xW canvas{width:112px!important;height:112px!important}'+
-'#xW img{width:112px!important;height:112px!important}';
+/* v234: the project banner image is a small step bigger - it now runs to the card edges, still exactly 1.618:1. The avatar is unchanged. */
+(function(){var st=document.createElement('style');st.id='bzPf234';st.textContent=
+'#xPv .pc>div>div:first-child{width:auto!important;margin:-13px -13px 12px -13px!important;border-radius:14px 14px 0 0!important}';
 document.head.appendChild(st);})();
 /* v232: the BOTZAAR badge beside the name is much smaller - still readable, still off the centring axis. */
 (function(){var st=document.createElement('style');st.id='bzPf232';st.textContent=
