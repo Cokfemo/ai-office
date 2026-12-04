@@ -2424,3 +2424,9 @@ document.head.appendChild(st);})();
 '#xNm>.nmx{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:24px!important;font-weight:700!important;letter-spacing:normal!important;line-height:1.2!important}'+
 '#xNm>.nmx>.bdgx{margin:0 0 0 7px!important}';
 document.head.appendChild(st);})();
+
+/* v242: the project thumbnail on the own profile is a modest step bigger, and the image fills it. */
+(function(){var st=document.createElement('style');st.id='bzPf242';st.textContent=
+'#xPL .lg{width:58px!important;height:58px!important;border-radius:8px!important}'+
+'#xPL .lg img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}';
+document.head.appendChild(st);})();
