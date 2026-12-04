@@ -987,7 +987,7 @@ var st=document.createElement('style');st.textContent=
 '.tlPJ small{color:#8fa0c8;font-size:11px}'+
 '.tlPJ div{flex:1;min-width:0}'+
 '.tlPJ button{flex:none;padding:8px 14px;border-radius:10px;border:1px solid #5fd0c4;background:none;color:#5fd0c4;font:inherit;font-size:12px;font-weight:bold}'+
-'.tlCN2{color:#5d6a8c;font-size:10px;text-align:center;margin-top:12px}'+'.tlSec{font-size:10px;letter-spacing:1.5px;color:#6f7da3;font-weight:bold;margin:16px 2px 6px}'+'.tlPp{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #141416;cursor:pointer}'+'.tlPp .av{width:40px;height:40px;flex:none;border-radius:10px;overflow:hidden;background:#0e0e10;display:flex;align-items:center;justify-content:center}'+'.tlPp .tx{min-width:0;flex:1}'+'.tlPp .hd{display:flex;align-items:center;gap:8px}'+'.tlPp .hd .bzW{flex:none;min-width:0}'+'.tlPp .tx b{color:#fff;font-size:13px}'+'.tlPp .tx span{display:block;color:#8fa0c8;font-size:12px;margin-top:2px;overflow-wrap:anywhere}'+'#xTlSIn::-webkit-search-cancel-button{-webkit-appearance:none;display:none}'+'#xTlSIn::-ms-clear{display:none}'
+'.tlCN2{color:#5d6a8c;font-size:10px;text-align:center;margin-top:12px}'+'.tlSec{font-size:10px;letter-spacing:1.5px;color:#6f7da3;font-weight:bold;margin:16px 2px 6px}'+'.tlPp{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #141416;cursor:pointer}'+'.tlPp .av{width:40px;height:40px;flex:none;border-radius:10px;overflow:hidden;background:#0e0e10;display:flex;align-items:center;justify-content:center}'+'.tlPp .tx{min-width:0;flex:1}'+'.tlPp .hd{display:flex;align-items:center;gap:8px}'+'.tlPrj .tx b{display:block;color:#fff;font-size:13px;font-weight:bold}'+'.tlPrj .tx span{color:#8fa0c8;font-size:11.5px}'+'.tlPp .hd .bzW{flex:none;min-width:0}'+'.tlPp .tx b{color:#fff;font-size:13px}'+'.tlPp .tx span{display:block;color:#8fa0c8;font-size:12px;margin-top:2px;overflow-wrap:anywhere}'+'#xTlSIn::-webkit-search-cancel-button{-webkit-appearance:none;display:none}'+'#xTlSIn::-ms-clear{display:none}'
 document.head.appendChild(st);
 var tl=document.createElement('div');tl.id='xTl';
 tl.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></div><div style="font-size:12px;color:#8fa0c8;text-align:center;margin:6px 0 8px">Timeline</div><div id="xTlCB" style="display:flex;align-items:flex-start;gap:10px;margin:0 0 8px"><span id="xTlCBAv" style="width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;background:#0e0e10;border:1px solid #232c44;display:flex;align-items:center;justify-content:center"></span><textarea id="xTlCBIn" rows="1" maxlength="280" placeholder="What is happening in your office?" style="flex:1;min-width:0;background:#131a2c;border:1px solid #232c44;border-radius:16px;padding:13px 16px;color:#e8ecf4;font:inherit;font-size:13px;line-height:1.35;outline:none;resize:none;overflow:hidden;display:block;height:42px;max-height:160px"></textarea></div><div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button type="button" id="xTlCBP" style="padding:9px 22px;border-radius:18px;border:0;background:#5fd0c4;color:#111;font:inherit;font-size:13px;font-weight:bold;touch-action:manipulation">Publish</button></div><div id="xTlF"></div><div id="xTlSP" style="position:fixed;inset:0;z-index:133;background:#000;display:none;padding:22px 14px 100px;overflow-y:auto;color:#e8ecf4"><div class="tlCH"><b>Find</b><button type="button" id="xTlSPX">Close</button></div><div id="xTlS" style="display:flex;align-items:center;gap:8px;margin:0 0 10px;background:#131a2c;border:1px solid #232c44;border-radius:16px;padding:0 6px 0 14px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;flex:none" fill="none" stroke="#8fa0c8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="xTlSIn" type="search" autocomplete="off" placeholder="Find people, usernames, emails or posts" style="flex:1;min-width:0;background:none;border:0;outline:none;color:#e8ecf4;font:inherit;font-size:13px;height:38px;-webkit-appearance:none"><button type="button" id="xTlSX" aria-label="Clear" style="display:none;background:none;border:0;color:#8fa0c8;font-size:15px;padding:8px 10px;touch-action:manipulation">&#10005;</button></div><div id="xTlSH" style="display:none;font-size:11px;color:#8fa0c8;margin:-4px 2px 8px"></div><div id="xTlSR"></div></div><div style="text-align:center;color:#5d6a8c;font-size:10px;margin-top:14px">Private posts and projects never appear here.</div>';
@@ -1151,7 +1151,7 @@ if('ResizeObserver' in window){var tlRO=new ResizeObserver(function(){
   for(var i=0;i<box.children.length;i++){var c=box.children[i];if(c._p&&c._p.__id===pid){var d=Math.round((c.getBoundingClientRect().top-r0.top)-ptop);if(Math.abs(d)>4){tl.scrollTop+=d;}break;}}
  });});
 });try{tlRO.observe($('xTlF'));}catch(x){}}
-var srchQ='',srchRes=[],srchPpl=[],nmC={},srchT=0;
+var srchQ='',srchRes=[],srchPpl=[],srchPrj=[],nmC={},srchT=0;
 function hlCard(el,q){q=q.toLowerCase();if(!q)return;
  [].forEach.call(el.querySelectorAll('.tlB,.pt,.tlJ small,.tlPp b,.tlPp .tx span'),function(n){
   var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),ns=[],t;
@@ -1171,21 +1171,26 @@ function pplRow(x){
  var nm=x.name?'<span dir="auto">'+esc(x.name)+'</span>':'';
  return '<div class="tlPp" data-u="'+esc(x.uid)+'" data-h="'+esc(x.handle)+'"><i class="av">'+av+'</i><div class="tx"><div class="hd"><b dir="ltr">'+esc(x.handle)+'</b>'+(window.__bzCeo?window.__bzCeo(x.handle):'')+'</div>'+nm+'</div></div>';
 }
+function prjRow(x){
+ var nm=x.note?('<span dir="auto">'+esc(x.note)+'</span>'):'';
+ return '<div class="tlPp tlPrj" data-p="'+esc(x.__id||'')+'" data-u="'+esc(x.uid||'')+'" data-h="'+esc(x.handle||'')+'"><div class="tx"><b dir="auto">'+esc(x.title||'')+'</b><span dir="auto">by @'+esc(x.handle||'')+'</span>'+nm+'</div></div>';
+}
 function renderSearchNow(){
  var box=$('xTlSR');if(!box)return;box._sig='';box.innerHTML='';
  var h=$('xTlSH');
- if(!srchPpl.length&&!srchRes.length){
+ if(!srchPpl.length&&!srchPrj.length&&!srchRes.length){
   box.innerHTML='<div class="tlE">Nothing found for &quot;'+esc(srchQ)+'&quot;.</div>';
   if(h){h.style.display='block';h.textContent='Nothing found for "'+srchQ+'".';}
   return;}
  var out='';
  if(srchPpl.length){out+='<div class="tlSec">PEOPLE</div>';srchPpl.forEach(function(x){out+=pplRow(x);});}
+ if(srchPrj.length){out+='<div class="tlSec">PROJECTS</div>';srchPrj.forEach(function(x){out+=prjRow(x);});}
  if(srchRes.length)out+='<div class="tlSec">POSTS</div><div id="xTlSRP"></div>';
  box.innerHTML=out;
  var pb=$('xTlSRP');
  if(pb)srchRes.forEach(function(p){var el=postEl(p);pb.appendChild(el);hlCard(el,srchQ);});
  [].forEach.call(box.querySelectorAll('.tlPp'),function(r){hlCard(r,srchQ);});
- if(h){h.style.display='block';var bits=[];if(srchPpl.length)bits.push(srchPpl.length+(srchPpl.length===1?' profile':' profiles'));if(srchRes.length)bits.push(srchRes.length+(srchRes.length===1?' post':' posts'));h.textContent=bits.join(' \u00b7 ');}
+ if(h){h.style.display='block';var bits=[];if(srchPpl.length)bits.push(srchPpl.length+(srchPpl.length===1?' profile':' profiles'));if(srchPrj.length)bits.push(srchPrj.length+(srchPrj.length===1?' project':' projects'));if(srchRes.length)bits.push(srchRes.length+(srchRes.length===1?' post':' posts'));h.textContent=bits.join(' \u00b7 ');}
  countsView();
 }
 function resolveNames(uids){
@@ -1199,12 +1204,12 @@ function resolveNames(uids){
 }
 function runSearch(q){
  srchQ=q;var h=$('xTlSH'),x=$('xTlSX');
- if(!q){srchRes=[];srchPpl=[];if(h)h.style.display='none';if(x)x.style.display='none';
+ if(!q){srchRes=[];srchPpl=[];srchPrj=[];if(h)h.style.display='none';if(x)x.style.display='none';
   var sr0=$('xTlSR');if(sr0)sr0.innerHTML='<div class="tlE">Type a username, a name, an email, or any word from a post.</div>';return;}
  if(x)x.style.display='block';
  var ql=q.toLowerCase().trim();
  var hitPost=function(p){var t=((p.text||'')+' '+(p.title||'')+' '+(p.note||'')).toLowerCase();return t.indexOf(ql)>=0;};
- srchPpl=[];srchRes=FEED.filter(function(p){return hitPost(p)||(p.handle||'').toLowerCase()===ql;});
+ srchPpl=[];srchPrj=[];srchRes=FEED.filter(function(p){return hitPost(p)||(p.handle||'').toLowerCase()===ql;});
  srchRes.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
  renderSearchNow();
  var addPosts=function(list){var n=0;list.forEach(function(p){if(p&&p.__id&&!srchRes.some(function(y){return y.__id===p.__id;})){srchRes.push(p);n++;}});if(n)srchRes.sort(function(a,b){return (b.ts||0)-(a.ts||0);});return n;};
@@ -1221,6 +1226,16 @@ function runSearch(q){
   renderSearchNow();
   return postsFor(srchPpl.map(function(x){return x.handle.toLowerCase();}));
  }).then(function(){if(srchQ===q)renderSearchNow();}).catch(function(){});
+ // projects: title or description prefix, filtered to a substring match
+ fbq(function(F,db){return Promise.all([
+   F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('title','>=',q),F.where('title','<=',q+'\uf8ff'),F.limit(10))).catch(function(){return null;}),
+   F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('note','>=',q),F.where('note','<=',q+'\uf8ff'),F.limit(10))).catch(function(){return null;})]);}).then(function(rs){
+  if(srchQ!==q)return;var seen={},n=0;
+  rs.forEach(function(sn){if(!sn)return;r2(sn).forEach(function(x){if(!x||!x.title||seen[x.__id])return;seen[x.__id]=1;
+   var t=String(x.title||'').toLowerCase(),d=String(x.note||'').toLowerCase();if(t.indexOf(ql)<0&&d.indexOf(ql)<0)return;
+   srchPrj.push(x);n++;});});
+  if(n)renderSearchNow();
+ }).catch(function(){});
  // posts: recent feed window, text match
  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.orderBy('ts','desc'),F.limit(100)));}).then(function(sn){
   if(srchQ!==q)return;var n=0;r2(sn).forEach(function(p){if(hitPost(p)&&!srchRes.some(function(y){return y.__id===p.__id;})){srchRes.push(p);n++;}});
@@ -1254,7 +1269,7 @@ function runSearch(q){
 }
 var sin=$('xTlSIn');
 if(sin){sin.addEventListener('input',function(){clearTimeout(srchT);var v=sin.value.trim();srchT=setTimeout(function(){runSearch(v);},300);});sin.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();clearTimeout(srchT);runSearch(sin.value.trim());sin.blur();}});}
-var sx=$('xTlSX');if(sx)sx.onclick=function(){sin.value='';clearTimeout(srchT);runSearch('');};function closeFind(){var sp=$('xTlSP');if(sp)sp.style.display='none';var i2=$('xTlSIn');if(i2)i2.value='';clearTimeout(srchT);runSearch('');}window.__tlFind=function(){var sp=$('xTlSP');if(!sp)return;sp.style.display='block';var sr0=$('xTlSR'),i2=$('xTlSIn');if(i2)i2.focus();if(sr0&&!srchQ&&i2&&!i2.value)sr0.innerHTML='<div class="tlE">Type a username, a name, an email, or any word from a post.</div>';};var spx=$('xTlSPX');if(spx)spx.onclick=function(){closeFind();};var spr=$('xTlSR');if(spr)spr.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.tlPp');if(!r)return;var u=r.getAttribute('data-u')||'',hh=r.getAttribute('data-h')||'';if(!hh)return;closeFind();if(window.__bzOpenPv)window.__bzOpenPv(u,hh,{});});
+var sx=$('xTlSX');if(sx)sx.onclick=function(){sin.value='';clearTimeout(srchT);runSearch('');};function closeFind(){var sp=$('xTlSP');if(sp)sp.style.display='none';var i2=$('xTlSIn');if(i2)i2.value='';clearTimeout(srchT);runSearch('');}window.__tlFind=function(){var sp=$('xTlSP');if(!sp)return;sp.style.display='block';var sr0=$('xTlSR'),i2=$('xTlSIn');if(i2)i2.focus();if(sr0&&!srchQ&&i2&&!i2.value)sr0.innerHTML='<div class="tlE">Type a username, a name, an email, or any word from a post.</div>';};var spx=$('xTlSPX');if(spx)spx.onclick=function(){closeFind();};var spr=$('xTlSR');if(spr)spr.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('.tlPp');if(!r)return;var u=r.getAttribute('data-u')||'',hh=r.getAttribute('data-h')||'',pid=r.getAttribute('data-p')||'';if(!hh)return;closeFind();if(window.__bzOpenPv)window.__bzOpenPv(u,hh,pid?{solo:pid}:{});});
 window.__tlCompose=openSheet;
 window.__tlOpen=openTl;
 var ta=$('xTlCT');ta.addEventListener('input',function(){$('xTlCN').textContent=ta.value.length+'/280';});ta.addEventListener('focus',function(){setTimeout(function(){try{ta.scrollIntoView({block:'center'});}catch(e){}},350);});
