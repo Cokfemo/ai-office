@@ -2163,6 +2163,7 @@ vv.addEventListener('resize',function(){rst();fit();setTimeout(into,40);setTimeo
 /* ---- v189: Pi network settings: link, badge toggle, password ---- */
 (function(){
 function g(k){try{return JSON.parse(localStorage.getItem('bz-pi-'+k)||'null')}catch(e){return null}}
+function br(){return (window.__bz&&window.__bz.fb)?window.__bz.fb():Promise.reject(new Error('nobridge'));}
 function sv(k,v){try{localStorage.setItem('bz-pi-'+k,JSON.stringify(v))}catch(e){}}
 function M(t,err){var m=document.getElementById('bzPiMsg');if(!m)return;m.textContent=t||'';m.style.color=err?'#ff8c8c':'#7ee2a8';}
 function U(){try{return (typeof FB!=='undefined'&&FB.auth&&FB.auth.currentUser)||null}catch(e){return null}}
@@ -2173,7 +2174,7 @@ function paint(){
  else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
 }
 function writeLink(u,badge){
- return Z.fb().then(function(FB){
+ return br().then(function(FB){
   var cu=FB.auth.currentUser;if(!cu)return false;
   var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now(),piBadge:!!badge};
   return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;});
@@ -2198,10 +2199,10 @@ function linkPi(){
 function unlink(){
  M('Unlinking...');
  sv('link',null);sv('badge',false);paint();
- try{
-  var uid=U()&&U().uid;if(!uid){M('Unlinked on this device.',0);return;}
-  FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Server rule still blocks the profile write.',1);});
- }catch(e){M('Unlinked on this device.',0);}
+ br().then(function(FB){
+  var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;}
+  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Server rule still blocks the profile write.',1);});
+ }).catch(function(){M('Unlinked on this device.',0);});
 }
 function toggleBadge(){
  var lk=g('link');if(!lk||!lk.uid)return;
@@ -2218,10 +2219,10 @@ function setPw(){
  if(!u){M('Sign in first.',1);return;}
  var pw=i?i.value:'';
  if(!pw||pw.length<6){M('Password must be at least 6 characters.',1);return;}
- var A=FB.A,em=u.email||'';
+ var em=u.email||'';
  if(!em){M('This account has no email on it.',1);return;}
  M('Saving password...');
- A.linkWithCredential(u,A.EmailAuthProvider.credential(em,pw)).then(function(){
+ br().then(function(FB){var A=FB.A;return A.linkWithCredential(u,A.EmailAuthProvider.credential(em,pw)).then(function(){
   M('Password set. You can sign in with email and password now.');if(i)i.value='';
  }).catch(function(e){
   var c=e&&e.code||'';
@@ -2231,6 +2232,7 @@ function setPw(){
   }
   M(c==='auth/requires-recent-login'?'Sign out and sign in again, then set the password.':('Could not set the password ('+(c||'error')+').'),1);
  });
+ }).catch(function(){M('Could not set the password (no connection).',1);});
 }
 function build(){
  if(document.getElementById('bzPiSec'))return;
