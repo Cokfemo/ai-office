@@ -359,22 +359,38 @@ service cloud.firestore {
       }
     }
 
-    // Timeline notifications: someone liked, commented on or shared your post. Id &quot;&lt;from&gt;_&lt;to&gt;_&lt;kind&gt;_&lt;postId&gt;&quot;; repeats overwrite.
+    // Timeline notifications: someone liked, commented on or shared your post, replied to your comment,
+    // commented on or liked a project comment, or followed you. Id &quot;&lt;from&gt;_&lt;to&gt;_&lt;kind&gt;_&lt;postId&gt;&quot;
+    // (a project-comment like adds &quot;_{commentId}&quot;); repeats overwrite.
     match /notes/{nid} {
-      allow read, delete: if request.auth != null &amp;&amp; resource.data.to == request.auth.uid;
+      allow read, delete: if request.auth != null &amp;&amp; (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
       allow create, update: if request.auth != null
         &amp;&amp; request.resource.data.keys().hasOnly([&#x27;to&#x27;, &#x27;from&#x27;, &#x27;fromHandle&#x27;, &#x27;kind&#x27;, &#x27;post&#x27;, &#x27;ts&#x27;])
         &amp;&amp; request.resource.data.from == request.auth.uid
         &amp;&amp; request.resource.data.to is string &amp;&amp; request.resource.data.to != request.auth.uid
         &amp;&amp; request.resource.data.fromHandle is string
         &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.fromHandle)).data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.kind in [&#x27;like&#x27;, &#x27;comment&#x27;, &#x27;share&#x27;]
+        &amp;&amp; request.resource.data.kind in [&#x27;like&#x27;, &#x27;comment&#x27;, &#x27;share&#x27;, &#x27;reply&#x27;, &#x27;pcomment&#x27;, &#x27;clike&#x27;, &#x27;follow&#x27;]
         &amp;&amp; request.resource.data.post is string
-        &amp;&amp; nid == request.resource.data.from + &#x27;_&#x27; + request.resource.data.to + &#x27;_&#x27; + request.resource.data.kind + &#x27;_&#x27; + request.resource.data.post
-        &amp;&amp; exists(/databases/$(database)/documents/posts/$(request.resource.data.post))
-        &amp;&amp; get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.uid == request.resource.data.to
+        &amp;&amp; request.resource.data.ts is int
         &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(request.resource.data.to + &#x27;_&#x27; + request.auth.uid))
-        &amp;&amp; request.resource.data.ts is int;
+        &amp;&amp; (
+          (request.resource.data.kind in [&#x27;like&#x27;, &#x27;comment&#x27;, &#x27;share&#x27;]
+            &amp;&amp; nid == request.resource.data.from + &#x27;_&#x27; + request.resource.data.to + &#x27;_&#x27; + request.resource.data.kind + &#x27;_&#x27; + request.resource.data.post
+            &amp;&amp; exists(/databases/$(database)/documents/posts/$(request.resource.data.post))
+            &amp;&amp; get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.uid == request.resource.data.to)
+          || (request.resource.data.kind == &#x27;reply&#x27;
+            &amp;&amp; nid == request.resource.data.from + &#x27;_&#x27; + request.resource.data.to + &#x27;_reply_&#x27; + request.resource.data.post
+            &amp;&amp; exists(/databases/$(database)/documents/posts/$(request.resource.data.post)))
+          || (request.resource.data.kind == &#x27;pcomment&#x27;
+            &amp;&amp; nid == request.resource.data.from + &#x27;_&#x27; + request.resource.data.to + &#x27;_pcomment_&#x27; + request.resource.data.post
+            &amp;&amp; exists(/databases/$(database)/documents/publicProjects/$(request.resource.data.post)))
+          || (request.resource.data.kind == &#x27;clike&#x27;
+            &amp;&amp; nid.matches(&#x27;^&#x27; + request.resource.data.from + &#x27;_&#x27; + request.resource.data.to + &#x27;_clike_&#x27; + request.resource.data.post + &#x27;_.+$&#x27;)
+            &amp;&amp; exists(/databases/$(database)/documents/publicProjects/$(request.resource.data.post)))
+          || (request.resource.data.kind == &#x27;follow&#x27;
+            &amp;&amp; nid == request.resource.data.from + &#x27;_&#x27; + request.resource.data.to + &#x27;_follow_&#x27; + request.resource.data.post)
+        );
     }
 
     // Reports on comments. Members can only send one. Only you read them, in the Firebase console.
