@@ -2031,35 +2031,42 @@ function paint(){
   try{var mr=mw.getBoundingClientRect(),fr=$('dFs').getBoundingClientRect(),er=$('dEd').getBoundingClientRect();
     if(fr.width>0)el.style.right=Math.max(8,mr.right-fr.left+8)+'px';
     if(er.width>0)el.style.left=Math.max(8,er.right-mr.left+8)+'px';}catch(e){}
-  var rs=rows().filter(function(r){var s=(r.getAttribute('data-s')||'').toLowerCase();return s==='working'||s==='waiting';});if(!rs.length){if(timer){clearInterval(timer);timer=null;}el.textContent='';el.style.opacity='0';window.__bzFocus='';return;}
+  var rs=rows().filter(function(r){var s=(r.getAttribute('data-s')||'').toLowerCase();return s==='working'||s==='waiting';});if(!rs.length){if(timer){clearInterval(timer);timer=null;}el.textContent='';el.style.opacity='0';window.__bzFocus='';try{if(window.__bzFocusSync)window.__bzFocusSync('');}catch(e){}return;}
   if(i>=rs.length)i=0;
   var r=rs[i],n=name(r),d=doing(r);
   var full=(n?n:'')+(d?' \u00b7 '+trAct(d):'');
-  window.__bzFocus=String(r.getAttribute('data-n')||n||'').replace(/\s+/g,'').toLowerCase();
+  window.__bzFocus=String(r.getAttribute('data-n')||n||'').replace(/\s+/g,'').toLowerCase();try{if(window.__bzFocusSync)window.__bzFocusSync(window.__bzFocus);}catch(e){}
   i++;
   if(timer){clearInterval(timer);timer=null;}
   var isRtl=/^[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(full.trim());
   el.style.direction=isRtl?'rtl':'ltr';
   el.style.textAlign=isRtl?'right':'left';
-  /* v98: typewriter restored (his call): fit the string first while hidden, then type it
-     out; the start is never clipped because the text grows from the first character. */
+  /* v348: the strip must never show a half-typed word (he saw "FEMO · In con" and
+     "Jack · Fi" in his recording). Fit the line first: if it does not fit, cut it on a
+     word boundary and mark the cut with "...". Then show it one whole word at a time, so
+     every frame reads as words, never as a clipped word. */
   el.style.opacity='0';
   el.textContent=full;
   var fit=full,w=el.clientWidth-8;
   if(w>=60){
     var tw=function(s){try{el.textContent=s;var rg=document.createRange();rg.selectNodeContents(el);return rg.getBoundingClientRect().width;}catch(e){return 0;}};
+    var cut=function(s){
+      var words=String(s).split(/\s+/),acc='',best='',wi;
+      for(wi=0;wi<words.length;wi++){acc=acc?(acc+' '+words[wi]):words[wi];if(tw(acc+'...')<=w)best=acc;}
+      if(best)return best+'...';
+      var ch='',ci;
+      for(ci=1;ci<=s.length;ci++){if(tw(s.slice(0,ci)+'...')>w)break;ch=s.slice(0,ci);}
+      return (ch||String(s).charAt(0))+'...';
+    };
     var fw=tw(full);
-    if(fw<=0){if(full.length>40)fit=full.slice(0,39)+'...';}
-    else if(fw>w){
-      var lo=1,hi=full.length;
-      while(lo<hi){var m=(lo+hi)>>1;if(tw(full.slice(0,m)+'...')<=w)lo=m+1;else hi=m;}
-      fit=full.slice(0,Math.max(1,lo-1))+'...';
-    }
+    if(fw<=0){if(full.length>40)fit=cut(full.slice(0,40));}
+    else if(fw>w){fit=cut(full);}
   }
   if(reduce){el.textContent=fit;el.style.opacity='1';return;}
-  var pos=0,len=fit.length,step=Math.max(18,Math.min(55,Math.floor(2200/Math.max(1,len))));
-  el.textContent='';el.style.opacity='1';
-  timer=setInterval(function(){pos++;el.textContent=fit.slice(0,pos);if(pos>=len){clearInterval(timer);timer=null;}},step);
+  var parts=String(fit).split(' '),k=0;
+  el.textContent=parts[0]||'';el.style.opacity='1';
+  if(parts.length<2)return;
+  timer=setInterval(function(){k++;if(k>=parts.length-1){clearInterval(timer);timer=null;el.textContent=fit;return;}el.textContent=parts.slice(0,k+1).join(' ');},260);
 }
 setInterval(paint,4300);
 setTimeout(paint,1500);
