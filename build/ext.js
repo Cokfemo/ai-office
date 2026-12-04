@@ -51,6 +51,8 @@ window.__T=function(el,en){window.__bzSetT(el,en);};
   if(m=t.match(/^Stop following (.+)\?$/))return 'أوقف متابعة '+m[1]+'؟';
   if(m=t.match(/^Your Botzaar name \(2 to 20 characters\):$/))return 'اسمك في بوتزار (من ٢ لـ ٢٠ حرف):';
   if(m=t.match(/^Delete this comment\?$/))return 'أمسح التعليق ده؟';
+  if(t==='Rename employee')return 'تعديل اسم الموظف';
+  if(t==='Add employee')return 'إضافة موظف';
   return t;};
  function dg(l){return /^(Delete|Remove|Stop|Block|Clear|Continue|Sign out|Reset)$/.test(l||'');}
  window.__bzAsk=ask;
