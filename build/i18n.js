@@ -75,4 +75,7 @@ setInterval(heal,1500);setTimeout(heal,900);
 "Time unknown":"الوقت غير معروف",
 "Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.":"عناصر ولينكات تجريبية (بتوصل لصفحة مؤقتة). الإنجازات والمشاريع الحقيقية هتجي من بوتاتك لما توصل."
 };Object.keys(T).forEach(function(k){I.D.ar=I.D.ar||{};I.D.ar[k]=T[k];});})();
+(function(){var T={
+"Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.":"سجّل دخول ببريدك. اسم المستخدم بتاعك كـ Boss بتختاره بعد ما تسجل الدخول. كلمة السر بيتعامل معاها خدمة الدخول. بوتزار عمره ما بيخزّنها ولا بيشوفها."
+};Object.keys(T).forEach(function(k){I.D.ar=I.D.ar||{};I.D.ar[k]=T[k];});})();
 })();
