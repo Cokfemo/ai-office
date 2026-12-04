@@ -120,7 +120,7 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.uid == uid
         &amp;&amp; request.resource.data.handle is string
         &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid
-        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;handle&#x27;, &#x27;uid&#x27;, &#x27;name&#x27;, &#x27;bio&#x27;, &#x27;ts&#x27;, &#x27;fig&#x27;, &#x27;photo&#x27;, &#x27;pub&#x27;, &#x27;robotColour&#x27;, &#x27;pc&#x27;, &#x27;piUid&#x27;, &#x27;piUser&#x27;, &#x27;piAt&#x27;])
+        &amp;&amp; request.resource.data.keys().hasOnly([&#x27;handle&#x27;, &#x27;uid&#x27;, &#x27;name&#x27;, &#x27;bio&#x27;, &#x27;ts&#x27;, &#x27;fig&#x27;, &#x27;photo&#x27;, &#x27;pub&#x27;, &#x27;robotColour&#x27;, &#x27;pc&#x27;, &#x27;piUid&#x27;, &#x27;piUser&#x27;, &#x27;piAt&#x27;, &#x27;piBadge&#x27;])
         &amp;&amp; (!(&#x27;name&#x27; in request.resource.data) || (request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt;= 20))
         &amp;&amp; (!(&#x27;bio&#x27; in request.resource.data) || (request.resource.data.bio is string &amp;&amp; request.resource.data.bio.size() &lt;= 80))
         &amp;&amp; (!(&#x27;fig&#x27; in request.resource.data) || request.resource.data.fig in [&#x27;boy&#x27;, &#x27;girl&#x27;])
@@ -132,7 +132,8 @@ service cloud.firestore {
         &amp;&amp; (!(&#x27;pc&#x27; in request.resource.data) || (request.resource.data.pc is int &amp;&amp; request.resource.data.pc &gt;= 0 &amp;&amp; request.resource.data.pc &lt;= 999))
         &amp;&amp; (!(&#x27;piUid&#x27; in request.resource.data) || (request.resource.data.piUid is string &amp;&amp; request.resource.data.piUid.size() &lt;= 64))
         &amp;&amp; (!(&#x27;piUser&#x27; in request.resource.data) || (request.resource.data.piUser is string &amp;&amp; request.resource.data.piUser.size() &lt;= 64))
-        &amp;&amp; (!(&#x27;piAt&#x27; in request.resource.data) || (request.resource.data.piAt is int &amp;&amp; request.resource.data.piAt &gt; 0));
+        &amp;&amp; (!(&#x27;piAt&#x27; in request.resource.data) || (request.resource.data.piAt is int &amp;&amp; request.resource.data.piAt &gt; 0))
+        &amp;&amp; (!(&#x27;piBadge&#x27; in request.resource.data) || request.resource.data.piBadge is bool);
       allow delete: if request.auth != null &amp;&amp; request.auth.uid == uid;
     }
 
