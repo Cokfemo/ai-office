@@ -1226,8 +1226,9 @@ function runSearch(q){
   renderSearchNow();
   return postsFor(srchPpl.map(function(x){return x.handle.toLowerCase();}));
  }).then(function(){if(srchQ===q)renderSearchNow();}).catch(function(){});
- // projects: title or description prefix, filtered to a substring match
+ // projects: recent public projects plus title/description prefix hits, then a substring match
  fbq(function(F,db){return Promise.all([
+   F.getDocs(F.query(F.collection(db,'publicProjects'),F.orderBy('ts','desc'),F.limit(100))).catch(function(){return null;}),
    F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('title','>=',q),F.where('title','<=',q+'\uf8ff'),F.limit(10))).catch(function(){return null;}),
    F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('note','>=',q),F.where('note','<=',q+'\uf8ff'),F.limit(10))).catch(function(){return null;})]);}).then(function(rs){
   if(srchQ!==q)return;var seen={},n=0;
