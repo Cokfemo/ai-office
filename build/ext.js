@@ -576,6 +576,8 @@ var mode='in';
 var au=document.createElement('div');au.id='xAu';
 au.innerHTML='<input id="xAe" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
+/* inside Pi Browser: email/password only, no Google buttons */
+try{var _pb=/PiBrowser/i.test(navigator.userAgent||'')||(typeof window.Pi!=='undefined');if(_pb){var _g1=document.getElementById('xAg1'),_g2=document.getElementById('xAg2');if(_g1)_g1.parentNode.removeChild(_g1);if(_g2)_g2.parentNode.removeChild(_g2);var _or=au.querySelector('.or');if(_or)_or.parentNode.removeChild(_or);var _f=document.getElementById('gBtn');if(_f)_f.style.display='none';}}catch(e){}
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
 var E=$('xAe'),P=$('xAp'),go=$('xAgo'),g1=$('xAg1'),g2=$('xAg2'),M=$('xAm');
