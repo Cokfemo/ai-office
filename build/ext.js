@@ -2150,7 +2150,7 @@ window.__bzOpenFl=function(kind){
   }).catch(function(){});});}).catch(function(){});
 };
 })();
-;(function(){var st=document.createElement('style');st.id='bzPxName';st.textContent='.tlN,.cr>b[dir=ltr],.tx>b[dir=ltr],.n1>b[dir=ltr],.rw>b[dir=ltr],.rw>div>b[dir=ltr]{font-size:12px;font-weight:600}';document.head.appendChild(st);})();
+;(function(){var st=document.createElement('style');st.id='bzPxName';st.textContent='.tlN,.cr>b[dir=ltr],.tx>b[dir=ltr],.n1>b[dir=ltr],.rw>b[dir=ltr],.rw>div>b[dir=ltr]{font-size:12px;font-weight:700}';document.head.appendChild(st);})();
 ;(function(){var vv=window.visualViewport;if(!vv)return;var SEL='#xPv,#pp,#xMem,#xTlC,#xTlP,#xTl';var cur=null;
 function host(el){try{return el&&el.closest?el.closest(SEL):null;}catch(e){return null;}}
 function kh(){return Math.max(0,window.innerHeight-vv.height-vv.offsetTop);}
