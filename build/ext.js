@@ -2173,11 +2173,11 @@ function paint(){
  else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
 }
 function writeLink(u,badge){
- try{
-  var uid=U()&&U().uid;if(!uid)return Promise.resolve(false);
-  var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piBadge:!!badge};
-  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',uid),patch,{merge:true}).then(function(){return true;}).catch(function(){return false;});
- }catch(e){return Promise.resolve(false);}
+ return Z.fb().then(function(FB){
+  var cu=FB.auth.currentUser;if(!cu)return false;
+  var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now(),piBadge:!!badge};
+  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;});
+ }).catch(function(){return false;});
 }
 function linkPi(){
  M('Opening Pi...');
