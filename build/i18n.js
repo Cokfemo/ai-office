@@ -111,3 +111,10 @@ var ADD={
 Object.keys(ADD).forEach(function(k){Object.keys(ADD[k]).forEach(function(l){D[l]=D[l]||{};D[l][k]=ADD[k][l];});});
 var P=I.P;if(P&&P.ar){P.ar.push(["^Block (.+)\\? They cannot send you friend requests or comment on or like your projects\\. Existing friend links with them are removed\\.$","حظر $1؟ لن يتمكن من إرسال طلبات صداقة أو التعليق على مشاريعك أو الإعجاب بها. ستُزال روابط الصداقة الحالية معه."]);}
 })();
+
+;(function(){var I=window.__bzI18N;if(!I||!I.D)return;var D=I.D;
+var A={
+"No public projects.":{ar:"لا مشاريع عامة بعد.",it:"Nessun progetto pubblico.",fr:"Aucun projet public.",zh:"暂无公开项目。",ko:"공개 프로젝트가 없습니다.",hi:"कोई सार्वजनिक प्रोजेक्ट नहीं।",ru:"Публичных проектов нет.",pt:"Nenhum projeto público.",es:"Ningún proyecto público."},
+"Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.":{ar:"تظهر فقط المشاريع التي اختار العضو جعلها عامة. الإعجابات والتعليقات هنا حقيقية ويراها الأعضاء المسجّلون.",it:"Vengono mostrati solo i progetti che il membro ha scelto di rendere pubblici. I like e i commenti qui sono reali e visibili ai membri connessi.",fr:"Seuls les projets que le membre a choisis comme publics sont affichés. Les likes et commentaires ici sont réels et visibles par les membres connectés.",zh:"仅显示该成员选择公开的项目。这里的点赞和评论是真实的，登录成员可以看到。",ko:"회원이 공개로 선택한 프로젝트만 표시됩니다. 여기의 좋아요와 댓글은 실제이며 로그인한 회원에게 보입니다.",hi:"केवल वे प्रोजेक्ट दिखाए जाते हैं जिन्हें सदस्य ने सार्वजनिक किया है। यहाँ के लाइक और टिप्पणियाँ वास्तविक हैं और साइन-इन सदस्यों को दिखती हैं।",ru:"Показываются только проекты, которые участник решил сделать публичными. Лайки и комментарии здесь настоящие и видны вошедшим участникам.",pt:"Apenas os projetos que o membro escolheu tornar públicos são mostrados. Curtidas e comentários aqui são reais e visíveis para membros conectados.",es:"Solo se muestran los proyectos que el miembro eligió hacer públicos. Los me gusta y comentarios aquí son reales y visibles para los miembros conectados."}
+};
+Object.keys(A).forEach(function(k){Object.keys(A[k]).forEach(function(l){D[l]=D[l]||{};D[l][k]=A[k][l];});});})();
