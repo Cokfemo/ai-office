@@ -854,10 +854,8 @@ setInterval(function(){if(!document.hidden)sync();},60000);setTimeout(sync,3000)
 var cur=null;
 function pcHead(p,h){var rc=/^#[0-9A-Fa-f]{6}$/.test(p.rc||'')?p.rc:'';
  var hasPhoto=!!(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0);
- /* v240: the golden frame is filled with a blurred copy of the same photo, and the real photo sits on top uncropped - no dark side bands, nothing cut. */
- var bg=hasPhoto?'<img alt="" aria-hidden="true" src="'+p.photo+'" style="position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(18px);opacity:.62;display:block">':'';
  var av=hasPhoto?'<img alt="" src="'+p.photo+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block">':(window.__bzRobotImg?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'+window.__bzRobotImg(p.title||'x',56,rc)+'</div>':'');
- var fig='<div style="position:relative;width:100%;padding-top:61.8%;border-radius:10px;overflow:hidden;background:#0d1220;margin-bottom:11px">'+bg+av+'</div>';;
+ var fig='<div style="position:relative;width:100%;padding-top:61.8%;border-radius:10px;overflow:hidden;background:#0d1220;margin-bottom:11px">'+av+'</div>';;
  var lk=String(p.link||'');var lh=/^https?:\/\/[^\s]+$/i.test(lk)?'<a href="'+esc(lk)+'" target="_blank" rel="noopener noreferrer" style="color:#5fd0c4;text-decoration:underline;word-break:break-all;font-size:12px" dir="ltr">'+esc(lk)+'</a>':'';
  var cd=(typeof p.created==='number'&&p.created>0)?'<div class="note" style="margin-top:3px">Created '+esc(new Date(p.created).toLocaleDateString())+'</div>':'';
  return '<div>'+fig+'<div style="min-width:0;flex:1"><div class="t">'+esc(p.title)+'</div>'+(lh?'<div style="margin-top:3px">'+lh+'</div>':'')+cd+'<div class="note" style="margin-top:3px">by <span dir="ltr">'+esc(p.handle||h)+'</span></div></div></div>'+(p.note?'<div class="n" style="margin-top:8px">'+esc(p.note)+'</div>':'');}
