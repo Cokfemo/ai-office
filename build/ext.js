@@ -863,15 +863,25 @@ function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block
    var p=d.data();cur.p[sid]={likes:0,mine:false,open:true,cm:[]};
    L.innerHTML='<div class="pc" data-p="'+esc(sid)+'">'+pcHead(p,h)+'<div class="ac"><button class="lk" data-a="like">'+HEART+'<span>...</span></button></div><div class="cm" style="display:block"></div></div>';
    loadLikes(sid);loadCm(sid);}).catch(function(){var L=$('xPvL');if(L)L.innerHTML='<div class="er">Could not load this project.</div>';});return;}
-  window.__bzPvPrivate=(x&&x._private)?1:0;
+  var av=(x&&x.photo&&x.photo.indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+x.photo+'">':(window.__bzRobotImg?window.__bzRobotImg(h||'?',110,''):esc((h||'?').charAt(0).toUpperCase()));
+ pv.innerHTML=(uid!==u.uid?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+esc(String(h).toUpperCase())+(window.__bzCeo?window.__bzCeo(h):'')+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(uid!==u.uid?'<div id="xFw"></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
+ if(uid!==u.uid&&window.__bzFw)window.__bzFw.paint(uid,h);
+ window.__bzPvPrivate=(x&&x._private)?1:0;
  try{var _cr=pv.querySelector('#xPcR'),_cf=pv.querySelector('#xPcF');
   if(_cr){_cr.parentNode.style.cursor='pointer';_cr.parentNode.onclick=function(){if(window.__bzOpenFlFor)window.__bzOpenFlFor(uid,'followers');};}
   if(_cf){_cf.parentNode.style.cursor='pointer';_cf.parentNode.onclick=function(){if(window.__bzOpenFlFor)window.__bzOpenFlFor(uid,'following');};}
  }catch(e){}
- var av=(x&&x.photo&&x.photo.indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+x.photo+'">':(window.__bzRobotImg?window.__bzRobotImg(h||'?',110,''):esc((h||'?').charAt(0).toUpperCase()));
- pv.innerHTML=(uid!==u.uid?'<button class="pvMn" data-a="blk" aria-label="More">&#8943;</button>':'')+'<div class="hd2"><div class="av2">'+av+'</div><div class="nm2" dir="ltr"><span class="nmx2">'+esc(String(h).toUpperCase())+(window.__bzCeo?window.__bzCeo(h):'')+'</span></div><div class="ln2" id="xPvNm">'+esc((x&&x.name)||'')+'</div><div class="bio2" id="xPvBio"></div><div class="cn2"><div><b id="xPcP">-</b><span>Projects</span></div><div><b id="xPcR">-</b><span>Followers</span></div><div><b id="xPcF">-</b><span>Following</span></div></div></div>'+(uid!==u.uid?'<div id="xFw"></div>':'')+'<h4 id="xPvH">PUBLIC PROJECTS</h4><div id="xPvL"><div class="note">Loading...</div></div><div class="note">Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.</div>';
- if(uid!==u.uid&&window.__bzFw)window.__bzFw.paint(uid,h);
- if(x&&x._private){var _n0=document.getElementById('xPvNm');if(_n0){_n0.style.display='none';_n0.textContent='';}var _b0=document.getElementById('xPvBio');if(_b0){_b0.style.display='none';_b0.textContent='';}var _hd=pv.querySelector('.hd2');if(_hd&&!document.getElementById('xPvLock')){var _d=document.createElement('div');_d.id='xPvLock';_d.style.cssText='margin-top:6px;font-size:12px;color:#8fa0c8';_d.textContent='Private profile \u00b7 name and bio hidden';_hd.insertBefore(_d,_hd.querySelector('.cn2')||null);}}
+ if(x&&x._private){
+  var _n0=document.getElementById('xPvNm');if(_n0){_n0.style.display='none';_n0.textContent='';}
+  var _b0=document.getElementById('xPvBio');if(_b0){_b0.style.display='none';_b0.textContent='';}
+  if(!document.getElementById('xPvLock')){
+   var _d=document.createElement('div');_d.id='xPvLock';
+   _d.style.cssText='margin:22px 0 8px;padding:16px;border:1px solid #232c44;border-radius:14px;text-align:center;color:#8fa0c8;font-size:12.5px;line-height:1.6';
+   _d.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 8px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><b style="color:#c9d3ee;display:block;margin-bottom:4px">Private profile</b>This member keeps their name and bio private. The rest of the profile stays open.';
+   pv.appendChild(_d);
+  }
+ }
+
 
  function _fillAv(prof){var av9=pv.querySelector('.av2');if(!av9)return;if(prof&&prof.photo&&String(prof.photo).indexOf('data:image/')===0){av9.innerHTML='<img alt="" src="'+prof.photo+'">';}else if(window.__bzRobotImg&&!(x&&x.photo&&String(x.photo).indexOf('data:image/')===0)){av9.innerHTML=window.__bzRobotImg(h||'?',110,(prof&&prof.robotColour)||'');}}
  function _lock(){var L0=$('xPvL');if(!L0||!cur||cur.uid!==uid)return;
