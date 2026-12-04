@@ -127,3 +127,25 @@ Object.keys(A).forEach(function(k){Object.keys(A[k]).forEach(function(l){D[l]=D[
  for(var l in add){if(!I.D[l])continue;for(var k in add[l]){if(I.D[l][k]===undefined)I.D[l][k]=add[l][k];}}
  try{if(I.P&&I.P.ar){I.P.ar.push(["^Created (.+)$","أُنشئ في $1"]);}}catch(e){}
 })();
+
+/* v383: the Privacy page body (and its delete button) had no Arabic at all. Same claims as the
+   English, no additions. Other languages stay English until each is translated. */
+(function(){var I=window.__bzI18N;if(!I||!I.D)return;var add={
+"Botzaar is a small app. This is what it does with your data, as it works today.": "بوتزار تطبيق صغير. هذا ما يفعله ببياناتك كما هو معمول به اليوم.",
+"WHAT IS STORED": "ما يُخزَّن",
+"On this phone: your office layout, profile and settings (browser storage).": "على هذا الهاتف: تخطيط مكتبك وملفك الشخصي وإعداداتك (تخزين المتصفح).",
+"When you sign in with Google: your Google name, email and account id, kept by Google sign-in, and a copy of your office layout and profile in a private database that only your signed-in account can read and write.": "عند تسجيل الدخول بحساب Google: اسمك وبريدك الإلكتروني ومعرّف حسابك، يحتفظ بها تسجيل الدخول بـ Google، ونسخة من تخطيط مكتبك وملفك الشخصي في قاعدة بيانات خاصة لا يقرأها ويكتبها إلا حسابك المسجّل.",
+"If you create a connection key: the key, and the bot status events your Instinct sends (bot name, short task text, state, progress, done flag, time).": "إذا أنشأت مفتاح اتصال: المفتاح، وأحداث حالة البوتات التي يرسلها Instinct الخاص بك (اسم البوت، ونص المهمة المختصر، والحالة، والتقدم، وعلامة الإنجاز، والوقت).",
+"WHAT IS NOT DONE": "ما لا يُفعل",
+"Your data is not sold and not shared with anyone.": "لا تُباع بياناتك ولا تُشارك مع أي أحد.",
+"No ads and no tracking scripts are added by this app.": "لا يضيف هذا التطبيق أي إعلانات أو نصوص تتبع.",
+"Nothing is stored about you unless you sign in.": "لا يُخزَّن عنك شيء ما لم تسجّل الدخول.",
+"WHO CAN SEE IT": "من يمكنه رؤيتها",
+"Only you, when signed in with your Google account, and the owner of the hosting database project. Anyone who holds your connection key can send status updates to your office. They cannot read anything with it. Revoke the key in Profile to cut it off.": "أنت وحدك عند تسجيل الدخول بحساب Google، ومالك مشروع قاعدة البيانات المستضيفة. وأي شخص يحمل مفتاح الاتصال الخاص بك يمكنه إرسال تحديثات الحالة إلى مكتبك، ولا يمكنه قراءة أي شيء به. ألغِ المفتاح من الملف الشخصي لإيقافه.",
+"HOW TO DELETE YOUR DATA": "كيف تحذف بياناتك",
+"Stop the feed: Profile, Instinct API, Revoke.": "أوقف التغذية: الملف الشخصي، ثم Instinct API، ثم إلغاء.",
+"Delete everything stored in the cloud: sign in, then tap the button below. It deletes your status events, your key, and your saved office, then tries to delete your sign-in account and signs you out.": "احذف كل ما يُخزَّن في السحابة: سجّل الدخول، ثم اضغط الزر أدناه. يحذف أحداث حالتك، ومفتاحك، ومكتبك المحفوظ، ثم يحاول حذف حساب تسجيل الدخول ويُسجّل خروجك.",
+"Data on this phone: clear this site data in your browser settings.": "البيانات على هذا الهاتف: امسح بيانات هذا الموقع من إعدادات متصفحك.",
+"The delete button has not been tested on a real account yet. If it fails, it shows an error and nothing else changes.": "لم يُختبر زر الحذف على حساب حقيقي بعد. وإذا فشل، يعرض خطأً ولا يتغير شيء آخر.",
+"Delete my cloud data": "احذف بياناتي السحابية"
+};var d=I.D.ar;if(!d)return;for(var k in add){if(d[k]===undefined)d[k]=add[k];}})();
