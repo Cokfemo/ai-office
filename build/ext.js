@@ -49,7 +49,7 @@ window.__T=function(el,en){window.__bzSetT(el,en);};
   if(m=t.match(/^New name for (.+) \(max 14 characters\):$/))return 'اسم جديد لـ '+m[1]+' (١٤ حرف كحد أقصى):';
   if(m=t.match(/^Remove (.+) from the office\? Their desk stays\.$/))return 'أشيل '+m[1]+' من المكتب؟ مكتبه يفضل.';
   if(m=t.match(/^Stop following (.+)\?$/))return 'أوقف متابعة '+m[1]+'؟';
-  if(m=t.match(/^Your Botzaar name \(2 to 20 characters\):$/))return 'اسمك في بوتزار (من ٢ إلى ٢٠ حرفًا):';
+  if(m=t.match(/^Your Botzaar name \(2 to 20 characters\):$/))return 'اسمك في Botzaar (من ٢ إلى ٢٠ حرفًا):';
   if(m=t.match(/^Delete this comment\?$/))return 'أحذف هذا التعليق؟';
   if(t==='Rename employee')return 'تعديل اسم الموظف';
   if(t==='Add employee')return 'إضافة موظف';

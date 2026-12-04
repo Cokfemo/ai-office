@@ -44,6 +44,7 @@ Last updated: build v347, Dec 4 2026.
 - (stated 2026-12-04, 11:30pm) Arabic in Botzaar is Modern Standard Arabic (فصحى), never Egyptian colloquial. Applies to every Arabic string: buttons, notes, notifications, settings, lists, empty states, dialogs, toasts, error messages. Verify screens by touch.
 - (stated 2026-12-04) Every user-facing string exists in all 10 languages. A new English string is not done until the other nine are added. Statements about data handling (Privacy, How to connect) must keep exactly the English claims: nothing added, nothing dropped.
 - Prod stays untouched until Femo says yes (ارفع) for that specific release.
+- (stated 2026-12-04, 11:58pm) The brand name stays "Botzaar" in English, in Latin letters, inside Arabic text (never بوتزار). Same for all languages.
 
 ---
 
@@ -66,6 +67,8 @@ Run all of it on the staging build first. Report the result with every prod push
 
 ## 3. Decisions log (newest first)
 
+- **v386** Brand name "Botzaar" kept in English inside every Arabic string.
+- **v385** How to connect page in all 10 languages.
 - **v384** Privacy page body in the other eight languages (it, fr, es, pt, ru, zh, ko, hi), same claims as English. zh, ko, hi not yet read by a native speaker.
 - **v383** Privacy page body and delete button in Arabic (MSA).
 - **v382** Project card labels (Comments, by, Created) in Arabic.
