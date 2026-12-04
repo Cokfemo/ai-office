@@ -1965,7 +1965,7 @@ if(mo)mo.style.display=isInst?'none':'';
 var st=document.getElementById('st3');
 if(st){var T3I='Tell your Instinct: "Connect my Botzaar account." Give it the key through a private route, not a group chat.';
 var T3M="Copy your tool's MCP link in the MCP TOOLS block, then paste it in that tool.";
-var src=isInst?T3I:T3M;try{if(window.__bzI18N&&window.__bzI18N.t)src=window.__bzI18N.t(src)||src;}catch(e){}st.textContent=src;}
+var src=isInst?T3I:T3M;try{var _L=(document.documentElement.getAttribute('lang')||'en').slice(0,2);var _D=(window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[_L])||{};if(_D[src])src=_D[src];}catch(e){}st.textContent=src;}
 if(!isInst){var p=document.getElementById('mcpFor');var be=p?p.querySelector('b'):null;if(be)be.textContent=tk;if(mo)mo.style.display='block';}}
 function mcpCopy(){var st=document.getElementById('mcpSt'),b=document.getElementById('mcpCopy');
 if(!apiTok){if(st)st.textContent='No key yet. Make one in Profile, then copy the link.';return;}
@@ -2075,7 +2075,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='417';
+   var cur='418';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2087,5 +2087,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=174"></script><script src="ext.js?v=417"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=175"></script><script src="ext.js?v=418"></script><script src="pi.js?v=12"></script></body>
 </html>
