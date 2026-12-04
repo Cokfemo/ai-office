@@ -419,7 +419,7 @@ if(set){var sec=document.createElement('div');sec.className='sec';sec.id='xPub';
  if(vis){var vt=vis.querySelector('.st');if(vt)vt.innerHTML='<b style="color:#5fd0c4">Your @username can be found by other signed-in members.</b> Members who find you also see your profile photo (or your boss avatar if you have no photo). You can hide the photo below. Your email and age are never shared. Your projects stay private unless you set one to Public in My projects. A Public project shows its name and short note to signed-in members. Your nickname and bio show only if you turn on the option below.';}
  var pb=$('xPubB'),pt=$('xPubT');
  function paintPub(){var on=rd(OK2,'')==='1',u=user();pb.className=on?'on':'';pb.textContent=on?'Nickname and bio shown: ON (tap to turn off)':'Show my nickname and bio';pb.disabled=pubBusy||!u;
-  pt.innerHTML=(u?'':'Sign in first. ')+'Other members can always find you by <b dir="ltr">'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email and age are never shared.';}
+  pt.innerHTML=(u?'':'Sign in first. ')+'When this is on, members can find you by <b dir="ltr">'+esc(handle()||'username')+'</b>. When this is on they also see your nickname and short bio. Your email and age are never shared.';}
  var sec2=document.createElement('div');sec2.className='sec';sec2.id='xPubP';sec2.innerHTML='<h3>SHOW MY PHOTO IN SEARCH</h3><div class="st" id="xPhT" style="font-size:12px;color:#c9d3ee;line-height:1.5"></div><button id="xPubB" class="xpb" style=""></button>';sec.parentNode.insertBefore(sec2,sec.nextSibling);var pb2=sec2.querySelector('button');pb2.id='xPhB';var pht=$('xPhT');
  function paintPh(){var hid=rd(PVK,'')==='0',has=/^data:image\//.test(rd(PHK,''));pb2.className=hid?'':'on';pb2.textContent=hid?'Photo hidden (tap to show)':'Photo shown (tap to hide)';pht.innerHTML='Members who search for you see your <b>profile photo</b>'+(has?'':' (you have not added one, so they see your boss avatar)')+'. Hide it to show only your boss avatar. It is saved as a small 112 pixel copy. Turning it off removes it from search within a few seconds.';}
  pb2.onclick=function(){if(!user()||!handle())return;wr(PVK,rd(PVK,'')==='0'?'':'0');paintPh();if(!pubBusy)publish();};setInterval(function(){if(set.style.display==='block')paintPh();},2000);paintPh();
@@ -465,7 +465,7 @@ if(mem){mem.innerHTML='<div dir="ltr" style="text-align:center"><svg viewBox="0 
   if(!dir||(dirErr&&!dir.length)){slM.removeAttribute('data-b');msg(dirErr||(user()?'Checking...':'Sign in with Google to see members.'));return;}
   build();fastFilt(q);}
  function loadDir(){var u=user();if(!u||!Z.fb){paintDir([],'');return;}
-  Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'publicProfiles'),F.limit(10)));}).then(function(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.handle){x.uid=x.uid||d.id;a.push(x);}});a.sort(function(p,q2){return (p.handle||'').localeCompare(q2.handle||'');});dir=a;dirErr='';paintDir(filt(sr.value),sr.value);}).catch(function(){dir=[];dirErr='The member list is not switched on yet. It needs a server rule first.';paintDir([],'');});}
+  Z.fb().then(function(FB){var F=FB.F;return F.getDocs(F.query(F.collection(FB.db,'publicProfiles'),F.limit(10)));}).then(function(sn){var a=[];sn.forEach(function(d){var x=d.data();if(x&&x.handle&&x.pub!==0){x.uid=x.uid||d.id;a.push(x);}});a.sort(function(p,q2){return (p.handle||'').localeCompare(q2.handle||'');});dir=a;dirErr='';paintDir(filt(sr.value),sr.value);}).catch(function(){dir=[];dirErr='The member list is not switched on yet. It needs a server rule first.';paintDir([],'');});}
  function fastFilt(v){v=(v||'').trim();if(!v){paintDir([],'');return;}if(!slM.getAttribute('data-b')){paintDir([],v);return;}var q=v.toLowerCase(),rs=slM.querySelectorAll('.mr[data-s]'),n=0;for(var i=0;i<rs.length;i++){var ok=rs[i].getAttribute('data-s').indexOf(q)>=0;rs[i].style.display=ok?'':'none';if(ok)n++;}var h=slM.querySelector('.xmh');if(h)h.style.display=n?'':'none';var e=slM.querySelector('.xnf');if(!n){if(!e){e=document.createElement('div');e.className='xnote xnf';e.style.cssText='text-align:left;margin-top:12px';slM.appendChild(e);}e.textContent='No member matches \u2018'+v+'\u2019.';}else if(e)e.parentNode.removeChild(e);}
  function maybeDir(){if(!dirTry){dirTry=true;loadDir();}}
  sr.addEventListener('focus',maybeDir);msg(HINT);
@@ -1211,7 +1211,7 @@ function hlCard(el,q){q=q.toLowerCase();if(!q)return;
    tn.parentNode.replaceChild(frag,tn);});});}
 
 function mkPpl(x){if(!x||!x.handle)return null;return {uid:x.uid||'',handle:x.handle,name:x.name||'',bio:x.bio||'',robotColour:x.robotColour||''};}
-function addPpl(a){(a||[]).forEach(function(x){var p=mkPpl(x);if(!p)return;if(!srchPpl.some(function(y){return y.handle.toLowerCase()===p.handle.toLowerCase();}))srchPpl.push(p);});}
+function addPpl(a){(a||[]).forEach(function(x){if(x&&x.pub===0)return;var p=mkPpl(x);if(!p)return;if(!srchPpl.some(function(y){return y.handle.toLowerCase()===p.handle.toLowerCase();}))srchPpl.push(p);});}
 function pplRow(x){
  var av=window.__bzId?window.__bzId.av(x.handle,40,x.robotColour||''):'';
  var nm=x.name?'<span dir="auto">'+esc(x.name)+'</span>':'';
@@ -1307,6 +1307,7 @@ function runSearch(q){
    return fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',v.uid));}).then(function(pd){
     if(srchQ!==q)return null;
     var pr=(pd&&pd.exists&&pd.exists())?pd.data():{};
+    if(pr&&pr.pub===0)return null;
     addPpl([{uid:v.uid,handle:v.handle,name:pr.name||'',robotColour:pr.robotColour||''}]);
     renderSearchNow();
     return postsFor([String(v.handle).toLowerCase()]);
@@ -1585,9 +1586,10 @@ function build(){
  var ia=q('#iaSt');var iaS=ia;while(iaS&&iaS.parentNode!==set)iaS=iaS.parentNode;
  N=document.createElement('div');N.id='xSetN';
  N.innerHTML='<div class="cap">PRIVACY</div><div class="card">'
- +'<div class="row"><span>Nickname and bio</span><div class="seg" id="xNickSeg"><button type="button" data-k="nick" data-v="0">Private</button><button type="button" data-k="nick" data-v="1">Public</button></div></div>'
+ +'<div class="row"><span>Profile</span><div class="seg" id="xNickSeg"><button type="button" data-k="nick" data-v="0">Private</button><button type="button" data-k="nick" data-v="1">Public</button></div></div>'
  +'<div class="row"><span>Show my photo</span><button type="button" class="sw" data-k="ph" role="switch"></button></div>'
  +'<div class="row"><span>Find me by email</span><button type="button" class="sw" data-k="em" role="switch"></button></div></div>'
+ +'<div class="st" id="xProfNote" style="font-size:12px;color:#8fa0c8;line-height:1.5;margin:8px 2px 0"></div>'
  +'<div class="cap">OFFICE</div><div class="card"><div class="row"><span>Home map</span><div class="seg" id="xHmSeg"><button type="button" data-v="d">Default</button><button type="button" data-v="m">My office</button></div></div></div>'
  +'<div class="cap">LANGUAGE</div><div class="card"><div class="lg" id="xLgG"></div></div>'
  +'<div id="xSetMsg"></div>';
@@ -1606,6 +1608,7 @@ function build(){
 }
 function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q('#xPhB').disabled||!/\S/.test(''),em:q('#xEmB').disabled};
  [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',!!D[k]);b.setAttribute('aria-checked',D[k]?'true':'false');b.disabled=(k==='nick'&&q('#xPubB').disabled)||(k==='ph'&&q('#xPhB').disabled&&false)||(k==='em'&&q('#xEmB').disabled);});
+ var pn=q('#xProfNote');if(pn){var tx=D.nick?'Public. Any signed-in member can find you by your @username and open your profile.':'Private. Only you. You are hidden from Members and from search.';if(pn.textContent!==tx)pn.textContent=tx;}
  [].forEach.call(N.querySelectorAll('#xHmSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===D.hm);});
  [].forEach.call(N.querySelectorAll('#xNickSeg button'),function(b){b.classList.toggle('on',(b.getAttribute('data-v')==='1')===!!D.nick);b.disabled=!!q('#xPubB').disabled;});
  [].forEach.call(N.querySelectorAll('#xLgG button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===D.lang);});
