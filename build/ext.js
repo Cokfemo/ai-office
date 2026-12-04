@@ -15,7 +15,7 @@
  +'#bzDlgB button.ok{border-color:#5fd0c4;background:#5fd0c4;color:#04231f;font-weight:bold}'
  +'#bzDlgB button.ok.dg{border-color:#ff5f5f;background:#ff5f5f;color:#2a0505}'
  +'#bzToast{position:fixed;left:50%;transform:translate(-50%,6px);bottom:88px;z-index:410;max-width:332px;width:calc(100% - 28px);box-sizing:border-box;background:#101826;border:1px solid #24334d;border-left:3px solid #5fd0c4;border-radius:13px;padding:12px 14px;color:#eaf1ff;font-family:inherit;font-size:13.5px;line-height:1.4;box-shadow:0 12px 34px rgba(0,0,0,.5);opacity:0;transition:opacity .15s,transform .15s;pointer-events:none}'
- +'#bzToast.on{opacity:1;transform:translate(-50%,0)}'+'#xbar button[data-t="hq"],#xbar button[data-t="hq"].on{color:#e9b949!important}';
+ +'#bzToast.on{opacity:1;transform:translate(-50%,0)}'+'#xbar button[data-t="hq"].on{color:#e9b949!important}';
  var st=document.createElement('style');st.id='bzDlgCSS';st.textContent=css;document.head.appendChild(st);
  var ov=null;
  function close(){if(!ov)return;var o=ov;ov=null;o.classList.remove('on');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},150);}
@@ -2079,7 +2079,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
 (function(){window.__bzBuild='158';
-function v(){var e=document.getElementById('ver');if(!e)return;var t='Botzaar v0.7 \u00b7 build 95';if(e.textContent!==t)e.textContent=t;}
+function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=bzS?String(bzS.src).match(/v=(\d+)/):null,bzB=bzM?bzM[1]:'?';var t='Botzaar v0.7 \u00b7 build '+bzB;if(e.textContent!==t)e.textContent=t;}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
