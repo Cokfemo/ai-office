@@ -2506,3 +2506,6 @@ document.head.appendChild(st);})();
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')mirror();});
   setTimeout(mirror,2500);
 })();
+
+/* v261: the own-profile avatar was tucked under the fixed header, so its top was cut off. Give it room. */
+(function(){try{var st=document.createElement('style');st.id='bzProfTop';st.textContent='#xHead{margin-top:14px!important}';document.head.appendChild(st);}catch(e){}})();
