@@ -41,6 +41,9 @@ Last updated: build v347, Dec 4 2026.
 - Never write to Femo's own account (uid w4MIjWy7tubfZfU3sxnapdK1GSy1, handle femo) without him.
 - Do not flip product-wide defaults without asking.
 - Every change applies to all languages with the same layout.
+- (stated 2026-12-04, 11:30pm) Arabic in Botzaar is Modern Standard Arabic (فصحى), never Egyptian colloquial. Applies to every Arabic string: buttons, notes, notifications, settings, lists, empty states, dialogs, toasts, error messages. Verify screens by touch.
+- (stated 2026-12-04) Every user-facing string exists in all 10 languages. A new English string is not done until the other nine are added. Statements about data handling (Privacy, How to connect) must keep exactly the English claims: nothing added, nothing dropped.
+- Prod stays untouched until Femo says yes (ارفع) for that specific release.
 
 ---
 
@@ -63,6 +66,11 @@ Run all of it on the staging build first. Report the result with every prod push
 
 ## 3. Decisions log (newest first)
 
+- **v384** Privacy page body in the other eight languages (it, fr, es, pt, ru, zh, ko, hi), same claims as English. zh, ko, hi not yet read by a native speaker.
+- **v383** Privacy page body and delete button in Arabic (MSA).
+- **v382** Project card labels (Comments, by, Created) in Arabic.
+- **v381** Whole-app Arabic converted to MSA (about 180 strings across i18n.js, ext.js, index.html).
+- **v380/v379** Public-projects block, Block and Stop dialogs translated in all languages; profile counters update in place after a follow change.
 - **v347** The Pi linked state is read from the value the record writes ("@username"), never from the English words "not linked", so the card is right in every language.
 - **v346** One "Show Pi badge" row: the old PI NETWORK badge row stays inside the hidden card instead of being moved into the Pi card.
 - **v345** The build number sits at the top of Settings (it was at the very bottom), so a stale page is easy to spot.
