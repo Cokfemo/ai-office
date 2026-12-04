@@ -2450,7 +2450,7 @@ window.__bzCloseFl=function(){fl.style.display='none';};
    try{if(window.__bzCntSync)window.__bzCntSync();}catch(e){}
    b.textContent=LBL('Following');b.disabled=true;b.classList.add('done');
   }).catch(function(){b.disabled=false;b.textContent=LBL('Follow back');});}
- try{new MutationObserver(function(){afterFl();}).observe(fl,{childList:true});}catch(e){}
+ try{new MutationObserver(function(){afterFl();}).observe(fl,{childList:true});}catch(e){} window.__bzFbk=fbkTap;
 window.__bzOpenFlFor=function(uid,kind){
  if(!window.__bz||!window.__bz.fb||!uid)return;
  var key=(kind==='following')?'follower':'followee';
@@ -2981,7 +2981,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   if(!a.length)return head+'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>';
   return head+a.map(function(x){return rowHtml(x,kind);}).join('');
  }
- function hydrate(fl,rows){
+ function hydrate(fl,rows){try{var dd=window.__bzFwData&&window.__bzFwData();[].forEach.call(fl.querySelectorAll('.fbk'),function(b){var u=b.getAttribute('data-u');var stt=dd&&dd.out&&dd.out[u]&&dd.out[u].status;if(stt==='accepted'){b.style.display='none';return;}if(stt==='pending'){b.textContent=LBL('Requested');b.disabled=true;return;}if(!b.__b){b.__b=1;b.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();try{if(window.__bzFbk)window.__bzFbk(b);}catch(e){}};}});}catch(e){}
   if(!Z.fb||!rows.length)return;
   Z.fb().then(function(FB){var F=FB.F;
    rows.slice(0,100).forEach(function(x){
