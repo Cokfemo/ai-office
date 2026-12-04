@@ -3,7 +3,7 @@
 Read this file before changing anything in the app. Run the checklist before every push to prod.
 `_rules/` is excluded from the GitHub Pages build (Jekyll ignores `_` paths), so it is not served.
 
-Last updated: build v392, Dec 5 2026.
+Last updated: build v395, Dec 5 2026.
 
 ---
 
