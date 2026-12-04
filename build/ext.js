@@ -649,7 +649,7 @@ var c3=document.createElement('style');c3.textContent=
 document.head.appendChild(c3);
 var mode='in';
 var au=document.createElement('div');au.id='xAu';
-au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or @username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
+au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
@@ -2851,4 +2851,13 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    setTimeout(function(){if(b.__arm&&!b.disabled){b.__arm=false;c.textContent='';b.textContent='Link Pi to this account';}},8000);return;}
   b.__arm=false;c.textContent='';b.__ok=true;b.click();
  },true);
+}catch(e){}})();
+/* v326: the email-verification notice is gone from the app. Nothing in the friend-request path
+   ever checked emailVerified, so requests keep working; only the optional "Find me by email"
+   switch still asks for a verified address, and it says so on its own row. */
+(function(){try{
+ var s=document.createElement('style');s.id='bzNoVer';
+ s.textContent='#xVer{display:none!important;visibility:hidden!important;height:0!important;padding:0!important;border:0!important;margin:0!important}';
+ document.head.appendChild(s);
+ var v=document.getElementById('xVer');if(v){v.style.setProperty('display','none','important');}
 }catch(e){}})();
