@@ -2969,17 +2969,17 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function piBadge(p){try{return (p&&(p.pi===1||p.pi===true||p.piUid))?(window.__bzPiB?window.__bzPiB():''):'';}catch(e){return '';}}
  function robot(h,col){try{return window.__bzRobotImg?window.__bzRobotImg(h||'?',34,col||''):esc(String(h||'?').charAt(0).toUpperCase());}catch(e){return '?';}}
- function rowHtml(x){
+ function LBL(k){try{if(window.__bzI18N&&window.__bzI18N.D){var lg=(document.documentElement.getAttribute('lang')||'en').slice(0,2);var d=window.__bzI18N.D[lg];if(d&&d[k])return d[k];}}catch(e){}return k;} function rowHtml(x,kind){
   var h=String(x.h||''),uid=String(x.uid||'');
   return '<div class="rw" data-a="row" data-u="'+esc(uid)+'" data-h="'+esc(h)+'">'
    +'<i class="av">'+robot(h)+'</i>'
    +'<div style="min-width:0"><b class="nm2" dir="ltr">'+esc(h||'member')+'</b>'
-   +'<span class="unm" dir="ltr">@'+esc(h)+'</span></div></div>';
+   +'<span class="unm" dir="ltr">@'+esc(h)+'</span></div>'+(kind==='followers'?'<button type="button" class="fbk" data-a="fbk" data-u="'+esc(uid)+'" data-h="'+esc(h)+'">'+LBL('Follow back')+'</button>':'')+'</div>';
  }
  function listHtml(kind,a){
   var head='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>';
   if(!a.length)return head+'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>';
-  return head+a.map(rowHtml).join('');
+  return head+a.map(function(x){return rowHtml(x,kind);}).join('');
  }
  function hydrate(fl,rows){
   if(!Z.fb||!rows.length)return;
@@ -3018,7 +3018,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var fl=document.getElementById('xFl');if(!fl)return;
   fl.style.display='block';fl.scrollTop=0;fl.innerHTML=listHtml(kind,a);hydrate(fl,a);
  };
- var st=document.createElement('style');st.id='bzFl329';st.textContent='#xFl .rw .unm{display:block;font-size:12px;color:#8fa0c8}#xFl .rw .unm .piB{font-size:11px;vertical-align:-2px}#xFl .rw .nm2{color:#fff;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xFl .rw>div{min-width:0}';
+ var st=document.createElement('style');st.id='bzFl329';st.textContent='#xFl .rw .fbk{margin-inline-start:auto;background:#5fd0c4;color:#111;border:0;border-radius:8px;font:inherit;font-size:11px;font-weight:bold;padding:6px 10px;flex:none}#xFl .rw .fbk.done{background:#1c2b3a;color:#8fa0c8}#xFl .rw .unm{display:block;font-size:12px;color:#8fa0c8}#xFl .rw .unm .piB{font-size:11px;vertical-align:-2px}#xFl .rw .nm2{color:#fff;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xFl .rw>div{min-width:0}';
  document.head.appendChild(st);
 }catch(e){}})();
 /* v330: the bottom bar keeps exactly one tab lit. The Find screen's highlight timer stops the
