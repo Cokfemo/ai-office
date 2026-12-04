@@ -3008,8 +3008,10 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var sec=document.getElementById('xLinkSec');
   var sw=document.getElementById('bzPiSw');
   if(sec&&sw){
-   var row=sw.closest?sw.closest('.row'):null,card=sw.closest?sw.closest('.card'):null;
-   if(row&&row.parentNode!==sec){var host=document.getElementById('xPiHost');if(host&&host.parentNode)host.parentNode.insertBefore(row,host.nextSibling);else sec.appendChild(row);}
+   var card=sw.closest?sw.closest('.card'):null,row=sw.closest?sw.closest('.row'):null;
+   /* v346: the old badge row stays inside the hidden PI NETWORK card. Moving it into the Pi card
+      left two "Show Pi badge" rows on screen next to the one the Pi card builds for itself. */
+   if(row)row.style.display='none';
    if(card)card.style.display='none';
    var cap=card&&card.previousElementSibling;if(cap&&/PI NETWORK/i.test(cap.textContent||''))cap.style.display='none';
    var m=document.getElementById('bzPiMsg');if(m)m.style.display='none';
