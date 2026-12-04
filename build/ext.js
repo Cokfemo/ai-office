@@ -748,7 +748,13 @@ function fmsg(field,text){var el=field==='p'?P:E;if(!el||!el.parentNode)return;v
  d.textContent=text;el.style.borderColor='#ff8a8a';el.style.boxShadow='0 0 0 1px #ff8a8a';}
 function fclear(){[[E,'e'],[P,'p']].forEach(function(x){var d=_fd(x[1]);if(d&&d.parentNode)d.parentNode.removeChild(d);if(x[1]==='p')_fP=null;else _fE=null;if(x[0]){x[0].style.borderColor='';x[0].style.boxShadow='';}});}
 [E,P].forEach(function(el){if(el)el.addEventListener('input',fclear);});
-function err(e){var c=e&&e.code||'';return ({'auth/invalid-email':'That email does not look right.','auth/missing-password':'Type your password.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'That email already has an account. Tap Sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign-in is not turned on yet. Use Google for now.','auth/user-disabled':'This account is disabled.'})[c]||'Could not sign in ('+(c||'error')+').';}
+function err(e){var c=e&&e.code||'';
+ var EN={'auth/invalid-email':'That email does not look right.','auth/missing-password':'Type your password.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'That email already has an account. Tap Sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign-in is not turned on yet. Use Google for now.','auth/user-disabled':'This account is disabled.'};
+ var AR={'auth/invalid-email':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u062f\u0647 \u0645\u0634 \u0634\u0643\u0644\u0647 \u0635\u062d.','auth/missing-password':'\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631.','auth/weak-password':'\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0644\u0627\u0632\u0645 6 \u062d\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.','auth/email-already-in-use':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u062f\u0647 \u0639\u0644\u064a\u0647 \u062d\u0633\u0627\u0628. \u0627\u0636\u063a\u0637 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644.','auth/invalid-credential':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u0644\u0637.','auth/wrong-password':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u0644\u0637.','auth/user-not-found':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u0644\u0637.','auth/too-many-requests':'\u0645\u062d\u0627\u0648\u0644\u0627\u062a \u0643\u062a\u064a\u0631. \u0627\u0633\u062a\u0646\u0649 \u0643\u0627\u0645 \u062f\u0642\u064a\u0642\u0629 \u0648\u062c\u0631\u0628 \u062a\u0627\u0646\u064a.','auth/network-request-failed':'\u0645\u0641\u064a\u0634 \u0627\u062a\u0635\u0627\u0644. \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0646\u062a \u0648\u062c\u0631\u0628 \u062a\u0627\u0646\u064a.','auth/operation-not-allowed':'\u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0645\u0634 \u0645\u062a\u0641\u0639\u0651\u0644. \u0627\u0633\u062a\u0639\u0645\u0644 Google \u062f\u0644\u0648\u0642\u062a\u064a.','auth/user-disabled':'\u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0645\u0648\u0642\u0648\u0641.'};
+ var ar=(document.documentElement.getAttribute('lang')==='ar');
+ var s=(ar?AR:EN)[c];
+ if(!s)s=ar?('\u0645\u0634 \u0639\u0627\u0631\u0641\u064a\u0646 \u0646\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644 ('+(c||'\u062e\u0637\u0623')+').'):('Could not sign in ('+(c||'error')+').');
+ return s;}
 function mood(m){mode=m;go.textContent=m==='in'?'Sign in':'Create account';$('xAmode').textContent=m==='in'?'Create account with email':'I already have an account';P.autocomplete=m==='in'?'current-password':'new-password';msg('');}
 $('xAmode').onclick=function(e){e.preventDefault();mood(mode==='in'?'up':'in');};
 go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e','Type your email.');return;}if(!pw){fmsg('p','Type your password.');return;}
@@ -896,9 +902,11 @@ function paint(){var u=me(),h='<h2>Alerts</h2>';
  if(err)h+='<div class="xnote" style="color:#ff9c9c">'+esc(err)+'</div>';
  if(!loaded&&!err){pane.innerHTML=h+'<div class="xnote">Checking...</div>';return;}
  var p=pend(),items=[];
- inc.forEach(function(r){if(r.status==='pending')items.push({ts:r.ts||0,h:r.fh,t:'sent you a friend request',act:p.indexOf(r),u:r.from});else if(r.status==='accepted')items.push({ts:r.ts||0,h:r.fh,t:'added you',act:-1,u:r.from});});
- out.forEach(function(r){if(r.status==='accepted')items.push({ts:r.ts||0,h:r.th,t:'accepted your friend request',act:-1,u:r.to});});
- (window.__bzNotesList?window.__bzNotesList():[]).forEach(function(n){var w=n.kind==='like'?'liked your post':n.kind==='reply'?'replied to your comment':n.kind==='clike'?'liked your comment':n.kind==='pcomment'?'commented on your project':n.kind==='comment'?'commented on your post':'shared your post';items.push({ts:n.ts||0,h:n.fromHandle,t:w,act:-1,u:n.uid||''});});
+ var _ar=(document.documentElement.getAttribute('lang')==='ar');
+ var _nt=function(s){if(!_ar)return s;return {'sent you a friend request':'\u0628\u0639\u062a\u0644\u0643 \u0637\u0644\u0628 \u0635\u062f\u0627\u0642\u0629','added you':'\u0628\u0642\u0649 \u0635\u0627\u062d\u0628\u0643','accepted your friend request':'\u0642\u0628\u0644 \u0637\u0644\u0628 \u0627\u0644\u0635\u062f\u0627\u0642\u0629 \u0628\u062a\u0627\u0639\u0643','liked your post':'\u0639\u0645\u0644 \u0644\u0627\u064a\u0643 \u0639\u0644\u0649 \u0627\u0644\u0628\u0648\u0633\u062a','replied to your comment':'\u0631\u062f \u0639\u0644\u0649 \u062a\u0639\u0644\u064a\u0642\u0643','liked your comment':'\u0639\u0645\u0644 \u0644\u0627\u064a\u0643 \u0639\u0644\u0649 \u062a\u0639\u0644\u064a\u0642\u0643','commented on your project':'\u0639\u0644\u0651\u0642 \u0639\u0644\u0649 \u0627\u0644\u0645\u0634\u0631\u0648\u0639','commented on your post':'\u0639\u0644\u0651\u0642 \u0639\u0644\u0649 \u0627\u0644\u0628\u0648\u0633\u062a','shared your post':'\u0634\u0627\u0631\u0643 \u0627\u0644\u0628\u0648\u0633\u062a'}[s]||s;};
+ inc.forEach(function(r){if(r.status==='pending')items.push({ts:r.ts||0,h:r.fh,t:_nt('sent you a friend request'),act:p.indexOf(r),u:r.from});else if(r.status==='accepted')items.push({ts:r.ts||0,h:r.fh,t:_nt('added you'),act:-1,u:r.from});});
+ out.forEach(function(r){if(r.status==='accepted')items.push({ts:r.ts||0,h:r.th,t:_nt('accepted your friend request'),act:-1,u:r.to});});
+ (window.__bzNotesList?window.__bzNotesList():[]).forEach(function(n){var w=n.kind==='like'?'liked your post':n.kind==='reply'?'replied to your comment':n.kind==='clike'?'liked your comment':n.kind==='pcomment'?'commented on your project':n.kind==='comment'?'commented on your post':'shared your post';items.push({ts:n.ts||0,h:n.fromHandle,t:_nt(w),act:-1,u:n.uid||''});});
  items.sort(function(x,y){return ((y.act>=0?1:0)-(x.act>=0?1:0))||(y.ts-x.ts);});
  h+=items.length?'<div class="nl">'+items.map(function(it){return '<div class="ne" data-u="'+esc(it.u||'')+'" data-h="'+esc(it.h||'')+'" style="cursor:pointer"><span class="lt" style="overflow:hidden;padding:0">'+(window.__bzId?window.__bzId.av(it.h||'?',40):esc((it.h||'?').charAt(0).toUpperCase()))+'</span><div class="nx"><div class="n1"><b dir="ltr">'+(window.__bzDN&&it.h?window.__bzDN(it.h):esc(it.h||'member'))+'</b>'+bdg(it.h)+' '+esc(it.t)+'</div><div class="n2">'+esc(fmtT(it.ts))+'</div>'+(it.act>=0?'<div class="n3"><button class="y" data-a="ok" data-i="'+it.act+'">Accept</button><button data-a="no" data-i="'+it.act+'">Decline</button></div>':'')+'</div></div>';}).join('')+'</div>':'<div class="xnote">No alerts yet. Friend requests, likes and comments will appear here and stay here.</div>';
  pane.innerHTML=h;pane._p=p;paintBadge();hydNe();}
@@ -2227,6 +2235,7 @@ setInterval(function(){if(!document.hidden)brand();},700);setTimeout(brand,1200)
 '#xSet,#xAdd,#xTl,#xBp,#pp,#xCrop{background-color:#0b0e17!important}'+
 '#bzBld{max-width:320px;margin:2px auto 10px;text-align:center;font-size:11px;color:#5b6784;letter-spacing:.5px}';document.head.appendChild(st);
 function tag(){var s=document.getElementById('xSet');if(!s)return;
+ if(document.getElementById('xVerF')){var _old=document.getElementById('bzBld');if(_old)_old.style.display='none';return;}
  var v='';try{var e=document.getElementById('ver');v=e?String(e.textContent||'').trim():'';}catch(x){}
  if(!v)try{v='build '+(window.__bzBuild||'');}catch(x){}
  var d=document.getElementById('bzBld');if(!d){d=document.createElement('div');d.id='bzBld';}
@@ -2610,6 +2619,7 @@ document.head.appendChild(st);})();
    d.innerHTML='<svg viewBox="0 0 6235 1280" style="height:39px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>';
    s1.insertBefore(d,s1.firstElementChild||null);
   }
+  if(!d.querySelector('svg'))d.innerHTML='<svg viewBox="0 0 6235 1280" style="height:39px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>';
   d.style.margin='0 0 13px';
   var sub=document.getElementById('gSub');
   if(sub){
@@ -3097,8 +3107,14 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
 (function(){try{
  var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
  if(!pb)return;
- var t=document.getElementById('gS1')&&document.getElementById('gS1').firstElementChild;
- if(t)t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, or with your email.';
+ var s1=document.getElementById('gS1');if(!s1)return;
+ var L=document.documentElement.getAttribute('lang')||'en';
+ var PI={en:'Sign in with Pi, or with your email.',ar:'\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644 \u0628\u0640Pi\u060c \u0623\u0648 \u0628\u0628\u0631\u064a\u062f\u0643.',it:'Accedi con Pi o con la tua email.',fr:'Connectez-vous avec Pi ou avec votre e-mail.',es:'Inicia sesi\u00f3n con Pi o con tu correo.',pt:'Entre com Pi ou com seu e-mail.',ru:'\u0412\u043e\u0439\u0434\u0438\u0442\u0435 \u0447\u0435\u0440\u0435\u0437 Pi \u0438\u043b\u0438 \u043f\u043e \u0441\u0432\u043e\u0435\u0439 \u043f\u043e\u0447\u0442\u0435.',hi:'Pi \u0938\u0947 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902, \u092f\u093e \u0905\u092a\u0928\u0947 \u0908\u092e\u0947\u0932 \u0938\u0947\u0964',zh:'\u4f7f\u7528 Pi \u767b\u5f55\uff0c\u6216\u4f7f\u7528\u4f60\u7684\u90ae\u7bb1\u767b\u5f55\u3002',ko:'Pi\ub85c \ub85c\uadf8\uc778\ud558\uac70\ub098 \uc774\uba54\uc77c\ub85c \ub85c\uadf8\uc778\ud558\uc138\uc694.'};
+ var t=null;
+ [].forEach.call(s1.children,function(c){if(!t&&c.id!=='bzGLogo'&&/Step 1 of 6/i.test(c.textContent||''))t=c;});
+ if(t){var b=t.querySelector('b');
+  if(b){while(b.nextSibling)t.removeChild(b.nextSibling);t.appendChild(document.createTextNode(' '+(PI[L]||PI.en)));}
+  else t.textContent=PI[L]||PI.en;}
 }catch(e){}})();
 /* v340: the office shows which sender wrote the last event, and the Account Links buttons only
    repaint when their value actually changes (no flicker). */

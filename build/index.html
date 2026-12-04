@@ -1750,7 +1750,7 @@ N.textContent='';document.getElementById('rpBk').onclick=function(){rpDet='';rpL
 rpDet='';var rank=function(e){return e.done?3:e.state==='working'?0:e.state==='waiting'?1:2;};
 order.sort(function(a,b){var x=by[a][0],y=by[b][0];return rank(x)-rank(y)||validTs(y.ts)-validTs(x.ts);});
 var nW=order.filter(function(b){return !by[b][0].done&&by[b][0].state==='working'&&!(validTs(by[b][0].ts)&&Date.now()-by[b][0].ts>LIVE_EXP);}).length;
-T.textContent='Report';N.textContent=order.length+' bot'+(order.length===1?'':'s')+' with activity \u00b7 '+nW+' working. Bots with no events are hidden. Tap a bot for details.';
+T.textContent='Report';N.textContent=(document.documentElement.getAttribute('lang')==='ar')?(order.length+' \u0628\u0648\u062a \u0641\u064a\u0647\u0645 \u0646\u0634\u0627\u0637 \u00b7 '+nW+' \u0634\u063a\u0627\u0644\u064a\u0646. \u0627\u0644\u0628\u0648\u062a\u0627\u062a \u0627\u0644\u0644\u064a \u0645\u0644\u0647\u0627\u0634 \u0623\u062d\u062f\u0627\u062b \u0645\u062e\u0641\u064a\u0629. \u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u0623\u064a \u0628\u0648\u062a \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644.'):(order.length+' bot'+(order.length===1?'':'s')+' with activity \u00b7 '+nW+' working. Bots with no events are hidden. Tap a bot for details.');
 H.innerHTML=order.length?order.map(function(b){var e=by[b][0],l=rpLab(e),stale=!e.done&&e.state==='working'&&validTs(e.ts)&&Date.now()-e.ts>LIVE_EXP;if(stale)l=['No recent update','#9aa3b8'];
 return '<div class="rpc" data-b="'+dEsc(b)+'" style="display:flex;align-items:center;gap:10px;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:11px;margin-bottom:8px"><i style="width:10px;height:10px;border-radius:50%;background:'+l[1]+';flex:none"></i><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+dEsc(cap(b))+'</b><span style="font-size:10px;color:'+l[1]+'">'+l[0]+'</span></div><div style="font-size:11px;color:#aeb9d6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+dEsc(String(e.task||''))+'</div></div><span style="font-size:11px;color:#8fd0ff;flex:none">'+rpTm2(e.ts)+'</span></div>';}).join(''):'<div style="font-size:12px;color:#8fa0c8">No bot activity yet.</div>';
 Array.prototype.forEach.call(H.querySelectorAll('.rpc'),function(c){c.onclick=function(){rpDet=c.getAttribute('data-b');rpLive();};});
@@ -2023,7 +2023,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='349';
+   var cur='350';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2035,5 +2035,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=129"></script><script src="ext.js?v=349"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=129"></script><script src="ext.js?v=350"></script><script src="pi.js?v=12"></script></body>
 </html>
