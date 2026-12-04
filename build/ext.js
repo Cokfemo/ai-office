@@ -864,7 +864,7 @@ function xf(t){if(cur.id==='instinct')return t;
  t=t.replace('<API KEY> is the key I enter in that secure link.','<API KEY> is the key I will enter in the safe place you tell me about.');
  return t.replace(/^Hi,/,'Hi '+cur.n+',');}
 function names(){var w=document.createTreeWalker(s2,NodeFilter.SHOW_TEXT,null),n;while(n=w.nextNode()){if(n.parentNode===gk||n.parentNode===gc||bx.contains(n))continue;var o=orig.get(n);if(o===undefined||(n.nodeValue!==o&&n.nodeValue.indexOf('Instinct')>=0)){if(n.nodeValue.indexOf('Instinct')<0&&o===undefined)continue;o=n.nodeValue;orig.set(n,o);}if(o.indexOf('Instinct')>=0){var v=cur.id==='instinct'?o:o.replace(/Instinct/g,cur.n);if(n.nodeValue!==v)n.nodeValue=v;}}}
-function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=picked?cur.note:'';var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?'Pick a tool':(cur.off?'Coming soon. Pick Instinct':'Next'));}
+function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.toggle('on',picked&&a===cur);});var n=$('xAn');n.className=a2(cur.st);n.textContent=picked?cur.note:'';n.style.display=(picked&&cur.note)?'':'none';var nx=$('xAx');nx.disabled=!picked||!!cur.off;nx.style.opacity=picked?'1':'.45';nx.style.background=(!picked||cur.off)?'#3a4468':'#5fd0c4';nx.style.color=cur.off?'#aeb9d6':'#111';nx.textContent=(!picked?'Pick a tool':(cur.off?'Coming soon. Pick Instinct':'Next'));}
 function a2(s){return s;}
 var gSt2=$('gSt2');
 function lab(){if(!gSt2)return;var h=gSt2.innerHTML,n=h.replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
@@ -882,7 +882,14 @@ function tick(){mode();if(s2.style.display==='none')return;
  if(gk.textContent.indexOf('Create a secure link for me')>=0||gk.textContent.indexOf('Handle my key safely')<0&&gk.textContent.length>200&&/^Hi[ ,]/.test(gk.textContent)){var t=gk.textContent;if(t.indexOf('Handle my key safely')<0)base=t;}
  if(base&&gk.style.display!=='none'){var want=xf(base);if(gk.textContent!==want)gk.textContent=want;}
  names();
- var lbl=cur.off?'Coming soon':'Copy message for my '+cur.n;if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}
+ var lbl=cur.off?'Coming soon':'Copy message for my '+cur.n;
+if(cur.mcp&&gk&&gk.style.display!=='none'){
+ var _k=(typeof apiNew!=='undefined'&&apiNew)||(typeof apiTok!=='undefined'&&apiTok)||'';
+ var _u='https://botzaar-mcp.femotest1.workers.dev/mcp/'+(_k||'YOUR_KEY');
+ var _w='MCP link for '+cur.n+'\n\n'+_u+'\n\n'+( _k?'Copy it and paste it in '+cur.n+'.':'Make your key next, then copy the link here.');
+ if(gk.textContent!==_w)gk.textContent=_w;
+ lbl='Copy MCP link';}
+if(gc.textContent==='Copy message for my Instinct'||/^Copy message for my /.test(gc.textContent)){if(gc.textContent!==lbl)gc.textContent=lbl;}
  gc.disabled=!!cur.off;gc.style.opacity=cur.off?'.5':'1';}
 /* v306: one Back button for onboarding steps 2 to 5 (step 6 has its own below). */
 var bk=document.createElement('button');bk.type='button';bk.id='xBk';bk.textContent='Back';bk.style.cssText='display:none;width:100%;max-width:302px;margin-top:14px;padding:12px;border-radius:12px;border:1px solid #3a4468;background:transparent;color:#c7d0ea;font:inherit;font-size:14px;font-weight:bold;touch-action:manipulation';
@@ -897,7 +904,11 @@ bk.onclick=function(){var n=bkStep();
  try{var gg=document.getElementById('gate');if(gg)gg.scrollTop=0;window.scrollTo(0,0);}catch(e){}setTimeout(bkPaint,50);};
 setInterval(bkPaint,250);
 setInterval(function(){if(!document.hidden)tick();},300);
-gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();if(cur.off||!base)return;var t=xf(base),old=gc.textContent;
+gc.addEventListener('click',function(e){if(cur.id==='instinct'&&!cur.off)return;e.stopImmediatePropagation();e.preventDefault();
+ if(cur.mcp){var _k2=(typeof apiNew!=='undefined'&&apiNew)||(typeof apiTok!=='undefined'&&apiTok)||'';if(!_k2){gc.textContent='Make your key first';setTimeout(function(){gc.textContent='Copy MCP link';},1800);return;}
+  var _u2='https://botzaar-mcp.femotest1.workers.dev/mcp/'+_k2;var _d2=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent='Copy MCP link';},1500);};
+  try{navigator.clipboard.writeText(_u2).then(_d2,function(){gc.textContent='Copy failed. Select the link above.';});}catch(x){gc.textContent='Copy failed. Select the link above.';}return;}
+ if(cur.off||!base)return;var t=xf(base),old=gc.textContent;
  var done=function(){gc.textContent='Copied';setTimeout(function(){gc.textContent=old;},1500);};
  var fb=function(){try{var ta=document.createElement('textarea');ta.value=t;ta.readOnly=true;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();if(ok){done();return;}}catch(x){}gc.textContent='Copy failed. Select the message above.';setTimeout(function(){gc.textContent=old;},4000);};
  try{navigator.clipboard.writeText(t).then(done,fb);}catch(x){fb();}},true);
