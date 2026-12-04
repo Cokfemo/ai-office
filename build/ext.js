@@ -605,6 +605,7 @@ try{
   var _orr=au.querySelector('.or');if(_orr&&_orr.parentNode)_orr.parentNode.removeChild(_orr);
   var _gb=document.getElementById('gBtn');if(_gb)_gb.style.display='none';
   var _pg=document.getElementById('piGo');if(_pg)_pg.style.display='none';
+  var _pgs=document.createElement('style');_pgs.textContent='#piGo{display:none!important}';document.head.appendChild(_pgs);
   var _go=document.getElementById('xAgo');if(_go)_go.textContent='Sign in';
   if(_go&&!_go._piAdded){
    _go._piAdded=1;
