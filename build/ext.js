@@ -3142,7 +3142,9 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var piBox=document.getElementById('xPiLink');
   var pst=document.getElementById('bzPiState');
   var pu=pst?String(pst.textContent||'').trim():'';
-  var pLinked=!!pu&&!/not linked/i.test(pu);
+  /* v347: linked is decided by the value the record writes ("@username"), not by the English
+     words "not linked", so the card reads correctly in every language. */
+  var pLinked=!!pu&&pu.indexOf('@')===0;
   if(piBox&&pLinked){
    var intro=piBox.querySelector('div');
    if(intro&&intro.id!=='xPiM')setIntro(intro,'Linked with Pi account',pu.indexOf('@')===0?pu:'@'+pu);
