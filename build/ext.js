@@ -2323,6 +2323,14 @@ build();
 '#xNm>.nmx{position:relative!important}'+
 '#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;overflow:visible!important}';
 document.head.appendChild(st);})();
+/* v229: the BOTZAAR badge hangs off the name instead of shifting it, so the name and the handle line sit centred on the avatar axis. */
+(function(){var st=document.createElement('style');st.id='bzPf229';st.textContent=
+'#xPv .nm2>.nmx2>.bzW{position:absolute!important;left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 7px!important;font-size:.6em!important;line-height:1!important;display:inline-block}'+
+'#xPv .nm2>.nmx2>.ceoB{position:absolute!important;left:100%;top:50%;transform:translateY(-50%);margin:0 0 0 7px!important;font-size:.42em!important;line-height:1!important;display:inline-block}'+
+'#xPv .nm2{justify-content:center!important}'+
+'#xPv .ln2{text-align:center!important}'+
+'#xPv .bio2{text-align:center!important}';
+document.head.appendChild(st);})();
 
 /* v208: one golden-ratio scale (1.618) for type and spacing across the app. */
 (function(){var st=document.createElement('style');st.id='bzPhi208';st.textContent=
