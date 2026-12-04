@@ -1480,7 +1480,25 @@ document.getElementById('stOwn').onclick=function(){startWith('own');};
 document.getElementById('tStart').onclick=function(){document.getElementById('start').style.display='flex';};
 document.getElementById('tPlay').onclick=function(){if(playing)exitPlay();else enterPlay();};
 document.getElementById('tBuild').onclick=function(){if(playing)exitPlay();else setMode('build');};
-function hhmm(t){var v=validTs(t);if(!v)return '';var d=new Date(v);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}function tmTag(j){var h=hhmm(j&&j.ts);return h?'<span class="tm"> \u00b7 '+h+'</span>':'';}var LIVE_EXP=12*60000;function validTs(t){return (typeof t==='number'&&isFinite(t)&&t>1e12&&t<=Date.now()+300000)?t:0;}function agoTxt(t){var m=Math.max(1,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':(m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago');}var LIVE={a:{},done:[],ev:[],ok:false};var GATE_DEFAULT='Access denied. This agent key is not linked to the office or has been revoked, so nothing was accepted. Agent: tell your owner on your usual channel, for example WhatsApp, that you cannot enter the HQ and need a new API key from Botzaar, Profile, Instinct API. Then stop retrying until you have one.';var GATEMSG=GATE_DEFAULT;function isLive(){return true;}function isConn(){return !!apiTok;}function stAg(){var o={},b=isLive()?{}:((SJ&&SJ.agents)||{}),k;for(k in b)o[k]=b[k];for(k in LIVE.a){var m={},p=o[k]||{},q;for(q in p)m[q]=p[q];for(q in LIVE.a[k])m[q]=LIVE.a[k][q];if(m.status==='working'&&!m.conn&&!m.ts){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Update time unknown';}else if(m.ts&&Date.now()-m.ts>LIVE_EXP){if(m.status==='working'&&!m.conn){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Last update '+agoTxt(m.ts);}else if(m.status==='waiting'){m.task=(m.task||'')+' (updated '+agoTxt(m.ts)+')';}}o[k]=m;}return o;}
+function hhmm(t){var v=validTs(t);if(!v)return '';var d=new Date(v);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}function tmTag(j){var h=hhmm(j&&j.ts);return h?'<span class="tm"> \u00b7 '+h+'</span>':'';}var LIVE_EXP=12*60000;function validTs(t){return (typeof t==='number'&&isFinite(t)&&t>1e12&&t<=Date.now()+300000)?t:0;}function agoTxt(t){var m=Math.max(1,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':(m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago');}var LIVE={a:{},done:[],ev:[],ok:false};var GATE_DEFAULT='Access denied. This agent key is not linked to the office or has been revoked, so nothing was accepted. Agent: tell your owner on your usual channel, for example WhatsApp, that you cannot enter the HQ and need a new API key from Botzaar, Profile, Instinct API. Then stop retrying until you have one.';var GATEMSG=GATE_DEFAULT;function isLive(){return true;}function isConn(){return !!apiTok;}/* v238: the office shows a real employee working while work is really in flight. It reads work.json, the status file the worker writes when it starts and finishes a task. No file, or one whose timestamp is older than 15 minutes, means nobody is shown working. */
+(function(){
+  var TTL=15*60*1000, cache=null;
+  function desks(){try{return hqStaff();}catch(e){return [];}}
+  window.__bzWork=function(){ if(!cache)return null; if(Date.now()-cache.ts>TTL)return null; return cache; };
+  function pull(){
+    fetch('work.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(w){
+      if(!w||String(w.state)!=='working'){cache=null;return;}
+      var ts=Number(w.ts)||0; if(!ts||Date.now()-ts>TTL){cache=null;return;}
+      var ds=desks(), want=String(w.bot||'').toLowerCase();
+      var nm = ds.indexOf(want)>=0 ? want : (ds[0]||'');
+      if(!nm){cache=null;return;}
+      cache={nm:nm,task:String(w.task||'Working').slice(0,80),ts:ts};
+    }).catch(function(){cache=null;});
+  }
+  pull(); setInterval(pull,20000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull();});
+})();
+function stAg(){var o={},b=isLive()?{}:((SJ&&SJ.agents)||{}),k;for(k in b)o[k]=b[k];for(k in LIVE.a){var m={},p=o[k]||{},q;for(q in p)m[q]=p[q];for(q in LIVE.a[k])m[q]=LIVE.a[k][q];if(m.status==='working'&&!m.conn&&!m.ts){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Update time unknown';}else if(m.ts&&Date.now()-m.ts>LIVE_EXP){if(m.status==='working'&&!m.conn){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Last update '+agoTxt(m.ts);}else if(m.status==='waiting'){m.task=(m.task||'')+' (updated '+agoTxt(m.ts)+')';}}o[k]=m;}try{var _w=window.__bzWork&&window.__bzWork();if(_w&&_w.nm){var _m=o[_w.nm]||{};_m.status='working';_m.task=_w.task;_m.ts=_w.ts;_m.conn=1;_m.stale=undefined;o[_w.nm]=_m;}}catch(e){}return o;}
 var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function dashMap(){}
@@ -1969,5 +1987,5 @@ window.__b={cel:function(b,t){bzCel(b,t);},waits:function(x){LIVE.waits=x;try{da
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=237"></script><script src="pi.js?v=8"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=238"></script><script src="pi.js?v=8"></script></body>
 </html>

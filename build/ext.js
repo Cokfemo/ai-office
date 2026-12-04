@@ -2418,29 +2418,3 @@ document.head.appendChild(st);})();
 '#xPv .nm2>.nmx2>.bzW span{font-size:9px!important}'+
 '#xPv .nm2>.nmx2>.bzW svg{height:10px!important}';
 document.head.appendChild(st);})();
-
-/* v237: the office shows a real employee working while work is actually in flight on the project. It reads work.json, the status file the worker writes when it starts and finishes a task. No file, or one whose timestamp is older than 15 minutes, shows nobody working. */
-(function(){
-  var TTL=15*60*1000;
-  function desks(){try{return hqStaff();}catch(e){return [];}}
-  function apply(w){
-    var names=desks(); if(!names.length)return;
-    var want=String(w.bot||'').toLowerCase();
-    var pick=names.indexOf(want)>=0?want:names[0];
-    if(!pick||pick==='femo')return;
-    var ts=Number(w.ts)||Date.now();
-    LIVE.a=LIVE.a||{};
-    var cur=LIVE.a[pick];
-    if(cur&&cur.ts===ts&&cur.status==='working')return;
-    LIVE.a[pick]={status:'working',task:String(w.task||'Working').slice(0,80),ts:ts,conn:1,progress:(typeof w.progress==='number'&&isFinite(w.progress)?Math.max(0,Math.min(100,w.progress))/100:undefined)};
-  }
-  function pull(){
-    fetch('work.json?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(w){
-      if(!w||String(w.state)!=='working')return;
-      var ts=Number(w.ts)||0; if(!ts||Date.now()-ts>TTL)return;
-      apply(w);
-    }).catch(function(){});
-  }
-  pull(); setInterval(pull,20000);
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')pull();});
-})();
