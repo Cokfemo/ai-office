@@ -584,11 +584,13 @@ try{
  function _piGo(){
   _piM('Opening Pi...');
   if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
-  try{window.Pi.init({version:'2.0'});}catch(e){}
-  window.Pi.authenticate(['username'],function(){}).then(function(a){
+  var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
+  var _dbg=/[?&]pidebug=1\b/.test(location.search);
+  new Promise(function(res){try{Promise.resolve(window.Pi.init({version:'2.0'})).then(res,res);}catch(e){res();}}).then(function(){
+  return window.Pi.authenticate(['username'],function(){});}).then(function(a){
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
-   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});});
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
   }).then(function(r){
    var j=(r&&r.j)||{};
    var tk=j.customToken||j.token||j.firebaseToken;
@@ -603,7 +605,13 @@ try{
      throw e;
     }).then(function(){location.reload();});
    }
-   if(!r||r.ok===false){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
+   if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
+   if(r.ok===false){
+    var _e=(r.j&&r.j.error)||('status '+r.status);
+    _piM(_dbg?('Pi server refused the sign-in: '+_e):('Pi did not accept this sign-in ('+(r.status===401?'token not accepted':'server said no')+'). Try again inside Pi Browser.'),1);
+    try{console.warn('[bz pi] /auth/pi',r.status,r.j);}catch(e2){}
+    return;
+   }
    _piM('Pi sign-in is not switched on yet. The server still has to issue the login.',1);
   }).catch(function(e){
    var m=(e&&e.message)||'';
