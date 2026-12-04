@@ -579,7 +579,7 @@ var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling)
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
 try{
- var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined');
+ var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
  function _piM(t,e){var m=document.getElementById('xApiM');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
  function _piGo(){
   _piM('Opening Pi...');
