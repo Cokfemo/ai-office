@@ -2418,3 +2418,9 @@ document.head.appendChild(st);})();
 '#xPv .nm2>.nmx2>.bzW span{font-size:9px!important}'+
 '#xPv .nm2>.nmx2>.bzW svg{height:10px!important}';
 document.head.appendChild(st);})();
+
+/* v241: the name on the own profile renders in exactly the same type as the name on the public profile - same family, weight, size and spacing. */
+(function(){var st=document.createElement('style');st.id='bzPf241';st.textContent=
+'#xNm>.nmx{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:24px!important;font-weight:700!important;letter-spacing:normal!important;line-height:1.2!important}'+
+'#xNm>.nmx>.bdgx{margin:0 0 0 7px!important}';
+document.head.appendChild(st);})();
