@@ -586,8 +586,10 @@ try{
   if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
   var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
   var _dbg=/[?&]pidebug=1\b/.test(location.search);
-  new Promise(function(res){try{Promise.resolve(window.Pi.init({version:'2.0'})).then(res,res);}catch(e){res();}}).then(function(){
+  var _w=setTimeout(function(){_piM('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);},20000);
+  new Promise(function(res){try{var t=setTimeout(res,2500);Promise.resolve(window.Pi.init({version:'2.0'})).then(function(){clearTimeout(t);res();},function(){clearTimeout(t);res();});}catch(e){res();}}).then(function(){
   return window.Pi.authenticate(['username'],function(){});}).then(function(a){
+  clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
    return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
@@ -614,6 +616,7 @@ try{
    }
    _piM('Pi sign-in is not switched on yet. The server still has to issue the login.',1);
   }).catch(function(e){
+   clearTimeout(_w);
    var m=(e&&e.message)||'';
    if(m==='notoken'){_piM('Pi did not return a login. Open Botzaar inside Pi Browser and try again.',1);return;}
    _piM('Pi sign-in did not complete. Open Botzaar inside Pi Browser and try again.',1);
