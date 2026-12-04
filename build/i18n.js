@@ -131,7 +131,7 @@ Object.keys(A).forEach(function(k){Object.keys(A[k]).forEach(function(l){D[l]=D[
 /* v383: the Privacy page body (and its delete button) had no Arabic at all. Same claims as the
    English, no additions. Other languages stay English until each is translated. */
 (function(){var I=window.__bzI18N;if(!I||!I.D)return;var add={
-"Botzaar is a small app. This is what it does with your data, as it works today.": "Botzaar تطبيق صغير. هذا ما يفعله ببياناتك كما هو معمول به اليوم.",
+"Botzaar is a small app. This is what it does with your data, as it works today.": "‏Botzaar تطبيق صغير. هذا ما يفعله ببياناتك كما هو معمول به اليوم.",
 "WHAT IS STORED": "ما يُخزَّن",
 "On this phone: your office layout, profile and settings (browser storage).": "على هذا الهاتف: تخطيط مكتبك وملفك الشخصي وإعداداتك (تخزين المتصفح).",
 "When you sign in with Google: your Google name, email and account id, kept by Google sign-in, and a copy of your office layout and profile in a private database that only your signed-in account can read and write.": "عند تسجيل الدخول بحساب Google: اسمك وبريدك الإلكتروني ومعرّف حسابك، يحتفظ بها تسجيل الدخول بـ Google، ونسخة من تخطيط مكتبك وملفك الشخصي في قاعدة بيانات خاصة لا يقرأها ويكتبها إلا حسابك المسجّل.",
