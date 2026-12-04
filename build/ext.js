@@ -2281,7 +2281,7 @@ document.head.appendChild(st);})();
 
 /* v208: one golden-ratio scale (1.618) for type and spacing across the app. */
 (function(){var st=document.createElement('style');st.id='bzPhi208';st.textContent=
-':root{--bz-fs--1:12px;--bz-fs-0:15px;--bz-fs-1:19px;--bz-fs-2:24px;--bz-fs-3:31px;--bz-lh:1.618;'+
+':root{--bz-fs--1:12px;--bz-fs-0:15px;--bz-fs-1:19px;--bz-fs-2:24px;--bz-fs-3:31px;--bz-fs-4:39px;--bz-lh:1.618;'+
 '--bz-sp-1:8px;--bz-sp-2:13px;--bz-sp-3:21px;--bz-sp-4:34px;--bz-sp-5:55px}'+
 '.tlB{font-size:var(--bz-fs-0)!important;line-height:var(--bz-lh)!important}'+
 '.tlN{font-size:var(--bz-fs-0)!important;font-weight:800!important;line-height:1.2!important}'+
@@ -2307,8 +2307,8 @@ document.head.appendChild(st);})();
   var s1=document.getElementById('gS1');if(!s1)return;
   if(document.getElementById('bzGLogo'))return;
   var d=document.createElement('div');d.id='bzGLogo';
-  d.style.cssText='text-align:center;margin:0 0 21px;line-height:1';
-  d.innerHTML='<svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>';
+  d.style.cssText='text-align:center;margin:0 0 34px;line-height:1';
+  d.innerHTML='<svg viewBox="0 0 6235 1280" style="height:39px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>';
   s1.insertBefore(d,s1.firstElementChild||null);
  }
  add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
