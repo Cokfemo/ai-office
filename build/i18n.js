@@ -58,4 +58,21 @@ setInterval(heal,1500);setTimeout(heal,900);
 "Type a username, a name, an email, or any word from a post.":"اكتب اسم مستخدم أو اسم أو بريد أو أي كلمة من منشور.",
 "Off by default. When on, a member who types your full email exactly finds you by @username. Your email is never shown to anyone, and nobody can browse or list emails. Turn it off any time.":"مقفول افتراضياً. لما تشغّله، العضو اللي يكتب بريدك كامل بالظبط يلاقيك باسم المستخدم بتاعك. بريدك مش بيظهر لأي حد، ومحدش يقدر يستعرض أو يسرد الإيميلات. تقدر تقفله في أي وقت."
 };Object.keys(T).forEach(function(k){I.D.ar=I.D.ar||{};I.D.ar[k]=T[k];});})();
+(function(){var T={
+"Headquarter (HQ)":"المقر (HQ)",
+"API offline":"الـ API مش متصل",
+"PROJECT":"مشروع",
+"Accept":"قبول",
+"No alerts yet. Friend requests, likes and comments will appear here and stay here.":"لسه مفيش تنبيهات. طلبات الصداقة واللايكات والتعليقات هتظهر هنا وتفضل موجودة.",
+"accepted your friend request":"قبل طلب الصداقة بتاعك",
+"sent you a friend request":"بعتلك طلب صداقة",
+"liked your post":"عمل لايك على منشورك",
+"replied to your comment":"رد على تعليقك",
+"liked your comment":"عمل لايك على تعليقك",
+"commented on your project":"علّق على مشروعك",
+"commented on your post":"علّق على منشورك",
+"shared your post":"شارك منشورك",
+"Time unknown":"الوقت غير معروف",
+"Sample items and demo links (they go to a placeholder page). Real achievements and projects will come from your bots once it is connected.":"عناصر ولينكات تجريبية (بتوصل لصفحة مؤقتة). الإنجازات والمشاريع الحقيقية هتجي من بوتاتك لما توصل."
+};Object.keys(T).forEach(function(k){I.D.ar=I.D.ar||{};I.D.ar[k]=T[k];});})();
 })();
