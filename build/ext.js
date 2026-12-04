@@ -2130,3 +2130,98 @@ function into(){var a=document.activeElement;if(!cur||!a||!/^(INPUT|TEXTAREA)$/.
 document.addEventListener('focusin',function(e){var h=host(e.target);if(!h||!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(h.id==='xTl')return;cur=h;[60,200,400,700].forEach(function(t){setTimeout(function(){fit();into();},t);});},true);
 document.addEventListener('focusout',function(){setTimeout(function(){if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){if(cur){cur.style.height='';cur=null;}}},200);},true);
 vv.addEventListener('resize',function(){rst();fit();setTimeout(into,40);setTimeout(into,320);});})();
+/* ---- v189: Pi network settings: link, badge toggle, password ---- */
+(function(){
+function g(k){try{return JSON.parse(localStorage.getItem('bz-pi-'+k)||'null')}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem('bz-pi-'+k,JSON.stringify(v))}catch(e){}}
+function M(t,err){var m=document.getElementById('bzPiMsg');if(!m)return;m.textContent=t||'';m.style.color=err?'#ff8c8c':'#7ee2a8';}
+function U(){try{return (typeof FB!=='undefined'&&FB.auth&&FB.auth.currentUser)||null}catch(e){return null}}
+function paint(){
+ var lk=g('link'),L=document.getElementById('bzPiLink'),st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw');
+ if(!L||!st||!sw)return;
+ if(lk&&lk.uid){st.textContent='@'+(lk.username||lk.uid);L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(g('badge'))sw.classList.add('on');else sw.classList.remove('on');}
+ else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
+}
+function writeLink(u,badge){
+ try{
+  var uid=U()&&U().uid;if(!uid)return Promise.resolve(false);
+  var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piBadge:!!badge};
+  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',uid),patch,{merge:true}).then(function(){return true;}).catch(function(){return false;});
+ }catch(e){return Promise.resolve(false);}
+}
+function linkPi(){
+ M('Opening Pi...');
+ if(!window.Pi){M('Open Botzaar inside Pi Browser to link your Pi account.',1);return;}
+ try{window.Pi.init({version:'2.0'});}catch(e){}
+ window.Pi.authenticate(['username'],function(){}).then(function(a){
+  var u=a&&a.user;if(!u)throw new Error('nouser');
+  return writeLink(u,true).then(function(ok){
+   sv('link',{uid:u.uid,username:u.username});
+   if(ok)sv('badge',true);
+   paint();
+   M(ok?('Linked as @'+u.username+'. Badge is on.'):('Linked as @'+u.username+'. Badge waits for the server rule.'),!ok);
+  });
+ }).catch(function(e){
+  M(e&&e.message==='nouser'?'Pi did not return an account.':'Could not link. Open Botzaar inside Pi Browser and try again.',1);
+ });
+}
+function unlink(){
+ M('Unlinking...');
+ sv('link',null);sv('badge',false);paint();
+ try{
+  var uid=U()&&U().uid;if(!uid){M('Unlinked on this device.',0);return;}
+  FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Server rule still blocks the profile write.',1);});
+ }catch(e){M('Unlinked on this device.',0);}
+}
+function toggleBadge(){
+ var lk=g('link');if(!lk||!lk.uid)return;
+ var on=!g('badge');sv('badge',on);paint();
+ writeLink({uid:lk.uid,username:lk.username},on).then(function(ok){
+  M(ok?(on?'Badge is on.':'Badge is off.'):(on?'Badge on locally. Server rule still blocks the profile write.':'Badge off locally. Server rule still blocks the profile write.'),!ok);
+ });
+}
+function pwBox(){
+ var b=document.getElementById('bzPwBox');if(!b)return;b.style.display=b.style.display==='none'?'block':'none';
+}
+function setPw(){
+ var i=document.getElementById('bzPwIn'),u=U();
+ if(!u){M('Sign in first.',1);return;}
+ var pw=i?i.value:'';
+ if(!pw||pw.length<6){M('Password must be at least 6 characters.',1);return;}
+ var A=FB.A,em=u.email||'';
+ if(!em){M('This account has no email on it.',1);return;}
+ M('Saving password...');
+ A.linkWithCredential(u,A.EmailAuthProvider.credential(em,pw)).then(function(){
+  M('Password set. You can sign in with email and password now.');if(i)i.value='';
+ }).catch(function(e){
+  var c=e&&e.code||'';
+  if(c==='auth/provider-already-linked'||c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'){
+   return A.updatePassword(u,pw).then(function(){M('Password updated. You can sign in with email and password now.');if(i)i.value='';})
+    .catch(function(e2){var c2=e2&&e2.code||'';M(c2==='auth/requires-recent-login'?'Sign out and sign in again, then set the password.':'Could not set the password ('+c2+').',1);});
+  }
+  M(c==='auth/requires-recent-login'?'Sign out and sign in again, then set the password.':('Could not set the password ('+(c||'error')+').'),1);
+ });
+}
+function build(){
+ if(document.getElementById('bzPiSec'))return;
+ var N=document.getElementById('xSetN');if(!N)return;
+ var c=document.createElement('style');
+ c.textContent='#bzPiSec .row{gap:8px}#bzPiSec .st{font-size:12px;color:#8fa0c8;margin-right:auto;margin-left:10px}#bzPiSec button.b{border:1px solid #232c44;background:#10141f;color:#e8ecf4;font:inherit;font-size:13px;padding:8px 12px;border-radius:10px}#bzPiSec .row>span:first-child{flex:1}#bzPwBox{display:none;padding:10px 0 12px}#bzPwIn{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:15px;font-family:inherit;margin-bottom:8px}#bzPiMsg{font-size:12px;min-height:16px;padding:0 4px;color:#7ee2a8}';
+ document.head.appendChild(c);
+ var d=document.createElement('div');d.id='bzPiSec';
+ d.innerHTML='<div class="cap">PI NETWORK</div><div class="card">'
+  +'<div class="row"><span>Pi account</span><span class="st" id="bzPiState">Not linked</span><button type="button" class="b" id="bzPiLink" data-a="ln">Link</button></div>'
+  +'<div class="row"><span>Show Pi badge</span><button type="button" class="sw" id="bzPiSw" role="switch" disabled></button></div>'
+  +'<div class="row"><span>Password (sign in inside Pi Browser)</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
+  +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
+  +'</div><div id="bzPiMsg"></div>';
+ N.appendChild(d);
+ document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
+ document.getElementById('bzPiSw').onclick=toggleBadge;
+ document.getElementById('bzPwBtn').onclick=pwBox;
+ document.getElementById('bzPwGo').onclick=setPw;
+ paint();
+}
+new MutationObserver(function(){build();}).observe(document.body,{childList:true,subtree:true});
+build();
+})();
