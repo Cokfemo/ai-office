@@ -852,10 +852,13 @@ window.__bzPubSync=function(){setTimeout(sync,50);};
 setInterval(function(){if(!document.hidden)sync();},60000);setTimeout(sync,3000);
 /* viewer */
 var cur=null;
-function pcHead(p,h){var rc=/^#[0-9A-Fa-f]{6}$/.test(p.rc||'')?p.rc:'';var av=(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0)?'<img alt="" src="'+p.photo+'" style="width:56px;height:56px;object-fit:cover;display:block;border-radius:6px">':(window.__bzRobotImg?window.__bzRobotImg(p.title||'x',56,rc):'');
+function pcHead(p,h){var rc=/^#[0-9A-Fa-f]{6}$/.test(p.rc||'')?p.rc:'';
+ var hasPhoto=!!(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0);
+ var av=hasPhoto?'<img alt="" src="'+p.photo+'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block">':(window.__bzRobotImg?'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">'+window.__bzRobotImg(p.title||'x',56,rc)+'</div>':'');
+ var fig='<div style="position:relative;width:100%;padding-top:61.8%;border-radius:10px;overflow:hidden;background:#0d1220;margin-bottom:11px">'+av+'</div>';;
  var lk=String(p.link||'');var lh=/^https?:\/\/[^\s]+$/i.test(lk)?'<a href="'+esc(lk)+'" target="_blank" rel="noopener noreferrer" style="color:#5fd0c4;text-decoration:underline;word-break:break-all;font-size:12px" dir="ltr">'+esc(lk)+'</a>':'';
  var cd=(typeof p.created==='number'&&p.created>0)?'<div class="note" style="margin-top:3px">Created '+esc(new Date(p.created).toLocaleDateString())+'</div>':'';
- return '<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:56px;height:56px;border-radius:6px;overflow:hidden">'+av+'</div><div style="min-width:0;flex:1"><div class="t">'+esc(p.title)+'</div>'+(lh?'<div style="margin-top:3px">'+lh+'</div>':'')+cd+'<div class="note" style="margin-top:3px">by <span dir="ltr">'+esc(p.handle||h)+'</span></div></div></div>'+(p.note?'<div class="n" style="margin-top:8px">'+esc(p.note)+'</div>':'');}
+ return '<div>'+fig+'<div style="min-width:0;flex:1"><div class="t">'+esc(p.title)+'</div>'+(lh?'<div style="margin-top:3px">'+lh+'</div>':'')+cd+'<div class="note" style="margin-top:3px">by <span dir="ltr">'+esc(p.handle||h)+'</span></div></div></div>'+(p.note?'<div class="n" style="margin-top:8px">'+esc(p.note)+'</div>':'');}
 function close(){pv.style.display='none';pv.innerHTML='';cur=null;}window.__bzOpenPv=function(u,h,x){open(u,h,x);};window.__bzClosePv=close;
 function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block';pv.scrollTop=0;cur={uid:uid,h:h,p:{}};blocked=false;
  if(x&&x.solo){var sid=x.solo;pv.innerHTML='<div style="display:flex;justify-content:space-between"><button class="bk" data-a="back">Back</button></div><div id="xPvL"><div class="note">Loading...</div></div><div class="note" style="margin-top:14px"><a data-a="prof" style="color:#5fd0c4;text-decoration:underline">See all public projects by '+esc(h)+'</a></div>';
