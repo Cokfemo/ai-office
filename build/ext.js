@@ -2175,16 +2175,16 @@ fl.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!
  if(a==='row'){var uid=b.getAttribute('data-u'),h=b.getAttribute('data-h'),img=b.querySelector('.av img'),nm=(b.querySelector('.nm2')||{}).textContent||'';closeFl();if(window.__bzOpenPv)window.__bzOpenPv(uid,h,{photo:(img&&String(img.src).indexOf('data:image/jpeg')===0)?img.src:'',name:nm});}};
 window.__bzCloseFl=function(){fl.style.display='none';};
 window.__bzOpenFlFor=function(uid,kind){
- if(!Z.fb||!uid)return;
+ if(!window.__bz||!window.__bz.fb||!uid)return;
  var key=(kind==='following')?'follower':'followee';
  var hk=(kind==='following')?'followeeHandle':'followerHandle';
  var uk=(kind==='following')?'followee':'follower';
- fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'follows'),F.where(key,'==',uid),F.limit(200)));}).then(function(sn){
+ window.__bz.fb().then(function(FB){var F=FB.F,db=FB.db;return F.getDocs(F.query(F.collection(db,'follows'),F.where(key,'==',uid),F.limit(200)));}).then(function(sn){
   var a=[];sn.forEach(function(d){var x=d.data();if(!x||x.status!=='accepted')return;a.push({uid:String(x[uk]||''),h:String(x[hk]||'')});});
   a.sort(function(p,q){return p.h.localeCompare(q.h);});
   fl.style.display='block';fl.scrollTop=0;
   fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2>'+(a.length?a.map(function(x){return '<div class="rw" data-a="row" data-u="'+esc(x.uid)+'" data-h="'+esc(x.h)+'"><i class="av">'+(window.__bzRobotImg?window.__bzRobotImg(x.h||'?',34,''):esc(String(x.h||'?').charAt(0).toUpperCase()))+'</i><div><b dir="ltr">'+esc(x.h)+'</b><span class="nm2"></span></div></div>';}).join(''):'<div class="nt">'+(kind==='following'?'Not following anyone yet.':'No followers yet.')+'</div>');
- }).catch(function(){});
+ }).catch(function(){fl.style.display='block';fl.innerHTML='<button class="bk" data-a="back">Back</button><h2>'+(kind==='following'?'Following':'Followers')+'</h2><div class="nt">Could not load this list. Sign in and try again.</div>';});
 };
 window.__bzOpenFl=function(kind){
  var L=window.__bzFwLists?window.__bzFwLists():{followers:[],following:[]};
