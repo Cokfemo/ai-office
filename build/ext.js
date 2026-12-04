@@ -642,7 +642,7 @@ if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none'
  vb.innerHTML='<b>Verify your email.</b> <span id="xVt"></span> You need it for friend requests.<br><button id="xVr">Send link again</button><button id="xVc">I verified it</button><div id="xVm" style="margin-top:6px"></div>';
  $('xVr').onclick=function(){var u=Z.user&&Z.user();if(!u||Date.now()<cool)return;cool=Date.now()+60000;Z.fb().then(function(FB){return FB.A.sendEmailVerification(u);}).then(function(){$('xVm').textContent='Link sent. Check your inbox and spam.';}).catch(function(e){$('xVm').textContent=(e&&e.code==='auth/too-many-requests')?'Too many requests. Try again later.':'Could not send the link.';});};
  $('xVc').onclick=function(){var u=Z.user&&Z.user();if(!u)return;Promise.resolve(u.reload&&u.reload()).then(function(){$('xVm').textContent=u.emailVerified?'Verified. Thank you.':'Not verified yet.';tickV();}).catch(function(){$('xVm').textContent='Could not check. Try again.';});};
- function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified);vb.style.display=show?'block':'none';if(show)$('xVt').textContent='We sent a link to '+(u.email||'your email')+'.';}
+ function tickV(){var u=Z.user&&Z.user(),pw=!!(u&&u.providerData&&u.providerData.some(function(p){return p.providerId==='password';}));var show=!!(u&&pw&&!u.emailVerified);vb.style.display=show?'block':'none';if(show){var _em=String(u.email||'');var _m=_em;var _at=_em.indexOf('@');if(_at>0){_m=_em.slice(0,Math.min(2,_at))+'\u2022\u2022\u2022'+_em.slice(_at);}$('xVt').textContent='We sent a link to '+(_m||'your email')+'.';}}
  setInterval(tickV,1500);tickV();}
 })();
 
