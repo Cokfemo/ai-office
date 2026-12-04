@@ -576,9 +576,41 @@ var mode='in';
 var au=document.createElement('div');au.id='xAu';
 au.innerHTML='<input id="xAe" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
-/* inside Pi Browser: email/password only, no Google buttons */
-try{var _pb=/PiBrowser/i.test(navigator.userAgent||'')||(typeof window.Pi!=='undefined');if(_pb){var _g1=document.getElementById('xAg1'),_g2=document.getElementById('xAg2');if(_g1)_g1.parentNode.removeChild(_g1);if(_g2)_g2.parentNode.removeChild(_g2);var _or=au.querySelector('.or');if(_or)_or.parentNode.removeChild(_or);var _f=document.getElementById('gBtn');if(_f)_f.style.display='none';}}catch(e){}
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
+/* Pi sign-in: only option inside Pi Browser, extra option outside */
+try{
+ var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined');
+ function _piM(t,e){var m=document.getElementById('xApiM');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
+ function _piGo(){
+  _piM('Opening Pi...');
+  if(typeof window.Pi==='undefined'){_piM('Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
+  try{window.Pi.init({version:'2.0'});}catch(e){}
+  window.Pi.authenticate(['username'],function(){}).then(function(a){
+   var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
+   _piM('Signing in...');
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});});
+  }).then(function(r){
+   var tk=r&&r.j&&(r.j.customToken||r.j.token||r.j.firebaseToken);
+   if(tk&&typeof FB!=='undefined'&&FB.A&&FB.A.signInWithCustomToken){
+    return FB.A.signInWithCustomToken(FB.auth,tk).then(function(){location.reload();});
+   }
+   _piM('Pi sign-in is not switched on yet. The server still has to issue the login.',1);
+  }).catch(function(){_piM('Pi sign-in did not complete. Try again inside Pi Browser.',1);});
+ }
+ if(_pb){
+  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi.';
+  au.innerHTML='<button class="b y" id="xApi" style="margin-top:4px">Sign in with Pi</button><div class="ms" id="xApiM"></div>';
+  document.getElementById('xApi').onclick=_piGo;
+  var _gb=document.getElementById('gBtn');if(_gb)_gb.style.display='none';
+ }else{
+  var _g2=document.getElementById('xAg2');
+  var pb=document.createElement('button');pb.type='button';pb.className='b o';pb.id='xApi';pb.textContent='Sign in with Pi';pb.style.marginTop='8px';
+  if(_g2&&_g2.parentNode)_g2.parentNode.insertBefore(pb,_g2.nextSibling);else au.appendChild(pb);
+  var mm=document.createElement('div');mm.className='ms';mm.id='xApiM';
+  pb.parentNode.insertBefore(mm,pb.nextSibling);
+  pb.onclick=_piGo;
+ }
+}catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
 var E=$('xAe'),P=$('xAp'),go=$('xAgo'),g1=$('xAg1'),g2=$('xAg2'),M=$('xAm');
 function msg(x,k){M.textContent=x;M.className='ms'+(k?' '+k:'');}
