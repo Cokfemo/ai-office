@@ -3,7 +3,7 @@
 Read this file before changing anything in the app. Run the checklist before every push to prod.
 `_rules/` is excluded from the GitHub Pages build (Jekyll ignores `_` paths), so it is not served.
 
-Last updated: build v394, Dec 5 2026.
+Last updated: build v392, Dec 5 2026.
 
 ---
 
@@ -28,6 +28,7 @@ Last updated: build v394, Dec 5 2026.
 - The custom employee list (order, additions) is the user's too, same rules.
 - Ruby holds the **Algomhoria Scan** work.
 - Boss is always listed first; the API employee shows "stand by" when idle.
+- **Two ways for an agent to connect:** the Firestore POST endpoint with the key, or the MCP link `https://botzaar-mcp.femotest1.workers.dev/mcp/<key>` (tools `send_status`, `read_office`). The MCP link carries the key in its path, so treat it as a secret: never render it on screen, only copy it when the user taps.
 - **Task distribution is automatic.** Each task from the Instinct feed gets its own employee, chosen from the staff list (never Boss, never the API employee): a free desk first, then the least loaded. A task keeps its employee while it is active, and the desk frees when the task finishes. A task written `Name: text` goes to that employee. Distribution must be computed, never faked or spread by hand.
 - Nothing in the user's office is written, renamed or deleted by us without asking.
 
