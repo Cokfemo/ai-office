@@ -2300,3 +2300,17 @@ document.head.appendChild(st);})();
 '#xAu input{font-size:var(--bz-fs-0)!important}'+
 '#xTlIn,#xTl textarea{font-size:var(--bz-fs-0)!important;line-height:var(--bz-lh)!important}';
 document.head.appendChild(st);})();
+
+/* v210: the Botzaar logo sits above the sign-in form, inside and outside Pi Browser. */
+(function(){
+ function add(){
+  var s1=document.getElementById('gS1');if(!s1)return;
+  if(document.getElementById('bzGLogo'))return;
+  var d=document.createElement('div');d.id='bzGLogo';
+  d.style.cssText='text-align:center;margin:0 0 21px;line-height:1';
+  d.innerHTML='<svg viewBox="0 0 6235 1280" style="height:26px;width:auto;display:inline-block;vertical-align:0" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>';
+  s1.insertBefore(d,s1.firstElementChild||null);
+ }
+ add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
+ setInterval(function(){if(!document.hidden)add();},1500);
+})();
