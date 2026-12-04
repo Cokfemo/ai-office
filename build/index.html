@@ -1627,12 +1627,12 @@ var BZT={
 };
 window.__bzBZT=BZT;
 var LB={
-working:{en:'Working',ar:'شغال',es:'Trabajando',fr:'En cours',hi:'काम में',it:'Al lavoro',ko:'작업 중',pt:'Trabalhando',ru:'Работает',zh:'工作中'},
-waiting:{en:'Waiting on you',ar:'مستني ردك',es:'Esperándote',fr:'Attente de toi',hi:'आपका इंतज़ार',it:'Aspetta te',ko:'확인 대기',pt:'Aguardando você',ru:'Ждёт тебя',zh:'等你确认'},
-done:{en:'Done',ar:'خلصت',es:'Hecho',fr:'Terminé',hi:'हो गया',it:'Fatto',ko:'완료',pt:'Feito',ru:'Готово',zh:'已完成'},
-pending:{en:'Pending',ar:'لسه',es:'Pendiente',fr:'À faire',hi:'बाकी',it:'Da fare',ko:'대기',pt:'Pendente',ru:'В очереди',zh:'待办'},
-now:{en:'Working now',ar:'شغال دلوقتي',es:'Trabajando ahora',fr:'En cours',hi:'अभी काम में',it:'Al lavoro ora',ko:'지금 작업 중',pt:'Trabalhando agora',ru:'Сейчас в работе',zh:'正在处理'},
-none:{en:'No tasks listed yet.',ar:'مفيش مهام متسجلة لسه.',es:'Aún no hay tareas.',fr:'Pas encore de tâches.',hi:'अभी कोई टास्क नहीं.',it:'Nessun task per ora.',ko:'아직 작업 없음.',pt:'Ainda sem tarefas.',ru:'Пока нет задач.',zh:'暂无任务。'}
+working:{en:'Working',ar:'يعمل',es:'Trabajando',fr:'En cours',hi:'काम में',it:'Al lavoro',ko:'작업 중',pt:'Trabalhando',ru:'Работает',zh:'工作中'},
+waiting:{en:'Waiting on you',ar:'بانتظار ردك',es:'Esperándote',fr:'Attente de toi',hi:'आपका इंतज़ार',it:'Aspetta te',ko:'확인 대기',pt:'Aguardando você',ru:'Ждёт тебя',zh:'等你确认'},
+done:{en:'Done',ar:'منجزة',es:'Hecho',fr:'Terminé',hi:'हो गया',it:'Fatto',ko:'완료',pt:'Feito',ru:'Готово',zh:'已完成'},
+pending:{en:'Pending',ar:'لم تبدأ',es:'Pendiente',fr:'À faire',hi:'बाकी',it:'Da fare',ko:'대기',pt:'Pendente',ru:'В очереди',zh:'待办'},
+now:{en:'Working now',ar:'يعمل الآن',es:'Trabajando ahora',fr:'En cours',hi:'अभी काम में',it:'Al lavoro ora',ko:'지금 작업 중',pt:'Trabalhando agora',ru:'Сейчас в работе',zh:'正在处理'},
+none:{en:'No tasks listed yet.',ar:'لا مهام مسجّلة بعد.',es:'Aún no hay tareas.',fr:'Pas encore de tâches.',hi:'अभी कोई टास्क नहीं.',it:'Nessun task per ora.',ko:'아직 작업 없음.',pt:'Ainda sem tarefas.',ru:'Пока нет задач.',zh:'暂无任务。'}
 };
 function T(k){var L=document.documentElement.getAttribute('lang')||'en';var d=LB[k];return (d&&(d[L]||d.en))||k;}
 var root=null;
@@ -1893,7 +1893,7 @@ function apiPaint(){try{setTimeout(connPaint,0);}catch(x){}var st=document.getEl
 if(ac)ac.textContent=cUser?(cUser.displayName||'Signed in'):'Not signed in';
 if(!cUser){st.textContent='Sign in first to create a connection key.';g.disabled=true;r.style.display=c.style.display=k.style.display='none';apiFor=null;apiTok=null;return;}
 if(apiFor!==cUser.uid){apiFor=cUser.uid;apiLoad();}
-var hc=!!consentAt();document.getElementById('iaCons').style.display=hc?'none':'';var co=document.getElementById('iaConsOk');co.style.display=hc?'':'none';co.textContent=hc?((document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar'?'الموافقة اتسجلت ':'Consent given ')+consentAt().replace('T',' ').slice(0,16)+' UTC.':'';g.disabled=!(hc||document.getElementById('iaChk').checked);g.textContent=apiTok?'Regenerate key':(hc?'Generate key':'Allow and connect');r.style.display=apiTok?'':'none';
+var hc=!!consentAt();document.getElementById('iaCons').style.display=hc?'none':'';var co=document.getElementById('iaConsOk');co.style.display=hc?'':'none';co.textContent=hc?((document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar'?'تم تسجيل الموافقة ':'Consent given ')+consentAt().replace('T',' ').slice(0,16)+' UTC.':'';g.disabled=!(hc||document.getElementById('iaChk').checked);g.textContent=apiTok?'Regenerate key':(hc?'Generate key':'Allow and connect');r.style.display=apiTok?'':'none';
 if(apiNew){k.style.display='block';k.style.whiteSpace='pre-wrap';k.style.textAlign='left';k.textContent=assistMsg(apiNew);c.style.display='';st.innerHTML='<b>Your key: '+apiNew+'</b><br>Safer route: send the message to your Instinct. It asks for a secure link. Open the link and enter the key there. This works with assistants that have secure links (like Instinct). Do not paste the key in a chat. The office shows API online when the first event arrives.';}
 else{k.style.display=c.style.display='none';st.textContent=apiErr||(apiTok?'Key ready (ending ...'+apiTok.slice(-4)+'). Your Instinct can push bot status. Revoke to cut it off at once.':'No key yet. Generate one to let your agent push real bot status.');}}
 var _omDone=false;
@@ -2023,7 +2023,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='380';
+   var cur='381';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2035,5 +2035,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=139"></script><script src="ext.js?v=380"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=140"></script><script src="ext.js?v=381"></script><script src="pi.js?v=12"></script></body>
 </html>
