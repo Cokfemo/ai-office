@@ -2323,6 +2323,14 @@ build();
 '#xNm>.nmx{position:relative!important}'+
 '#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;overflow:visible!important}';
 document.head.appendChild(st);})();
+/* v233: the profile photo is a small step bigger (116 -> 128px) on the public profile and on the member's own page. */
+(function(){var st=document.createElement('style');st.id='bzPf233';st.textContent=
+'#xPv .av2{width:128px!important;height:128px!important;margin:4px auto 12px!important;font:bold 50px/128px Verdana!important}'+
+'#xPv .av2 img{width:128px!important;height:128px!important}'+
+'#xPv .av2 svg{width:128px!important;height:128px!important}'+
+'#xW canvas{width:112px!important;height:112px!important}'+
+'#xW img{width:112px!important;height:112px!important}';
+document.head.appendChild(st);})();
 /* v232: the BOTZAAR badge beside the name is much smaller - still readable, still off the centring axis. */
 (function(){var st=document.createElement('style');st.id='bzPf232';st.textContent=
 '#xNm .bzW{font-size:9.5px!important;padding:1px 3px!important;border:1px solid #2a3552!important;background:#0d1524!important;border-radius:4px!important;letter-spacing:0!important;margin:0!important;vertical-align:middle!important;line-height:1!important}'+
