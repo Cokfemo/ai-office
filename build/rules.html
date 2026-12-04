@@ -21,7 +21,8 @@
  <p>اضغط الزرار، وبعدين افتح Firebase واعمل لصق في صفحة Rules واضغط Publish. الملف كامل تحت.</p>
  <button id="cp" type="button">نسخ الكل</button>
  <div id="msg"></div>
- <pre id="src">rules_version = '2';
+ <pre id="src">
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -149,7 +150,10 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.followee is string
         &amp;&amp; request.resource.data.followee != request.auth.uid
         &amp;&amp; id == request.auth.uid + '_' + request.resource.data.followee
-        &amp;&amp; request.resource.data.status == 'pending'
+        &amp;&amp; ( request.resource.data.status == 'pending'
+             || ( request.resource.data.status == 'accepted'
+                  &amp;&amp; exists(/databases/$(database)/documents/follows/$(request.resource.data.followee + '_' + request.auth.uid))
+                  &amp;&amp; get(/databases/$(database)/documents/follows/$(request.resource.data.followee + '_' + request.auth.uid)).data.status == 'accepted' ) )
         &amp;&amp; request.resource.data.ts is int
         &amp;&amp; request.resource.data.followerHandle is string
         &amp;&amp; request.resource.data.followeeHandle is string
@@ -413,6 +417,7 @@ service cloud.firestore {
 
   }
 }
+
 </pre>
 </div>
 <script>
