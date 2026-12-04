@@ -2434,12 +2434,16 @@ document.head.appendChild(st);})();
 /* v243: the Show Pi badge switch now swaps the chip beside the name. On = the Pi mark in Pi purple, off = the BOTZAAR wordmark. Same chip box and position either way, so the name stays centred on the avatar axis. */
 (function(){
   var orig=window.__bzCeo;
+  function localOn(def){try{var b=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');return b===null?def:!!b;}catch(e){return def;}}
   window.__bzCeo=function(h,remote){
-    if(String(h||'').toLowerCase()!=='femo')return orig?orig(h):'';
+    var hd=String(h||'').toLowerCase();
+    var chip='<span class="bzW piW" dir="ltr" role="img" aria-label="Pi"><span class="piM">\u03c0</span><span class="piT">PI</span></span>';
+    if(hd!=='femo'){
+      var mon=(typeof remote==='boolean')?remote:localOn(false);
+      return mon?chip:'';
+    }
     if(window.__bzFounder)return orig?orig(h):'';
-    var on=true;
-    if(typeof remote==='boolean')on=remote;
-    else{try{var b=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');if(b===false)on=false;}catch(e){}}
+    var on=(typeof remote==='boolean')?remote:localOn(true);
     if(!on)return orig?orig(h):'';
     return '<span class="bzW piW" dir="ltr" role="img" aria-label="Pi"><span class="piM">\u03c0</span><span class="piT">PI</span></span>';
   };
