@@ -590,20 +590,20 @@ try{
   return window.Pi.authenticate(['username'],function(){});}).then(function(a){
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
    _piM('Signing in...');
-   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
   }).then(function(r){
    var j=(r&&r.j)||{};
    var tk=j.customToken||j.token||j.firebaseToken;
    var _A=(typeof FB!=='undefined'&&FB.A)?FB.A:null;
-   if(tk&&_A&&_A.signInWithCustomToken){
-    return _A.signInWithCustomToken(FB.auth,tk).then(function(){location.reload();});
-   }
    if(j.email&&j.password&&_A&&_A.signInWithEmailAndPassword){
     return _A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
      var c=(e&&e.code)||'';
      if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c))return _A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
      throw e;
     }).then(function(){location.reload();});
+   }
+   if(tk&&_A&&_A.signInWithCustomToken){
+    return _A.signInWithCustomToken(FB.auth,tk).then(function(){location.reload();});
    }
    if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
    if(r.ok===false){
