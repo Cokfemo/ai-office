@@ -2323,6 +2323,13 @@ build();
 '#xNm>.nmx{position:relative!important}'+
 '#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;overflow:visible!important}';
 document.head.appendChild(st);})();
+/* v232: the BOTZAAR badge beside the name is much smaller - still readable, still off the centring axis. */
+(function(){var st=document.createElement('style');st.id='bzPf232';st.textContent=
+'#xNm .bzW{font-size:9.5px!important;padding:1px 3px!important;border:1px solid #2a3552!important;background:#0d1524!important;border-radius:4px!important;letter-spacing:0!important;margin:0!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm .bzW span{font-size:9.5px!important}'+
+'#xNm .bzW svg{height:11px!important}'+
+'#xNm>.nmx>.bdgx{margin:0 0 0 6px!important}';
+document.head.appendChild(st);})();
 /* v230: own profile matches the public profile - Inter for the name, the BOTZAAR badge readable beside it, no email line. */
 (function(){var st=document.createElement('style');st.id='bzPf230';st.textContent=
 '#xNm{overflow:visible!important}'+
