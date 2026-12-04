@@ -1208,7 +1208,7 @@ var st=document.createElement('style');st.textContent=
 '.tlB,.tlN,.tlJ .tx b,.tlJ .tx small{overflow-wrap:anywhere;word-break:break-word}'+
 '.tlP{overflow-x:clip}'+
 '.tlE{text-align:center;color:#5d6a8c;font-size:12px;padding:34px 10px;line-height:1.6}'+
-'.tlCm{margin:8px 0 0 46px;border-top:1px dotted #26262c;padding-top:8px;display:none}'+
+'.tlCm{margin-block-start:8px;margin-inline-start:46px;margin-inline-end:10px;border-top:1px dotted #26262c;padding-top:8px;display:none}'+
 '.tlCm .cr{font-size:12px;color:#c9d3ee;margin:6px 0;line-height:1.5}'+
 '.tlCm .cr b{color:#fff}'+
 '.tlCm .cr .dx{color:#5d6a8c;font-size:10px;margin-left:6px;cursor:pointer}'+
@@ -1250,7 +1250,7 @@ var st9=document.createElement('style');st9.textContent=
 '.tlMenu button.rd{color:#ff8f8f}'+
 '.tlEd textarea{width:100%;box-sizing:border-box;background:#131a2c;border:1px solid #5fd0c4;border-radius:12px;padding:10px 12px;color:#e8ecf4;font:inherit;font-size:13px;min-height:64px;resize:none}'+
 '.tlEd div{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}.tlEd button{height:34px;padding:0 16px;border-radius:10px;border:1px solid #232c44;background:#10141f;color:#e8ecf4;font:inherit;font-size:12px}.tlEd button.ok2{background:#5fd0c4;color:#111;border-color:#5fd0c4;font-weight:bold}'+
-'.tlCm .cr.rp{margin-left:18px;border-left:2px solid #232c44;padding-left:10px}'+
+'.tlCm .cr.rp{margin-inline-start:18px;border-inline-start:2px solid #232c44;padding-inline-start:10px}'+
 '.tlCm .cA{display:flex;gap:4px;align-items:center;margin-top:2px}.tlCm .cA button{height:26px;padding:0 8px;background:none;border:0;color:#8fa0c8;font:inherit;font-size:11px;display:inline-flex;align-items:center;gap:4px;touch-action:manipulation}.tlCm .cA button svg{width:16px;height:16px}.tlCm .cA button.on{color:#ff6b8a}.tlCm .cA button.on svg{fill:currentColor}.tlCm .cA button.rd{color:#ff8f8f}'+
 '.tlCm .cg{font-size:11px;color:#5fd0c4;margin:6px 0 0;display:flex;justify-content:space-between}.tlCm .cg button{background:none;border:0;color:#8fa0c8;font:inherit;font-size:11px}.tlE2{font-size:9px;color:#5d6a8c;font-style:italic}';
 document.head.appendChild(st9);var stP=document.createElement('style');stP.textContent='.tlJ .tx b.pt{font-family:inherit!important;font-weight:bold;color:#b58cff!important;letter-spacing:normal!important}.tlJ .tx a.pl{display:block;color:#5fd0c4;font-size:11px;margin-top:2px;overflow-wrap:anywhere;word-break:break-all;text-decoration:underline}';document.head.appendChild(stP);
