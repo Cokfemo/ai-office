@@ -1912,11 +1912,14 @@ var used={};Object.keys(BM).forEach(function(k){if(seen[k]&&BM[k])used[BM[k]]=1;
 var TM={};try{TM=JSON.parse(localStorage.getItem('femo-taskmap')||'{}');}catch(x){}
 function botDirect(nm,tk){var n=String(nm||'').toLowerCase();if(BN.indexOf(n)>=0&&n!=='hazel')return n;var _nk=n.replace(/[^a-z0-9]/g,'');if(_nk&&_nk!=='api'){for(var _i=0;_i<BN.length;_i++){if(BN[_i]==='hazel')continue;if(String(dispN(BN[_i])).toLowerCase().replace(/[^a-z0-9]/g,'')===_nk)return BN[_i];}}var m=String(tk==null?'':tk).match(/^\s*([^:\n]{1,20})\s*:\s*/);if(m){var p=m[1].trim().toLowerCase(),pk=p.replace(/[^a-z0-9]/g,'');for(var q=0;q<BN.length;q++){if(BN[q]==='hazel'||BN[q]==='femo')continue;if(BN[q]===p||String(dispN(BN[q])).toLowerCase().replace(/[^a-z0-9]/g,'')===pk)return BN[q];}}return '';}
 function tkey(n,t){return String(n||'').toLowerCase()+'|'+String(t==null?'':t).toLowerCase().replace(/^\s*[^:\n]{1,20}\s*:\s*/,'').replace(/\s+/g,' ').trim().slice(0,80);}
-var actK={},lastK={};ev.forEach(function(e){if(botDirect(e.bot,e.task))return;var k=tkey(e.bot,e.task);if(!lastK[k]){lastK[k]=e;if(!e.done&&e.state!=='sleeping')actK[k]=1;}});
+var actK={},lastK={},dirRes={};
+ev.forEach(function(e){var d=botDirect(e.bot,e.task);if(d){dirRes[d]=1;return;}var k=tkey(e.bot,e.task);if(!lastK[k]){lastK[k]=e;if(!e.done&&e.state!=='sleeping')actK[k]=1;}});
 var POOL=BN.filter(function(c){return c!=='femo'&&c!=='hazel';});
-function botFor(nm,tk){var d=botDirect(nm,tk);if(d)return d;var n=String(nm||'').toLowerCase();if(n==='api'&&!POOL.length)return BN.indexOf('hazel')>=0?'hazel':n;var k=tkey(n,tk);if(TM[k]&&POOL.indexOf(TM[k])>=0){var _o=0;Object.keys(actK).forEach(function(z){if(z!==k&&TM[z]===TM[k])_o=1;});if(!actK[k]||!_o)return TM[k];}
-var usedT={},load={};Object.keys(actK).forEach(function(z){if(z!==k&&TM[z]){usedT[TM[z]]=1;load[TM[z]]=(load[TM[z]]||0)+1;}});Object.keys(act).forEach(function(c){usedT[c]=1;});
-var pick='';for(var i=0;i<POOL.length;i++){if(!usedT[POOL[i]]){pick=POOL[i];break;}}
+function botFor(nm,tk){var d=botDirect(nm,tk);if(d)return d;var n=String(nm||'').toLowerCase();if(n==='api'&&!POOL.length)return BN.indexOf('hazel')>=0?'hazel':n;var k=tkey(n,tk);
+if(TM[k]&&POOL.indexOf(TM[k])>=0){var _o=0;Object.keys(actK).forEach(function(z){if(z!==k&&TM[z]===TM[k])_o=1;});if(!actK[k]||!_o)return TM[k];}
+var usedT={},load={};Object.keys(dirRes).forEach(function(c){usedT[c]=1;});Object.keys(actK).forEach(function(z){if(z!==k&&TM[z]){usedT[TM[z]]=1;load[TM[z]]=(load[TM[z]]||0)+1;}});Object.keys(act).forEach(function(c){usedT[c]=1;});
+var _dn=lastK[k]&&lastK[k].done,pick='';
+if(!_dn){for(var i=0;i<POOL.length;i++){if(!usedT[POOL[i]]){pick=POOL[i];break;}}}
 if(!pick){var best=1e9;POOL.forEach(function(c){var l=load[c]||0;if(l<best){best=l;pick=c;}});}
 if(!pick)return n;TM[k]=pick;try{var keep={};Object.keys(lastK).forEach(function(z){if(TM[z])keep[z]=TM[z];});keep[k]=pick;TM=keep;localStorage.setItem('femo-taskmap',JSON.stringify(TM));}catch(x){}return pick;}
 ev.forEach(function(e){var b=botFor(e.bot,e.task),al=String(e.bot).toLowerCase();if(!a[b])a[b]={ts:validTs(e.ts),status:(e.done?'standby':(MS[e.state]||'working')),conn:e.done?1:undefined,task:(e.done?(clnT(e.task,e.bot,b)||'Stand by'):clnT(e.task,e.bot,b)+(window.__bzAttr?window.__bzAttr(e.from,e.assignedBy):'')),progress:(typeof e.progress==='number'&&isFinite(e.progress)?Math.max(0,Math.min(100,e.progress))/100:undefined)};if(e.done){var _tv=validTs(e.ts)||((typeof e.ts==='number'&&isFinite(e.ts))?e.ts:0),_ob={title:clnT(e.task,e.bot,b),who:b,ts:_tv};if(e.ts>=t0.getTime()){done.push(dispN(b)+': '+clnT(e.task,e.bot,b)+(hhmm(e.ts)?' \u00b7 '+hhmm(e.ts):' \u00b7 no time'));doneT.push(_ob);}else if(validTs(e.ts))doneO.push(_ob);}});
@@ -2032,7 +2035,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='389';
+   var cur='390';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2044,5 +2047,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=148"></script><script src="ext.js?v=389"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=149"></script><script src="ext.js?v=390"></script><script src="pi.js?v=12"></script></body>
 </html>
