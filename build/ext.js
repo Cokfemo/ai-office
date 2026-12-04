@@ -598,10 +598,14 @@ try{
   }).catch(function(){_piM('Pi sign-in did not complete. Try again inside Pi Browser.',1);});
  }
  if(_pb){
-  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi.';
-  au.innerHTML='<button class="b y" id="xApi" style="margin-top:4px">Sign in with Pi</button><div class="ms" id="xApiM"></div>';
-  document.getElementById('xApi').onclick=_piGo;
+  t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with your email.';
+  var _a1=document.getElementById('xAg1'),_a2=document.getElementById('xAg2');
+  if(_a1&&_a1.parentNode)_a1.parentNode.removeChild(_a1);
+  if(_a2&&_a2.parentNode)_a2.parentNode.removeChild(_a2);
+  var _orr=au.querySelector('.or');if(_orr&&_orr.parentNode)_orr.parentNode.removeChild(_orr);
   var _gb=document.getElementById('gBtn');if(_gb)_gb.style.display='none';
+ }else{
+  au.style.display='none';
  }
 }catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
