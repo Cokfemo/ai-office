@@ -363,6 +363,49 @@ function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb
   var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl))d.pc=_pl.length;
   return F.setDoc(ref,d).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d);}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d);});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 window.__bzPublish=function(){if(!pubBusy)publish();};
+/* v319: a Link Pi button inside the account, so Pi can be attached while signed in.
+   Signing in with Google and then tapping Pi on the sign-in screen was impossible:
+   the Pi button lives on the sign-in screen, which is only shown when signed out. */
+(function(){try{
+ var Z=window.__bz;if(!Z)return;
+ var host=document.getElementById('xHead');if(!host||document.getElementById('xPiLink'))return;
+ var box=document.createElement('div');box.id='xPiLink';
+ box.style.cssText='display:none;margin:10px auto 0;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid #2b3560;background:#131a2c;text-align:center';
+ box.innerHTML='<div style="font-size:12px;color:#c9d3ee;line-height:1.45">Link your Pi login to this account. After that, Continue with Pi opens this account instead of a separate one.</div>'
+  +'<button id="xPiB" style="margin-top:8px;padding:10px 16px;border-radius:12px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Link Pi to this account</button>'
+  +'<div id="xPiM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';
+ host.parentNode.insertBefore(box,host.nextSibling);
+ function msg(t,e){var m=document.getElementById('xPiM');if(!m)return;m.textContent=t||'';m.style.color=e?'#ff9c9c':'#7ee2a8';}
+ function hasPi(){return typeof window.Pi!=='undefined';}
+ function piLinked(u){try{return !!(u&&u.providerData&&u.providerData.some(function(p){return /pi\.botzaar\.invalid$/i.test(String((p&&p.email)||''));}));}catch(e){return false;}}
+ function paint(){var u=null;try{u=Z.user&&Z.user();}catch(e){}box.style.display=u?'block':'none';var b=document.getElementById('xPiB');if(!b||!u)return;
+  if(piLinked(u)){b.disabled=true;b.textContent='Pi is linked';b.style.opacity='.7';msg('Pi is already linked to this account.',0);return;}
+  if(!hasPi()){b.disabled=true;b.style.opacity='.6';b.textContent='Link Pi to this account';msg('Open Botzaar inside Pi Browser to link Pi.',0);return;}
+  b.disabled=false;b.style.opacity='';b.textContent='Link Pi to this account';}
+ document.getElementById('xPiB').onclick=function(){
+  var b=this,u=null;try{u=Z.user&&Z.user();}catch(e){}
+  if(!u){msg('Sign in first.',1);return;}
+  if(!hasPi()){msg('Open Botzaar inside Pi Browser to link Pi.',1);return;}
+  b.disabled=true;msg('Opening Pi...',0);
+  var _t=setTimeout(function(){msg('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);b.disabled=false;},20000);
+  new Promise(function(res){try{var t=setTimeout(res,2500);Promise.resolve(window.Pi.init({version:'2.0'})).then(function(){clearTimeout(t);res();},function(){clearTimeout(t);res();});}catch(e){res();}})
+  .then(function(){return window.Pi.authenticate(['username'],function(){});})
+  .then(function(a){var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');msg('Linking...',0);
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})});})
+  .then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,j:j||{}};});})
+  .then(function(r){clearTimeout(_t);var j=r.j||{};
+   if(!r.ok||!j.email||!j.password){msg('The Pi server did not answer with a login. Try again in a moment.',1);b.disabled=false;return;}
+   return Z.fb().then(function(FB){var A=FB.A;var cur=FB.auth.currentUser;
+    return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){msg('Pi is now linked to this account.',0);b.textContent='Pi is linked';b.disabled=true;})
+     .catch(function(e){var c=(e&&e.code)||'';
+      if(/provider-already-linked/.test(c)){msg('Pi is already linked to this account.',0);b.textContent='Pi is linked';b.disabled=true;return;}
+      if(/credential-already-in-use|email-already-in-use/.test(c)){msg('This Pi login is already tied to a different Botzaar account. Nothing was changed here.',1);b.disabled=false;return;}
+      if(/requires-recent-login/.test(c)){msg('Sign out and sign in again, then tap Link Pi.',1);b.disabled=false;return;}
+      msg('Could not link Pi. Nothing was changed.',1);b.disabled=false;});});
+  }).catch(function(e){clearTimeout(_t);var m=(e&&e.message)||'';msg(m==='notoken'?'Pi did not return a login. Open Botzaar inside Pi Browser.':'Pi did not complete. Try again inside Pi Browser.',1);b.disabled=false;});
+ };
+ setInterval(function(){if(!document.hidden)paint();},2000);paint();
+}catch(e){}})();
 /* v318: the Botzaar name follows the account. If this device has no name of its own,
    take the one saved on the account. A name typed on this device always wins. */
 (function(){try{
