@@ -2461,3 +2461,27 @@ document.head.appendChild(st);})();
     },80);
   });
 })();
+
+/* v247: the badge choice follows the member's account record, so the own page shows the same badge as the public page on any device. */
+(function(){
+  function mirror(){
+    try{
+      if(!window.__bz||!window.__bz.fb)return;
+      window.__bz.fb().then(function(FB){
+        var cu=FB.auth.currentUser;if(!cu)return;
+        FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid)).then(function(d){
+          if(!d||!d.exists||!d.exists())return;
+          var x=d.data()||{};
+          if(typeof x.piBadge!=='boolean')return;
+          var cur=null;try{cur=JSON.parse(localStorage.getItem('bz-pi-badge')||'null');}catch(e){}
+          if(cur===x.piBadge)return;
+          try{localStorage.setItem('bz-pi-badge',JSON.stringify(x.piBadge));}catch(e){}
+          try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}
+        }).catch(function(){});
+      }).catch(function(){});
+    }catch(e){}
+  }
+  mirror();
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')mirror();});
+  setTimeout(mirror,2500);
+})();
