@@ -2408,3 +2408,13 @@ document.head.appendChild(st);})();
  add();setTimeout(add,700);setTimeout(add,1800);setTimeout(add,3500);
  setInterval(function(){if(!document.hidden)add();},1500);
 })();
+
+/* v236: the badge is much smaller on both the own profile and the public profile. The earlier trims (v232, v235) were being overridden by older rules with the same specificity, so this block sets the size explicitly and runs last. */
+(function(){var st=document.createElement('style');st.id='bzPf236';st.textContent=
+'#xNm>.nmx>.bdgx .bzW{font-size:9px!important;padding:1px 3px!important;line-height:1!important;border-radius:4px!important;margin:0!important}'+
+'#xNm>.nmx>.bdgx .bzW span{font-size:9px!important}'+
+'#xNm>.nmx>.bdgx .bzW svg{height:10px!important}'+
+'#xPv .nm2>.nmx2>.bzW{font-size:9px!important;padding:1px 3px!important;line-height:1!important;border-radius:4px!important;margin:0 0 0 6px!important}'+
+'#xPv .nm2>.nmx2>.bzW span{font-size:9px!important}'+
+'#xPv .nm2>.nmx2>.bzW svg{height:10px!important}';
+document.head.appendChild(st);})();
