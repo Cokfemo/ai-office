@@ -118,3 +118,12 @@ var A={
 "Only projects the member chose to make public are shown. Likes and comments here are real and visible to signed-in members.":{ar:"تظهر فقط المشاريع التي اختار العضو جعلها عامة. الإعجابات والتعليقات هنا حقيقية ويراها الأعضاء المسجّلون.",it:"Vengono mostrati solo i progetti che il membro ha scelto di rendere pubblici. I like e i commenti qui sono reali e visibili ai membri connessi.",fr:"Seuls les projets que le membre a choisis comme publics sont affichés. Les likes et commentaires ici sont réels et visibles par les membres connectés.",zh:"仅显示该成员选择公开的项目。这里的点赞和评论是真实的，登录成员可以看到。",ko:"회원이 공개로 선택한 프로젝트만 표시됩니다. 여기의 좋아요와 댓글은 실제이며 로그인한 회원에게 보입니다.",hi:"केवल वे प्रोजेक्ट दिखाए जाते हैं जिन्हें सदस्य ने सार्वजनिक किया है। यहाँ के लाइक और टिप्पणियाँ वास्तविक हैं और साइन-इन सदस्यों को दिखती हैं।",ru:"Показываются только проекты, которые участник решил сделать публичными. Лайки и комментарии здесь настоящие и видны вошедшим участникам.",pt:"Apenas os projetos que o membro escolheu tornar públicos são mostrados. Curtidas e comentários aqui são reais e visíveis para membros conectados.",es:"Solo se muestran los proyectos que el miembro eligió hacer públicos. Los me gusta y comentarios aquí son reales y visibles para los miembros conectados."}
 };
 Object.keys(A).forEach(function(k){Object.keys(A[k]).forEach(function(l){D[l]=D[l]||{};D[l][k]=A[k][l];});});})();
+
+/* v382: the project card and member-profile card still printed "Comments", "by" and "Created <date>"
+   in English under Arabic. Dictionary entries plus one template rule; other languages keep English
+   until someone translates them. */
+(function(){var I=window.__bzI18N;if(!I||!I.D)return;
+ var add={"ar":{"Comments":"التعليقات","by":"بواسطة","No comments yet.":"لا توجد تعليقات بعد.","Write a comment (140 characters)":"اكتب تعليقًا (140 حرفًا)","Send":"إرسال"}};
+ for(var l in add){if(!I.D[l])continue;for(var k in add[l]){if(I.D[l][k]===undefined)I.D[l][k]=add[l][k];}}
+ try{if(I.P&&I.P.ar){I.P.ar.push(["^Created (.+)$","أُنشئ في $1"]);}}catch(e){}
+})();
