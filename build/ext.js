@@ -874,12 +874,17 @@ function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block
  if(x&&x._private){
   var _n0=document.getElementById('xPvNm');if(_n0){_n0.style.display='none';_n0.textContent='';}
   var _b0=document.getElementById('xPvBio');if(_b0){_b0.style.display='none';_b0.textContent='';}
-  if(!document.getElementById('xPvLock')){
-   var _d=document.createElement('div');_d.id='xPvLock';
-   _d.style.cssText='margin:22px 0 8px;padding:16px;border:1px solid #232c44;border-radius:14px;text-align:center;color:#8fa0c8;font-size:12.5px;line-height:1.6';
-   _d.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 8px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><b style="color:#c9d3ee;display:block;margin-bottom:4px">Private profile</b>This member keeps their name and bio private. The rest of the profile stays open.';
-   pv.appendChild(_d);
-  }
+  window.__bzPvLockNotice=function(){
+   var L0=document.getElementById('xPvL');if(!L0)return;
+   var H0=document.getElementById('xPvH');if(H0)H0.style.display='none';
+   var N0=L0.nextElementSibling;if(N0&&N0.className==='note')N0.style.display='none';
+   L0.innerHTML='<div style="text-align:center;padding:34px 16px 12px;color:#8fa0c8">'
+    +'<div style="width:80px;height:80px;border-radius:50%;border:2px solid #3a4570;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">'
+    +'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c9d3ee" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>'
+    +'<b style="color:#e8ecf4;font-size:15px;display:block;margin-bottom:6px">This account is private</b>'
+    +'<div style="font-size:13px;line-height:1.6">Follow to see their projects.</div></div>';
+  };
+  window.__bzPvLockNotice();
  }
 
 
@@ -891,7 +896,7 @@ function open(uid,h,x){x=x||{};var u=me();if(!u){return;}pv.style.display='block
   var N0=L0.nextElementSibling;if(N0&&N0.className==='note')N0.style.display='none';
   L0.innerHTML='<div style="text-align:center;margin-top:22px;color:#8fa0c8;line-height:1.6"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:0 auto 8px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><b style="color:#c9d3ee">Private profile</b><div style="margin-top:6px;font-size:12.5px">This member keeps their profile private. Their name, bio and projects are hidden.</div></div>';}
  fbq(function(F,db){return F.getDoc(F.doc(db,'publicProfiles',uid));}).then(function(pd){var prof=pd&&pd.exists&&pd.exists()?pd.data():null;cur.pc=(prof&&typeof prof.pc==='number')?prof.pc:0;if(prof){var nm0=$('xPvNm');if(nm0&&!nm0.textContent&&prof.name)nm0.textContent=prof.name;var b0=$('xPvBio');if(b0&&prof.bio)b0.textContent=prof.bio;}if(prof&&(prof.pi||prof.piUid)&&prof.piBadge!==false){var nm2b=pv.querySelector('.nm2>.nmx2')||pv.querySelector('.nm2');if(nm2b&&!nm2b.querySelector('.piB')&&window.__bzPiB)nm2b.insertAdjacentHTML('beforeend',window.__bzPiB());}_fillAv(prof);fbq(function(F,db){var c=F.collection(db,'follows');return Promise.all([F.getDocs(F.query(c,F.where('follower','==',uid),F.limit(200))),F.getDocs(F.query(c,F.where('followee','==',uid),F.limit(200)))]);}).then(function(rr){if(!cur||cur.uid!==uid)return;var fo=0,fi=0;rr[0].forEach(function(d){var x2=d.data();if(x2&&x2.status==='accepted')fo++;});rr[1].forEach(function(d){var x2=d.data();if(x2&&x2.status==='accepted')fi++;});var Cr=$('xPcR'),Cf2=$('xPcF');if(Cr)Cr.textContent=String(fi);if(Cf2)Cf2.textContent=String(fo);}).catch(function(){});var _pub=!prof||prof.pub===1||prof.pub===true||!('pub' in prof);if(x._unlocked)_pub=true;if(!_pub){if(uid!==u.uid){return fbq(function(F,db){return Promise.all([F.getDoc(F.doc(db,'follows',u.uid+'_'+uid)),F.getDoc(F.doc(db,'follows',uid+'_'+u.uid))]);}).then(function(rr){if(!cur||cur.uid!==uid)return;var fst=function(d){return (d&&d.exists&&d.exists())?String((d.data()||{}).status||''):'';};var fo=fst(rr[0]),fi=fst(rr[1]);var ok2=(fo==='accepted')||(fi==='accepted'&&(fo==='accepted'||fo==='pending'));x._unlocked=true;if(!ok2)x._private=true;open(uid,h,x);}).catch(function(){if(cur&&cur.uid===uid){x._unlocked=true;x._private=true;open(uid,h,x);}});}return;}return fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'publicProjects'),F.where('uid','==',uid),F.limit(20)));}).then(function(sn){
-  var a=rows(sn).sort(function(p,q){return (q.ts||0)-(p.ts||0);}),L=$('xPvL');var CP=$('xPcP');if(CP)CP.textContent=String(Math.max(a.length,(cur&&cur.pc)||0));if(!L||!cur||cur.uid!==uid)return;
+  var a=rows(sn).sort(function(p,q){return (q.ts||0)-(p.ts||0);}),L=$('xPvL');var CP=$('xPcP');if(CP)CP.textContent=String(Math.max(a.length,(cur&&cur.pc)||0));if(!L||!cur||cur.uid!==uid)return;if(x&&x._private){if(window.__bzPvLockNotice)window.__bzPvLockNotice();return;}
   if(!a.length){L.innerHTML='<div class="note" style="margin-top:0">No public projects.</div>';return;}
   L.innerHTML=a.map(function(p){cur.p[p.__id]={likes:0,mine:false,open:false,cm:[]};return '<div class="pc" data-p="'+esc(p.__id)+'">'+pcHead(p,h)+'<div class="ac"><button class="lk" data-a="like">'+HEART+'<span>...</span></button><button data-a="cm">Comments <span class="ccn">0</span></button></div><div class="cm" style="display:none"></div></div>';}).join('');
   a.forEach(function(p){loadLikes(p.__id);loadCmN(p.__id);});
