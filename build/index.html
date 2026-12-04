@@ -1842,7 +1842,7 @@ function connPaint(){var e=document.getElementById('iaRecv');if(!e)return;if(!cU
 e.style.display='block';e.innerHTML='<b>Connection</b><br>Listening for updates: '+(LIVE.ok?'yes':'not yet')+'<br>Events received: '+n+(n>=600?'+':'')+'<br>Last event received: '+(t?(h(t)+', '+agoTxt(t)):(n?'time unknown':'none yet'))+'<div style="font-size:10px;color:#8fa0c8;margin-top:6px">This shows only what Botzaar received. It cannot tell whether your assistant is still running. Updates arrive when a task starts, finishes or waits for your approval, not on a timer and not instantly. No updates while your assistant has no task for you is normal. Revoke cuts the connection at once.</div>';}
 setInterval(function(){try{connPaint();}catch(x){}},60000);
 function apiPaint(){try{setTimeout(connPaint,0);}catch(x){}var st=document.getElementById('iaSt'),g=document.getElementById('iaGen'),r=document.getElementById('iaRev'),c=document.getElementById('iaCopy'),k=document.getElementById('iaKey'),ac=document.getElementById('ppAcct');
-if(ac)ac.textContent=cUser?((cUser.displayName?cUser.displayName+' \u00b7 ':'')+(cUser.email||'signed in')):'Not signed in';
+if(ac)ac.textContent=cUser?(cUser.displayName||'Signed in'):'Not signed in';
 if(!cUser){st.textContent='Sign in first to create a connection key.';g.disabled=true;r.style.display=c.style.display=k.style.display='none';apiFor=null;apiTok=null;return;}
 if(apiFor!==cUser.uid){apiFor=cUser.uid;apiLoad();}
 var hc=!!consentAt();document.getElementById('iaCons').style.display=hc?'none':'';var co=document.getElementById('iaConsOk');co.style.display=hc?'':'none';co.textContent=hc?'Consent given '+consentAt().replace('T',' ').slice(0,16)+' UTC.':'';g.disabled=!(hc||document.getElementById('iaChk').checked);g.textContent=apiTok?'Regenerate key':(hc?'Generate key':'Allow and connect');r.style.display=apiTok?'':'none';
@@ -1969,5 +1969,5 @@ window.__b={cel:function(b,t){bzCel(b,t);},waits:function(x){LIVE.waits=x;try{da
 })();
 window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)scrollTo(0,0);},{passive:true,capture:true});['main','stage','tools'].forEach(function(i){var e=document.getElementById(i);if(i!=='tools')e.addEventListener('scroll',function(){if(e.scrollLeft)e.scrollLeft=0;if(e.scrollTop)e.scrollTop=0;},{passive:true});});
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=229"></script><script src="pi.js?v=8"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=117"></script><script src="ext.js?v=230"></script><script src="pi.js?v=8"></script></body>
 </html>

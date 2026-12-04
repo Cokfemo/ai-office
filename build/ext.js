@@ -323,7 +323,7 @@ $('xSh').onclick=function(){var b=this,u='https://botzaar.github.io/';try{if(nav
 function tx(i){var e=$(i);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():'';}
 function sync(){try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}var nm=tx('ppNick')||'Boss',ln=tx('ppSub'),ac=tx('ppAcct');if(!ln||ln==='CEO')ln=ac&&ac!=='Not signed in'?ac:'';
  var bio=($('ppBio')&&$('ppBio').value.trim())||tx('ppAbout');
- var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:SilkB,Verdana;letter-spacing:2px;font-size:28px;font-weight:bold;direction:ltr;unicode-bidi:isolate">'+(hd?esc(String(hd).toUpperCase()):esc(nm))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'')+((window.__bzPiMe&&window.__bzPiMe())||'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=(ac&&ac!=='Not signed in')?ac:(ln||'');if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
+ var a=$('xNm'),b=$('xLn'),c=$('xBio');var hd='';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'';}catch(e){}var n2='<span class="nmx" style="position:relative;display:inline-block;font-family:Inter,system-ui,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif;letter-spacing:0;font-size:28px;font-weight:800;direction:ltr;unicode-bidi:isolate">'+(hd?esc(String(hd).toUpperCase()):esc(nm))+(function(){var bg=(window.__bzCeo?window.__bzCeo(hd):'')+((window.__bzPiMe&&window.__bzPiMe())||'');return bg?'<span class="bdgx">'+bg+'</span>':'';})()+'</span>';if(a.innerHTML!==n2)a.innerHTML=n2;var l2=String(nm||ln||'').replace(/\s*[\u00b7|]\s*[^\s@]+@[^\s@]+/g,'').replace(/[^\s@]+@[^\s@]+/g,'').trim();if(!l2||l2==='Not signed in')l2='';if(b.textContent!==l2)b.textContent=l2;if(c.textContent!==bio)c.textContent=bio;c.style.display=bio?'':'none';}
 setInterval(function(){if(!document.hidden)sync();},1500);sync();
 function J(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function lbl(){var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}var h=J('femo-handle-v1',''),cl=J('femo-handle-st-v1','')==='claimed',hid=localStorage.getItem('femo-hidden-v1')==='1';
@@ -2322,6 +2322,16 @@ build();
 '#xNm{display:flex!important;justify-content:center!important;align-items:center!important}'+
 '#xNm>.nmx{position:relative!important}'+
 '#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;overflow:visible!important}';
+document.head.appendChild(st);})();
+/* v230: own profile matches the public profile - Inter for the name, the BOTZAAR badge readable beside it, no email line. */
+(function(){var st=document.createElement('style');st.id='bzPf230';st.textContent=
+'#xNm{overflow:visible!important}'+
+'#xHead{overflow:visible!important}'+
+'#xNm>.nmx{overflow:visible!important}'+
+'#xNm .bzW{font-size:15px!important;padding:2px 5px!important;border:1px solid #2a3552!important;background:#0d1524!important;border-radius:5px!important;letter-spacing:0!important;margin:0!important;vertical-align:middle!important;line-height:1!important}'+
+'#xNm .bzW span{font-size:15px!important}'+
+'#xNm>.nmx>.bdgx{position:absolute!important;left:100%!important;top:50%!important;transform:translateY(-50%)!important;margin:0 0 0 8px!important;display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap!important}'+
+'#xLn{max-width:100%!important}';
 document.head.appendChild(st);})();
 /* v229: the BOTZAAR badge hangs off the name instead of shifting it, so the name and the handle line sit centred on the avatar axis. */
 (function(){var st=document.createElement('style');st.id='bzPf229';st.textContent=
