@@ -3969,6 +3969,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   }
   function harvest(){
     var lv=[];
+    liveRaw.forEach(function(x){lv.push(norm(x));});
     try{if(window.LIVE&&window.LIVE.doneObj)window.LIVE.doneObj.forEach(function(x){lv.push(norm(x));});}catch(e){}
     try{if(window.LIVE&&window.LIVE.ev)window.LIVE.ev.forEach(function(e){if(e&&e.done)lv.push(norm({title:e.task||e.title||'',who:e.bot||'',ts:e.ts,detail:e.detail}));});}catch(e){}
     if(!lv.length)return;
