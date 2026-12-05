@@ -3,7 +3,7 @@
 Read this file before changing anything in the app. Run the checklist before every push to prod.
 `_rules/` is excluded from the GitHub Pages build (Jekyll ignores `_` paths), so it is not served.
 
-Last updated: build v399, Dec 5 2026.
+Last updated: build v472, Dec 5 2026.
 
 ---
 
@@ -22,6 +22,8 @@ Last updated: build v399, Dec 5 2026.
 - Profile is the person: photo, Botzaar name, @username, badge, projects. No account plumbing (no verify banner, no linking cards) on Profile.
 - Followers / Following rows: **name on top, @username under it, photo (or robot), Pi badge next to the NAME on the same line** — and only when that member's "Show Pi badge" is on.
 - Badge rules: the BOTZAAR wordmark badge for his own handle; Pi badge for Pi-linked members who leave the toggle on. The two never appear side by side: while the Pi badge is on it takes the wordmark's place in the same spot, and when it is off the wordmark comes back. Femo confirmed this swap is intended (5 Dec 2026); do not stack them.
+- **One source for the badge**: the member's public record (`publicProfiles.piBadge`) is the only field that decides it, because that is what every other viewer reads. The owner's own page follows it too (v468-v471). The first paint uses the last known choice cached on the device, so the badge never shows one state and then swaps to the other while the page settles.
+- **The badge never moves the name**: wordmark and coin both live in the same slot (`.bdgx` on the profile header, the name span on the card) with one fixed 8px gap. A coin appended anywhere else in the name row is wrong; v470 moves strays back into the slot.
 
 ### Office / HQ
 - **Employee names are the user's, fixed, and saved on the account.** They must survive sign-in, sign-out, account switch, new build, cache clear. Never reset to defaults.
@@ -79,6 +81,8 @@ Run all of it on the staging build first. Report the result with every prod push
 - **v381** Whole-app Arabic converted to MSA (about 180 strings across i18n.js, ext.js, index.html).
 - **v380/v379** Public-projects block, Block and Stop dialogs translated in all languages; profile counters update in place after a follow change.
 - **v347** The Pi linked state is read from the value the record writes ("@username"), never from the English words "not linked", so the card is right in every language.
+- **v472** Badge: one slot, one 8px gap, strays moved back into the slot (staging).
+- **v471/v470/v469/v468** Badge single source (publicProfiles.piBadge) with a device cache for the first paint, so the badge cannot flip from the wordmark to the coin after the page paints; a switch toggle in the session is never overridden.
 - **v444** (live on prod, 5 Dec) One badge only in the name row: the switch state is read from the member's own record (the one the switch writes), so the Pi coin and the BOTZAAR wordmark can never both render. On: coin in the wordmark's spot. Off: wordmark only.
 - **v443** A self-check removes any second badge (wordmark or coin) from the name row and from the public profile card.
 - **v440** (superseded by v444) Badge slot back to the swap behaviour after a brief side-by-side attempt.
