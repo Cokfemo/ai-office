@@ -2770,7 +2770,7 @@ document.head.appendChild(st);})();
   function inner(hd){
     if(!cache[hd]){fetchRec(hd);return '';}
     var r=cache[hd],on=r.linked&&r.badge!==false;
-    if(hd==='femo')return orig?orig(hd):'';
+    if(hd==='femo'){var f=window.__bzCeo||orig;return f?f(hd):'';}
     if(on)return window.__bzPiB?window.__bzPiB():'';
     return '';
   }
