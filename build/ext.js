@@ -3804,12 +3804,12 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   };
  }
  /* make the owner's view follow the public record, so a stale copy of the choice elsewhere cannot win */
- function reconcile(){
+ function reconcile(uidOverride){
   try{
    if(!window.__bz||!window.__bz.fb)return;
    window.__bz.fb().then(function(FB){
     var cu=FB.auth&&FB.auth.currentUser;if(!cu)return;
-    FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid)).then(function(d){
+    FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uidOverride||cu.uid)).then(function(d){
      if(!d||!d.exists||!d.exists())return;
      var x=d.data()||{};
      if(typeof x.piBadge!=='boolean')return;
@@ -3822,6 +3822,10 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   }catch(e){}
  }
  window.__bzBadgeReconcile=reconcile;
- setTimeout(reconcile,1400);setTimeout(reconcile,3200);
+ /* run as soon as the state exists, not on a fixed guess: the first read of the record wins over the
+    switch's own load, so the badge never lands on the wrong one and then corrects itself. */
+ (function(){var n=0;var iv=setInterval(function(){n++;var s=window.__bzPiDbg;
+   if(s&&s.loaded){clearInterval(iv);reconcile();}else if(n>40)clearInterval(iv);},120);})();
+ setTimeout(reconcile,200);setTimeout(reconcile,700);setTimeout(reconcile,1600);setTimeout(reconcile,3400);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(reconcile,500);});
 }catch(e){}})();
