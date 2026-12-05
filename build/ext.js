@@ -4040,7 +4040,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
 }catch(e){}})();
 
 /* v488: pixel-art frame ring around the avatar, Frame colour picker, Email address field */
-window.__bzRingCfg=window.__bzRingCfg||{grid:48,band:0.62};/* frame thickness: change grid only (48 current, 72 finer, 96 hairline) */
+window.__bzRingCfg=window.__bzRingCfg||{grid:96,band:0.62};/* frame thickness: change grid only (48 old, 72 mid, 96 hairline = chosen) */
 window.__bzPixRing=function(color){var N=window.__bzRingN||window.__bzRingCfg.grid,c=N/2,R=N*0.431,tw=window.__bzRingT||window.__bzRingCfg.band,r1=R-tw,r2=R+tw,g='';for(var y=0;y<N;y++){for(var x=0;x<N;x++){var dx=x+0.5-c,dy=y+0.5-c,d=Math.sqrt(dx*dx+dy*dy);if(d>=r1&&d<=r2)g+='<rect x="'+x+'" y="'+y+'" width="1.04" height="1.04"/>';}}return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+N+' '+N+'" shape-rendering="crispEdges"><g fill="'+color+'">'+g+'</g></svg>')+'")';};
 (function(){var st=document.createElement('style');st.textContent=
 '.pxR{position:absolute;inset:-13px;pointer-events:none;background-repeat:no-repeat;background-size:100% 100%}'+

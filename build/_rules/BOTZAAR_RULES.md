@@ -168,3 +168,4 @@ The deployed `publicProfiles` rules only allow these fields: handle, uid, name, 
 - Camera button, robot button and Frame colour popover exist only in Edit profile (`#pp.editing`). Profile view and public preview show the framed avatar with nothing tappable.
 - cloudPush uses setDoc merge so a session missing keys locally can no longer wipe them from the account doc.
 - v495: handles, emails and Pi usernames are bidi-isolated (LTR) so Arabic UI shows @karim, not karim@.
+- v500: frame thickness is one constant, __bzRingCfg.grid in ext.js (96 = hairline, chosen by Femo; 72 mid, 48 old).
