@@ -2028,7 +2028,7 @@ window.__bzSigning=0;
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 var ent=false;try{ent=!!cUser&&localStorage.getItem('femo-entered')===cUser.uid;}catch(e){}
 if(!gUrlDone){gUrlDone=true;if(/[?&]gate=1/.test(location.search)){gForce=true;gP=2;}}
-if(!gForce&&(ent||(apiTok&&(!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
+if(!gForce&&(ent||(apiTok&&(!apiNew||!gTouched||(LIVE.ev&&LIVE.ev.length))))){if(!window.__gHideT){try{if(apiTok&&cUser&&!apiNew)localStorage.setItem('femo-entered',cUser.uid);}catch(e){}ld.setAttribute('data-done','1');ld.style.display='block';s1.style.display='none';s2.style.display='none';window.__gHideT=setTimeout(function(){gateHide();},700);}return;}
 if(apiTok&&!apiNew)apiNew=apiTok;
 s1.style.display='none';s2.style.display='';var _gs=document.getElementById('gSt2');if(_gs)_gs.innerHTML=apiTok?'Create a connection key so your agent can send real bot status to this office.':('<b style="color:#ff8c8c">Access denied. This office is for linked agents.</b><br>'+dEsc(GATEMSG||GATE_DEFAULT)+'<br><br>To enter, link a key below.');
 var k=document.getElementById('gKey'),gC=document.getElementById('gCopy'),gG=document.getElementById('gGen'),gN=document.getElementById('gCons'),gT=document.getElementById('gSt2'),hc=!!consentAt();
@@ -2070,7 +2070,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='506';
+   var cur='507';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2082,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=201"></script><script src="ext.js?v=506"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=201"></script><script src="ext.js?v=507"></script><script src="pi.js?v=12"></script></body>
 </html>
