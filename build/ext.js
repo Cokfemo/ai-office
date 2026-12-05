@@ -2565,34 +2565,14 @@ function U(){try{return (typeof FB!=='undefined'&&FB.auth&&FB.auth.currentUser)|
 var R={loaded:false,uid:'',user:'',badge:null};
 function recLink(){if(R.loaded&&R.uid)return {uid:R.uid,username:R.user};return g('link');}
 function recBadge(){if(R.loaded&&R.uid)return (typeof R.badge==='boolean')?R.badge:true;return !!g('badge');}
-function recPull(){
- br().then(function(FB){
-  var cu=FB.auth.currentUser;
-  if(!cu){R={loaded:false,uid:'',user:'',badge:null};paint();return null;}
-  return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid)).then(function(d){
-   var x=(d&&d.exists&&d.exists())?d.data():{};
-   R={loaded:true,uid:String(x.piUid||''),user:String(x.piUser||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:null};
-   try{
-    if(R.uid)sv('link',{uid:R.uid,username:R.user});else sv('link',null);
-    if(R.uid)sv('badge',(typeof R.badge==='boolean')?R.badge:true);
-   }catch(e){}
-   paint();
-  }).catch(function(){paint();});
- }).catch(function(){paint();});
-}
+function recPull(){ br().then(function(FB){ var cu=FB.auth.currentUser; if(!cu){R={loaded:false,uid:'',user:'',badge:null};paint();return null;} function rd(col){return FB.F.getDoc(FB.F.doc(FB.db,col,cu.uid)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):{};}).catch(function(){return {};});} return rd('users').then(function(u){ if(u&&u.piUid)return {x:u,from:'users'}; return rd('publicProfiles').then(function(pp){ if(pp&&pp.piUid)return {x:pp,from:'publicProfiles'}; return {x:u||{},from:''}; }); }) .then(function(g){ var x=g.x||{}; R={loaded:true,uid:String(x.piUid||''),user:String(x.piUser||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:null}; try{ if(R.uid)sv('link',{uid:R.uid,username:R.user});else sv('link',null); if(R.uid)sv('badge',(typeof R.badge==='boolean')?R.badge:true); }catch(e){} if(g.from==='publicProfiles'&&R.uid){try{FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piUid:R.uid,piUser:R.user,piAt:x.piAt||Date.now(),piBadge:(typeof R.badge==='boolean')?R.badge:true},{merge:true}).catch(function(){});}catch(e){}} paint(); }).catch(function(){paint();}); }).catch(function(){paint();}); }
 function paint(){
  var lk=recLink(),L=document.getElementById('bzPiLink'),st=document.getElementById('bzPiState'),sw=document.getElementById('bzPiSw');
  if(!L||!st||!sw)return;
  if(lk&&lk.uid){st.textContent='\u2066@'+(lk.username||lk.uid)+'\u2069';L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(recBadge())sw.classList.add('on');else sw.classList.remove('on');}
  else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
 }
-function writeLink(u,badge){
- return br().then(function(FB){
-  var cu=FB.auth.currentUser;if(!cu)return false;
-  var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now(),piBadge:!!badge};
-  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;});
- }).catch(function(){return false;});
-}
+function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu)return false; var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now(),piBadge:!!badge}; try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;}); }).catch(function(){return false;}); }
 function linkPi(){
  M('Opening Pi...');
  if(!window.Pi){M('Open Botzaar inside Pi Browser to link your Pi account.',1);return;}
@@ -2610,14 +2590,7 @@ function linkPi(){
   M(e&&e.message==='nouser'?'Pi did not return an account.':'Could not link. Open Botzaar inside Pi Browser and try again.',1);
  });
 }
-function unlink(){
- M('Unlinking...');
- sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull();
- br().then(function(FB){
-  var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;}
-  return FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Server rule still blocks the profile write.',1);});
- }).catch(function(){M('Unlinked on this device.',0);});
-}
+function unlink(){ M('Unlinking...'); sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull(); br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;} try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Please try again.',1);}); }).catch(function(){M('Unlinked on this device.',0);}); }
 function toggleBadge(){
  var lk=recLink();if(!lk||!lk.uid)return;
  var on=!recBadge();R.badge=on;sv('badge',on);paint();
