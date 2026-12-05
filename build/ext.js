@@ -3420,7 +3420,8 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  function syncBadge(){
    var on=!!(st.linked&&st.on);
    var hosts=[];
-   ['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)hosts.push(a[i]);}});
+   var nmOwn=document.getElementById('xNm');if(nmOwn)hosts.push(nmOwn);
+   ['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)if(hosts.indexOf(a[i])<0)hosts.push(a[i]);}});
    hosts.forEach(function(nm){
      var has=nm.querySelector('.piB');
      if(on&&!has&&window.__bzPiB){try{nm.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
