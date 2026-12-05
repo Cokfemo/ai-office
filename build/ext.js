@@ -3735,7 +3735,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var mo=new MutationObserver(function(){enforce();});
   try{mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
  }
- /* 2. the browser's back is absorbed, never followed. One history entry stays armed: when Safari's edge gesture or the hardware back fires, popstate closes the card, puts back the screen it covered, and arms the entry again, so the page never leaves Botzaar. */
+ /* 2. the app keeps exactly ONE history entry and never pushes another: Safari's edge drag then has no page behind to reveal, so no blank white flashes while swiping. arm() only replaceState()s the current entry. */
  function pvOpen(){var p=document.getElementById('xPv');return !!(p&&p.style.display!=='none');}
  function arm(){try{history.replaceState({bzGuard:1},'');}catch(e){}}
  arm();
