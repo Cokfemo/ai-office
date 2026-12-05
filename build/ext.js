@@ -4080,3 +4080,5 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  },true);
 })();
 
+
+(function(){var st=document.createElement('style');st.textContent='#xAs #xAs_instinct,#xAs #xAs_instinct.on{background:transparent!important}';document.head.appendChild(st);})();
