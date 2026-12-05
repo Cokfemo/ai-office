@@ -3401,7 +3401,8 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    var sw=d.querySelector('#xPiBadgeSw');
    sw.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
      if(!st.linked){return;}
-     st.on=!st.on;lsSet(st.on);paint();syncBadge();save();
+     st.on=!st.on;lsSet(st.on);
+     setTimeout(function(){paint();syncBadge();save();},0);
    };
  }
  async function save(){
@@ -3417,7 +3418,9 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    var sw=document.getElementById('xPiBadgeSw');if(!sw)return;
    var on=st.linked&&st.on;
    sw.style.background=on?'#5fd0c4':'#2b3560';
-   sw.innerHTML='<span style="position:absolute;top:3px;left:'+(on?'23px':'3px')+';width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s"></span>';
+   var kn=sw.firstElementChild;
+   if(!kn){kn=document.createElement('span');kn.style.cssText='position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s';sw.appendChild(kn);}
+   kn.style.left=on?'23px':'3px';
    sw.disabled=!st.linked;sw.style.opacity=st.linked?'1':'.5';
    var note=document.getElementById('xPiBadgeNote');
    if(note){note.style.display=st.linked?'none':'';note.textContent=TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');}
