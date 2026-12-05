@@ -3615,3 +3615,28 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  '#xTlF .cl .cr{direction:auto;text-align:left}';
  document.head.appendChild(st);
 }catch(e){}})();
+
+/* v453: Femo's rule. Swiping the member's card from left to right takes him back, the standard back gesture. It works wherever the card is opened from, because it listens on the card itself. It never fires when the swipe starts inside something that scrolls sideways, and never when it starts on a button, a link or a text box. */
+(function(){try{
+ var sx=0,sy=0,st=0,on=false,horiz=false;
+ function scrollX(el){
+  while(el&&el!==document.documentElement&&el.nodeType===1){
+   try{var cs=getComputedStyle(el);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&el.scrollWidth>el.clientWidth+4)return true;}catch(e){}
+   el=el.parentNode;
+  }
+  return false;
+ }
+ function pv(){return document.getElementById('xPv');}
+ document.addEventListener('pointerdown',function(e){
+  var p=pv();if(!p||p.style.display==='none'||!p.contains(e.target))return;
+  if(e.target.closest&&e.target.closest('input,textarea,button,a,select,[data-a]'))return;
+  sx=e.clientX;sy=e.clientY;st=Date.now();horiz=scrollX(e.target);on=true;
+ },true);
+ document.addEventListener('pointerup',function(e){
+  if(!on)return;on=false;
+  var p=pv();if(!p||p.style.display==='none')return;
+  if(horiz)return;
+  var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(dx>70&&Math.abs(dy)<60&&dx>Math.abs(dy)*1.4&&Date.now()-st<900){try{window.__bzClosePv();}catch(e2){}}
+ },true);
+}catch(e){}})();
