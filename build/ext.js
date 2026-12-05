@@ -3806,6 +3806,8 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  /* make the owner's view follow the public record, so a stale copy of the choice elsewhere cannot win */
  function reconcile(uidOverride){
   try{
+   /* if he has used the switch in this session, his choice wins: never pull it back under him */
+   if(window.__bzBadgeTouched)return;
    if(!window.__bz||!window.__bz.fb)return;
    window.__bz.fb().then(function(FB){
     var cu=FB.auth&&FB.auth.currentUser;if(!cu)return;
@@ -3822,6 +3824,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   }catch(e){}
  }
  window.__bzBadgeReconcile=reconcile;
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t)window.__bzBadgeTouched=true;},true);
  /* run as soon as the state exists, not on a fixed guess: the first read of the record wins over the
     switch's own load, so the badge never lands on the wrong one and then corrects itself. */
  (function(){var n=0;var iv=setInterval(function(){n++;var s=window.__bzPiDbg;
