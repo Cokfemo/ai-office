@@ -3531,7 +3531,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
 /* v445 (2+3): the founder badge reads at phone size, and the profile photo is not cut by the top bar. */
 (function(){try{var st=document.createElement('style');st.id='bzQa445';st.textContent=
  '#xHead{padding-top:20px!important}'+
- '#xNm>.ceoB{font-size:9px!important;padding:2px 6px!important;letter-spacing:.6px!important;border-radius:3px!important;line-height:1.25!important}'+
+ '#xNm .ceoB{font-size:9px!important;padding:2px 6px!important;letter-spacing:.6px!important;border-radius:3px!important;line-height:1.25!important;vertical-align:1px!important}'+
  '#xNm>.nmx>.bdgx .bzW{font-size:11px!important;padding:2px 6px!important;border-radius:4px!important}'+
  '#xNm>.nmx>.bdgx .bzW span{font-size:11px!important}'+
  '#xNm>.nmx>.bdgx .bzW svg{height:12px!important}'+
