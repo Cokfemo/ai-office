@@ -903,7 +903,7 @@ try{
      if(!box)return;
      var er=document.getElementById('gKeyErr');
      if(!er){er=document.createElement('div');er.id='gKeyErr';er.style.cssText='color:#ff9c9c;font-size:12px;margin:6px 0 0';box.parentNode.insertBefore(er,box.nextSibling);}
-     er.textContent=T('We could not make your key yet. Press Allow and connect once more.');
+     er.textContent=T('We could not make your key yet. Press Generate API key to try again.');
    }catch(e){}},5000);},true);}
 }catch(e){}
 var permDone=false;
@@ -4078,4 +4078,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(t.id==='gNext'){setTimeout(function(){try{if(!window.__bzTok){var g=$('gGen');if(g&&!g.disabled)g.click();}}catch(x){}},350);}
   if(t.id==='gCopyK'){var old=t.textContent;var fin=false;var chk=function(){if(fin)return;var now=t.textContent;if(now!==old&&now.indexOf('failed')<0){fin=true;toast();if(t.id==='gCopyK'){setTimeout(function(){try{var go=$('gGo');if(go)go.click();}catch(x){}},1500);}}};setTimeout(chk,150);setTimeout(chk,500);setTimeout(chk,1200);}
  },true);
+})();
+
+(function(){/* v513: consent is step 2 only. Step 3 (tick box) is skipped: record the consent and move on. */
+var $=function(i){return document.getElementById(i);};
+setInterval(function(){try{var s2=$('gS2');if(!s2||!s2.classList.contains('xq'))return;var c=$('gChk'),pn=$('xPn');if(!pn)return;
+try{if(!localStorage.getItem('femo-consent'))localStorage.setItem('femo-consent',new Date().toISOString());}catch(e){}
+if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change'));}
+if(pn.disabled)return;pn.click();}catch(e){}},250);
+var st=document.createElement('style');st.textContent='#gS2.xq>#gCons,#gS2.xq>#xPn,#gS2.xq>#xPl{display:none!important}';document.head.appendChild(st);
 })();
