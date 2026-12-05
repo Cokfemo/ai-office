@@ -2770,8 +2770,9 @@ document.head.appendChild(st);})();
   function inner(hd){
     if(!cache[hd]){fetchRec(hd);return '';}
     var r=cache[hd],on=r.linked&&r.badge!==false;
+    if(hd==='femo')return orig?orig(hd):'';
     if(on)return window.__bzPiB?window.__bzPiB():'';
-    return (hd==='femo'&&orig)?orig(hd):'';
+    return '';
   }
   function mark(hd){return '<span class="bzPc" data-h="'+hd+'">'+inner(hd)+'</span>';}
   function repaint(hd){
@@ -3344,8 +3345,9 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    var hosts=[];['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)hosts.push(a[i]);}});
    var any=document.querySelectorAll('.nm2>.nmx2');for(var i=0;i<any.length;i++)if(hosts.indexOf(any[i])<0)hosts.push(any[i]);
    hosts.forEach(function(nm){
+     var box=nm.querySelector('.bdgx')||nm;
      var has=nm.querySelector('.piB');
-     if(on&&!has&&window.__bzPiB){try{nm.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
+     if(on&&!has&&window.__bzPiB){try{box.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
      if(!on&&has){try{has.remove();}catch(e){}}
    });
  }
@@ -3431,8 +3433,9 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    var nmOwn=document.getElementById('xNm');if(nmOwn)hosts.push(nmOwn);
    ['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)if(hosts.indexOf(a[i])<0)hosts.push(a[i]);}});
    hosts.forEach(function(nm){
+     var box=nm.querySelector('.bdgx')||nm;
      var has=nm.querySelector('.piB');
-     if(on&&!has&&window.__bzPiB){try{nm.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
+     if(on&&!has&&window.__bzPiB){try{box.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
      if(!on&&has){try{has.remove();}catch(e){}}
    });
  }
@@ -3442,3 +3445,6 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
  setTimeout(load,1200);
 }catch(e){}})();
+
+/* v437: the Pi coin sits next to the Botzaar badge, never on top of it. */
+(function(){try{var s=document.createElement('style');s.id='bzStack437';s.textContent='.bdgx .piB{position:static!important;left:auto!important;top:auto!important;transform:none!important;margin:0!important;display:inline-flex!important;align-items:center!important}.bdgx .bzPc{position:static!important;left:auto!important;top:auto!important;transform:none!important;margin:0!important}';document.head.appendChild(s);}catch(e){}})();
