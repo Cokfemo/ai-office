@@ -3895,7 +3895,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
     try{
       var w=document.querySelector('#xNm .bdgx .bzW')||document.querySelector('#xNm .bzW');
       if(w){var rh=w.getBoundingClientRect().height;if(rh>6)pillH=Math.round(rh);}
-      var h=pillH||17;
+      var h=pillH||18;
       var cs=document.querySelectorAll('#xNm .bdgx .piB');
       for(var i=0;i<cs.length;i++){
         var c=cs[i];
