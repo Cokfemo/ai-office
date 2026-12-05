@@ -125,6 +125,8 @@ Run all of it on the staging build first. Report the result with every prod push
 - **v475** One badge decision for both writers: the 1.5s name-row repaint and the 400ms badge sweep now ask for the same badge, so the profile badge stops alternating (measured: repaint at 1500ms wrote the wordmark, sweep at 400ms put the coin back). Own row only; the public record no longer overrides the owner's page. Coin sized to the pill height (18px, was 13px), same 8px gap. Staging.
 - **v474** Same fix without the DOM watcher that froze the page in v473.
 
+- **v477** The three HQ tiles are buttons: Running -> employees list, Needs you -> Waiting for you, Done today -> Done today. Each scrolls its section into view and marks it. Staging only (not pushed). Prod v476 still has dead tiles.
+
 ## 3b. Badge: why the coin cannot be switched on (found 5 Dec, prod v472)
 The deployed `publicProfiles` rules only allow these fields: handle, uid, name, bio, ts, fig, photo, pub, robotColour, pc. `piBadge` is not among them, so every write of it is rejected (`permission-denied`, confirmed live from a signed-in QA member). The app's switch writes `users/{uid}.data.piBadge` (accepted) and `publicProfiles/{uid}.piBadge` (rejected), which is why the switch state and the rendered badge disagreed and flipped. The prepared fix is `build/rules-v14.html` (adds piUid, piUser, piAt, piBadge); it needs a paste in the Firebase console under Femo's account. Until then the badge holds the wordmark for every member and the switch saves nothing publicly.
 
