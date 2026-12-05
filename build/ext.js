@@ -3775,3 +3775,53 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  setTimeout(check,2000);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(check,600);}});
 }catch(e){}})();
+
+/* v468: one source for the badge, and no swap after paint. The badge choice lives in the member's public
+   record (publicProfiles.piBadge), the same field every other viewer reads, so the owner's page and the
+   public page can never disagree. The first paint uses the last known choice from this device instead of
+   guessing the wordmark, so the badge never changes under him while the page settles. */
+(function(){try{
+ function get(){var v=null;
+  try{v=JSON.parse(localStorage.getItem('bz-pi-badge-v2'));}catch(e){}
+  if(typeof v!=='boolean'){try{v=JSON.parse(localStorage.getItem('bz-pi-badge'));}catch(e){}}
+  return (typeof v==='boolean')?v:null;}
+ function set(v){try{localStorage.setItem('bz-pi-badge-v2',JSON.stringify(!!v));}catch(e){}
+  try{localStorage.setItem('bz-pi-badge',JSON.stringify(!!v));}catch(e){}}
+ var prev=window.__bzCeo;
+ if(typeof prev==='function'){
+  window.__bzCeo=function(h,remote){
+   var hd=String(h||'').toLowerCase();
+   var explicit=(typeof remote==='boolean');
+   if(hd==='femo'&&!explicit){
+    var s=window.__bzPiDbg;
+    if(s&&s.loaded)return prev.apply(this,arguments);
+    var c=get();
+    if(c===true)return window.__bzPiB?window.__bzPiB():prev.apply(this,arguments);
+    if(c===false)return prev.call(this,h,false);
+    return '';
+   }
+   return prev.apply(this,arguments);
+  };
+ }
+ /* make the owner's view follow the public record, so a stale copy of the choice elsewhere cannot win */
+ function reconcile(){
+  try{
+   if(!window.__bz||!window.__bz.fb)return;
+   window.__bz.fb().then(function(FB){
+    var cu=FB.auth&&FB.auth.currentUser;if(!cu)return;
+    FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid)).then(function(d){
+     if(!d||!d.exists||!d.exists())return;
+     var x=d.data()||{};
+     if(typeof x.piBadge!=='boolean')return;
+     var s=window.__bzPiDbg;
+     if(!s)return;
+     if(!s.loaded){set(x.piBadge);return;}
+     if(!!s.on!==x.piBadge){s.on=x.piBadge;set(x.piBadge);try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}}
+    }).catch(function(){});
+   }).catch(function(){});
+  }catch(e){}
+ }
+ window.__bzBadgeReconcile=reconcile;
+ setTimeout(reconcile,1400);setTimeout(reconcile,3200);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(reconcile,500);});
+}catch(e){}})();
