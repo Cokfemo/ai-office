@@ -336,7 +336,7 @@ function paintHead(){var w=$('xW');if(!w)return;var ph=rd('femo-photo-v1','')||'
 window.__bzPaintHead=paintHead;
 [].forEach.call(xcol.querySelectorAll('button'),function(b){b.onclick=function(){wr('femo-framecol-v1',b.getAttribute('data-c'));paintHead();xcol.style.display='none';try{if(window.__bzAvRefresh)window.__bzAvRefresh();}catch(e){}};});
 paintHead();
-['ppName','ppAge','ppBio','ppCs'].forEach(function(i){var e=$(i);if(e)ed.appendChild(e);});
+['ppName','ppAge','ppBio'].forEach(function(i){var e=$(i);if(e)ed.appendChild(e);});var pcs=$('ppCs');if(pcs)pcs.style.display='none';
 (function(){var lw=document.createElement('label');lw.className='emL';lw.setAttribute('for','ppEmail');lw.textContent='Email address';var ie=document.createElement('input');ie.id='ppEmail';ie.type='email';ie.inputMode='email';ie.autocomplete='off';ie.maxLength=60;ie.dir='ltr';ed.appendChild(lw);ed.appendChild(ie);})();
 var bf=pp.querySelector('.bf');if(bf)ed.appendChild(bf);
 var ok=$('ppOk');if(ok){var nt=ok.nextElementSibling;ed.appendChild(ok);if(nt&&nt.tagName==='P')ed.appendChild(nt);ok.addEventListener('click',function(){try{var em4=$('ppEmail');if(em4)wr('femo-email-v1',em4.value.trim().slice(0,60));paintHead();}catch(e){}});}
