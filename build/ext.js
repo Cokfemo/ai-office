@@ -3928,3 +3928,87 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   wire();setInterval(wire,1500);
   try{var st=document.createElement('style');st.id='bzHqTile477';st.textContent='.counters .cnt.sel{border-color:#5fd0c4!important}';document.head.appendChild(st);}catch(e){}
 }catch(e){}})();
+
+/* v478: the Done calendar keeps history. Before this the sheet read only the live list, which holds today,
+   so every earlier day was empty however much had been finished. Every finished item is now kept on the
+   device with its own timestamp (and merged with the live list), the timestamp is read in any shape the
+   agent sends (number, numeric string, ISO string, Firestore Timestamp), and the sheet opens on today, or
+   on the newest day that has items, instead of staying on whatever day was picked last time. */
+(function(){try{
+  var KEY='bz-done-log-v1',CAP=3000;
+  function ts(x){
+    if(x==null)return 0;
+    if(typeof x==='number'){if(x>1e12)return x;if(x>1e9)return x*1000;return 0;}
+    if(typeof x==='string'){var n=+x;if(isFinite(n)&&n>0)return n>1e12?n:(n>1e9?n*1000:0);var d=Date.parse(x);return isFinite(d)?d:0;}
+    if(typeof x==='object'){
+      if(typeof x.seconds==='number')return x.seconds*1000+(x.nanoseconds?Math.round(x.nanoseconds/1e6):0);
+      if(typeof x._seconds==='number')return x._seconds*1000;
+      if(x.toMillis)try{return x.toMillis();}catch(e){}
+    }
+    return 0;
+  }
+  function norm(x){
+    if(x&&typeof x==='object'){
+      var t=ts(x.ts!==undefined?x.ts:(x.time!==undefined?x.time:(x.at!==undefined?x.at:x.when)));
+      return {title:String(x.title||x.text||x.task||''),who:String(x.who||x.agent||x.name||x.bot||''),ts:t,o:String(x.outcome||''),d:String(x.detail||'')};
+    }
+    return {title:String(x==null?'':x),who:'',ts:0,o:'',d:''};
+  }
+  var store=[];
+  function load(){try{var v=localStorage.getItem(KEY);var a=v?JSON.parse(v):[];store=Array.isArray(a)?a:[];}catch(e){store=[];}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store.slice(-CAP)));}catch(e){}}
+  load();
+  var liveRaw=[];
+  function addTo(dst,seen,n){if(!n||!n.title)return;var k=(n.ts||0)+'|'+n.title;if(seen[k])return;seen[k]=1;dst.push(n);}
+  function merged(){
+    var seen={},out=[];
+    store.forEach(function(x){addTo(out,seen,x);});
+    liveRaw.forEach(function(x){addTo(out,seen,norm(x));});
+    out.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
+    return out;
+  }
+  function harvest(){
+    var lv=[];
+    try{if(window.LIVE&&window.LIVE.doneObj)window.LIVE.doneObj.forEach(function(x){lv.push(norm(x));});}catch(e){}
+    try{if(window.LIVE&&window.LIVE.ev)window.LIVE.ev.forEach(function(e){if(e&&e.done)lv.push(norm({title:e.task||e.title||'',who:e.bot||'',ts:e.ts,detail:e.detail}));});}catch(e){}
+    if(!lv.length)return;
+    var seen={},all=[];
+    store.forEach(function(x){addTo(all,seen,x);});
+    lv.forEach(function(x){addTo(all,seen,x);});
+    if(all.length>store.length){store=all;save();}
+  }
+  try{
+    Object.defineProperty(window,'__bzDoneItems',{
+      configurable:true,
+      get:function(){return merged();},
+      set:function(v){liveRaw=Array.isArray(v)?v.slice():[];}
+    });
+  }catch(e){}
+  window.__bzDoneLog=function(){return merged();};
+  window.__bzDoneHarvest=harvest;
+  harvest();
+  setInterval(harvest,2500);
+  /* open on the day that has items: today first, else the newest day with items */
+  var wasOpen=false;
+  function keyOf(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function nudge(){
+    var ov=document.getElementById('bzDoneOv');
+    if(!ov){wasOpen=false;return;}
+    if(wasOpen)return;
+    wasOpen=true;
+    setTimeout(function(){
+      try{
+        var chips=[].slice.call(ov.querySelectorAll('.bzChip'));
+        if(!chips.length)return;
+        var sel=chips.filter(function(c){return c.classList.contains('on');})[0];
+        if(sel&&sel.classList.contains('has'))return;
+        var tk=keyOf(new Date());
+        var today=chips.filter(function(c){return c.getAttribute('data-d')===tk&&c.classList.contains('has');})[0];
+        if(today){today.click();return;}
+        var withItems=chips.filter(function(c){return c.classList.contains('has');});
+        if(withItems.length)withItems[withItems.length-1].click();
+      }catch(e){}
+    },60);
+  }
+  setInterval(nudge,600);
+}catch(e){}})();
