@@ -112,6 +112,18 @@ Run all of it on the staging build first. Report the result with every prod push
 - **v317** No verify gate for `.invalid` (Pi) addresses.
 - **v316** Accepting a friend request no longer creates a follow back.
 
+- **v472** Badge has one source: the member's public record (`publicProfiles.piBadge`), the same field every other viewer reads. First paint uses the last choice cached on the device so it never swaps after paint. Any Pi coin outside the badge slot is moved into it; both states use one 8px gap. A session toggle is never overridden (`__bzBadgeTouched`). Prod v472.
+- **v471** Session badge toggle is never pulled back by the reconcile.
+- **v470** One badge slot with one gap; stray coins moved in.
+- **v469** Badge reconciles against the public record at load.
+- **v468** Badge single source + device cache (the flip fix).
+- **v467** Settings shows the real build number; a stale tab reloads itself.
+- **v466** Scrollbars hidden (the light 4px strip on the left in RTL).
+- **v465** Repaired the malformed html rule from v464; prod.
+
+## 3b. Badge: why the coin cannot be switched on (found 5 Dec, prod v472)
+The deployed `publicProfiles` rules only allow these fields: handle, uid, name, bio, ts, fig, photo, pub, robotColour, pc. `piBadge` is not among them, so every write of it is rejected (`permission-denied`, confirmed live from a signed-in QA member). The app's switch writes `users/{uid}.data.piBadge` (accepted) and `publicProfiles/{uid}.piBadge` (rejected), which is why the switch state and the rendered badge disagreed and flipped. The prepared fix is `build/rules-v14.html` (adds piUid, piUser, piAt, piBadge); it needs a paste in the Firebase console under Femo's account. Until then the badge holds the wordmark for every member and the switch saves nothing publicly.
+
 ## 4. Open items / not yet answered
 - Who posts the 17:44 office events with his key (sender line will tell, if the sender sets `from`).
 - Rotating his office key is the fallback way to find the sender.
