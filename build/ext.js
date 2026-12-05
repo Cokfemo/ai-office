@@ -3442,3 +3442,26 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
  setTimeout(load,1200);
 }catch(e){}})();
+
+/* v443: one badge in the name row, never two. Switch on: the Pi coin takes the Botzaar wordmark's place. Switch off: the wordmark only, no coin. Same rule for the founder and for linked members. */
+(function(){try{
+ function on(){try{var s=window.__bzPiDbg;return !!(s&&s.loaded&&s.linked&&s.on);}catch(e){return false;}}
+ function fix(root){
+   if(!root||!root.querySelectorAll)return;
+   var coins=root.querySelectorAll('.piB'),ws=root.querySelectorAll('.bzW,.ceoB'),i;
+   if(on()){
+     for(i=0;i<ws.length;i++){try{ws[i].parentNode.removeChild(ws[i]);}catch(e){}}
+     for(i=1;i<coins.length;i++){try{coins[i].parentNode.removeChild(coins[i]);}catch(e){}}
+     if(!coins.length&&window.__bzPiB){var box=root.querySelector('.bdgx')||root;try{box.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
+   }else{
+     for(i=0;i<coins.length;i++){try{coins[i].parentNode.removeChild(coins[i]);}catch(e){}}
+   }
+ }
+ function sweep(){
+   fix(document.getElementById('xNm'));
+   var h=document.querySelectorAll('.nmx2');
+   for(var i=0;i<h.length;i++)fix(h[i]);
+ }
+ setInterval(sweep,400);
+ setTimeout(sweep,600);setTimeout(sweep,1500);
+}catch(e){}})();
