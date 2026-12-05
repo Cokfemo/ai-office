@@ -28,7 +28,7 @@ button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bo
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #1d2440;vertical-align:top}
 th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
-.tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px}
+.tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;white-space:nowrap}
 .tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
 .tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
@@ -39,6 +39,20 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
 .err{background:#1f1216;border:1px solid #5a1f30;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
 .hide{display:none!important}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#8fa0c8}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.head .tools{display:flex;gap:6px;align-items:center}
+.iconbtn{background:#1f2740;color:#e8ecf4;padding:9px 12px;font-size:12px;border-radius:10px;border:1px solid #2b3560}
+.iconbtn.on{background:#2a2036;border-color:#5b3f74;color:#e7d6ff}
+.act{font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#0f1524}
+  td{border:0;padding:3px 0;font-size:13px}
+  td[data-l]:before{content:attr(data-l);display:inline-block;min-width:80px;color:#8fa0c8;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .row-act{margin-top:8px}
+  .row-act button{flex:1}
+}
 </style>
 </head>
 <body>
@@ -75,14 +89,18 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     </div>
 
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+      <div class="head">
         <b>Users</b>
-        <button class="ghost" id="reload" style="padding:8px 12px;font-size:12px">Reload</button>
+        <div class="tools">
+          <button class="iconbtn" id="edit">Edit</button>
+          <button class="iconbtn" id="reload">Reload</button>
+        </div>
       </div>
-      <input id="q" placeholder="Filter by username or email" style="margin-bottom:10px">
+      <input id="q" type="search" placeholder="Search by username or email" style="margin-bottom:10px">
+      <div class="small" id="sortnote" style="margin-bottom:8px"></div>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Pi</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Activity</th><th>Pi</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -107,13 +125,15 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
   var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
   try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
   var $=function(id){return document.getElementById(id)};
-  var state={users:[],filter:''};
+  var state={users:[],filter:'',edit:false};
+  var deniedOnce=false;
 
-  function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className='small';if(cls)m.className=cls;}
   function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide')}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className=cls||'small';}
 
   function tsOf(d){
-    var c=['createdAt','created','joined','ts','at','piAt','lastSeen'];
+    var c=['lastActive','lastSeen','updatedAt','createdAt','created','joined','ts','at','piAt'];
     for(var i=0;i<c.length;i++){var v=d[c[i]];
       if(v&&typeof v.toMillis==='function')return v.toMillis();
       if(typeof v==='number'&&v>1e12)return v;
@@ -122,34 +142,52 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     return 0;
   }
   function dayStart(){var n=new Date();n.setHours(0,0,0,0);return n.getTime();}
-  function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'});}
+  function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
 
   async function load(){
-    $('kTotal').textContent='…';$('kToday').textContent='…';$('kPi').textContent='…';$('kPosts').textContent='…';
-    var note=$('note');note.textContent='';
-    var profs=[];
+    ['kTotal','kToday','kPi','kPosts'].forEach(function(k){$(k).textContent='…'});
+    say('note','','small');
+    var profs=[],posts=[];
     try{
       var snap=await db.collection('publicProfiles').get();
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
-    }catch(e){
-      note.className='err';note.textContent='Could not read the user list: '+(e.code||e.message);
-    }
-    var posts=[];
+    }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
     try{
-      var ps=await db.collection('posts').limit(200).get();
+      var ps=await db.collection('posts').limit(500).get();
       ps.forEach(function(d){var x=d.data()||{};x.__id=d.id;posts.push(x)});
     }catch(e){}
 
+    // activity per user: posts written, plus their newest timestamp
+    var by={};
+    posts.forEach(function(p){
+      var k=p.uid||p.authorUid||p.author||p.handle||p.username||'';
+      k=String(k).toLowerCase();
+      if(!k)return;
+      var a=by[k]||(by[k]={n:0,t:0});
+      a.n++;var t=tsOf(p);if(t>a.t)a.t=t;
+    });
+
     var today=dayStart(),todayN=0,piN=0;
-    profs.forEach(function(p){var t=tsOf(p);if(t&&t>=today)todayN++;if(p.piUid)piN++;});
+    profs.forEach(function(p){
+      var key=String(p.handle||p.username||p.name||p.uid||p.__id||'').toLowerCase();
+      var a=by[key]||by[String(p.uid||'').toLowerCase()]||{n:0,t:0};
+      p.__act=a.n; p.__actT=a.t;
+      if(p.piUid)piN++;
+      var t=tsOf(p); if(t&&t>=today)todayN++;
+    });
     $('kTotal').textContent=profs.length;
     $('kToday').textContent=todayN;
     $('kPi').textContent=piN;
     $('kPosts').textContent=posts.length;
 
-    state.users=profs.sort(function(a,b){return (tsOf(b)||0)-(tsOf(a)||0)});
-    renderRows();
-    renderPosts(posts);
+    profs.sort(function(a,b){
+      if((b.__act||0)!==(a.__act||0))return (b.__act||0)-(a.__act||0);
+      if((b.__actT||0)!==(a.__actT||0))return (b.__actT||0)-(a.__actT||0);
+      return (tsOf(b)||0)-(tsOf(a)||0);
+    });
+    state.users=profs;
+    $('sortnote').textContent='Sorted by activity, most active first ('+posts.length+' posts counted).';
+    renderRows(); renderPosts(posts);
   }
 
   function renderRows(){
@@ -157,28 +195,28 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     var f=(state.filter||'').toLowerCase();
     var list=state.users.filter(function(u){
       if(!f)return true;
-      var h=String(u.handle||u.username||u.name||'').toLowerCase();
-      var e=String(u.email||'').toLowerCase();
-      return h.indexOf(f)>-1||e.indexOf(f)>-1;
+      return (String(u.handle||u.username||u.name||'').toLowerCase().indexOf(f)>-1)||(String(u.email||'').toLowerCase().indexOf(f)>-1);
     });
     $('empty').classList.toggle('hide',list.length>0);
     list.slice(0,300).forEach(function(u){
       var tr=document.createElement('tr');
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
-      var em=String(u.email||'')||'<span class="mono">not readable</span>';
-      var pi=u.piUid?('<span class="tag pi">@'+String(u.piUser||u.piUid)+'</span>'):'<span class="tag no">not linked</span>';
+      var emTxt=u.email?esc(u.email):'<span class="mono">not readable</span>';
+      var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+'</span>'):'<span class="tag no">not linked</span>';
       if(u.blocked)pi+=' <span class="tag blk">blocked</span>';
-      tr.innerHTML='<td>'+esc(h)+'</td><td>'+(u.email?esc(u.email):em)+'</td><td>'+fmt(tsOf(u))+'</td><td>'+pi+'</td><td class="row-act"></td>';
-      var cell=tr.querySelector('.row-act');
-      var b1=document.createElement('button');b1.className='ghost';b1.textContent=u.blocked?'Unblock':'Block';
-      b1.onclick=function(){block(u,!u.blocked)};
-      var b2=document.createElement('button');b2.className='ghost';b2.textContent='Delete';b2.style.color='#ff9db1';
-      b2.onclick=function(){del(u)};
-      cell.appendChild(b1);cell.appendChild(b2);
+      var act='<span class="act">'+(u.__act||0)+'</span>';
+      tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Joined">'+fmt(tsOf(u))+'</td><td data-l="Activity">'+act+'</td><td data-l="Pi">'+pi+'</td>';
+      if(state.edit){
+        var td=document.createElement('td');td.className='row-act';
+        var b1=document.createElement('button');b1.className='ghost';b1.textContent=u.blocked?'Unblock':'Block';
+        b1.onclick=function(){block(u,!u.blocked)};
+        var b2=document.createElement('button');b2.className='ghost';b2.textContent='Delete';b2.style.color='#ff9db1';
+        b2.onclick=function(){del(u)};
+        td.appendChild(b1);td.appendChild(b2);tr.appendChild(td);
+      }
       tb.appendChild(tr);
     });
   }
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
   function renderPosts(posts){
     var el=$('posts');
@@ -192,31 +230,28 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
   }
 
   async function block(u,on){
-    var note=$('note');note.className='small';
+    var name=u.handle||u.username||u.__id;
+    if(!confirm((on?'Block ':'Unblock ')+name+'?'))return;
     try{
       await db.collection('publicProfiles').doc(u.__id).set({blocked:!!on,blockedAt:on?Date.now():null},{merge:true});
-      note.className='ok';note.textContent=(on?'Blocked ':'Unblocked ')+(u.handle||u.__id)+'.';
-      load();
+      say('note',(on?'Blocked ':'Unblocked ')+name+'.','ok'); load();
     }catch(e){
-      note.className='err';
-      note.textContent='Could not '+(on?'block':'unblock')+' this user: '+(e.code||e.message)+'. The Firestore rules do not allow the owner to write another member\'s record yet.';
+      say('note','Could not '+(on?'block':'unblock')+' this user: '+(e.code||e.message)+'. The Firestore rules do not allow the owner to write another member\'s record yet.','err');
     }
   }
   async function del(u){
     var name=u.handle||u.username||u.__id;
-    if(!confirm('Delete '+name+'?\n\nThis removes the profile record and the account data document. The sign-in account itself has to be removed separately, because the browser cannot delete another sign-in.'))return;
-    var note=$('note');note.className='small';
+    if(!confirm('Delete '+name+'?\n\nThis removes the profile record and the account data document. The sign-in account itself has to be removed separately, because a browser cannot delete another sign-in.'))return;
     var removed=[],failed=[];
     for(var col of ['publicProfiles','users']){
       try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
       catch(e){failed.push(col+': '+(e.code||e.message))}
     }
-    if(failed.length){note.className='err';note.textContent='Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | ');}
-    else{note.className='ok';note.textContent='Deleted '+name+'. The sign-in account itself is still there and must be removed separately.';}
+    if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
+    else say('note','Deleted '+name+'. The sign-in account itself is still there and must be removed separately.','ok');
     load();
   }
 
-  var deniedOnce=false;
   function gate(u){
     if(!u){if(deniedOnce)return;show('gate');return}
     var em=String(u.email||'').toLowerCase();
@@ -228,17 +263,17 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
 
   $('go').onclick=function(){
     var em=$('em').value.trim(),pw=$('pw').value;
-    if(!em||!pw){say('msg','Enter your email and password.');return}
-    say('msg','Signing in…');
-    auth.signInWithEmailAndPassword(em,pw).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message))});
+    if(!em||!pw){say('msg','Enter your email and password.','small');return}
+    say('msg','Signing in…','small');
+    auth.signInWithEmailAndPassword(em,pw).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
   };
   $('gg').onclick=function(){
-    say('msg','Opening Google…');
-    var p=new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(p).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message))});
+    say('msg','Opening Google…','small');
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
   };
   $('out1').onclick=function(){auth.signOut()};
   $('reload').onclick=load;
+  $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
   $('q').oninput=function(){state.filter=this.value;renderRows()};
   auth.onAuthStateChanged(gate);
 })();
