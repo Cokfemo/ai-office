@@ -2011,7 +2011,7 @@ document.getElementById('iaGen').onclick=function(){if(!cUser){try{cUser=(window
 apiDel().then(function(){return FB.F.setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,ownerId:cUser.uid,created:Date.now()}).catch(function(e){return setDoc(FB.F.doc(FB.db,'inbox',t),{uid:cUser.uid,created:Date.now()});});}).then(function(){apiTok=window.__bzTok=t;apiNew=t;apiErr='';return linkAgents(t);}).then(function(){apiPaint();apiListen();}).catch(function(e){apiErr='Could not create the key ('+(e&&e.code||'error')+'). Paste the Firestore rules first.';apiNew=null;apiPaint();});};
 document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=window.__bzTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
 document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),this,'Copied','Copy message for my Instinct');};
-var _acSet=acSet;acSet=function(t,e){_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
+var _acSet=acSet;acSet=function(t,e){try{var _l=document.documentElement.lang||'en',_d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[_l];if(_d&&_d[t])t=_d[t];}catch(_x){}_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
 var gateOff=false;document.getElementById('gate').addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('button'))gTouched=true;},true);(function(){var g=document.getElementById('gate'),sp=document.createElement('div');sp.style.cssText='flex:1 0 24px';g.appendChild(sp);})();
 window.__bzGateReopen=function(){gateOff=false;gForce=true;gP=3;try{window.__gHideT=null;localStorage.removeItem('femo-entered');}catch(e){}var gt=document.getElementById('gate');gt.style.display='flex';gateState();gt.scrollTop=0;};window.__bzGateRefresh=function(){gTouched=false;gForce=false;gateState();};
 function gateHide(){gateOff=true;gForce=false;apiNew=null;try{window.__gHideT=null;}catch(e){}try{localStorage.removeItem('femo-reconn');}catch(e){}document.getElementById('gate').style.display='none';try{if(window.__bzHome)window.__bzHome();}catch(e){}}
@@ -2070,7 +2070,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='484';
+   var cur='485';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2082,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=194"></script><script src="ext.js?v=484"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=195"></script><script src="ext.js?v=485"></script><script src="pi.js?v=12"></script></body>
 </html>
