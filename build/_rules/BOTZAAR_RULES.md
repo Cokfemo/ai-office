@@ -134,3 +134,11 @@ The deployed `publicProfiles` rules only allow these fields: handle, uid, name, 
 - Who posts the 17:44 office events with his key (sender line will tell, if the sender sets `from`).
 - Rotating his office key is the fallback way to find the sender.
 - Followers/Following badge verification on a member who has a badge.
+
+## v478-v480: the Done sheet keeps finished history (staging only, not prod)
+- The Done sheet reads `window.__bzDoneItems`. Before v478 the app published only what the live feed held at that moment: today's finished items plus older ones whose `ts` passed `validTs`, which accepted a number only (`typeof t==='number' && t>1e12`). Firestore Timestamp objects and ISO strings failed it, so those finished items were dropped and nothing was kept per day.
+- v478 appends a block to `ext.js` (marker `bz-done-log-v1`): a device log in `localStorage` (`bz-done-log-v1`, cap 3000) merged with the live list through a getter/setter on `window.__bzDoneItems`; `harvest()` runs every 2.5 s and persists anything the app publishes plus `LIVE.doneObj` and `LIVE.ev` finished events; `nudge()` opens the sheet on today, or on the newest day that has items.
+- v479 makes `harvest()` also persist whatever list the app last published (`liveRaw`), not only the live feed. Without it, an item that reached the sheet but not `LIVE` was never saved.
+- v480 adds `window.bzAnyTs()` in `ext.js` and uses it for the Done list and `hhmm()` in `index.html`: it accepts a number, a numeric string, an ISO string, `{seconds,nanoseconds}`, `{_seconds}` and `toMillis()`, keeps the same upper bound (`now+302000`), and converts second-precision values. Past-day items in the feed now reach the calendar instead of being silently dropped.
+- The green corner number on the sheet is the row count for the selected day; the footer is the total over all days.
+- Still staging. Prod stays v476 until Femo says ارفع.

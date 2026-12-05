@@ -3936,6 +3936,22 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    on the newest day that has items, instead of staying on whatever day was picked last time. */
 (function(){try{
   var KEY='bz-done-log-v1',CAP=3000;
+  /* accept every timestamp shape the feed may send: number, numeric string, ISO string, {seconds}, {_seconds}, toMillis() */
+  window.bzAnyTs=function(x){
+    if(x==null)return 0;
+    var n=0;
+    if(typeof x==='number')n=x;
+    else if(typeof x==='string'){var m=+x;if(isFinite(m)&&m>0)n=m;else{var d=Date.parse(x);n=isFinite(d)?d:0;}}
+    else if(typeof x==='object'){
+      if(typeof x.seconds==='number')n=x.seconds*1000+(x.nanoseconds?Math.round(x.nanoseconds/1e6):0);
+      else if(typeof x._seconds==='number')n=x._seconds*1000;
+      else if(typeof x.toMillis==='function'){try{n=x.toMillis();}catch(z){n=0;}}
+    }
+    if(!n)return 0;
+    if(n>1e12){}else if(n>1e9){n=n*1000;}else{return 0;}
+    if(n>Date.now()+302000)return 0;
+    return n;
+  };
   function ts(x){
     if(x==null)return 0;
     if(typeof x==='number'){if(x>1e12)return x;if(x>1e9)return x*1000;return 0;}
