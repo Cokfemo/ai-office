@@ -3544,3 +3544,29 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  function fix(){var t=T('Founder');var els=document.querySelectorAll('.ceoB');for(var i=0;i<els.length;i++){if(els[i].textContent!==t)els[i].textContent=t;}}
  setInterval(fix,900);setTimeout(fix,700);setTimeout(fix,2000);
 }catch(e){}})();
+
+/* v449: a row that looks tappable is tappable. Alerts rows open the post or the member; Find PEOPLE rows open the member even when the row only carries a handle. */
+(function(){try{
+ function openMember(uid,handle){
+  if(uid&&window.__bzOpenPv){try{window.__bzOpenPv(uid,handle||'',{});}catch(e){}return true;}
+  if(!handle)return false;
+  if(window.__bz&&window.__bz.fb){
+   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'handles',String(handle).toLowerCase()));})
+    .then(function(d){var x=(d&&d.exists&&d.exists())?d.data():null;if(x&&x.uid&&window.__bzOpenPv)window.__bzOpenPv(x.uid,handle,{});})
+    .catch(function(){});
+   return true;
+  }
+  return false;
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('button'))return;
+  var row=t.closest('#xTlSR .tlPp, #xBp .ne');
+  if(!row)return;
+  var pid=row.getAttribute('data-p')||'',k=row.getAttribute('data-k')||'',uid=row.getAttribute('data-u')||'',h=row.getAttribute('data-h')||'';
+  var did=false;
+  if(row.closest('#xBp')&&pid&&window.__bzOpenPost){try{window.__bzOpenPost(pid,k);did=true;}catch(x){}}
+  if(!did)did=openMember(uid,h);
+  if(did){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}
+ },true);
+}catch(e){}})();
