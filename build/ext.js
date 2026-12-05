@@ -3872,3 +3872,58 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  setTimeout(tidy,500);
  window.__bzBadgeTidy=tidy;
 }catch(e){}})();
+
+/* v473: the badge has exactly one painter. Two older loops fought over it: a name-row repaint every 1.5s
+   rebuilt the row from the BOTZAAR wordmark, and the badge sweep every 400ms put the Pi coin back, so the
+   badge alternated on its own while the page sat still. This block owns the badge in the name row and
+   re-applies the decided one in the same frame, so no other writer can leave the wrong badge on screen.
+   It also sizes the coin to the pill's own height so the two read as equal weight.
+   The owner's own page follows the switch's own saved choice; the public record still decides what other
+   viewers see on the card, and it cannot override the owner's page any more (that was the other half of
+   the flip). */
+(function(){try{
+  window.__bzBadgeReconcile=function(){return false;};
+  var pillH=0;
+  function decided(){var s=window.__bzPiDbg;return !!(s&&s.loaded&&s.linked&&s.on);}
+  function handle(){try{var v=localStorage.getItem('femo-handle-v1');if(!v)return '';try{return JSON.parse(v)||'';}catch(e){return String(v).replace(/"/g,'');}}catch(e){return '';}}
+  function slot(){
+    var nm=document.getElementById('xNm');if(!nm)return null;
+    var nmx=nm.querySelector(':scope > .nmx')||nm;
+    var d=nmx.querySelector(':scope > .bdgx');
+    if(!d){d=document.createElement('span');d.className='bdgx';nmx.appendChild(d);}
+    return d;
+  }
+  function measure(d){
+    try{var w=d.querySelector('.bzW');if(w){var r=w.getBoundingClientRect();if(r.height>6)pillH=Math.round(r.height);}}catch(e){}
+  }
+  function sizeCoin(d){
+    var c=d.querySelector('.piB');if(!c)return;
+    var h=pillH||17;
+    try{c.style.setProperty('font-size',h+'px','important');}catch(e){}
+    var im=c.querySelector('img');
+    if(im){try{im.style.setProperty('height',h+'px','important');im.style.setProperty('width',h+'px','important');im.style.setProperty('vertical-align','middle','important');}catch(e){}}
+  }
+  function apply(){
+    var d=slot();if(!d)return;
+    var want=decided();
+    var coin=d.querySelector('.piB'), word=d.querySelector('.bzW,.ceoB');
+    if(want){
+      if(!coin&&window.__bzPiB){try{d.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){} coin=d.querySelector('.piB');}
+      if(word){try{word.parentNode.removeChild(word);}catch(e){}}
+      if(coin)sizeCoin(d);
+    }else{
+      if(coin){try{coin.parentNode.removeChild(coin);}catch(e){}}
+      if(!word&&window.__bzCeo){var mk='';try{mk=window.__bzCeo(handle());}catch(e){} if(mk){try{d.insertAdjacentHTML('beforeend',mk);}catch(e){}}}
+      measure(d);
+    }
+  }
+  window.__bzBadgeOne=apply;
+  try{
+    var nm=document.getElementById('xNm');
+    if(nm){
+      new MutationObserver(function(){try{apply();}catch(e){}}).observe(nm,{childList:true,subtree:true,characterData:true});
+    }
+  }catch(e){}
+  setInterval(function(){try{apply();}catch(e){}},400);
+  setTimeout(apply,150);setTimeout(apply,600);setTimeout(apply,1200);setTimeout(apply,2500);
+}catch(e){}})();
