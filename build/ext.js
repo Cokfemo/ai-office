@@ -3358,3 +3358,76 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  setInterval(function(){paint();syncBadge();},1200);
  paint();syncBadge();
 }catch(e){}})();
+/* v427: the badge choice is saved on the account where the app is allowed to write (users/<uid>), not on publicProfiles, which the browser is not allowed to write. The Pi badge then shows next to the name wherever the badge is shown. */
+(function(){try{
+ function TT(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
+ var st={loaded:false,linked:false,on:true,uid:''};
+ function lsGet(){try{var v=localStorage.getItem('bz-pi-badge-v2');return v===null?null:JSON.parse(v);}catch(e){return null;}}
+ function lsSet(v){try{localStorage.setItem('bz-pi-badge-v2',JSON.stringify(!!v));}catch(e){}}
+ async function load(){
+   try{
+     var FB=await window.__bz.fb();
+     var cu=FB.auth&&FB.auth.currentUser;if(!cu){st.loaded=true;return;}
+     var uid=cu.uid;
+     var pp=null,u=null;
+     try{var d1=await FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));pp=(d1&&d1.exists&&d1.exists())?d1.data():null;}catch(e){}
+     try{var d2=await FB.F.getDoc(FB.F.doc(FB.db,'users',uid));u=(d2&&d2.exists&&d2.exists())?d2.data():null;}catch(e){}
+     st.uid=String((pp&&pp.piUid)||(u&&u.piUid)||'');
+     st.linked=!!st.uid;
+     var saved=null;
+     if(u&&typeof u.piBadge==='boolean')saved=u.piBadge;
+     if(saved===null&&pp&&typeof pp.piBadge==='boolean')saved=pp.piBadge;
+     if(saved===null)saved=lsGet();
+     st.on=(saved===null)?st.linked:!!saved;
+     st.loaded=true;
+     paint();syncBadge();
+   }catch(e){st.loaded=true;}
+ }
+ function host(){return document.getElementById('xPiHost')||document.getElementById('xLinkSec');}
+ function row(){return document.getElementById('xPiBadgeRow');}
+ function build(){
+   var h=host();if(!h||row())return;
+   var old=document.getElementById('xBadgeRow');if(old)old.style.display='none';
+   var o2=document.getElementById('bzPiSw');if(o2&&o2.closest){var r2=o2.closest('.row');if(r2)r2.style.display='none';}
+   var n0=document.getElementById('xBadgeNote');if(n0)n0.style.display='none';
+   var d=document.createElement('div');d.id='xPiBadgeRow';
+   d.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid #1d2440';
+   d.innerHTML='<span style="flex:1;font-size:14px;color:#e8ecf8">'+TT('Show Pi badge')+'</span><button type="button" id="xPiBadgeSw" role="switch" aria-label="'+TT('Show Pi badge')+'" style="position:relative;width:46px;height:26px;border-radius:13px;border:0;background:#2b3560;cursor:pointer;padding:0"></button>';
+   var note=document.createElement('div');note.id='xPiBadgeNote';note.style.cssText='font-size:11px;line-height:1.45;color:#8fa0c8;padding:0 2px 10px;display:none';
+   h.appendChild(d);h.appendChild(note);
+   var sw=d.querySelector('#xPiBadgeSw');
+   sw.onclick=function(ev){ev.preventDefault();ev.stopPropagation();
+     if(!st.linked){return;}
+     st.on=!st.on;lsSet(st.on);paint();syncBadge();save();
+   };
+ }
+ async function save(){
+   try{
+     var FB=await window.__bz.fb();var cu=FB.auth&&FB.auth.currentUser;if(!cu)return;
+     await FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piBadge:!!st.on},{merge:true});
+   }catch(e){}
+ }
+ function paint(){
+   build();
+   var sw=document.getElementById('xPiBadgeSw');if(!sw)return;
+   var on=st.linked&&st.on;
+   sw.style.background=on?'#5fd0c4':'#2b3560';
+   sw.innerHTML='<span style="position:absolute;top:3px;left:'+(on?'23px':'3px')+';width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s"></span>';
+   sw.disabled=!st.linked;sw.style.opacity=st.linked?'1':'.5';
+   var note=document.getElementById('xPiBadgeNote');
+   if(note){note.style.display=st.linked?'none':'';note.textContent=TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');}
+ }
+ function syncBadge(){
+   var on=!!(st.linked&&st.on);
+   var hosts=[];
+   ['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)hosts.push(a[i]);}});
+   hosts.forEach(function(nm){
+     var has=nm.querySelector('.piB');
+     if(on&&!has&&window.__bzPiB){try{nm.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
+     if(!on&&has){try{has.remove();}catch(e){}}
+   });
+ }
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t){e.preventDefault();e.stopPropagation();}},true);
+ setInterval(function(){if(st.loaded){paint();syncBadge();}},1200);
+ setTimeout(load,1500);setTimeout(load,4000);
+}catch(e){}})();
