@@ -3508,7 +3508,11 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   wrap.querySelector('#bzShCopy').onclick=function(){
    var done=function(){toast(T('Link copied'));record(card);close();};
    var fb=function(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.parentNode.removeChild(ta);if(ok){done();}else{toast(T('Copy the link from the box above'));}}catch(e){toast(T('Copy the link from the box above'));}};
-   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fb);}else{fb();}}catch(e){fb();}
+   var settled=false;var guard=function(){if(settled)return;settled=true;fb();};
+   try{if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(txt).then(function(){if(settled)return;settled=true;done();},function(){guard();});
+     setTimeout(guard,1200);
+   }else{fb();}}catch(e){fb();}
   };
   var nb=wrap.querySelector('#bzShNative');
   if(nb)nb.onclick=function(){try{navigator.share({title:'Botzaar',text:txt,url:url}).then(function(){record(card);close();},function(){});}catch(e){}};
