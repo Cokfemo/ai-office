@@ -1840,7 +1840,7 @@ function restoreFrom(tag){var s=localStorage.getItem('femo-bak-'+tag);if(!s)retu
 function hasIdent(){try{var h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');return !!h||localStorage.getItem('femo-handle-st-v1')!==null;}catch(e){return true;}}
 function lcH(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
 function hOwn(u,h){return FB.F.getDoc(FB.F.doc(FB.db,'handles',h)).then(function(sn){return sn.exists()?String((sn.data()||{}).uid||'')===u.uid:null;}).catch(function(){return null;});}
-function scrubRec(u){try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',u.uid),{handle:'',name:'',bio:'',photo:'',fig:'',piUid:'',piUser:'',piBadge:false,pi:0},{merge:true}).catch(function(){});}catch(e){}}
+function scrubRec(u){/* v540: never destroy profile or Pi-link data on a handle mismatch. Nothing is written here any more. */}
 window.__bzHOwn=hOwn;window.__bzScrub=scrubRec;
 function sanitize(u,cb){var h=lcH();if(!h){cb(false);return;}hOwn(u,h).then(function(ok){if(ok===false){stashTo('bad');try{localStorage.removeItem('femo-pi-v1');}catch(e){}scrubRec(u);cb(true);}else cb(false);});}
 function ownGate(u,cb){try{var ow=localStorage.getItem('femo-owner-uid');if(ow===u.uid){cb(false);return;}
@@ -2070,7 +2070,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='539';
+   var cur='540';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2082,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=539"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=540"></script><script src="pi.js?v=12"></script></body>
 </html>
