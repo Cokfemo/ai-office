@@ -3433,5 +3433,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;if(t){e.preventDefault();e.stopPropagation();}},true);
  setInterval(function(){if(st.loaded){paint();syncBadge();}},1200);
- setTimeout(load,1500);setTimeout(load,4000);
+ window.__bzPiDbg=st;
+ var _tries=0;var _iv=setInterval(function(){_tries++;if(_tries>12){clearInterval(_iv);return;}if(st.loaded&&st.linked){clearInterval(_iv);return;}load();},3000);
+ setTimeout(load,1200);
 }catch(e){}})();
