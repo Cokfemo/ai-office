@@ -209,3 +209,46 @@ for(var l in add){var d=I.D[l];if(!d)continue;for(var k in add[l]){if(d[k]===und
 
 /* v448: founder chip label in all ten languages. */
 (function(){try{var I=window.__bzI18N;if(!I||!I.D)return;var T={"Founder": {"ar": "مؤسس", "es": "Fundador", "fr": "Fondateur", "hi": "संस्थापक", "it": "Fondatore", "ko": "창립자", "pt": "Fundador", "ru": "Основатель", "zh": "创始人"}};Object.keys(T).forEach(function(k){Object.keys(T[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=T[k][l];});});}catch(e){}})();
+
+/* v190: Arabic runs right to left, and the Find screen speaks Arabic. The language engine set lang but never dir, and the search screen builds its own labels outside the dictionary. */
+(function(){try{
+ var RTL={ar:1,fa:1,ur:1,he:1};
+ var a=window.__bzApplyLang;
+ if(typeof a==='function'){
+  window.__bzApplyLang=function(c){
+   var r=a.apply(this,arguments);
+   try{var d=document.documentElement;var l=String(c||d.getAttribute('lang')||'en').slice(0,2).toLowerCase();
+    d.setAttribute('dir',RTL[l]?'rtl':'ltr');}catch(e){}
+   return r;
+  };
+ }
+ var T={'PEOPLE':{'ar':'الأشخاص'},'PROJECTS':{'ar':'المشاريع'},'POSTS':{'ar':'المنشورات'},
+  'Type a username, a name, an email, or any word from a post.':{'ar':'اكتب اسم مستخدم أو اسمًا أو بريدًا إلكترونيًا أو أي كلمة من منشور.'}};
+ var I=window.__bzI18N;
+ if(I&&I.D){Object.keys(T).forEach(function(k){Object.keys(T[k]).forEach(function(l){I.D[l]=I.D[l]||{};I.D[l][k]=T[k][l];});});}
+ function ar(){try{return (document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar';}catch(e){return false;}}
+ function fix(){
+  if(!ar())return;
+  var box=document.getElementById('xTlSR');if(!box)return;
+  [].forEach.call(box.querySelectorAll('.tlSec'),function(s){
+   var t=(s.textContent||'').trim();
+   if(T[t]&&T[t].ar&&s.textContent!==T[t].ar)s.textContent=T[t].ar;
+  });
+  [].forEach.call(box.querySelectorAll('.tlE'),function(e){
+   var t=(e.textContent||'').trim();
+   var m=t.match(/^Nothing found for (.*)\.$/);
+   if(m&&e.textContent!=='لا نتائج لـ '+m[1]+'.')e.textContent='لا نتائج لـ '+m[1]+'.';
+   else if(T[t]&&T[t].ar&&e.textContent!==T[t].ar)e.textContent=T[t].ar;
+  });
+  var h=document.getElementById('xTlSH');
+  if(h){var v=(h.textContent||'').trim();
+   var mp=v.match(/^(\d+) profiles? · (\d+) posts?$/);
+   if(mp){var s=mp[1]+' ملف شخصي · '+mp[2]+' منشور';if(h.textContent!==s)h.textContent=s;}
+  }
+ }
+ var mo=new MutationObserver(fix);
+ function arm(){var b=document.getElementById('xTlSR');if(b)mo.observe(b,{childList:true,subtree:true,characterData:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){arm();fix();});else{arm();fix();}
+ setTimeout(function(){arm();fix();},3000);
+ setInterval(fix,2000);
+}catch(e){}})();
