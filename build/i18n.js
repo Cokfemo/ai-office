@@ -481,3 +481,6 @@ I.D["zh"]["Ready. Tap Sign in / Sign up with Google again."]="就绪。请再次
 })();
 /* v488: Edit profile frame colour + email field */
 (function(){if(!window.__bzI18N||!window.__bzI18N.D)return;var P={"Frame colour": {"ar": "لون الإطار", "it": "Colore della cornice", "fr": "Couleur du cadre", "zh": "边框颜色", "ko": "프레임 색상", "hi": "फ़्रेम का रंग", "ru": "Цвет рамки", "pt": "Cor da moldura", "es": "Color del marco"}, "Email address": {"ar": "البريد الإلكتروني", "it": "Indirizzo email", "fr": "Adresse e-mail", "zh": "电子邮件地址", "ko": "이메일 주소", "hi": "ईमेल पता", "ru": "Электронная почта", "pt": "Endereço de e-mail", "es": "Correo electrónico"}};Object.keys(P).forEach(function(en){Object.keys(P[en]).forEach(function(l){var d=window.__bzI18N.D[l];if(d&&!d[en])d[en]=P[en][l];});});})();
+
+/* v501: Robot colour */
+(function(){if(!window.__bzI18N||!window.__bzI18N.D)return;var P={"Robot colour":{"ar":"لون الروبوت","it":"Colore del robot","fr":"Couleur du robot","zh":"机器人颜色","ko":"로봇 색상","hi":"रोबोट का रंग","ru":"Цвет робота","pt":"Cor do robô","es":"Color del robot"}};Object.keys(P).forEach(function(en){Object.keys(P[en]).forEach(function(l){var d=window.__bzI18N.D[l];if(d&&!d[en])d[en]=P[en][l];});});})();
