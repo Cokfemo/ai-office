@@ -3688,3 +3688,65 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var cl=window.__bzClosePv;
  if(typeof cl==='function')window.__bzClosePv=function(){var r=cl.apply(this,arguments);var s=window.__bzPvFrom2;window.__bzPvFrom2=null;restore(s);return r;};
 }catch(e){}})();
+
+/* v456: two fixes.
+   1) The Pi coin belongs to the account whose name it sits beside. The badge sweep used the viewer's own Pi state on every name row it found, so a member with no Pi link showed a coin whenever the person looking had one. The coin is now allowed only where that member's own record says they linked Pi, and it is off by default.
+   2) Back works through browser history, so iOS Safari's own edge swipe and our in-page drag both close the card and put back the screen it covered. */
+(function(){try{
+ function handleOf(nm){
+  var h=nm.getAttribute&&nm.getAttribute('data-h');
+  if(h)return String(h).toLowerCase();
+  var d=nm.querySelector&&nm.querySelector('[data-h]');
+  if(d)return String(d.getAttribute('data-h')||'').toLowerCase();
+  var up=nm.closest&&nm.closest('[data-h]');
+  if(up)return String(up.getAttribute('data-h')||'').toLowerCase();
+  return '';
+ }
+ function ownRows(){
+  var out=[],a=[document.getElementById('xNm')];
+  var pp=document.getElementById('pp');if(pp){var q=pp.querySelectorAll('.nmx2');for(var i=0;i<q.length;i++)a.push(q[i]);}
+  a.forEach(function(e){if(e)out.push(e);});
+  return out;
+ }
+ function enforce(){
+  try{
+   var mine=ownRows();
+   var rows=document.querySelectorAll('.nmx2,.nm2');
+   for(var i=0;i<rows.length;i++){
+    var nm=rows[i];if(mine.indexOf(nm)>=0)continue;
+    var coin=nm.querySelector('.piB');if(!coin)continue;
+    var h=handleOf(nm);
+    var ok=false;
+    if(h&&window.__bzCeo){try{var v=window.__bzCeo(h);ok=!!(v&&v.indexOf('piB')>=0);}catch(e){}}
+    if(!ok){try{coin.parentNode.removeChild(coin);}catch(e){}}
+   }
+  }catch(e){}
+ }
+ setInterval(enforce,900);
+ if(window.MutationObserver){
+  var mo=new MutationObserver(function(){enforce();});
+  try{mo.observe(document.body,{childList:true,subtree:true});}catch(e){}
+ }
+ var pushed=false;
+ function pvOpen(){var p=document.getElementById('xPv');return !!(p&&p.style.display!=='none');}
+ var op=window.__bzOpenPv;
+ if(typeof op==='function'){
+  window.__bzOpenPv=function(){
+   var r=op.apply(this,arguments);
+   if(!pushed){try{history.pushState({bzPv:1},'');pushed=true;}catch(e){}}
+   return r;
+  };
+ }
+ var cl=window.__bzClosePv;
+ if(typeof cl==='function'){
+  window.__bzClosePv=function(){
+   var r=cl.apply(this,arguments);
+   if(pushed){pushed=false;try{history.back();}catch(e){}}
+   return r;
+  };
+ }
+ window.addEventListener('popstate',function(){
+  pushed=false;
+  if(pvOpen()){try{cl();}catch(e){}}
+ });
+}catch(e){}})();
