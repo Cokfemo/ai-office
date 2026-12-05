@@ -3898,3 +3898,33 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
       '#xNm>.nmx>.bdgx{height:18px!important;align-items:center!important}';
     document.head.appendChild(st);
   }catch(e){}}catch(e){}})();
+
+/* v477: the three HQ tiles open their lists. Running -> the employees list, Needs you -> Waiting for you,
+   Done today -> Done today. Before this a tap did nothing, so the numbers were labels. Tapping now scrolls
+   the matching section into view and marks it, and the tile is a real button for a keyboard and a reader. */
+(function(){try{
+  function panelOf(id){var e=document.getElementById(id);if(!e)return null;try{return e.closest?e.closest('.panel')||e.parentNode:e.parentNode;}catch(x){return e.parentNode;}}
+  function open(id,tile){
+    var p=panelOf(id);if(!p)return;
+    try{p.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){try{p.scrollIntoView();}catch(x){}}
+    try{
+      var old=p.style.boxShadow;
+      p.style.transition='box-shadow .25s';p.style.boxShadow='0 0 0 2px #5fd0c4';
+      setTimeout(function(){try{p.style.boxShadow=old||'';}catch(e){}},1500);
+    }catch(e){}
+    [].slice.call(document.querySelectorAll('.counters .cnt')).forEach(function(t){try{t.classList.remove('sel');}catch(e){}});
+    if(tile){try{tile.classList.add('sel');}catch(e){}}
+  }
+  function wire(){
+    [['run','dIn'],['wait','dWait'],['done','dDone']].forEach(function(m){
+      var t=document.querySelector('.counters .cnt.'+m[0]);
+      if(!t||t.__bzWired)return;
+      t.__bzWired=1;
+      try{t.setAttribute('role','button');t.setAttribute('tabindex','0');t.style.cursor='pointer';}catch(e){}
+      t.onclick=function(){open(m[1],t);};
+      t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(m[1],t);}};
+    });
+  }
+  wire();setInterval(wire,1500);
+  try{var st=document.createElement('style');st.id='bzHqTile477';st.textContent='.counters .cnt.sel{border-color:#5fd0c4!important}';document.head.appendChild(st);}catch(e){}
+}catch(e){}})();
