@@ -79,7 +79,9 @@ Run all of it on the staging build first. Report the result with every prod push
 - **v381** Whole-app Arabic converted to MSA (about 180 strings across i18n.js, ext.js, index.html).
 - **v380/v379** Public-projects block, Block and Stop dialogs translated in all languages; profile counters update in place after a follow change.
 - **v347** The Pi linked state is read from the value the record writes ("@username"), never from the English words "not linked", so the card is right in every language.
-- **v440** Badge slot back to prod behaviour: the Pi badge replaces the BOTZAAR wordmark in the same place, never beside it.
+- **v444** One badge only in the name row: the switch state is read from the member's own record (the one the switch writes), so the Pi coin and the BOTZAAR wordmark can never both render. On: coin in the wordmark's spot. Off: wordmark only.
+- **v443** A self-check removes any second badge (wordmark or coin) from the name row and from the public profile card.
+- **v440** (superseded by v444) Badge slot back to the swap behaviour after a brief side-by-side attempt.
 - **v346** One "Show Pi badge" row: the old PI NETWORK badge row stays inside the hidden card instead of being moved into the Pi card.
 - **v345** The build number sits at the top of Settings (it was at the very bottom), so a stale page is easy to spot.
 - **v344** Every string in Settings > Account Links is in all nine languages. One writer sets each text and translates it at once, so no timer repaints English over a translation (this was what made the Pi card show the old one-line text on v343). The service worker fetches with no-store, so a reload always reaches the network.
