@@ -3737,7 +3737,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  /* 2. the browser's back is absorbed, never followed. One history entry stays armed: when Safari's edge gesture or the hardware back fires, popstate closes the card, puts back the screen it covered, and arms the entry again, so the page never leaves Botzaar. */
  function pvOpen(){var p=document.getElementById('xPv');return !!(p&&p.style.display!=='none');}
- function arm(){try{if(!(history.state&&history.state.bzGuard))history.pushState({bzGuard:1},'');}catch(e){}}
+ function arm(){try{history.replaceState({bzGuard:1},'');}catch(e){}}
  arm();
  window.addEventListener('popstate',function(){
   if(pvOpen()){try{window.__bzClosePv();}catch(e){}}
