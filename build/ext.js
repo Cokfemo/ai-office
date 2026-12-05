@@ -883,8 +883,8 @@ function paint(){A.forEach(function(a){var _b=$('xAs_'+a.id);if(_b)_b.classList.
 function a2(s){return s;}
 var gSt2=$('gSt2');
 function lab(){if(!gSt2)return;var h=gSt2.innerHTML;
- if(!window.__bzTok&&s2.style.display!=='none'){var _g4=document.getElementById('gNext');var _stp=(_g4&&_g4.style.display!=='none')?'4':'5';var _msg=cur.mcp?(T('Make your key with Allow and connect. Then the MCP link for')+' '+cur.n+' '+T('appears here, ready to copy.')):T('Copy this message and send it to your Instinct, then make your key with Allow and connect.');var _t='<b style="color:#fff">Step '+_stp+' of 6.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
- var n=h.replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
+ if(!window.__bzTok&&s2.style.display!=='none'){var _g4=document.getElementById('gNext');var _stp=(_g4&&_g4.style.display!=='none')?'4':'5';var _msg=cur.mcp?(T('Make your key with Generate API key. Then the MCP link for')+' '+cur.n+' '+T('appears here, ready to copy.')):T('Copy this message and send it to your Instinct, then make your key with Generate API key.');var _t='<b style="color:#fff">Step '+_stp+' of 6.</b> '+_msg;if(gSt2.innerHTML!==_t)gSt2.innerHTML=_t;return;}
+ var n=h.replace('Then press Enter my office, or wait: the office opens by itself on the first event. Do not press the Replace button unless you want a new key: it stops the old one.',T('Pressing Copy API key also opens your office.')).replace('Step 2 of 3','Step 4 of 6').replace('Step 3 of 3','Step 5 of 6').replace('Tick the box, copy this message','Copy this message').replace('press Enter my office','press Next');if(n!==h)gSt2.innerHTML=n;}
 function fixGo(){var gGo=$('gGo'),gG=$('gGen');if(!gGo||!gG)return;var on=s2.style.display!=='none'&&gG.style.display!=='none';var nx5=$('xNx5');
  if(!on){if(nx5)nx5.style.display='none';return;}
  gGo.style.display='none';
@@ -4080,16 +4080,3 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  },true);
 })();
 
-(function(){/* v513: consent is step 2 only. Step 3 (tick box) is skipped: record the consent and move on. */
-var $=function(i){return document.getElementById(i);};
-setInterval(function(){try{var s2=$('gS2');if(!s2||!s2.classList.contains('xq'))return;var c=$('gChk'),pn=$('xPn');if(!pn)return;
-try{if(!localStorage.getItem('femo-consent'))localStorage.setItem('femo-consent',new Date().toISOString());}catch(e){}
-if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change'));}
-if(pn.disabled)return;pn.click();}catch(e){}},250);
-var st=document.createElement('style');st.textContent='#gS2.xq>#gCons,#gS2.xq>#xPn,#gS2.xq>#xPl{display:none!important}';document.head.appendChild(st);
-})();
-(function(){/* v515: the consent sentence is shown on step 2, since step 3 no longer asks. */
-var S="I allow my Instinct to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.";
-function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
-setInterval(function(){try{var b=document.querySelector('#xAs #xAx');if(!b)return;var n=document.getElementById('xCn');if(n&&n.parentNode!==b.parentNode){n.remove();n=null;}if(!n){n=document.createElement('div');n.id='xCn';n.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin-top:12px;font-size:12px;line-height:1.45;color:#c9d3ee';b.parentNode.insertBefore(n,b);b.style.marginTop='10px';}var t=T(S);if(n.textContent!==t)n.textContent=t;}catch(e){}},400);
-})();
