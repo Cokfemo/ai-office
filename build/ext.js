@@ -3673,3 +3673,18 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   };
  }
 }catch(e){}})();
+
+/* v455: the return screen includes the tab itself. Opening a card from Find, then swiping back, used to land on the office instead of the Find results, because only the inner panels were restored. */
+(function(){try{
+ function d(i){var e=document.getElementById(i);return e?getComputedStyle(e).display:'';}
+ function snap(){return {tl:d('xTl'),dash:d('dash'),mem:d('xMem'),bp:d('xBp'),sp:d('xTlSP'),bell:!!window.__bell};}
+ function set(i,v){var e=document.getElementById(i);if(e&&v&&v!=='none')e.style.display=v;else if(e&&v==='none')e.style.display='none';}
+ function restore(s){if(!s)return;try{
+  set('dash',s.dash);set('xTl',s.tl);set('xMem',s.mem);set('xBp',s.bp);set('xTlSP',s.sp);window.__bell=s.bell;
+  if(window.__bzSyncAlerts){try{window.__bzSyncAlerts();}catch(e){}}
+ }catch(e){}}
+ var op=window.__bzOpenPv;
+ if(typeof op==='function')window.__bzOpenPv=function(){window.__bzPvFrom2=snap();return op.apply(this,arguments);};
+ var cl=window.__bzClosePv;
+ if(typeof cl==='function')window.__bzClosePv=function(){var r=cl.apply(this,arguments);var s=window.__bzPvFrom2;window.__bzPvFrom2=null;restore(s);return r;};
+}catch(e){}})();
