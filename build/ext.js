@@ -3317,3 +3317,44 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  setInterval(tick,1200);tick();
 }catch(e){}})();
+/* v426: the Pi badge switch explains itself when Pi is not linked, and the badge next to the name follows the switch. */
+(function(){try{
+ function TT(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
+ function rowEl(){return document.getElementById('xBadgeRow')||null;}
+ function swEl(){return document.getElementById('bzPiSw');}
+ function stateEl(){return document.getElementById('bzPiState');}
+ function linked(){var st=stateEl();return !!(st&&/@/.test(st.textContent||''));}
+ function paint(){
+   var row=rowEl();if(!row)return;
+   var sw=swEl();
+   var n=document.getElementById('xBadgeNote');
+   if(!n){n=document.createElement('div');n.id='xBadgeNote';n.style.cssText='font-size:11px;line-height:1.45;color:#8fa0c8;padding:2px 2px 8px';row.parentNode.insertBefore(n,row.nextSibling);}
+   if(linked()){
+     n.style.display='none';
+     if(sw)sw.disabled=false;
+   }else{
+     n.style.display='';
+     n.textContent=TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');
+     if(sw){sw.disabled=true;sw.classList.remove('on');sw.setAttribute('aria-disabled','true');sw.title=TT('Link Pi first');}
+     var b=document.getElementById('xBadgeSw');if(b){b.disabled=true;b.title=TT('Link Pi first');}
+   }
+ }
+ function syncBadge(){
+   var sw=swEl();var on=!!sw&&sw.classList.contains('on')&&linked();
+   var hosts=[];['pp','pv'].forEach(function(id){var r=document.getElementById(id);if(r){var a=r.querySelectorAll('.nmx2');for(var i=0;i<a.length;i++)hosts.push(a[i]);}});
+   var any=document.querySelectorAll('.nm2>.nmx2');for(var i=0;i<any.length;i++)if(hosts.indexOf(any[i])<0)hosts.push(any[i]);
+   hosts.forEach(function(nm){
+     var has=nm.querySelector('.piB');
+     if(on&&!has&&window.__bzPiB){try{nm.insertAdjacentHTML('beforeend',window.__bzPiB());}catch(e){}}
+     if(!on&&has){try{has.remove();}catch(e){}}
+   });
+ }
+ document.addEventListener('click',function(e){
+   var t=e.target&&e.target.closest?e.target.closest('#xBadgeSw,#bzPiSw'):null;
+   if(!t)return;
+   setTimeout(function(){try{window.__bzPiForget&&window.__bzPiForget();}catch(x){}syncBadge();},600);
+   setTimeout(syncBadge,1600);
+ },true);
+ setInterval(function(){paint();syncBadge();},1200);
+ paint();syncBadge();
+}catch(e){}})();
