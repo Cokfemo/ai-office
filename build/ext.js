@@ -4088,3 +4088,8 @@ if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change'));}
 if(pn.disabled)return;pn.click();}catch(e){}},250);
 var st=document.createElement('style');st.textContent='#gS2.xq>#gCons,#gS2.xq>#xPn,#gS2.xq>#xPl{display:none!important}';document.head.appendChild(st);
 })();
+(function(){/* v515: the consent sentence is shown on step 2, since step 3 no longer asks. */
+var S="I allow my Instinct to send my bots' task status to this office automatically. I own this account and asked for this connection. I trust Botzaar (botzaar.github.io) and allow it to receive this data.";
+function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(x){return s;}}
+setInterval(function(){try{var b=document.getElementById('xAx');if(!b)return;var n=document.getElementById('xCn');if(!n){n=document.createElement('div');n.id='xCn';n.style.cssText='text-align:left;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;margin-top:12px;font-size:12px;line-height:1.45;color:#c9d3ee';b.parentNode.insertBefore(n,b);b.style.marginTop='10px';}var t=T(S);if(n.textContent!==t)n.textContent=t;}catch(e){}},400);
+})();
