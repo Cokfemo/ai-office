@@ -2768,10 +2768,16 @@ document.head.appendChild(st);})();
   var orig=window.__bzCeo;
   var cache={},pending={};
   function inner(hd){
+    /* v444: the founder's badge reads the member's own record, the same source the switch writes. Switch on: Pi coin in that spot. Switch off: the Botzaar wordmark. Never both. */
+    if(hd==='femo'){
+      var s0=window.__bzPiDbg;
+      if(s0&&s0.loaded&&s0.linked&&s0.on)return window.__bzPiB?window.__bzPiB():'';
+      return orig?orig(hd):'';
+    }
     if(!cache[hd]){fetchRec(hd);return '';}
     var r=cache[hd],on=r.linked&&r.badge!==false;
     if(on)return window.__bzPiB?window.__bzPiB():'';
-    return (hd==='femo'&&orig)?orig(hd):'';
+    return '';
   }
   function mark(hd){return '<span class="bzPc" data-h="'+hd+'">'+inner(hd)+'</span>';}
   function repaint(hd){
