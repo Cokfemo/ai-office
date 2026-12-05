@@ -3537,3 +3537,10 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  '#xNm>.nmx>.bdgx .bzW svg{height:12px!important}'+
  '#xPv .nm2>.nmx2>.ceoB{font-size:9px!important;padding:2px 6px!important;letter-spacing:.6px!important}';
  document.head.appendChild(st);}catch(e){}})();
+
+/* v448: the founder chip speaks the member's language, like every other label. */
+(function(){try{
+ function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(e){return s;}}
+ function fix(){var t=T('Founder');var els=document.querySelectorAll('.ceoB');for(var i=0;i<els.length;i++){if(els[i].textContent!==t)els[i].textContent=t;}}
+ setInterval(fix,900);setTimeout(fix,700);setTimeout(fix,2000);
+}catch(e){}})();
