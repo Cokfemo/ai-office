@@ -3971,14 +3971,14 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
     return {title:String(x==null?'':x),who:'',ts:0,o:'',d:''};
   }
   var store=[];
-  function load(){try{var v=localStorage.getItem(KEY);var a=v?JSON.parse(v):[];store=Array.isArray(a)?a:[];}catch(e){store=[];}}
+  function load(){try{var v=localStorage.getItem(KEY);var a=v?JSON.parse(v):[];store=(Array.isArray(a)?a:[]).map(norm);}catch(e){store=[];}}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(store.slice(-CAP)));}catch(e){}}
   load();
   var liveRaw=[];
   function addTo(dst,seen,n){if(!n||!n.title)return;var k=(n.ts||0)+'|'+n.title;if(seen[k])return;seen[k]=1;dst.push(n);}
   function merged(){
     var seen={},out=[];
-    store.forEach(function(x){addTo(out,seen,x);});
+    store.forEach(function(x){addTo(out,seen,norm(x));});
     liveRaw.forEach(function(x){addTo(out,seen,norm(x));});
     out.sort(function(a,b){return (a.ts||0)-(b.ts||0);});
     return out;
