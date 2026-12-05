@@ -121,6 +121,7 @@ Run all of it on the staging build first. Report the result with every prod push
 - **v466** Scrollbars hidden (the light 4px strip on the left in RTL).
 - **v465** Repaired the malformed html rule from v464; prod.
 
+- **v476** Coin size is a CSS rule, not an inline style: the badge sweep re-inserts the coin every 400ms, so an inline size is dropped with the old element (v475 shipped 13px because of it). Prod: coin 18px, gap 8px, 30s/150 samples all coin. Commit fd3c517.
 - **v475** One badge decision for both writers: the 1.5s name-row repaint and the 400ms badge sweep now ask for the same badge, so the profile badge stops alternating (measured: repaint at 1500ms wrote the wordmark, sweep at 400ms put the coin back). Own row only; the public record no longer overrides the owner's page. Coin sized to the pill height (18px, was 13px), same 8px gap. Staging.
 - **v474** Same fix without the DOM watcher that froze the page in v473.
 
