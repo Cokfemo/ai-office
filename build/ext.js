@@ -3838,11 +3838,12 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    sweep now moves any stray coin into the slot and gives the slot one fixed gap. */
 (function(){try{
  var st=document.createElement('style');st.id='bzBadgeGap470';
- st.textContent='#xNm>.piB{margin:0 0 0 6px!important}'+
-  '#xNm>.nmx>.bdgx{margin:0 0 0 6px!important;gap:0!important}'+
+ st.textContent='#xNm>.piB{margin:0 0 0 8px!important}'+
+  '#xNm>.nmx>.bdgx{margin:0 0 0 8px!important;gap:0!important}'+
   '#xNm>.nmx>.bdgx>.piB{margin:0!important;font-size:13px!important;line-height:1!important}'+
   '#xNm>.nmx>.bdgx>.bzW{margin:0!important}'+
-  '#xPv .nm2>.nmx2>.piB{margin:0 0 0 6px!important}';
+  '#xPv .nm2>.nmx2>.piB{margin:0 0 0 8px!important}'+
+  '#xPv .nm2>.nmx2>.bzW{margin:0 0 0 8px!important}';
  document.head.appendChild(st);
  function slot(nmx){
   var d=nmx.querySelector(':scope > .bdgx');
