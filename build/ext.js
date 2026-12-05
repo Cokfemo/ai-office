@@ -3829,3 +3829,42 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  setTimeout(reconcile,200);setTimeout(reconcile,700);setTimeout(reconcile,1600);setTimeout(reconcile,3400);
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(reconcile,500);});
 }catch(e){}})();
+
+/* v470: the badge always sits in the same slot with the same gap. One of the older paths appended the Pi
+   coin straight into the name row, outside the badge slot, so it landed tight against the name. Every
+   sweep now moves any stray coin into the slot and gives the slot one fixed gap. */
+(function(){try{
+ var st=document.createElement('style');st.id='bzBadgeGap470';
+ st.textContent='#xNm>.piB{margin:0 0 0 6px!important}'+
+  '#xNm>.nmx>.bdgx{margin:0 0 0 6px!important;gap:0!important}'+
+  '#xNm>.nmx>.bdgx>.piB{margin:0!important;font-size:13px!important;line-height:1!important}'+
+  '#xNm>.nmx>.bdgx>.bzW{margin:0!important}'+
+  '#xPv .nm2>.nmx2>.piB{margin:0 0 0 6px!important}';
+ document.head.appendChild(st);
+ function slot(nmx){
+  var d=nmx.querySelector(':scope > .bdgx');
+  if(!d){d=document.createElement('span');d.className='bdgx';nmx.appendChild(d);}
+  return d;
+ }
+ function tidy(){
+  try{
+   var nm=document.getElementById('xNm');
+   if(nm){
+    var nmx=nm.querySelector(':scope > .nmx')||nm;
+    var stray=[].slice.call(nm.querySelectorAll(':scope > .piB'));
+    if(stray.length){var d=slot(nmx);stray.forEach(function(c){try{d.appendChild(c);}catch(e){}});}
+    [].slice.call(nm.querySelectorAll('.bdgx')).forEach(function(d){
+     if(!d.parentNode||d.parentNode===nm){var s=slot(nmx);if(d.parentNode)s.appendChild(d);}
+    });
+   }
+   var cards=document.querySelectorAll('#xPv .nm2>.nmx2');
+   for(var i=0;i<cards.length;i++){
+    var c=cards[i],coins=c.querySelectorAll(':scope > .piB');
+    if(coins.length&&!c.querySelector(':scope > .bdgx')){var d2=document.createElement('span');d2.className='bdgx';while(coins.length){d2.appendChild(coins[0]);coins=c.querySelectorAll(':scope > .piB');}c.appendChild(d2);}
+   }
+  }catch(e){}
+ }
+ setInterval(tidy,300);
+ setTimeout(tidy,500);
+ window.__bzBadgeTidy=tidy;
+}catch(e){}})();
