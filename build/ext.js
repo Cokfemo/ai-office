@@ -3640,3 +3640,36 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   if(dx>70&&Math.abs(dy)<60&&dx>Math.abs(dy)*1.4&&Date.now()-st<900){try{window.__bzClosePv();}catch(e2){}}
  },true);
 }catch(e){}})();
+
+/* v454: Femo's rule. The member card goes back to where he opened it from: Alerts back to Alerts, Find back to Find, Timeline back to Timeline. The card remembers the screen it covered, and the swipe or the close button puts that screen back. */
+(function(){try{
+ function el(i){return document.getElementById(i);}
+ function snap(){
+  var mem=el('xMem'),bp=el('xBp'),sp=el('xTlSP');
+  return {mem:mem?mem.style.display:'',bell:!!window.__bell,bp:bp?bp.style.display:'',sp:sp?sp.style.display:''};
+ }
+ function restore(s){
+  if(!s)return;
+  try{
+   var mem=el('xMem'),bp=el('xBp'),sp=el('xTlSP');
+   if(mem&&s.mem)mem.style.display=s.mem;
+   window.__bell=s.bell;
+   if(bp&&s.bp)bp.style.display=s.bp;
+   if(sp&&s.sp)sp.style.display=s.sp;
+   if(window.__bzSyncAlerts){try{window.__bzSyncAlerts();}catch(e){}}
+  }catch(e){}
+ }
+ var op=window.__bzOpenPv;
+ if(typeof op==='function'){
+  window.__bzOpenPv=function(){window.__bzPvFrom=snap();return op.apply(this,arguments);};
+ }
+ var cl=window.__bzClosePv;
+ if(typeof cl==='function'){
+  window.__bzClosePv=function(){
+   var r=cl.apply(this,arguments);
+   var s=window.__bzPvFrom;window.__bzPvFrom=null;
+   restore(s);
+   return r;
+  };
+ }
+}catch(e){}})();
