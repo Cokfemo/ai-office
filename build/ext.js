@@ -3603,3 +3603,15 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   return prev(h,remote);
  };
 }catch(e){}})();
+
+/* v452: Femo's rule. The app chrome and its Arabic labels stay right to left, but the Timeline feed itself stays left to right, so an English post reads normally and the cards do not mirror. Post text keeps dir="auto", so an Arabic post still lays out right to left inside its own card. */
+(function(){try{
+ var st=document.createElement('style');st.id='bzTlLtr';
+ st.textContent='#xTlF{direction:ltr}'+
+ '#xTlF .tlP,#xTlF .tlH,#xTlF .tlR,#xTlF .tlCm,#xTlF .tlJ,#xTlF .tlE,#xTlF .tlSec{direction:ltr;text-align:left}'+
+ '#xTlF .tlB{text-align:left}'+
+ '#xTlF .tlCm .ci{direction:ltr}'+
+ '#xTlF .tlCm .ci input{direction:auto}'+
+ '#xTlF .cl .cr{direction:auto;text-align:left}';
+ document.head.appendChild(st);
+}catch(e){}})();
