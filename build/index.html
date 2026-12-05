@@ -1866,7 +1866,7 @@ sessionStorage.removeItem('femo-cloud-reload');if(snap.data().gen!==2){try{cloud
 else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).then(function(){cBusy=false;acPaint();});}
 }).catch(function(e){cBusy=false;acSet('Could not sync: '+dEsc(e&&e.code||e&&e.message||'error')+'. Your changes stay on this phone.',true);});}
 function cloudPush(){if(!FB||!cUser||(homeDef&&!homeMine()))return;clearTimeout(cPushT);cPushT=setTimeout(function(){if(!FB||!cUser)return;
-FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(e){acSet('Could not save to your account: '+dEsc(e&&e.code||'error'),true);});},1500);}
+FB.F.setDoc(FB.F.doc(FB.db,'users',cUser.uid),{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2},{merge:true}).catch(function(e){acSet('Could not save to your account: '+dEsc(e&&e.code||'error'),true);});},1500);}
 var _persist=persist;persist=function(){_persist.apply(this,arguments);cloudPush();};
 document.getElementById('ppOk').addEventListener('click',function(){setTimeout(cloudPush,50);});
 try{(function(){var gb=document.getElementById('gBtn'),ab=document.getElementById('acBtn');
@@ -2070,7 +2070,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='493';
+   var cur='494';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2082,5 +2082,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=198"></script><script src="ext.js?v=493"></script><script src="pi.js?v=12"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=198"></script><script src="ext.js?v=494"></script><script src="pi.js?v=12"></script></body>
 </html>

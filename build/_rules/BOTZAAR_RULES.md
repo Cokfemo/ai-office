@@ -162,3 +162,8 @@ The deployed `publicProfiles` rules only allow these fields: handle, uid, name, 
 - v490: two verification finds: the email line needed `order:3` to sit under the @username in the flex header, and a pre-existing bug meant the avatar robot never rendered for accounts without a photo (paintHead ran before `__bzRobotImg` was defined at ext.js:1247 and cached the empty state in `r.__k`; fixed by setting `__k` only after a successful render).
 - v491: the Frame colour popover is in flow under the avatar (order:1, static), pushing the header down instead of covering text; the overlay buttons moved 9-11px outward so the ring stays visible.
 - Verified at 390 wide on staging, signed in as a QA member: ring renders pixel-chunky, popover label translates (seen in Russian), picks repaint live, wipe-localStorage + reload restores frame colour, email and renames from the account doc.
+
+## v492-v494
+- Avatar frame ring is one cell wide. Left avatar button shows the small robot face, not a letter.
+- Camera button, robot button and Frame colour popover exist only in Edit profile (`#pp.editing`). Profile view and public preview show the framed avatar with nothing tappable.
+- cloudPush uses setDoc merge so a session missing keys locally can no longer wipe them from the account doc.
