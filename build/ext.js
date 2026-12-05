@@ -3749,3 +3749,29 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   armed=false;setTimeout(arm,0);
  });
 }catch(e){}})();
+
+/* v467: Femo's build must never be in doubt. Settings shows the real build number, and a tab left open
+   on an older build reloads itself once a newer one is deployed, so an old page cannot keep showing old
+   behaviour. */
+(function(){try{
+ var c='';try{c=(typeof cur!=='undefined'&&cur)?String(cur):String(window.cur||'');}catch(e){}
+ if(!c)return;
+ try{window.BUILD=c;}catch(e){}
+ function paintVer(){try{var e=document.getElementById('ver');if(e)e.textContent='Botzaar v0.7 \u00b7 build '+c;}catch(e){}}
+ paintVer();
+ setTimeout(paintVer,1500);
+ function check(){
+  try{
+   fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/var cur='(\d+)'/);if(!m)return;
+    var n=parseInt(m[1],10),mine=parseInt(c,10);
+    if(!isNaN(n)&&!isNaN(mine)&&n>mine){
+     var key='bzReloadedTo';
+     if(sessionStorage.getItem(key)!==String(n)){sessionStorage.setItem(key,String(n));location.reload();}
+    }
+   }).catch(function(){});
+  }catch(e){}
+ }
+ setTimeout(check,2000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){setTimeout(check,600);}});
+}catch(e){}})();
