@@ -21,7 +21,7 @@ Last updated: build v399, Dec 5 2026.
 ### Profile, social
 - Profile is the person: photo, Botzaar name, @username, badge, projects. No account plumbing (no verify banner, no linking cards) on Profile.
 - Followers / Following rows: **name on top, @username under it, photo (or robot), Pi badge next to the NAME on the same line** — and only when that member's "Show Pi badge" is on.
-- Badge rules: the BOTZAAR wordmark badge for his own handle; Pi badge for Pi-linked members who leave the toggle on.
+- Badge rules: the BOTZAAR wordmark badge for his own handle; Pi badge for Pi-linked members who leave the toggle on. The two never appear side by side: while the Pi badge is on it takes the wordmark's place in the same spot, and when it is off the wordmark comes back. Femo confirmed this swap is intended (5 Dec 2026); do not stack them.
 
 ### Office / HQ
 - **Employee names are the user's, fixed, and saved on the account.** They must survive sign-in, sign-out, account switch, new build, cache clear. Never reset to defaults.
@@ -79,6 +79,7 @@ Run all of it on the staging build first. Report the result with every prod push
 - **v381** Whole-app Arabic converted to MSA (about 180 strings across i18n.js, ext.js, index.html).
 - **v380/v379** Public-projects block, Block and Stop dialogs translated in all languages; profile counters update in place after a follow change.
 - **v347** The Pi linked state is read from the value the record writes ("@username"), never from the English words "not linked", so the card is right in every language.
+- **v440** Badge slot back to prod behaviour: the Pi badge replaces the BOTZAAR wordmark in the same place, never beside it.
 - **v346** One "Show Pi badge" row: the old PI NETWORK badge row stays inside the hidden card instead of being moved into the Pi card.
 - **v345** The build number sits at the top of Settings (it was at the very bottom), so a stale page is easy to spot.
 - **v344** Every string in Settings > Account Links is in all nine languages. One writer sets each text and translates it at once, so no timer repaints English over a translation (this was what made the Pi card show the old one-line text on v343). The service worker fetches with no-store, so a reload always reaches the network.
