@@ -3570,3 +3570,36 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   if(did){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}
  },true);
 }catch(e){}})();
+
+/* v450: the founder's badge in someone else's view reads the founder's own record. Before this, another member's Find row, profile card or feed read the viewer's Pi state, so the wordmark and the coin could disagree with Femo's own switch. */
+(function(){try{
+ var prev=window.__bzCeo; if(typeof prev!=='function')return;
+ var cache={},pending={};
+ function vh(){try{return String(localStorage.getItem('femo-handle-v1')||'').toLowerCase();}catch(e){return '';}}
+ function repaint(hd){var els=document.querySelectorAll('.bzPc[data-h="'+hd+'"]');for(var i=0;i<els.length;i++){var v=window.__bzCeo(hd);if(els[i].innerHTML!==v)els[i].innerHTML=v;}}
+ function fetch(hd){
+  if(pending[hd])return;pending[hd]=true;
+  if(!window.__bz||!window.__bz.fb){cache[hd]={linked:false,badge:false};pending[hd]=false;return;}
+  window.__bz.fb().then(function(FB){
+   if(!FB.auth||!FB.auth.currentUser){cache[hd]={linked:false,badge:false};return null;}
+   return FB.F.getDoc(FB.F.doc(FB.db,'handles',hd)).then(function(d){
+    var uid=(d&&d.exists&&d.exists())?String(d.data().uid||''):'';
+    if(!uid){cache[hd]={linked:false,badge:false};return null;}
+    return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid)).then(function(p){
+     var x=(p&&p.exists&&p.exists())?(p.data()||{}):{};
+     cache[hd]={linked:!!String(x.piUid||''),badge:(typeof x.piBadge==='boolean')?x.piBadge:true};
+    });
+   });
+  }).catch(function(){cache[hd]={linked:false,badge:false};}).then(function(){pending[hd]=false;repaint(hd);});
+ }
+ window.__bzCeo=function(h,remote){
+  var hd=String(h||'').toLowerCase();
+  if(typeof remote==='boolean')return prev(h,remote);
+  if(hd==='femo'&&vh()!=='femo'){
+   if(!(hd in cache)){fetch(hd);return '';}
+   var r=cache[hd];
+   return (r&&r.linked&&r.badge!==false)?(window.__bzPiB?window.__bzPiB():''):prev(h,false);
+  }
+  return prev(h,remote);
+ };
+}catch(e){}})();
