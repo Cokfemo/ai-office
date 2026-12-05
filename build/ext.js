@@ -3359,7 +3359,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
      if(sw)sw.disabled=false;
    }else{
      n.style.display='';
-     n.textContent=TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');
+     n.textContent=(document.getElementById('xPiBadgeNote')&&document.getElementById('xPiBadgeNote').offsetParent)?'':TT('Link Pi first to use this switch. Tap Link above; linking opens inside Pi Browser.');
      if(sw){sw.disabled=true;sw.classList.remove('on');sw.setAttribute('aria-disabled','true');sw.title=TT('Link Pi first');}
      var b=document.getElementById('xBadgeSw');if(b){b.disabled=true;b.title=TT('Link Pi first');}
    }
