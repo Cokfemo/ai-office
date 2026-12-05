@@ -215,9 +215,11 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     load();
   }
 
+  var deniedOnce=false;
   function gate(u){
-    if(!u){show('gate');return}
-    if(u.uid!==ADMIN_UID){auth.signOut();show('denied');return}
+    if(!u){if(deniedOnce)return;show('gate');return}
+    var em=String(u.email||'').toLowerCase();
+    if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL.toLowerCase()){deniedOnce=true;show('denied');auth.signOut();return}
     show('panel');
     $('who').textContent='Signed in as '+(u.email||'(no email)')+' · '+u.uid;
     load();
