@@ -3372,10 +3372,12 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
      var pp=null,u=null;
      try{var d1=await FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',uid));pp=(d1&&d1.exists&&d1.exists())?d1.data():null;}catch(e){}
      try{var d2=await FB.F.getDoc(FB.F.doc(FB.db,'users',uid));u=(d2&&d2.exists&&d2.exists())?d2.data():null;}catch(e){}
-     st.uid=String((pp&&pp.piUid)||(u&&u.piUid)||'');
+     var ud=(u&&u.data&&typeof u.data==='object')?u.data:null;
+     st.uid=String((pp&&pp.piUid)||(u&&u.piUid)||(ud&&ud.piUid)||'');
      st.linked=!!st.uid;
      var saved=null;
      if(u&&typeof u.piBadge==='boolean')saved=u.piBadge;
+     if(saved===null&&ud&&typeof ud.piBadge==='boolean')saved=ud.piBadge;
      if(saved===null&&pp&&typeof pp.piBadge==='boolean')saved=pp.piBadge;
      if(saved===null)saved=lsGet();
      st.on=(saved===null)?st.linked:!!saved;
@@ -3404,7 +3406,8 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  async function save(){
    try{
      var FB=await window.__bz.fb();var cu=FB.auth&&FB.auth.currentUser;if(!cu)return;
-     await FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piBadge:!!st.on},{merge:true});
+     try{await FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{data:{piBadge:!!st.on}},{merge:true});}catch(e){}
+     try{await FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piBadge:!!st.on},{merge:true});}catch(e){}
    }catch(e){}
  }
  function paint(){
