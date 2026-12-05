@@ -3380,6 +3380,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
      if(saved===null&&ud&&typeof ud.piBadge==='boolean')saved=ud.piBadge;
      if(saved===null&&pp&&typeof pp.piBadge==='boolean')saved=pp.piBadge;
      if(saved===null)saved=lsGet();
+     linkNow();
      st.on=(saved===null)?st.linked:!!saved;
      st.loaded=true;
      paint();syncBadge();
@@ -3410,8 +3411,9 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
      try{await FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piBadge:!!st.on},{merge:true});}catch(e){}
    }catch(e){}
  }
+ function linkNow(){if(st.linked)return true;var el=document.getElementById('bzPiState');if(el&&/@/.test(el.textContent||'')){st.linked=true;if(!st.uid)st.uid='linked';}return st.linked;}
  function paint(){
-   build();
+   build();linkNow();
    var sw=document.getElementById('xPiBadgeSw');if(!sw)return;
    var on=st.linked&&st.on;
    sw.style.background=on?'#5fd0c4':'#2b3560';
