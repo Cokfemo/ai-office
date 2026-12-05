@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Botzaar admin</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e17;color:#e8ecf4;font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:18px;margin:0 0 2px}
+.sub{font-size:12px;color:#8fa0c8;margin-bottom:18px}
+.card{background:#111726;border:1px solid #232c44;border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:#8fa0c8;margin:10px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit}
+button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bold;cursor:pointer}
+.pri{background:#5fd0c4;color:#08110f;width:100%;margin-top:12px}
+.goog{background:#fff;color:#111;width:100%;margin-top:8px}
+.ghost{background:#1f2740;color:#e8ecf4}
+.small{font-size:12px;color:#8fa0c8}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#0f1524;border:1px solid #232c44;border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:22px;line-height:1.1}
+.kpi span{font-size:11px;color:#8fa0c8}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #1d2440;vertical-align:top}
+th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px}
+.tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
+.tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
+.tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
+.row-act{display:flex;gap:6px;flex-wrap:wrap}
+.row-act button{padding:7px 10px;font-size:12px;font-weight:600}
+.warn{background:#1b1220;border:1px solid #4a2033;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
+.ok{background:#0f1f19;border:1px solid #1f5a3f;color:#9ff0c4;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
+.err{background:#1f1216;border:1px solid #5a1f30;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
+.hide{display:none!important}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#8fa0c8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Botzaar admin</h1>
+  <div class="sub">Owner only. Nothing here is readable without the owner's own sign-in.</div>
+
+  <div id="gate">
+    <div class="card">
+      <div class="small" style="margin-bottom:6px">Sign in with the owner's account.</div>
+      <label for="em">Email</label>
+      <input id="em" type="email" autocomplete="username" placeholder="you@example.com">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+      <button class="pri" id="go">Sign in</button>
+      <button class="goog" id="gg">Sign in with Google</button>
+      <div id="msg" class="small" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="denied" class="hide">
+    <div class="warn">This page is not available for this account.</div>
+    <button class="ghost" id="out1">Sign out</button>
+  </div>
+
+  <div id="panel" class="hide">
+    <div id="who" class="small" style="margin-bottom:12px"></div>
+    <div id="note" class="small" style="margin-bottom:12px"></div>
+    <div class="grid" style="margin-bottom:14px">
+      <div class="kpi"><b id="kTotal">-</b><span>Users total</span></div>
+      <div class="kpi"><b id="kToday">-</b><span>Joined today</span></div>
+      <div class="kpi"><b id="kPi">-</b><span>Pi linked</span></div>
+      <div class="kpi"><b id="kPosts">-</b><span>Timeline posts</span></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+        <b>Users</b>
+        <button class="ghost" id="reload" style="padding:8px 12px;font-size:12px">Reload</button>
+      </div>
+      <input id="q" placeholder="Filter by username or email" style="margin-bottom:10px">
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Pi</th><th>Actions</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="small hide" style="margin-top:10px">No users to show.</div>
+    </div>
+
+    <div class="card">
+      <b style="display:block;margin-bottom:8px">Recent timeline activity</b>
+      <div id="posts" class="small">-</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var ADMIN_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
+  var ADMIN_EMAIL='ahmedfemoo@gmail.com';
+  var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
+  var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
+  var $=function(id){return document.getElementById(id)};
+  var state={users:[],filter:''};
+
+  function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className='small';if(cls)m.className=cls;}
+  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide')}
+
+  function tsOf(d){
+    var c=['createdAt','created','joined','ts','at','piAt','lastSeen'];
+    for(var i=0;i<c.length;i++){var v=d[c[i]];
+      if(v&&typeof v.toMillis==='function')return v.toMillis();
+      if(typeof v==='number'&&v>1e12)return v;
+      if(typeof v==='number'&&v>1e9)return v*1000;
+    }
+    return 0;
+  }
+  function dayStart(){var n=new Date();n.setHours(0,0,0,0);return n.getTime();}
+  function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'});}
+
+  async function load(){
+    $('kTotal').textContent='…';$('kToday').textContent='…';$('kPi').textContent='…';$('kPosts').textContent='…';
+    var note=$('note');note.textContent='';
+    var profs=[];
+    try{
+      var snap=await db.collection('publicProfiles').get();
+      snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
+    }catch(e){
+      note.className='err';note.textContent='Could not read the user list: '+(e.code||e.message);
+    }
+    var posts=[];
+    try{
+      var ps=await db.collection('posts').limit(200).get();
+      ps.forEach(function(d){var x=d.data()||{};x.__id=d.id;posts.push(x)});
+    }catch(e){}
+
+    var today=dayStart(),todayN=0,piN=0;
+    profs.forEach(function(p){var t=tsOf(p);if(t&&t>=today)todayN++;if(p.piUid)piN++;});
+    $('kTotal').textContent=profs.length;
+    $('kToday').textContent=todayN;
+    $('kPi').textContent=piN;
+    $('kPosts').textContent=posts.length;
+
+    state.users=profs.sort(function(a,b){return (tsOf(b)||0)-(tsOf(a)||0)});
+    renderRows();
+    renderPosts(posts);
+  }
+
+  function renderRows(){
+    var tb=$('rows');tb.innerHTML='';
+    var f=(state.filter||'').toLowerCase();
+    var list=state.users.filter(function(u){
+      if(!f)return true;
+      var h=String(u.handle||u.username||u.name||'').toLowerCase();
+      var e=String(u.email||'').toLowerCase();
+      return h.indexOf(f)>-1||e.indexOf(f)>-1;
+    });
+    $('empty').classList.toggle('hide',list.length>0);
+    list.slice(0,300).forEach(function(u){
+      var tr=document.createElement('tr');
+      var h=String(u.handle||u.username||u.name||'')||'(no username)';
+      var em=String(u.email||'')||'<span class="mono">not readable</span>';
+      var pi=u.piUid?('<span class="tag pi">@'+String(u.piUser||u.piUid)+'</span>'):'<span class="tag no">not linked</span>';
+      if(u.blocked)pi+=' <span class="tag blk">blocked</span>';
+      tr.innerHTML='<td>'+esc(h)+'</td><td>'+(u.email?esc(u.email):em)+'</td><td>'+fmt(tsOf(u))+'</td><td>'+pi+'</td><td class="row-act"></td>';
+      var cell=tr.querySelector('.row-act');
+      var b1=document.createElement('button');b1.className='ghost';b1.textContent=u.blocked?'Unblock':'Block';
+      b1.onclick=function(){block(u,!u.blocked)};
+      var b2=document.createElement('button');b2.className='ghost';b2.textContent='Delete';b2.style.color='#ff9db1';
+      b2.onclick=function(){del(u)};
+      cell.appendChild(b1);cell.appendChild(b2);
+      tb.appendChild(tr);
+    });
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  function renderPosts(posts){
+    var el=$('posts');
+    if(!posts.length){el.textContent='No posts readable yet.';return}
+    posts.sort(function(a,b){return (tsOf(b)||0)-(tsOf(a)||0)});
+    el.innerHTML=posts.slice(0,12).map(function(p){
+      var who=p.handle||p.username||p.name||p.author||p.uid||'';
+      var txt=String(p.text||p.body||p.caption||p.content||'').slice(0,90);
+      return '<div style="padding:6px 0;border-bottom:1px solid #1d2440"><b>'+esc(who)+'</b> <span class="mono">'+fmt(tsOf(p))+'</span><br>'+esc(txt)+'</div>';
+    }).join('');
+  }
+
+  async function block(u,on){
+    var note=$('note');note.className='small';
+    try{
+      await db.collection('publicProfiles').doc(u.__id).set({blocked:!!on,blockedAt:on?Date.now():null},{merge:true});
+      note.className='ok';note.textContent=(on?'Blocked ':'Unblocked ')+(u.handle||u.__id)+'.';
+      load();
+    }catch(e){
+      note.className='err';
+      note.textContent='Could not '+(on?'block':'unblock')+' this user: '+(e.code||e.message)+'. The Firestore rules do not allow the owner to write another member\'s record yet.';
+    }
+  }
+  async function del(u){
+    var name=u.handle||u.username||u.__id;
+    if(!confirm('Delete '+name+'?\n\nThis removes the profile record and the account data document. The sign-in account itself has to be removed separately, because the browser cannot delete another sign-in.'))return;
+    var note=$('note');note.className='small';
+    var removed=[],failed=[];
+    for(var col of ['publicProfiles','users']){
+      try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
+      catch(e){failed.push(col+': '+(e.code||e.message))}
+    }
+    if(failed.length){note.className='err';note.textContent='Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | ');}
+    else{note.className='ok';note.textContent='Deleted '+name+'. The sign-in account itself is still there and must be removed separately.';}
+    load();
+  }
+
+  function gate(u){
+    if(!u){show('gate');return}
+    if(u.uid!==ADMIN_UID){auth.signOut();show('denied');return}
+    show('panel');
+    $('who').textContent='Signed in as '+(u.email||'(no email)')+' · '+u.uid;
+    load();
+  }
+
+  $('go').onclick=function(){
+    var em=$('em').value.trim(),pw=$('pw').value;
+    if(!em||!pw){say('msg','Enter your email and password.');return}
+    say('msg','Signing in…');
+    auth.signInWithEmailAndPassword(em,pw).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message))});
+  };
+  $('gg').onclick=function(){
+    say('msg','Opening Google…');
+    var p=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(p).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message))});
+  };
+  $('out1').onclick=function(){auth.signOut()};
+  $('reload').onclick=load;
+  $('q').oninput=function(){state.filter=this.value;renderRows()};
+  auth.onAuthStateChanged(gate);
+})();
+</script>
+</body>
+</html>
