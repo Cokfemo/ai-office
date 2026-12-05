@@ -3471,3 +3471,65 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  setInterval(sweep,400);
  setTimeout(sweep,600);setTimeout(sweep,1500);
 }catch(e){}})();
+
+/* v445 (1): Share opens a real sheet with the post and its link, copies it, says so, and only then counts the share. */
+(function(){try{
+ function T(s){try{var l=document.documentElement.lang||'en';var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[l];return (d&&d[s])||s;}catch(e){return s;}}
+ function toast(m){try{if(window.__bzToast){window.__bzToast(m);return;}}catch(e){}
+  var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#0b0e17;border:1px solid #5fd0c4;color:#e8ecf4;padding:10px 14px;border-radius:10px;font-size:13px;z-index:100000;max-width:80vw;text-align:center';
+  document.body.appendChild(t);setTimeout(function(){try{t.parentNode.removeChild(t);}catch(e){}},2400);}
+ function record(card){try{var p=card&&card._p;if(!p||!p.__id)return;if(!(window.__bz&&window.__bz.fb))return;
+  window.__bz.fb().then(function(FB){var u=FB.auth&&FB.auth.currentUser;if(!u)return;var F=FB.F,db=FB.db;
+   return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){
+    if(p.uid&&p.uid!==u.uid){var hd='member';try{hd=JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'member';}catch(e){}
+     return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:hd,kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}
+   });}).catch(function(){});
+ }catch(e){}}
+ function sheet(card){
+  var p=(card&&card._p)||{},url='https://botzaar.github.io/';
+  var txt=(String(p.body||p.title||'').slice(0,200)+' '+url).trim();
+  var old=document.getElementById('bzShSheet');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var wrap=document.createElement('div');wrap.id='bzShSheet';
+  wrap.style.cssText='position:fixed;inset:0;background:rgba(4,7,14,.72);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+  var canNative=!!(navigator&&navigator.share);
+  wrap.innerHTML='<div id="bzShCard" style="width:100%;max-width:430px;background:#131a2c;border:1px solid #232c44;border-radius:16px 16px 0 0;padding:16px 16px 20px;color:#e8ecf4;font:inherit">'
+   +'<div style="font-weight:bold;font-size:15px;margin-bottom:10px">'+T('Share post')+'</div>'
+   +'<div id="bzShTx" style="font-size:12px;color:#c9d3ee;background:#0b0e17;border:1px solid #232c44;border-radius:10px;padding:10px;max-height:110px;overflow:auto;word-break:break-word" dir="auto"></div>'
+   +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
+    +'<button id="bzShCopy" style="flex:1 1 140px;padding:12px;border-radius:12px;border:0;background:#5fd0c4;color:#000;font:inherit;font-weight:bold">'+T('Copy link')+'</button>'
+    +(canNative?'<button id="bzShNative" style="flex:1 1 110px;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-weight:bold">'+T('Share…')+'</button>':'')
+    +'<button id="bzShX" style="padding:12px 16px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#c9d3ee;font:inherit">'+T('Cancel')+'</button>'
+   +'</div></div>';
+  document.body.appendChild(wrap);
+  var tx=wrap.querySelector('#bzShTx');if(tx)tx.textContent=txt;
+  function close(){try{wrap.parentNode.removeChild(wrap);}catch(e){}}
+  wrap.addEventListener('click',function(e){if(e.target===wrap)close();});
+  wrap.querySelector('#bzShX').onclick=close;
+  wrap.querySelector('#bzShCopy').onclick=function(){
+   var done=function(){toast(T('Link copied'));record(card);close();};
+   var fb=function(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.parentNode.removeChild(ta);if(ok){done();}else{toast(T('Copy the link from the box above'));}}catch(e){toast(T('Copy the link from the box above'));}};
+   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,fb);}else{fb();}}catch(e){fb();}
+  };
+  var nb=wrap.querySelector('#bzShNative');
+  if(nb)nb.onclick=function(){try{navigator.share({title:'Botzaar',text:txt,url:url}).then(function(){record(card);close();},function(){});}catch(e){}};
+ }
+ document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-a="sh"]'):null;
+  if(!b)return;
+  var card=b;while(card&&!card._p)card=card.parentElement;
+  if(!card||!card._p)return;
+  e.preventDefault();e.stopPropagation();
+  if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  sheet(card);
+ },true);
+}catch(e){}})();
+
+/* v445 (2+3): the founder badge reads at phone size, and the profile photo is not cut by the top bar. */
+(function(){try{var st=document.createElement('style');st.id='bzQa445';st.textContent=
+ '#xHead{padding-top:20px!important}'+
+ '#xNm>.ceoB{font-size:9px!important;padding:2px 6px!important;letter-spacing:.6px!important;border-radius:3px!important;line-height:1.25!important}'+
+ '#xNm>.nmx>.bdgx .bzW{font-size:11px!important;padding:2px 6px!important;border-radius:4px!important}'+
+ '#xNm>.nmx>.bdgx .bzW span{font-size:11px!important}'+
+ '#xNm>.nmx>.bdgx .bzW svg{height:12px!important}'+
+ '#xPv .nm2>.nmx2>.ceoB{font-size:9px!important;padding:2px 6px!important;letter-spacing:.6px!important}';
+ document.head.appendChild(st);}catch(e){}})();
