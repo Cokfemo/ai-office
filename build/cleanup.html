@@ -163,6 +163,8 @@ var PROT_UID={};
 ['w4MIjWy7tubfZfU3sxnapdK1GSy1','AuNmdmTXERZ8XlzgFM1WIYvsYfP2','LnMoCAEGzIfwnaJCXMxOatrnTMJ2','ForRA1fCtFQv8fF7AMCYFaUs5ak1','Ydr9IjPYniUg6mkS1TcAMPcHAt32','cAFPCO0DtpbBsInnc8F8lxQDp1K2','GCyxYmow70h7XekmjPDGu04NdlU2','UAPMlOJht5NctTwy0mXii7mKtbA2'].forEach(function(u){PROT_UID[u]=1;});
 var PROT_HANDLE={femo:1,femoo:1,win:1,fahim:1,salma:1,sunil:1,ahgyf:1,ahmedfahim:1};
 
+window.addEventListener('error',function(e){var m=document.getElementById('sum');if(m)m.textContent='Page error: '+e.message;});
+window.addEventListener('unhandledrejection',function(e){var m=document.getElementById('sum');if(m)m.textContent='Page error: '+((e.reason&&(e.reason.code||e.reason.message))||e.reason);});
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className=cls||'small'}
@@ -184,7 +186,7 @@ auth.onAuthStateChanged(function(u){
   if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL){show('denied');return;}
   $('who').textContent='Signed in as '+em+' · '+u.uid;
   show('panel');
-  preview();
+  preview().catch(function(e){say('sum','Preview failed: '+((e&&(e.code||e.message))||e),'g-no');});
 });
 
 $('go').onclick=function(){
@@ -208,44 +210,75 @@ function subCount(pid){
   })).then(function(n){return n[0]+n[1]+n[2];});
 }
 
-async function preview(){
-  $('run').disabled=true;
-  say('sum','Reading…');
-  $('tbl').innerHTML='';
-  var out={accounts:[],docs:0,posts:0,sub:0};
-  for(var i=0;i<ACCTS.length;i++){
-    var a=ACCTS[i],r={handle:a.handle,uid:a.uid,name:a.name,group:a.group,ex:{},posts:[],sub:0};
-    var cols=[['publicProfiles',a.uid],['users',a.uid],['profileCounts',a.uid],['subs',a.uid],['handles',a.handle]];
-    for(var j=0;j<cols.length;j++){
-      try{var d=await db.collection(cols[j][0]).doc(cols[j][1]).get();r.ex[cols[j][0]]=d.exists;}catch(e){r.ex[cols[j][0]]='ERR';}
-    }
-    try{
-      var ps=await db.collection('posts').where('uid','==',a.uid).get();
-      ps.forEach(function(d){r.posts.push(d.id);});
-    }catch(e){r.postsErr=(e.code||e.message);}
-    for(var k=0;k<r.posts.length;k++){ r.sub += await subCount(r.posts[k]); }
-    out.accounts.push(r);
-    out.posts+=r.posts.length;
-    out.sub+=r.sub;
-    Object.keys(r.ex).forEach(function(c){if(r.ex[c]===true)out.docs++;});
+function tmo(p,ms,label){
+  return new Promise(function(res){
+    var done=false;
+    var t=setTimeout(function(){if(!done){done=true;res({err:'timeout after '+(ms/1000)+'s ('+label+')'});}},ms);
+    Promise.resolve(p).then(function(v){if(!done){done=true;clearTimeout(t);res({v:v});}},function(e){if(!done){done=true;clearTimeout(t);res({err:(e&&(e.code||e.message))||'error'});}});
+  });
+}
+var PREV_RUN=0;
+async function readAcct(a){
+  var r={handle:a.handle,uid:a.uid,name:a.name,group:a.group,ex:{},posts:[],sub:0,errs:[]};
+  var cols=[['publicProfiles',a.uid],['users',a.uid],['profileCounts',a.uid],['subs',a.uid],['handles',a.handle]];
+  await Promise.all(cols.map(async function(c){
+    var x=await tmo(db.collection(c[0]).doc(c[1]).get(),12000,c[0]);
+    if(x.err){r.ex[c[0]]='ERR';r.errs.push(c[0]+': '+x.err);}else r.ex[c[0]]=!!x.v.exists;
+  }));
+  var q=await tmo(db.collection('posts').where('uid','==',a.uid).get(),12000,'posts');
+  if(q.err){r.postsErr=q.err;r.errs.push('posts: '+q.err);}
+  else q.v.forEach(function(d){r.posts.push(d.id);});
+  for(var k=0;k<r.posts.length;k++){
+    var s=await tmo(subCount(r.posts[k]),12000,'post replies');
+    r.sub+=s.v||0;
   }
-  P=out;
+  return r;
+}
+function rowHtml(r){
+  var n=Object.keys(r.ex).filter(function(c){return r.ex[c]===true;}).length;
+  var errs=r.errs||[];
+  return '<tr><td><b dir="ltr">'+esc(r.handle)+'</b><div class="mono">'+esc(r.uid)+'</div></td>'
+    +'<td>'+esc(r.name||'-')+' <span class="chip">'+r.group+'</span></td>'
+    +'<td class="num">'+n+(errs.length?'<div class="g-no">'+errs.length+' unreadable</div>':'')+'</td>'
+    +'<td class="num">'+r.posts.length+'</td><td class="num">'+r.sub+'</td></tr>';
+}
+async function preview(){
+  var my=++PREV_RUN;
+  $('run').disabled=true;
+  P=null;
+  $('tbl').innerHTML='';
+  ['kAcc','kDocs','kPosts','kSub'].forEach(function(k){$(k).textContent='-';});
+  say('sum','Reading 0 of '+ACCTS.length+'…');
   $('kAcc').textContent=ACCTS.length;
-  $('kDocs').textContent=out.docs;
-  $('kPosts').textContent=out.posts;
-  $('kSub').textContent=out.sub;
+  var out={accounts:new Array(ACCTS.length),docs:0,posts:0,sub:0};
+  var next=0,done=0,errAll={};
+  var hard=setTimeout(function(){if(my===PREV_RUN&&!P){say('sum','Stopped after 90 seconds with '+done+' of '+ACCTS.length+' read. Press Read it again.','g-no');}},90000);
+  async function worker(){
+    while(next<ACCTS.length&&my===PREV_RUN){
+      var i=next++;
+      var r;
+      try{r=await readAcct(ACCTS[i]);}
+      catch(e){r={handle:ACCTS[i].handle,uid:ACCTS[i].uid,name:ACCTS[i].name,group:ACCTS[i].group,ex:{},posts:[],sub:0,errs:['page error: '+((e&&e.message)||e)]};}
+      if(my!==PREV_RUN)return;
+      out.accounts[i]=r;done++;
+      (r.errs||[]).forEach(function(m){var k=m.split(':')[0]+' -> '+m.split(': ').slice(1).join(': ');errAll[k]=(errAll[k]||0)+1;});
+      out.posts+=r.posts.length;out.sub+=r.sub;
+      Object.keys(r.ex).forEach(function(c){if(r.ex[c]===true)out.docs++;});
+      $('tbl').insertAdjacentHTML('beforeend',rowHtml(r));
+      $('kDocs').textContent=out.docs;$('kPosts').textContent=out.posts;$('kSub').textContent=out.sub;
+      say('sum','Reading '+done+' of '+ACCTS.length+'…');
+    }
+  }
+  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+  clearTimeout(hard);
+  if(my!==PREV_RUN)return;
+  P=out;
   var missing=out.accounts.filter(function(r){return !Object.keys(r.ex).some(function(c){return r.ex[c]===true;})&&!r.posts.length;});
-  say('sum','Found '+out.docs+' records across '+ACCTS.length+' accounts and '+out.posts+' Timeline posts. '+(missing.length?missing.length+' listed accounts have nothing left to remove.':'Every listed account has something to remove.'));
-  var rows=out.accounts.map(function(r){
-    var n=Object.keys(r.ex).filter(function(c){return r.ex[c]===true;}).length;
-    var errs=Object.keys(r.ex).filter(function(c){return r.ex[c]==='ERR';});
-    return '<tr><td><b dir="ltr">'+esc(r.handle)+'</b><div class="mono">'+esc(r.uid)+'</div></td>'
-      +'<td>'+esc(r.name||'-')+' <span class="chip">'+r.group+'</span></td>'
-      +'<td class="num">'+n+(errs.length?'<div class="g-no">'+errs.length+' unreadable</div>':'')+'</td>'
-      +'<td class="num">'+r.posts.length+(r.postsErr?'<div class="g-no">'+esc(r.postsErr)+'</div>':'')+'</td>'
-      +'<td class="num">'+r.sub+'</td></tr>';
-  }).join('');
-  $('tbl').innerHTML=rows;
+  var errKeys=Object.keys(errAll);
+  var msg='Found '+out.docs+' records across '+ACCTS.length+' accounts and '+out.posts+' Timeline posts. '+(missing.length?missing.length+' listed accounts have nothing left to remove.':'Every listed account has something to remove.');
+  if(errKeys.length)msg+='\nREAD PROBLEMS (these were refused or timed out, so their counts may be low): '+errKeys.map(function(k){return k+' x'+errAll[k];}).join('; ');
+  say('sum',msg,errKeys.length?'g-no':'small');
+  $('sum').style.whiteSpace='pre-wrap';
   if(out.docs||out.posts){
     $('run').textContent='Delete '+out.docs+' records and '+out.posts+' posts';
     $('run').disabled=false;
@@ -255,7 +288,7 @@ async function preview(){
     say('warn','Nothing left to remove: the records and posts above are already gone.');
   }
 }
-$('prev').onclick=function(){preview();};
+$('prev').onclick=function(){preview().catch(function(e){say('sum','Preview failed: '+((e&&(e.code||e.message))||e),'g-no');});};
 
 /* ---------------- delete ---------------- */
 function del(coll,id){
