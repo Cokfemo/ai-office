@@ -56,6 +56,9 @@ if(!API)return Promise.reject(new Error('no-backend'));
 return fetch(API+path,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j&&j.error||('http '+r.status));return j;});});
 }
 function trialOn(){return T.end>Date.now();}
+var TRKEY='bz-trial-v1';
+function trRead(){try{var o=JSON.parse(localStorage.getItem(TRKEY)||'null');return (o&&o.u)?o:null;}catch(e){return null;}}
+function trWrite(uid,end,used){try{localStorage.setItem(TRKEY,JSON.stringify({u:String(uid||''),e:Number(end||0),k:!!used}));}catch(e){}}
 function dleft(){var ms=T.end-Date.now();if(ms<=0)return '0';var h=Math.ceil(ms/3600000);if(h>=24)return Math.ceil(h/24)+' day'+(Math.ceil(h/24)===1?'':'s');return h+' hour'+(h===1?'':'s');}
 function armExpiry(){
 try{if(!trialOn())return;var ms=T.end-Date.now();setTimeout(function(){try{paint();}catch(e){}},ms+1500);}catch(e){}
@@ -63,10 +66,16 @@ try{if(!trialOn())return;var ms=T.end-Date.now();setTimeout(function(){try{paint
 function loadTrial(who){
 if(!window.__bz||!window.__bz.fb)return Promise.resolve();
 return window.__bz.fb().then(function(FB){
- var u=who||FB.auth.currentUser;if(!u)return null;
- return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(d){
+ var u=who||FB.auth.currentUser;var uid=u&&u.uid?String(u.uid):'';
+ if(!uid)return null;
+ var lo=trRead();
+ if(lo&&lo.u===uid){T.end=Number(lo.e||0);T.used=!!lo.k;T.known=true;paint();armExpiry();}
+ return FB.F.getDoc(FB.F.doc(FB.db,'users',uid)).then(function(d){
   var x=(d&&d.exists&&d.exists())?d.data():null;
-  T.end=Number((x&&x.trialEnd)||0);T.used=!!(x&&x.trialUsed);T.known=true;
+  var de=Number((x&&x.trialEnd)||0),du=!!(x&&x.trialUsed);
+  if(de>T.end)T.end=de;
+  T.used=du||T.used;T.known=true;
+  if(T.used||T.end)trWrite(uid,T.end,T.used);
   paint();armExpiry();
  }).catch(function(){});
 }).catch(function(){});
@@ -74,7 +83,9 @@ return window.__bz.fb().then(function(FB){
 function startTrial(){
 if(T.used&&!trialOn())return Promise.resolve(false);
 var now=Date.now(),rec={trialStart:now,trialEnd:now+TRIAL_MS,trialUsed:true};
-T.end=rec.trialEnd;T.used=true;T.known=true;paint();armExpiry();
+T.end=rec.trialEnd;T.used=true;T.known=true;
+try{window.__bz.fb().then(function(FB){var u=FB.auth.currentUser;if(u)trWrite(u.uid,rec.trialEnd,true);}).catch(function(){});}catch(e){}
+paint();armExpiry();
 if(!window.__bz||!window.__bz.fb)return Promise.resolve(true);
 function save(tries){
  return window.__bz.fb().then(function(FB){
