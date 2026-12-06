@@ -803,14 +803,14 @@ t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your accou
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
 try{
  var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
- function _piM(t,e){var m=document.getElementById('xApiM');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
+ function _piM(t,e){var m=document.getElementById('xApiM')||document.getElementById('xAm');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
  function _piGo(){
   _piM('Opening Pi...');
   if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
   var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
   var _dbg=/[?&]pidebug=1\b/.test(location.search);
   var _w=setTimeout(function(){_piM('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);},20000);
-  new Promise(function(res){try{var t=setTimeout(res,2500);Promise.resolve(window.Pi.init({version:'2.0'})).then(function(){clearTimeout(t);res();},function(){clearTimeout(t);res();});}catch(e){res();}}).then(function(){
+  (window.__bzPiInit||Promise.resolve().then(function(){try{return window.Pi.init({version:'2.0'});}catch(e){}})).then(function(){
   return window.Pi.authenticate(['username'],function(){});}).then(function(a){
   clearTimeout(_w);
    var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
@@ -872,7 +872,15 @@ try{
   if(_a2)_a2.style.display='none';
   var _orr=au.querySelector('.or');if(_orr)_orr.style.display='';
   var _go=document.getElementById('xAgo');if(_go){_go.textContent='Sign in';_go.className='b w';}
-
+  /* v595: the sign-in step had no Pi button at all inside Pi Browser; the handler existed and nothing
+     called it. One button, above the email sign-in, that links Pi to the account already signed in. */
+  if(!document.getElementById('xPiGo')){
+   var _pbBtn=document.createElement('button');_pbBtn.type='button';_pbBtn.id='xPiGo';_pbBtn.className='b y';
+   _pbBtn.textContent='Continue with Pi';_pbBtn.style.marginTop='10px';
+   _pbBtn.onclick=function(){if(_pbBtn.disabled)return;_pbBtn.disabled=true;_piM('');_piGo();setTimeout(function(){_pbBtn.disabled=false;},8000);};
+   var _anchor=document.getElementById('xAg1');
+   if(_anchor&&_anchor.parentNode)_anchor.parentNode.insertBefore(_pbBtn,_anchor);else au.insertBefore(_pbBtn,au.firstChild);
+  }
  }
 }catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
@@ -2718,18 +2726,44 @@ function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.curre
 function linkPi(){
  M('Opening Pi...');
  if(!window.Pi){M('Open Botzaar inside Pi Browser to link your Pi account.',1);return;}
- try{window.Pi.init({version:'2.0'});}catch(e){}
- window.Pi.authenticate(['username'],function(){}).then(function(a){
-  var u=a&&a.user;if(!u)throw new Error('nouser');
-  return writeLink(u,true).then(function(ok){
-   sv('link',{uid:u.uid,username:u.username});
-   if(ok)sv('badge',true);
-   R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};
-   paint();recPull();
-   M(ok?('Linked as @'+u.username+'. Badge is on.'):('Linked as @'+u.username+'. Badge waits for the server rule.'),!ok);
-  });
+ var cur=null;try{cur=br()&&null;}catch(e){}
+ var step=window.__bzPiInit||Promise.resolve().then(function(){try{return window.Pi.init({version:'2.0'});}catch(e){}});
+ /* v595: linking used to write a badge and stop, so Continue with Pi still opened a separate account.
+    Now it attaches the Pi login to this account, the same way the sign-in step does. */
+ step.then(function(){return window.Pi.authenticate(['username'],function(){});}).then(function(a){
+  var u=a&&a.user,tok=a&&a.accessToken;if(!u||!tok)throw new Error('nouser');
+  M('Linking...',0);
+  return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({accessToken:tok})})
+   .then(function(r){return r.json().catch(function(){return{};});})
+   .then(function(j){
+    return br().then(function(FB){
+     var A=FB.A,cu=FB.auth.currentUser;
+     if(!cu)throw new Error('nocurrent');
+     if(!j||!j.email||!j.password)throw new Error('noserver');
+     return cu.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){
+      return writeLink(u,true).then(function(ok){
+       sv('link',{uid:u.uid,username:u.username});sv('badge',true);
+       R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};paint();recPull();
+       M(ok?('Linked as @'+u.username+'. Continue with Pi now opens this account.'):('Linked as @'+u.username+'. The badge waits for the server rule.'),!ok);
+      });
+     }).catch(function(e){
+      var c=(e&&e.code)||'';
+      if(/provider-already-linked/.test(c)){return writeLink(u,true).then(function(ok){sv('link',{uid:u.uid,username:u.username});R={loaded:true,uid:String(u.uid||''),user:String(u.username||''),badge:true};paint();recPull();M('Pi is already linked to this account.',!ok);});}
+      if(/credential-already-in-use|email-already-in-use/.test(c))throw new Error('other');
+      if(/requires-recent-login/.test(c))throw new Error('recent');
+      throw e;
+     });
+    });
+   });
  }).catch(function(e){
-  M(e&&e.message==='nouser'?'Pi did not return an account.':'Could not link. Open Botzaar inside Pi Browser and try again.',1);
+  var m=(e&&e.message)||'',c=(e&&e.code)||'';
+  if(m==='nouser')M('Pi did not return an account.',1);
+  else if(m==='nocurrent')M('Sign in first, then link Pi.',1);
+  else if(m==='noserver')M('The Pi server did not answer with a login. Try again in a moment.',1);
+  else if(m==='other')M('This Pi login already belongs to a different Botzaar account. Nothing was changed here.',1);
+  else if(m==='recent')M('Sign out and sign in again, then link Pi.',1);
+  else if(/cancel|denied|reject/i.test(m))M('Pi was closed before it finished. Try again.',1);
+  else M('Could not link. Open Botzaar inside Pi Browser and try again. ('+(c||m||'no detail')+')',1);
  });
 }
 function unlink(){ M('Unlinking...'); sv('link',null);sv('badge',false);R={loaded:true,uid:'',user:'',badge:false};paint();recPull(); br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu){M('Unlinked on this device.',0);return;} try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),{piUid:'',piUser:'',piBadge:false},{merge:true}).then(function(){M('Unlinked.');}).catch(function(){M('Unlinked on this device. Please try again.',1);}); }).catch(function(){M('Unlinked on this device.',0);}); }

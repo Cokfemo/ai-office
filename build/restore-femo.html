@@ -97,14 +97,17 @@ $('gg').onclick=function(){
 $('run').onclick=function(){
   var b=$('run');b.disabled=true;say('out','Writing...');
   var patch={bio:RESTORE.bio,robotColour:RESTORE.robotColour};
+  /* v595: the count is read here, once, and shown before it is written. It is always a number. */
   db.collection('publicProjects').where('uid','==',ADMIN_UID).get().then(function(s){
-    if(s&&s.size)patch.pc=s.size;
+    var n=Number(s?s.size:0);
+    say('out','Projects found on the account: '+n+'. Writing bio, colour and projects = '+n+'...');
+    if(s&&isFinite(n))patch.pc=n;
     return db.collection('publicProfiles').doc(ADMIN_UID).set(patch,{merge:true});
   }).then(function(){
     return db.collection('publicProfiles').doc(ADMIN_UID).get();
   }).then(function(d){
     var x=d.data()||{};
-    say('out','Done. bio = "'+(x.bio||'')+'", colour = '+(x.robotColour||'')+', projects = '+(x.pc==null?'-':x.pc)+'.','g-yes');
+    say('out','Done. bio = "'+(x.bio||'')+'", colour = '+(x.robotColour||'')+', projects = '+(x.pc==null?'-':x.pc)+' ('+(typeof x.pc)+').','g-yes');
     read();
   }).catch(function(e){
     say('out','Failed: '+(e.code||e.message)+'. Nothing was changed.','g-no');
