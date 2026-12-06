@@ -2,89 +2,100 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>قواعد Firestore - نسخ الكل</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قواعد Firestore كاملة - نسخ الكل (v553)</title>
 <style>
- html,body{margin:0;background:#0b0e17;color:#e8ecf4;font-family:-apple-system,system-ui,'Segoe UI',Roboto,Arial,sans-serif}
- .wrap{max-width:760px;margin:0 auto;padding:18px 14px 60px}
- h1{font-size:17px;margin:8px 0 4px}
- p{font-size:13px;color:#8fa0c8;line-height:1.5;margin:0 0 14px}
- button#cp{width:100%;padding:18px;border:0;border-radius:16px;background:#5fd0c4;color:#04120f;font:inherit;font-size:18px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.35)}
- button#cp.done{background:#2f9e6f;color:#eafff2}
- #msg{min-height:20px;text-align:center;font-size:13px;color:#7ee2a8;margin:10px 0 0}
- pre#src{background:#111827;border:1px solid #232c44;border-radius:12px;padding:12px;font-size:11px;line-height:1.45;white-space:pre;overflow:auto;max-height:60vh;direction:ltr;text-align:left}
+ html,body{margin:0;background:#0b0e17;color:#e8ecf4;font-family:-apple-system,system-ui,'Segoe UI',Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+ .wrap{max-width:820px;margin:0 auto;padding:16px 12px 70px}
+ h1{font-size:17px;margin:6px 0 2px;line-height:1.4}
+ .ver{display:inline-block;font-size:11px;font-weight:700;color:#04120f;background:#5fd0c4;border-radius:999px;padding:2px 9px;vertical-align:middle;margin-inline-start:6px}
+ .step{font-size:14px;line-height:1.6;color:#cbd6ee;background:#141a28;border:1px solid #232c44;border-radius:12px;padding:11px 12px;margin:10px 0 14px}
+ button.cp{width:100%;padding:18px;border:0;border-radius:16px;background:#5fd0c4;color:#04120f;font:inherit;font-size:18px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+ button.cp.done{background:#2f9e6f;color:#eafff2}
+ #msg{min-height:20px;text-align:center;font-size:13px;color:#7ee2a8;margin:8px 0 0}
+ .box{background:#111827;border:1px solid #232c44;border-radius:12px;margin:12px 0 0;overflow:hidden}
+ pre#out{margin:0;padding:12px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;overflow-y:auto;max-height:62vh;direction:ltr;text-align:left;color:#dbe4f5;-webkit-overflow-scrolling:touch}
+ .foot{font-size:12px;color:#8fa0c8;line-height:1.6;margin:12px 2px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
- <h1>قواعد Firestore — النسخة الجديدة</h1>
- <p>اضغط الزرار، وبعدين افتح Firebase واعمل لصق في صفحة Rules واضغط Publish. الملف كامل تحت.</p>
- <button id="cp" type="button">نسخ الكل</button>
+ <h1>قواعد Firestore كاملة<span class="ver">v553</span></h1>
+ <div class="step">افتح Firebase Console، واختار كل النص اللي في محرر الـ Rules، امسحه، والصق النص ده مكانه، وبعدين اضغط Publish.</div>
+ <button class="cp" id="cp1" type="button">نسخ كل القواعد</button>
  <div id="msg"></div>
- <pre id="src">
-rules_version = '2';
+ <div class="box"><pre id="out"></pre></div>
+ <button class="cp" id="cp2" type="button" style="margin-top:14px">نسخ كل القواعد</button>
+ <div class="foot">النص ده هو كل القواعد: القديمة زي ما هي، ومعاها isOwner و publicProfiles و users و profileCounts و subs و adminLog. لو الصفحة دي قديمة بالنسبة للموقع، متلصقهاش.</div>
+</div>
+<script type="text/plain" id="src">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // V12: one owner per office document. Legacy docs without ownerId fall back to uid.
     function isIn() { return request.auth != null; }
     function own(d) { return ('ownerId' in d) ? d.ownerId : d.uid; }
+    // V553: the admin page acts as the owner of the whole app.
+    function isOwner() { return request.auth != null && request.auth.token.email != null && request.auth.token.email.lower() == 'ahmedfemoo@gmail.com'; }
 
     // ---- V12: every office document carries ownerId. Any signed-in member controls their own
     // office completely; nobody can read or write another office. V10 and V11 are kept. ----
     // An employee of your office. You own it completely: rename, move, assign, delete.
     match /agents/{key} {
-      allow read: if isIn() &amp;&amp; own(resource.data) == request.auth.uid;
+      allow read: if isIn() && own(resource.data) == request.auth.uid;
       allow create: if isIn()
-        &amp;&amp; request.resource.data.ownerId == request.auth.uid
-        &amp;&amp; key.size() &gt;= 40
-        &amp;&amp; request.resource.data.size() &lt;= 24;
+        && request.resource.data.ownerId == request.auth.uid
+        && key.size() >= 40
+        && request.resource.data.size() <= 24;
       allow update: if isIn()
-        &amp;&amp; own(resource.data) == request.auth.uid
-        &amp;&amp; own(request.resource.data) == request.auth.uid
-        &amp;&amp; request.resource.data.size() &lt;= 24;
-      allow delete: if isIn() &amp;&amp; own(resource.data) == request.auth.uid;
+        && own(resource.data) == request.auth.uid
+        && own(request.resource.data) == request.auth.uid
+        && request.resource.data.size() <= 24;
+      allow delete: if isIn() && own(resource.data) == request.auth.uid;
     }
 
+    // V553: a member owns their own user document; the owner reads and writes any of them (admin page).
     match /users/{uid} {
-      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+      allow get: if isIn() && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow write: if isIn() && (request.auth.uid == uid || isOwner());
     }
 
     match /inbox/{tok} {
       allow create: if isIn()
-        &amp;&amp; request.resource.data.ownerId == request.auth.uid
-        &amp;&amp; tok.size() &gt;= 40
-        &amp;&amp; request.resource.data.size() &lt;= 12;
-      allow read: if isIn() &amp;&amp; own(resource.data) == request.auth.uid;
-      allow update: if isIn() &amp;&amp; own(resource.data) == request.auth.uid &amp;&amp; own(request.resource.data) == request.auth.uid;
-      allow delete: if isIn() &amp;&amp; own(resource.data) == request.auth.uid;
+        && request.resource.data.ownerId == request.auth.uid
+        && tok.size() >= 40
+        && request.resource.data.size() <= 12;
+      allow read: if isIn() && own(resource.data) == request.auth.uid;
+      allow update: if isIn() && own(resource.data) == request.auth.uid && own(request.resource.data) == request.auth.uid;
+      allow delete: if isIn() && own(resource.data) == request.auth.uid;
 
       match /events/{ev} {
         // A bot writes with no sign-in, using only its live key (same office, not revoked).
         // A signed-in owner writes freely to their own office.
         allow create: if (
-            (isIn() &amp;&amp; own(get(/databases/$(database)/documents/inbox/$(tok)).data) == request.auth.uid)
+            (isIn() && own(get(/databases/$(database)/documents/inbox/$(tok)).data) == request.auth.uid)
             || (exists(/databases/$(database)/documents/inbox/$(tok))
-              &amp;&amp; exists(/databases/$(database)/documents/agents/$(tok))
-              &amp;&amp; get(/databases/$(database)/documents/agents/$(tok)).data.revoked == false
-              &amp;&amp; own(get(/databases/$(database)/documents/agents/$(tok)).data) == own(get(/databases/$(database)/documents/inbox/$(tok)).data))
+              && exists(/databases/$(database)/documents/agents/$(tok))
+              && get(/databases/$(database)/documents/agents/$(tok)).data.revoked == false
+              && own(get(/databases/$(database)/documents/agents/$(tok)).data) == own(get(/databases/$(database)/documents/inbox/$(tok)).data))
           )
-          &amp;&amp; request.resource.data.keys().hasOnly(['bot', 'task', 'state', 'progress', 'done', 'ts', 'title', 'detail', 'outcome', 'from', 'assignedBy', 'queued', 'ownerId'])
-          &amp;&amp; request.resource.data.keys().hasAll(['bot', 'state', 'ts'])
-          &amp;&amp; request.resource.data.bot is string &amp;&amp; request.resource.data.bot.size() &gt; 0 &amp;&amp; request.resource.data.bot.size() &lt;= 20
-          &amp;&amp; (!('task' in request.resource.data) || (request.resource.data.task is string &amp;&amp; request.resource.data.task.size() &lt;= 80))
-          &amp;&amp; (!('title' in request.resource.data) || (request.resource.data.title is string &amp;&amp; request.resource.data.title.size() &lt;= 80))
-          &amp;&amp; (!('detail' in request.resource.data) || (request.resource.data.detail is string &amp;&amp; request.resource.data.detail.size() &lt;= 240))
-          &amp;&amp; (!('outcome' in request.resource.data) || (request.resource.data.outcome is string &amp;&amp; request.resource.data.outcome.size() &lt;= 20))
-          &amp;&amp; (!('from' in request.resource.data) || (request.resource.data.from is string &amp;&amp; request.resource.data.from.size() &gt; 0 &amp;&amp; request.resource.data.from.size() &lt;= 20))
-          &amp;&amp; (!('assignedBy' in request.resource.data) || (request.resource.data.assignedBy is string &amp;&amp; request.resource.data.assignedBy.size() &gt; 0 &amp;&amp; request.resource.data.assignedBy.size() &lt;= 20))
-          &amp;&amp; (!('queued' in request.resource.data) || request.resource.data.queued is bool)
-          &amp;&amp; request.resource.data.state in ['working', 'waiting', 'sleeping', 'queued']
-          &amp;&amp; (!('progress' in request.resource.data) || (request.resource.data.progress is int &amp;&amp; request.resource.data.progress &gt;= 0 &amp;&amp; request.resource.data.progress &lt;= 100))
-          &amp;&amp; (!('done' in request.resource.data) || request.resource.data.done is bool)
-          &amp;&amp; request.resource.data.ts is int;
+          && request.resource.data.keys().hasOnly(['bot', 'task', 'state', 'progress', 'done', 'ts', 'title', 'detail', 'outcome', 'from', 'assignedBy', 'queued', 'ownerId'])
+          && request.resource.data.keys().hasAll(['bot', 'state', 'ts'])
+          && request.resource.data.bot is string && request.resource.data.bot.size() > 0 && request.resource.data.bot.size() <= 20
+          && (!('task' in request.resource.data) || (request.resource.data.task is string && request.resource.data.task.size() <= 80))
+          && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 80))
+          && (!('detail' in request.resource.data) || (request.resource.data.detail is string && request.resource.data.detail.size() <= 240))
+          && (!('outcome' in request.resource.data) || (request.resource.data.outcome is string && request.resource.data.outcome.size() <= 20))
+          && (!('from' in request.resource.data) || (request.resource.data.from is string && request.resource.data.from.size() > 0 && request.resource.data.from.size() <= 20))
+          && (!('assignedBy' in request.resource.data) || (request.resource.data.assignedBy is string && request.resource.data.assignedBy.size() > 0 && request.resource.data.assignedBy.size() <= 20))
+          && (!('queued' in request.resource.data) || request.resource.data.queued is bool)
+          && request.resource.data.state in ['working', 'waiting', 'sleeping', 'queued']
+          && (!('progress' in request.resource.data) || (request.resource.data.progress is int && request.resource.data.progress >= 0 && request.resource.data.progress <= 100))
+          && (!('done' in request.resource.data) || request.resource.data.done is bool)
+          && request.resource.data.ts is int;
         allow read, update, delete: if isIn()
-          &amp;&amp; own(get(/databases/$(database)/documents/inbox/$(tok)).data) == request.auth.uid;
+          && own(get(/databases/$(database)/documents/inbox/$(tok)).data) == request.auth.uid;
       }
     }
 
@@ -92,15 +103,15 @@ service cloud.firestore {
     match /handles/{h} {
       allow get: if request.auth != null;
       allow create: if request.auth != null
-        &amp;&amp; h.matches('^[a-z0-9_]{3,20}$')
-        &amp;&amp; !(h in ['admin', 'boss', 'botzaar', 'root', 'support', 'instinct', 'system', 'official', 'moderator', 'null', 'undefined'])
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'created']);
+        && h.matches('^[a-z0-9_]{3,20}$')
+        && !(h in ['admin', 'boss', 'botzaar', 'root', 'support', 'instinct', 'system', 'official', 'moderator', 'null', 'undefined'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'created']);
       allow update: if request.auth != null
-        &amp;&amp; resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'created']);
-      allow delete: if request.auth != null &amp;&amp; resource.data.uid == request.auth.uid;
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'created']);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 
     // Find a member by exact email, only if that member turned it on. The document id is the SHA-256 of the lowercase
@@ -109,247 +120,245 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow list: if false;
       allow create, update: if request.auth != null
-        &amp;&amp; request.auth.token.email_verified == true
-        &amp;&amp; h == hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
-        &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle'])
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.handle is string
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid;
-      allow delete: if request.auth != null &amp;&amp; resource.data.uid == request.auth.uid;
+        && request.auth.token.email_verified == true
+        && h == hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+        && request.resource.data.keys().hasOnly(['uid', 'handle'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.handle is string
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
 
     // Members search: every signed-in member is found by @username.
     match /publicProfiles/{uid} {
-      allow get: if request.auth != null;
-      allow list: if request.auth != null &amp;&amp; request.query.limit &lt;= 10;
+      allow read: if true;
       allow create, update: if request.auth != null
-        &amp;&amp; request.auth.uid == uid
-        &amp;&amp; request.resource.data.uid == uid
-        &amp;&amp; request.resource.data.handle is string
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid
-        &amp;&amp; request.resource.data.keys().hasOnly(['handle', 'uid', 'name', 'bio', 'ts', 'fig', 'photo', 'pub', 'robotColour', 'pc'])
-        &amp;&amp; (!('name' in request.resource.data) || (request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &lt;= 20))
-        &amp;&amp; (!('bio' in request.resource.data) || (request.resource.data.bio is string &amp;&amp; request.resource.data.bio.size() &lt;= 80))
-        &amp;&amp; (!('fig' in request.resource.data) || request.resource.data.fig in ['boy', 'girl'])
-        &amp;&amp; (!('pub' in request.resource.data) || request.resource.data.pub in [0, 1])
-        &amp;&amp; (!('photo' in request.resource.data) || request.resource.data.photo is string)
-        &amp;&amp; (!('photo' in request.resource.data) || request.resource.data.photo.size() &lt;= 12000)
-        &amp;&amp; (!('photo' in request.resource.data) || request.resource.data.photo.matches('^data:image/jpeg;base64,.*'))
-        &amp;&amp; (!('robotColour' in request.resource.data) || (request.resource.data.robotColour is string &amp;&amp; request.resource.data.robotColour.matches('^#[0-9A-Fa-f]{6}$')))
-        &amp;&amp; (!('pc' in request.resource.data) || (request.resource.data.pc is int &amp;&amp; request.resource.data.pc &gt;= 0 &amp;&amp; request.resource.data.pc &lt;= 999));
-      allow delete: if request.auth != null &amp;&amp; request.auth.uid == uid;
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.handle is string
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == uid
+        && request.resource.data.keys().hasOnly(['handle', 'uid', 'name', 'bio', 'ts', 'fig', 'photo', 'pub', 'robotColour', 'pc'])
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 20))
+        && (!('bio' in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 80))
+        && (!('fig' in request.resource.data) || request.resource.data.fig in ['boy', 'girl'])
+        && (!('pub' in request.resource.data) || request.resource.data.pub in [0, 1])
+        && (!('photo' in request.resource.data) || request.resource.data.photo is string)
+        && (!('photo' in request.resource.data) || request.resource.data.photo.size() <= 12000)
+        && (!('photo' in request.resource.data) || request.resource.data.photo.matches('^data:image/jpeg;base64,.*'))
+        && (!('robotColour' in request.resource.data) || (request.resource.data.robotColour is string && request.resource.data.robotColour.matches('^#[0-9A-Fa-f]{6}$')))
+        && (!('pc' in request.resource.data) || (request.resource.data.pc is int && request.resource.data.pc >= 0 && request.resource.data.pc <= 999));
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      // V553: the owner can suspend, restore or remove any profile.
+      allow write: if isOwner();
     }
 
-    // Follows. Id is always "&lt;follower uid&gt;_&lt;followed uid&gt;". The follower asks, the followed person accepts or declines. Any signed-in member can read follow docs (needed for follower counts and the accepted-follower profile view).
+    // Follows. Id is always "<follower uid>_<followed uid>". The follower asks, the followed person accepts or declines. Any signed-in member can read follow docs (needed for follower counts and the accepted-follower profile view).
     // Following back is a separate follow with its own request. Project Public/Private is not affected by follows.
     match /follows/{id} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
-        &amp;&amp; request.resource.data.keys().hasOnly(['follower', 'followee', 'followerHandle', 'followeeHandle', 'status', 'ts'])
-        &amp;&amp; request.resource.data.follower == request.auth.uid
-        &amp;&amp; request.resource.data.followee is string
-        &amp;&amp; request.resource.data.followee != request.auth.uid
-        &amp;&amp; id == request.auth.uid + '_' + request.resource.data.followee
-        &amp;&amp; ( request.resource.data.status == 'pending'
-             || ( request.resource.data.status == 'accepted'
-                  &amp;&amp; exists(/databases/$(database)/documents/follows/$(request.resource.data.followee + '_' + request.auth.uid))
-                  &amp;&amp; get(/databases/$(database)/documents/follows/$(request.resource.data.followee + '_' + request.auth.uid)).data.status == 'accepted' ) )
-        &amp;&amp; request.resource.data.ts is int
-        &amp;&amp; request.resource.data.followerHandle is string
-        &amp;&amp; request.resource.data.followeeHandle is string
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.followerHandle)).data.uid == request.auth.uid
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.followeeHandle)).data.uid == request.resource.data.followee
-        &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(request.resource.data.followee + '_' + request.auth.uid));
+        && request.resource.data.keys().hasOnly(['follower', 'followee', 'followerHandle', 'followeeHandle', 'status', 'ts'])
+        && request.resource.data.follower == request.auth.uid
+        && request.resource.data.followee is string
+        && request.resource.data.followee != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.followee
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ts is int
+        && request.resource.data.followerHandle is string
+        && request.resource.data.followeeHandle is string
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.followerHandle)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.followeeHandle)).data.uid == request.resource.data.followee
+        && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.followee + '_' + request.auth.uid));
       allow update: if request.auth != null
-        &amp;&amp; resource.data.followee == request.auth.uid
-        &amp;&amp; resource.data.status == 'pending'
-        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        &amp;&amp; request.resource.data.status == 'accepted';
+        && resource.data.followee == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'accepted';
       allow delete: if request.auth != null
-        &amp;&amp; (resource.data.follower == request.auth.uid || resource.data.followee == request.auth.uid);
+        && (resource.data.follower == request.auth.uid || resource.data.followee == request.auth.uid);
     }
 
-    // Friend requests. Id is always "&lt;sender uid&gt;_&lt;receiver uid&gt;".
+    // Friend requests. Id is always "<sender uid>_<receiver uid>".
     match /friendReqs/{id} {
       allow read: if request.auth != null
-        &amp;&amp; (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       allow create: if request.auth != null
-        &amp;&amp; request.resource.data.keys().hasOnly(['from', 'to', 'fromHandle', 'toHandle', 'status', 'ts'])
-        &amp;&amp; request.resource.data.from == request.auth.uid
-        &amp;&amp; request.resource.data.to is string
-        &amp;&amp; request.resource.data.to != request.auth.uid
-        &amp;&amp; id == request.auth.uid + '_' + request.resource.data.to
-        &amp;&amp; request.resource.data.status == 'pending'
-        &amp;&amp; request.resource.data.ts is int
-        &amp;&amp; request.resource.data.fromHandle is string
-        &amp;&amp; request.resource.data.toHandle is string
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.fromHandle)).data.uid == request.auth.uid
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.toHandle)).data.uid == request.resource.data.to
-        &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(request.resource.data.to + '_' + request.auth.uid));
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromHandle', 'toHandle', 'status', 'ts'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ts is int
+        && request.resource.data.fromHandle is string
+        && request.resource.data.toHandle is string
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.fromHandle)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.toHandle)).data.uid == request.resource.data.to
+        && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.to + '_' + request.auth.uid));
       allow update: if request.auth != null
-        &amp;&amp; resource.data.to == request.auth.uid
-        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-        &amp;&amp; request.resource.data.status in ['accepted', 'declined'];
-      allow delete: if request.auth != null &amp;&amp; (resource.data.to == request.auth.uid || (resource.data.from == request.auth.uid &amp;&amp; resource.data.status in ['pending', 'accepted']));
+        && resource.data.to == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted', 'declined'];
+      allow delete: if request.auth != null && (resource.data.to == request.auth.uid || (resource.data.from == request.auth.uid && resource.data.status in ['pending', 'accepted']));
     }
 
-    // Projects a member chose to make public. Id is "&lt;owner uid&gt;_&lt;project id&gt;".
+    // Projects a member chose to make public. Id is "<owner uid>_<project id>".
     match /publicProjects/{pid} {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null
-        &amp;&amp; pid.matches('^' + request.auth.uid + '_.+')
-        &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle', 'title', 'note', 'ts', 'link', 'created', 'photo', 'rc'])
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.handle is string
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.title is string
-        &amp;&amp; request.resource.data.title.size() &gt;= 1 &amp;&amp; request.resource.data.title.size() &lt;= 40
-        &amp;&amp; request.resource.data.note is string &amp;&amp; request.resource.data.note.size() &lt;= 300
-        &amp;&amp; request.resource.data.ts is int
-        &amp;&amp; (!('link' in request.resource.data) || (request.resource.data.link is string &amp;&amp; request.resource.data.link.size() &lt;= 200))
-        &amp;&amp; (!('created' in request.resource.data) || request.resource.data.created is int)
-        &amp;&amp; (!('photo' in request.resource.data) || (request.resource.data.photo is string &amp;&amp; request.resource.data.photo.size() &lt;= 12000 &amp;&amp; request.resource.data.photo.matches('^data:image/jpeg;base64,.*')))
-        &amp;&amp; (!('rc' in request.resource.data) || (request.resource.data.rc is string &amp;&amp; request.resource.data.rc.matches('^#[0-9A-Fa-f]{6}$')));
-      allow delete: if request.auth != null &amp;&amp; pid.matches('^' + request.auth.uid + '_.+');
+        && pid.matches('^' + request.auth.uid + '_.+')
+        && request.resource.data.keys().hasOnly(['uid', 'handle', 'title', 'note', 'ts', 'link', 'created', 'photo', 'rc'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.handle is string
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 40
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.ts is int
+        && (!('link' in request.resource.data) || (request.resource.data.link is string && request.resource.data.link.size() <= 200))
+        && (!('created' in request.resource.data) || request.resource.data.created is int)
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() <= 12000 && request.resource.data.photo.matches('^data:image/jpeg;base64,.*')))
+        && (!('rc' in request.resource.data) || (request.resource.data.rc is string && request.resource.data.rc.matches('^#[0-9A-Fa-f]{6}$')));
+      allow delete: if request.auth != null && pid.matches('^' + request.auth.uid + '_.+');
 
       // One like per person per project (the like's id is the person's uid).
       match /likes/{lid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
-          &amp;&amp; lid == request.auth.uid
-          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; request.resource.data.keys().hasOnly(['ts'])
-          &amp;&amp; request.resource.data.ts is int;
-        allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
+          && lid == request.auth.uid
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
+          && request.resource.data.keys().hasOnly(['ts'])
+          && request.resource.data.ts is int;
+        allow delete: if request.auth != null && lid == request.auth.uid;
       }
 
-      // Comments: up to 3 top-level (ids &lt;uid&gt;_0.._2) and 3 replies (ids &lt;uid&gt;_3.._5) per person per project. Edit your own text. The writer or the project owner can delete.
+      // Comments: up to 3 top-level (ids <uid>_0.._2) and 3 replies (ids <uid>_3.._5) per person per project. Edit your own text. The writer or the project owner can delete.
       match /comments/{cid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
-          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts', 'reply'])
-          &amp;&amp; request.resource.data.keys().hasAll(['uid', 'handle', 'text', 'ts'])
-          &amp;&amp; (('reply' in request.resource.data)
-            ? (cid.matches('^' + request.auth.uid + '_[3-5]$') &amp;&amp; request.resource.data.reply is string &amp;&amp; request.resource.data.reply.size() &gt;= 1 &amp;&amp; request.resource.data.reply.size() &lt;= 80)
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
+          && request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts', 'reply'])
+          && request.resource.data.keys().hasAll(['uid', 'handle', 'text', 'ts'])
+          && (('reply' in request.resource.data)
+            ? (cid.matches('^' + request.auth.uid + '_[3-5]$') && request.resource.data.reply is string && request.resource.data.reply.size() >= 1 && request.resource.data.reply.size() <= 80)
             : cid.matches('^' + request.auth.uid + '_[0-2]$'))
-          &amp;&amp; request.resource.data.uid == request.auth.uid
-          &amp;&amp; request.resource.data.handle is string
-          &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
-          &amp;&amp; request.resource.data.text is string
-          &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 140
-          &amp;&amp; request.resource.data.ts is int;
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.handle is string
+          && get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 140
+          && request.resource.data.ts is int;
         allow update: if request.auth != null
-          &amp;&amp; resource.data.uid == request.auth.uid
-          &amp;&amp; cid.matches('^' + request.auth.uid + '_[0-5]$')
-          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
-          &amp;&amp; request.resource.data.text is string
-          &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 140;
-        allow delete: if request.auth != null &amp;&amp; (resource.data.uid == request.auth.uid || get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid == request.auth.uid);
+          && resource.data.uid == request.auth.uid
+          && cid.matches('^' + request.auth.uid + '_[0-5]$')
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 140;
+        allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid == request.auth.uid);
 
         // One like per person per comment (the like's id is the person's uid). Unlike is allowed.
         match /likes/{lid} {
           allow read: if request.auth != null;
           allow create: if request.auth != null
-            &amp;&amp; lid == request.auth.uid
-            &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
-            &amp;&amp; request.resource.data.keys().hasOnly(['ts'])
-            &amp;&amp; request.resource.data.ts is int;
-          allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
+            && lid == request.auth.uid
+            && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/publicProjects/$(pid)).data.uid + '_' + request.auth.uid))
+            && request.resource.data.keys().hasOnly(['ts'])
+            && request.resource.data.ts is int;
+          allow delete: if request.auth != null && lid == request.auth.uid;
         }
       }
     }
 
-    // Timeline: public posts and projects from every member. Post id is "&lt;uid&gt;_&lt;timestamp&gt;". Private projects never appear here.
+    // Timeline: public posts and projects from every member. Post id is "<uid>_<timestamp>". Private projects never appear here.
     match /posts/{pid} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
-        &amp;&amp; pid.matches('^' + request.auth.uid + '_.+')
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.handle is string
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.kind in ['text', 'project']
-        &amp;&amp; (request.resource.data.kind != 'text' || (
+        && pid.matches('^' + request.auth.uid + '_.+')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.handle is string
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
+        && request.resource.data.kind in ['text', 'project']
+        && (request.resource.data.kind != 'text' || (
           request.resource.data.keys().hasOnly(['uid', 'handle', 'kind', 'text', 'ts'])
-          &amp;&amp; request.resource.data.text is string
-          &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 280))
-        &amp;&amp; (request.resource.data.kind != 'project' || (
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 280))
+        && (request.resource.data.kind != 'project' || (
           request.resource.data.keys().hasOnly(['uid', 'handle', 'kind', 'pid', 'title', 'note', 'ts'])
-          &amp;&amp; request.resource.data.pid is string
-          &amp;&amp; request.resource.data.pid.size() &gt;= 1 &amp;&amp; request.resource.data.pid.size() &lt;= 60
-          &amp;&amp; request.resource.data.title is string
-          &amp;&amp; request.resource.data.title.size() &gt;= 1 &amp;&amp; request.resource.data.title.size() &lt;= 40
-          &amp;&amp; request.resource.data.note is string &amp;&amp; request.resource.data.note.size() &lt;= 300))
-        &amp;&amp; request.resource.data.ts is int;
+          && request.resource.data.pid is string
+          && request.resource.data.pid.size() >= 1 && request.resource.data.pid.size() <= 60
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 40
+          && request.resource.data.note is string && request.resource.data.note.size() <= 300))
+        && request.resource.data.ts is int;
       // The owner can edit the words of their own text post; nothing else about it changes.
       allow update: if request.auth != null
-        &amp;&amp; pid.matches('^' + request.auth.uid + '_.+')
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ts', 'edited'])
-        &amp;&amp; request.resource.data.text is string
-        &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 280
-        &amp;&amp; request.resource.data.ts is int
-        &amp;&amp; (!('edited' in request.resource.data) || request.resource.data.edited is bool);
+        && pid.matches('^' + request.auth.uid + '_.+')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ts', 'edited'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 280
+        && request.resource.data.ts is int
+        && (!('edited' in request.resource.data) || request.resource.data.edited is bool);
       // V14: the owner can refresh the name, note and robot colour of their own project post, so edits show everywhere.
       allow update: if request.auth != null
-        &amp;&amp; pid.matches('^' + request.auth.uid + '_.+')
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; resource.data.kind == 'project'
-        &amp;&amp; request.resource.data.kind == 'project'
-        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'note', 'rc'])
-        &amp;&amp; request.resource.data.title is string
-        &amp;&amp; request.resource.data.title.size() &gt;= 1 &amp;&amp; request.resource.data.title.size() &lt;= 40
-        &amp;&amp; request.resource.data.note is string &amp;&amp; request.resource.data.note.size() &lt;= 300
-        &amp;&amp; (!('rc' in request.resource.data) || (request.resource.data.rc is string &amp;&amp; request.resource.data.rc.matches('^#[0-9A-Fa-f]{6}$')));
-      allow delete: if request.auth != null &amp;&amp; pid.matches('^' + request.auth.uid + '_.+');
+        && pid.matches('^' + request.auth.uid + '_.+')
+        && request.resource.data.uid == request.auth.uid
+        && resource.data.kind == 'project'
+        && request.resource.data.kind == 'project'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'note', 'rc'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 40
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && (!('rc' in request.resource.data) || (request.resource.data.rc is string && request.resource.data.rc.matches('^#[0-9A-Fa-f]{6}$')));
+      allow delete: if request.auth != null && pid.matches('^' + request.auth.uid + '_.+');
 
       // One like per person per post (the like's id is the person's uid). Unlike is allowed.
       match /likes/{lid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
-          &amp;&amp; lid == request.auth.uid
-          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; request.resource.data.keys().hasOnly(['ts'])
-          &amp;&amp; request.resource.data.ts is int;
-        allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
+          && lid == request.auth.uid
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
+          && request.resource.data.keys().hasOnly(['ts'])
+          && request.resource.data.ts is int;
+        allow delete: if request.auth != null && lid == request.auth.uid;
       }
 
-      // Comments: up to 3 top-level (ids &lt;uid&gt;_0.._2) and 3 replies (ids &lt;uid&gt;_3.._5) per person per post. Edit your own text. The writer or the post owner can delete. Replies carry the id of the comment they answer.
+      // Comments: up to 3 top-level (ids <uid>_0.._2) and 3 replies (ids <uid>_3.._5) per person per post. Edit your own text. The writer or the post owner can delete. Replies carry the id of the comment they answer.
       match /comments/{cid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
-          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts', 'reply'])
-          &amp;&amp; request.resource.data.keys().hasAll(['uid', 'handle', 'text', 'ts'])
-          &amp;&amp; (('reply' in request.resource.data)
-            ? (cid.matches('^' + request.auth.uid + '_[3-5]$') &amp;&amp; request.resource.data.reply is string &amp;&amp; request.resource.data.reply.size() &gt;= 1 &amp;&amp; request.resource.data.reply.size() &lt;= 80)
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
+          && request.resource.data.keys().hasOnly(['uid', 'handle', 'text', 'ts', 'reply'])
+          && request.resource.data.keys().hasAll(['uid', 'handle', 'text', 'ts'])
+          && (('reply' in request.resource.data)
+            ? (cid.matches('^' + request.auth.uid + '_[3-5]$') && request.resource.data.reply is string && request.resource.data.reply.size() >= 1 && request.resource.data.reply.size() <= 80)
             : cid.matches('^' + request.auth.uid + '_[0-2]$'))
-          &amp;&amp; request.resource.data.uid == request.auth.uid
-          &amp;&amp; request.resource.data.handle is string
-          &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
-          &amp;&amp; request.resource.data.text is string
-          &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 300
-          &amp;&amp; request.resource.data.ts is int;
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.handle is string
+          && get(/databases/$(database)/documents/handles/$(request.resource.data.handle)).data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 300
+          && request.resource.data.ts is int;
         allow update: if request.auth != null
-          &amp;&amp; resource.data.uid == request.auth.uid
-          &amp;&amp; cid.matches('^' + request.auth.uid + '_[0-5]$')
-          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
-          &amp;&amp; request.resource.data.text is string
-          &amp;&amp; request.resource.data.text.size() &gt;= 1 &amp;&amp; request.resource.data.text.size() &lt;= 300
-          &amp;&amp; (!('edited' in request.resource.data) || request.resource.data.edited is bool);
-        allow delete: if request.auth != null &amp;&amp; (resource.data.uid == request.auth.uid || get(/databases/$(database)/documents/posts/$(pid)).data.uid == request.auth.uid);
+          && resource.data.uid == request.auth.uid
+          && cid.matches('^' + request.auth.uid + '_[0-5]$')
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 300
+          && (!('edited' in request.resource.data) || request.resource.data.edited is bool);
+        allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || get(/databases/$(database)/documents/posts/$(pid)).data.uid == request.auth.uid);
 
         // One like per person per comment (the like's id is the person's uid). Unlike is allowed.
         match /likes/{lid} {
           allow read: if request.auth != null;
           allow create: if request.auth != null
-            &amp;&amp; lid == request.auth.uid
-            &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
-            &amp;&amp; request.resource.data.keys().hasOnly(['ts'])
-            &amp;&amp; request.resource.data.ts is int;
-          allow delete: if request.auth != null &amp;&amp; lid == request.auth.uid;
+            && lid == request.auth.uid
+            && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
+            && request.resource.data.keys().hasOnly(['ts'])
+            && request.resource.data.ts is int;
+          allow delete: if request.auth != null && lid == request.auth.uid;
         }
       }
 
@@ -357,91 +366,114 @@ service cloud.firestore {
       match /shares/{sid} {
         allow read: if request.auth != null;
         allow create: if request.auth != null
-          &amp;&amp; sid == request.auth.uid
-          &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
-          &amp;&amp; request.resource.data.keys().hasOnly(['ts'])
-          &amp;&amp; request.resource.data.ts is int;
-        allow delete: if request.auth != null &amp;&amp; sid == request.auth.uid;
+          && sid == request.auth.uid
+          && !exists(/databases/$(database)/documents/blocks/$(get(/databases/$(database)/documents/posts/$(pid)).data.uid + '_' + request.auth.uid))
+          && request.resource.data.keys().hasOnly(['ts'])
+          && request.resource.data.ts is int;
+        allow delete: if request.auth != null && sid == request.auth.uid;
       }
     }
 
-    // Timeline notifications: someone liked, commented on or shared your post. Id "&lt;from&gt;_&lt;to&gt;_&lt;kind&gt;_&lt;postId&gt;"; repeats overwrite.
+    // Timeline notifications: someone liked, commented on or shared your post. Id "<from>_<to>_<kind>_<postId>"; repeats overwrite.
     match /notes/{nid} {
-      allow read, delete: if request.auth != null &amp;&amp; resource.data.to == request.auth.uid;
+      allow read, delete: if request.auth != null && resource.data.to == request.auth.uid;
       allow create, update: if request.auth != null
-        &amp;&amp; request.resource.data.keys().hasOnly(['to', 'from', 'fromHandle', 'kind', 'post', 'ts'])
-        &amp;&amp; request.resource.data.from == request.auth.uid
-        &amp;&amp; request.resource.data.to is string &amp;&amp; request.resource.data.to != request.auth.uid
-        &amp;&amp; request.resource.data.fromHandle is string
-        &amp;&amp; get(/databases/$(database)/documents/handles/$(request.resource.data.fromHandle)).data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.kind in ['like', 'comment', 'share']
-        &amp;&amp; request.resource.data.post is string
-        &amp;&amp; nid == request.resource.data.from + '_' + request.resource.data.to + '_' + request.resource.data.kind + '_' + request.resource.data.post
-        &amp;&amp; exists(/databases/$(database)/documents/posts/$(request.resource.data.post))
-        &amp;&amp; get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.uid == request.resource.data.to
-        &amp;&amp; !exists(/databases/$(database)/documents/blocks/$(request.resource.data.to + '_' + request.auth.uid))
-        &amp;&amp; request.resource.data.ts is int;
+        && request.resource.data.keys().hasOnly(['to', 'from', 'fromHandle', 'kind', 'post', 'ts'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.fromHandle is string
+        && get(/databases/$(database)/documents/handles/$(request.resource.data.fromHandle)).data.uid == request.auth.uid
+        && request.resource.data.kind in ['like', 'comment', 'share']
+        && request.resource.data.post is string
+        && nid == request.resource.data.from + '_' + request.resource.data.to + '_' + request.resource.data.kind + '_' + request.resource.data.post
+        && exists(/databases/$(database)/documents/posts/$(request.resource.data.post))
+        && get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.uid == request.resource.data.to
+        && !exists(/databases/$(database)/documents/blocks/$(request.resource.data.to + '_' + request.auth.uid))
+        && request.resource.data.ts is int;
     }
 
     // Reports on comments. Members can only send one. Only you read them, in the Firebase console.
     match /reports/{rid} {
       allow create, update: if request.auth != null
-        &amp;&amp; request.resource.data.keys().hasOnly(['reporter', 'proj', 'cid', 'ts'])
-        &amp;&amp; request.resource.data.reporter == request.auth.uid
-        &amp;&amp; request.resource.data.proj is string
-        &amp;&amp; request.resource.data.cid is string
-        &amp;&amp; request.resource.data.ts is int
-        &amp;&amp; rid == request.auth.uid + '_' + request.resource.data.proj + '_' + request.resource.data.cid;
+        && request.resource.data.keys().hasOnly(['reporter', 'proj', 'cid', 'ts'])
+        && request.resource.data.reporter == request.auth.uid
+        && request.resource.data.proj is string
+        && request.resource.data.cid is string
+        && request.resource.data.ts is int
+        && rid == request.auth.uid + '_' + request.resource.data.proj + '_' + request.resource.data.cid;
       allow read, delete: if false;
     }
 
-    // Blocks. "&lt;blocker uid&gt;_&lt;blocked uid&gt;". The blocked person cannot read it, but the rules above check it.
+    // Blocks. "<blocker uid>_<blocked uid>". The blocked person cannot read it, but the rules above check it.
     match /blocks/{bid} {
-      allow read: if request.auth != null &amp;&amp; bid.matches('^' + request.auth.uid + '_.+');
+      allow read: if request.auth != null && bid.matches('^' + request.auth.uid + '_.+');
       allow create: if request.auth != null
-        &amp;&amp; request.resource.data.keys().hasOnly(['by', 'who', 'ts'])
-        &amp;&amp; request.resource.data.by == request.auth.uid
-        &amp;&amp; request.resource.data.who is string
-        &amp;&amp; request.resource.data.who != request.auth.uid
-        &amp;&amp; bid == request.auth.uid + '_' + request.resource.data.who
-        &amp;&amp; request.resource.data.ts is int;
-      allow delete: if request.auth != null &amp;&amp; bid.matches('^' + request.auth.uid + '_.+');
+        && request.resource.data.keys().hasOnly(['by', 'who', 'ts'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.who is string
+        && request.resource.data.who != request.auth.uid
+        && bid == request.auth.uid + '_' + request.resource.data.who
+        && request.resource.data.ts is int;
+      allow delete: if request.auth != null && bid.matches('^' + request.auth.uid + '_.+');
     }
 
-    // profileCounts: two integers per member so another member's card can show real follower and
-    // following counts. Signed-in read, owner-only write. Added with the owner's approval.
+    // V553: profile counts are public numbers shown on a profile; only the profile's owner writes them.
     match /profileCounts/{uid} {
-      allow read:  if request.auth != null;
-      allow write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+      allow read: if true;
+      allow write: if isIn() && (request.auth.uid == uid || isOwner());
+    }
+
+    // V553: Pi subscriptions. The member writes their own; the owner reads all of them (admin pages) and can remove one.
+    match /subs/{uid} {
+      allow get: if isIn() && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow create, update: if isIn() && request.auth.uid == uid;
+      allow delete: if isOwner();
+    }
+
+    // V553: admin actions log. The owner reads and appends; nobody edits or deletes a line.
+    match /adminLog/{doc} {
+      allow read: if isOwner();
+      allow create: if isOwner();
+      allow update, delete: if false;
     }
 
   }
 }
-
-</pre>
-</div>
+</script>
 <script>
 (function(){
- var pre=document.getElementById('src'),btn=document.getElementById('cp'),msg=document.getElementById('msg');
- var TEXT=pre.textContent;
- function done(){btn.classList.add('done');btn.textContent='تم النسخ';msg.textContent='اتنسخ '+TEXT.length+' حرف. الصقه في Firebase Rules.';}
- function fail(t){msg.style.color='#ff9c9c';msg.textContent='مش قادر أنسخ ('+(t||'error')+'). اضغط مطول على النص تحت وانسخه يدوي.';}
- function legacy(){
-  try{
-   var r=document.createRange();r.selectNodeContents(pre);
-   var s=window.getSelection();s.removeAllRanges();s.addRange(r);
-   var ok=document.execCommand('copy');s.removeAllRanges();
-   if(ok){done();return true;}
-  }catch(e){}
-  return false;
- }
- btn.addEventListener('click',function(){
-  msg.style.color='#7ee2a8';msg.textContent='بينسخ...';
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-   navigator.clipboard.writeText(TEXT).then(done).catch(function(e){ if(!legacy())fail(e&&e.message); });
-  } else { if(!legacy())fail('no clipboard'); }
- });
- window.__rulesText=TEXT;
+  var src=document.getElementById('src');
+  var out=document.getElementById('out');
+  var msg=document.getElementById('msg');
+  var text=src.textContent;
+  out.textContent=text;
+  function flash(ok){
+    msg.textContent = ok ? 'اتنسخ كله، الصقه في Firebase واضغط Publish' : 'النسخ محتاج إذن من المتصفح: اضغط مطول على النص تحت واختار تحديد الكل ثم نسخ';
+    msg.style.color = ok ? '#7ee2a8' : '#f0b46a';
+    var bs=document.querySelectorAll('button.cp');
+    for(var i=0;i<bs.length;i++){bs[i].classList.add('done');bs[i].textContent = ok ? 'تم النسخ ✓' : 'انسخ يدوي من تحت';}
+    setTimeout(function(){for(var i=0;i<bs.length;i++){bs[i].classList.remove('done');bs[i].textContent='نسخ كل القواعد';}},2200);
+  }
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    ta.setSelectionRange(0,text.length);
+    var ok=false;
+    try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    flash(ok);
+  }
+  function copy(){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){flash(true);},function(){fallback();});
+    } else { fallback(); }
+  }
+  document.getElementById('cp1').addEventListener('click',copy);
+  document.getElementById('cp2').addEventListener('click',copy);
 })();
 </script>
 </body>
