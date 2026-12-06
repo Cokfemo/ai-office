@@ -1053,6 +1053,18 @@ try{
    }catch(e){}},5000);},true);}
 }catch(e){}
 var permDone=false;try{permDone=localStorage.getItem(PERM)==='1';}catch(e){}
+/* v615: called once per load by the gate for a member who has not finished onboarding. The choice and the
+   consent are in memory as well as storage, so clearing storage alone would leave the gate mid-way. */
+window.__bzOnboardReset=function(){
+ try{
+  chosen=false;permDone=false;choosing=true;
+  try{localStorage.removeItem(CHK);localStorage.removeItem(PERM);}catch(e){}
+  var _s=document.getElementById('gS2');
+  if(_s){_s.classList.remove('xq','x4','x4c','x5');_s.classList.add('xp');}
+  var _g=document.getElementById('gGen');if(_g)_g.style.display='none';
+  var _n=document.getElementById('gNext');if(_n)_n.style.display='';
+ }catch(e){}
+};
 /* v613: "Change assistant" is a real way back to step 2, so the gate follows it even when the step it was
    tapped on has no Next button to steer by. */
 var choosing=false;
