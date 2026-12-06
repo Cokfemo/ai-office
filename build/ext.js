@@ -4549,9 +4549,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   return String(a);
  }
  function push(k){
-  var v=ls(k);if(blank(v)||!uid)return;
-  var u=uid;
-  window.__bz.fb().then(function(FB){var F=FB.F,patch={};patch[k]=String(v).slice(0,600000);
+  var v=ls(k);if(blank(v))return;
+  window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u=cu&&cu.uid?String(cu.uid):(uid||'');
+   if(!u)return;var patch={};patch[k]=String(v).slice(0,600000);
    return F.setDoc(F.doc(FB.db,'users',u),{acct:patch},{merge:true});}).catch(function(){});
  }
  function sched(k){if(tm[k])clearTimeout(tm[k]);tm[k]=setTimeout(function(){tm[k]=0;push(k);},1200);}
@@ -4559,8 +4559,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function pull(u){
   if(pulling)return;pulling=true;
   try{window.__bzAcctState.uid=u;}catch(e){}
-  window.__bz.fb().then(function(FB){var F=FB.F;
-   return F.getDoc(F.doc(FB.db,'users',u)).then(function(d){
+  window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u2=cu&&cu.uid?String(cu.uid):u;
+   return F.getDoc(F.doc(FB.db,'users',u2)).then(function(d){
     var x=(d&&d.exists&&d.exists())?d.data():null;var a=(x&&x.acct)||{};
     return F.getDoc(F.doc(FB.db,'publicProfiles',u)).then(function(pd){
      var p2=(pd&&pd.exists&&pd.exists())?pd.data():null;
