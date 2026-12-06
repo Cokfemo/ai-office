@@ -28,6 +28,19 @@ var FBU=(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorag
 var FORCE=false;setTimeout(function(){FORCE=true;try{paint();}catch(e){}},10000);
 function resolved(){if(FORCE)return true;if(!T.known)return false;if(!PI)return true;return !!S.authDone&&(!S.token||!!S.statusDone);}
 var $=function(i){return document.getElementById(i);};
+/* v589: the card speaks the UI language. */
+function tr(s){try{var lg=(document.documentElement.getAttribute('lang')||'en').slice(0,2);var d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[lg];if(d&&d[s])return d[s];}catch(e){}return s;}
+try{var _ar=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D.ar;
+if(_ar){
+ _ar['Subscription']='\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643';
+ _ar['Not subscribed yet. 1 Pi for 30 days. Your profile and timeline stay free.']='\u0644\u0633\u0647 \u0645\u0634\u062a\u0631\u0643\u0634. 1 \u0628\u0627\u064a \u0644\u0645\u062f\u0629 30 \u064a\u0648\u0645. \u0627\u0644\u0628\u0631\u0648\u0641\u0627\u064a\u0644 \u0648\u0627\u0644\u062a\u0627\u064a\u0645 \u0644\u0627\u064a\u0646 \u0645\u062c\u0627\u0646\u064a\u064a\u0646.';
+ _ar['Subscribe with Pi. Paying happens inside Pi Browser.']='\u0627\u0634\u062a\u0631\u0643 \u0628\u0627\u0644\u0628\u0627\u064a. \u0627\u0644\u062f\u0641\u0639 \u0628\u064a\u062a\u0645 \u062c\u0648\u0647 Pi Browser.';
+ _ar['Subscribe to open the live office and connect your agent. 1 Pi for 30 days.']='\u0627\u0634\u062a\u0631\u0643 \u0639\u0634\u0627\u0646 \u062a\u0641\u062a\u062d \u0627\u0644\u0645\u0643\u062a\u0628 \u0648\u062a\u0648\u0635\u0644 \u0627\u0644\u0648\u0643\u064a\u0644 \u0628\u062a\u0627\u0639\u0643. 1 \u0628\u0627\u064a \u0644\u0645\u062f\u0629 30 \u064a\u0648\u0645.';
+ _ar['Subscribe, 1 Pi / 30 days']='\u0627\u0634\u062a\u0631\u0643\u060c 1 \u0628\u0627\u064a / 30 \u064a\u0648\u0645';
+ _ar['Active until']='\u0634\u063a\u0627\u0644 \u0644\u062d\u062f';
+ _ar['Active.']='\u0634\u063a\u0627\u0644.';
+ _ar['Active until the trial ends']='\u0634\u063a\u0627\u0644 \u0644\u062d\u062f \u0622\u062e\u0631 \u0627\u0644\u062a\u062c\u0631\u0628\u0629';
+}}catch(e){}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 
