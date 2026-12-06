@@ -7,6 +7,10 @@ if(!isPi)return;
 var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
 var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false};
+/* v565: the choice. A member either pays 1 Pi for 30 days or takes 3 days free first. The trial is
+   recorded on the member's own users record (trialStart, trialEnd, trialUsed) and the app trusts it. */
+var TRIAL_MS=3*24*60*60*1000;
+var T={end:0,used:false,known:false};
 var $=function(i){return document.getElementById(i);};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -21,7 +25,10 @@ st.textContent='.pi-lock .pi-g{display:none!important}'+
 '.piBtn{background:#5d3fd3!important;color:#fff!important;border:0!important;border-radius:10px;padding:12px 16px;font:inherit;font-weight:bold;font-size:14px;width:100%;box-sizing:border-box}'+
 '.piBtn[disabled]{opacity:.45}#piN2{display:none;font-size:11px;color:#ffd166;line-height:1.45;margin:6px 0}.pi-lock #piN2{display:block}'+
 '#piSec .acct{display:block}#piSt{font-size:12px;color:#c7d2ee;line-height:1.5;margin-bottom:8px}#piSt.er{color:#ff8a8a}'+
-'#piNote{display:none;font-size:11px;color:#ffd166;line-height:1.45;margin:6px 0}.pi-lock #piNote{display:block}';
+'#piNote{display:none;font-size:11px;color:#ffd166;line-height:1.45;margin:6px 0}.pi-lock #piNote{display:block}'+
+'#piWall .piBtn2{background:#1b2340!important;color:#dfe6f6!important;border:1px solid #3a4670!important;border-radius:10px;padding:12px 16px;font:inherit;font-weight:bold;font-size:14px;width:100%;box-sizing:border-box;margin-top:8px}'+
+'#piWall .piBtn2[disabled]{opacity:.45}'+
+'#piTl{display:none;font-size:11.5px;color:#9fe8c4;line-height:1.45;margin:8px 0 0}#piTl.on{display:block}';
 document.head.appendChild(st);
 
 /* ---- tag the paid parts of the HQ ---- */
@@ -39,7 +46,7 @@ var acc=$('acSt');var sec=acc&&acc.closest('.sec');
 var ps=document.createElement('div');ps.className='sec';ps.id='piSec';
 ps.innerHTML='<h3>PI NETWORK <em style="background:#5d3fd322;color:#b9a6ff;border-color:#5d3fd3">PI</em></h3><div class="acct"><div id="piSt"></div><button class="piBtn" id="piBtn"></button><div id="piNote">The live office and agent connection are part of the Botzaar subscription (1 Pi for 30 days).</div></div>';
 if(sec&&sec.parentNode)sec.parentNode.insertBefore(ps,sec.nextSibling);
-w.onclick=function(e){if(e.target&&e.target.id==='piWallBtn')act();};
+w.onclick=function(e){var id=e.target&&e.target.id;if(id==='piWallBtn')act();else if(id==='piWallTrial')trialTap();};
 ps.addEventListener('click',function(e){if(e.target&&e.target.id==='piBtn')act();});
 }
 
@@ -47,6 +54,43 @@ ps.addEventListener('click',function(e){if(e.target&&e.target.id==='piBtn')act()
 function call(path,method,body){
 if(!API)return Promise.reject(new Error('no-backend'));
 return fetch(API+path,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j&&j.error||('http '+r.status));return j;});});
+}
+function trialOn(){return T.end>Date.now();}
+function dleft(){var ms=T.end-Date.now();if(ms<=0)return '0';var h=Math.ceil(ms/3600000);if(h>=24)return Math.ceil(h/24)+' day'+(Math.ceil(h/24)===1?'':'s');return h+' hour'+(h===1?'':'s');}
+function armExpiry(){
+try{if(!trialOn())return;var ms=T.end-Date.now();setTimeout(function(){try{paint();}catch(e){}},ms+1500);}catch(e){}
+}
+function loadTrial(){
+if(!window.__bz||!window.__bz.fb)return Promise.resolve();
+return window.__bz.fb().then(function(FB){
+ var u=FB.auth.currentUser;if(!u)return null;
+ return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(d){
+  var x=(d&&d.exists&&d.exists())?d.data():null;
+  T.end=Number((x&&x.trialEnd)||0);T.used=!!(x&&x.trialUsed);T.known=true;
+  paint();armExpiry();
+ }).catch(function(){});
+}).catch(function(){});
+}
+function startTrial(){
+if(T.used&&!trialOn())return Promise.resolve(false);
+if(!window.__bz||!window.__bz.fb)return Promise.resolve(false);
+return window.__bz.fb().then(function(FB){
+ var u=FB.auth.currentUser;if(!u)return false;
+ var now=Date.now(),rec={trialStart:now,trialEnd:now+TRIAL_MS,trialUsed:true};
+ return FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),rec,{merge:true}).then(function(){
+  T.end=rec.trialEnd;T.used=true;T.known=true;paint();armExpiry();return true;
+ }).catch(function(){return false;});
+}).catch(function(){return false;});
+}
+function trialTap(){
+if(!S.token){auth();return;}
+if(S.busy)return;
+S.busy=true;S.msg='';paint();
+startTrial().then(function(ok){
+ S.busy=false;
+ if(!ok)S.msg='The free days could not be started. Try again, or subscribe for 1 Pi.';
+ paint();
+});
 }
 function refresh(){
 if(!S.token)return Promise.resolve();
@@ -98,24 +142,35 @@ onError:function(e){done('Payment failed: '+((e&&e.message)||'error')+'. Nothing
 function act(){
 if(!S.token){auth();return;}
 if(!API){return;}
-if(!S.active)pay();
+if(!S.active&&!trialOn())pay();
 }
 
 /* ---- paint ---- */
 function paint(){
 tag();
-var lock=!S.active;
+var lock=!(S.active||trialOn());
 document.body.classList.toggle('pi-lock',lock);
 var wall=$('piWall'),b=$('piBtn'),t=$('piSt');if(!wall||!b||!t)return;
 var label,line,dis=false;
 if(S.busy){label='Please wait...';dis=true;line='Working...';}
 else if(!S.token){label='Sign in with Pi';line='Sign in with Pi to use your Botzaar subscription.';}
 else if(S.active){label='Subscription active';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscription active until <b>'+dstr(S.expires)+'</b>.';}
+else if(trialOn()){label='Subscribe, 1 Pi / month';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Free trial: <b>'+dleft()+'</b> left. Subscribe any time to keep the office open when it ends.';}
 else if(!API){label='Subscribe, 1 Pi / month';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscriptions open very soon.';}
-else{label='Subscribe, 1 Pi / month';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Not subscribed yet.';}
+else{label=T.used?'Subscribe, 1 Pi / month':'Choose: 1 Pi or 3 days free';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. '+(T.used?'Your free trial has ended.':'Not subscribed yet.');}
 t.className=S.msg?'er':'';t.innerHTML=S.msg?esc(S.msg):line;
 b.textContent=label;b.disabled=dis;
-wall.innerHTML='<b>Subscribe to open your live office</b><p>The live office and connecting your agent are part of the Botzaar subscription: 1 Pi for 30 days. Your profile and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>'+(S.msg?'<p style="margin:10px 0 0;color:#ff8a8a">'+esc(S.msg)+'</p>':'');
+var inner;
+if(!S.token){
+ inner='<b>Open your live office</b><p>Sign in with Pi to take 3 days free or subscribe for 1 Pi for 30 days. Your profile and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>';
+}else if(T.used){
+ inner='<b>Your free trial has ended</b><p>Subscribe for 1 Pi and the live office and your agent connection stay open for 30 days. Your profile, projects and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>';
+}else{
+ inner='<b>Choose how to start</b><p>Take 3 days free first, or subscribe now for 1 Pi for 30 days. Your profile and timeline stay free either way.</p>'
+  +'<button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>1 Pi &middot; 30 days</button>'
+  +'<button class="piBtn2" id="piWallTrial"'+(dis?' disabled':'')+'>3 days free</button>';
+}
+wall.innerHTML=inner+(S.msg?'<p style="margin:10px 0 0;color:#ff8a8a">'+esc(S.msg)+'</p>':'');
 }
 
 /* ---- Continue with Pi on the first screen ---- */
@@ -155,6 +210,6 @@ if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.
 setInterval(mountGate,1200);
 
 window.__pi={state:S,auth:auth,pay:pay,refresh:refresh,paint:paint};
-function start(){tag();paint();auth();}
+function start(){tag();paint();auth();try{loadTrial();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,300);
 })();
