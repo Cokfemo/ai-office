@@ -954,7 +954,7 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
     try{FB.A.fetchSignInMethodsForEmail(FB.auth,em).then(function(_ms){
      if(_ms&&_ms.length&&_ms.indexOf('password')<0&&_ms.indexOf('google.com')>=0){
       var _ar=(document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar';
-      fmsg('p',_ar?'الحساب ده معمول بـ Google، فمفيش له كلمة سر. افتح botzaar.github.io مرة واحدة في Safari أو Chrome، ادخل بـ Google، وبعدين اضغط Link Pi في Settings. بعد كده اضغط Continue with Pi هنا.':'This account was made with Google, so it has no password yet. Open botzaar.github.io once in Safari or Chrome, sign in with Google, then tap Link Pi in Settings. After that, Continue with Pi here opens this account.');
+      fmsg('p',_ar?'الحساب ده معمول بـ Google، فمفيش له كلمة سر. افتح botzaar.github.io في Safari أو Chrome، ادخل بـ Google، وحدد كلمة سر من Settings. بعد كده افتح Botzaar جوه Pi Browser، ادخل بإيميلك وكلمة السر، واضغط Link Pi في Settings. بعد كده Continue with Pi هيفتح لك الحساب ده.':'This account was made with Google, so it has no password yet. Open botzaar.github.io in Safari or Chrome, sign in with Google, and set a password in Settings. Then open Botzaar inside Pi Browser, sign in with your email and that password, and tap Link Pi in Settings. After that, Continue with Pi opens this account.');
      }}).catch(function(){});}catch(_fg){}
    }else{fmsg('p',err(e));}}
   else{gmsg(err(e));}});};
