@@ -4259,30 +4259,47 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   else if(n>80)clearInterval(t);},300);
 }catch(e){}})();
 
-/* v563: presence. While a member is signed in and the tab is visible, their app writes lastSeen on
-   their own users record about once a minute, so the owner's admin list can show a green or red dot.
-   Nothing is written while the tab is hidden, when the phone is asleep, or when nobody is signed in. */
+
+/* v563: presence and the sign-in email mirror. While a member is signed in and the tab is visible,
+   their app writes lastSeen on their own users record about once a minute, so the owner's admin list
+   can show a green or red dot. Nothing is written while the tab is hidden, when the phone is asleep,
+   or when nobody is signed in. The same pass keeps the sign-in email on that record (v560): the office
+   sync creates a brand-new users document without a merge, which could drop an email written a moment
+   earlier, so the email is re-written here until the record holds it. */
 (function(){try{
- var BEAT=60000,uid='',last=0;
+ var BEAT=60000,uid='',email='',last=0,mailDone='';
  function beat(FB){
   if(!uid)return;
   if(document.visibilityState&&document.visibilityState!=='visible')return;
-  var now=Date.now();
-  if(now-last<BEAT-3000)return;
-  last=now;
-  try{FB.F.setDoc(FB.F.doc(FB.db,'users',uid),{lastSeen:now},{merge:true}).catch(function(){});}catch(e){}
+  var now=Date.now(),patch=null,want=uid+'|'+email;
+  if(email&&mailDone!==want){patch={email:email,emailTs:now};}
+  if(now-last>=BEAT-3000){last=now;patch=patch||{};patch.lastSeen=now;}
+  if(!patch)return;
+  if(patch.email)mailDone=want;
+  try{
+   FB.F.setDoc(FB.F.doc(FB.db,'users',uid),patch,{merge:true}).catch(function(){if(patch.email)mailDone='';});
+  }catch(e){if(patch.email)mailDone='';}
  }
  function start(FB){
   try{FB.A.onAuthStateChanged(FB.auth,function(u){
    uid=(u&&u.uid)?String(u.uid):'';
-   if(uid){last=0;setTimeout(function(){try{beat(FB);}catch(e){}},3000+Math.random()*5000);}
-  });}catch(e){}
-  try{document.addEventListener('visibilitychange',function(){
-   if(document.visibilityState==='visible'){last=0;try{beat(FB);}catch(e){}}
-  });}catch(e){}
-  try{setInterval(function(){try{beat(FB);}catch(e){}},20000);}catch(e){}
+   email=(u&&u.email&&!/\.invalid$/i.test(String(u.email)))?String(u.email):'';
+   last=0;mailDone='';
+   if(uid)setTimeout(function(){try{beat(FB);}catch(e){}},2000+Math.random()*4000);
+  });return true;}catch(e){return false;}
  }
- var n=0;var t=setInterval(function(){n++;
-  if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
-  else if(n>80)clearInterval(t);},300);
+ var n=0;
+ var t=setInterval(function(){
+  n++;
+  if(!(window.__bz&&window.__bz.fb)){if(n>200)clearInterval(t);return;}
+  window.__bz.fb().then(function(FB){if(start(FB))clearInterval(t);}).catch(function(){});
+ },300);
+ try{document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible')return;
+  window.__bz.fb().then(function(FB){last=0;try{beat(FB);}catch(e){}}).catch(function(){});
+ });}catch(e){}
+ try{setInterval(function(){
+  if(!uid)return;
+  window.__bz.fb().then(function(FB){try{beat(FB);}catch(e){}}).catch(function(){});
+ },20000);}catch(e){}
 }catch(e){}})();
