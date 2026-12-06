@@ -4557,8 +4557,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  }
  function sched(k){if(tm[k])clearTimeout(tm[k]);tm[k]=setTimeout(function(){tm[k]=0;push(k);},1200);}
  window.__bzAcctState={uid:null,pulled:0,err:'',keys:0};
+ var pend=null,atry=0;
  function pull(u){
-  if(pulling)return;pulling=true;
+  if(pulling){pend=u;return;}pulling=true;
   try{window.__bzAcctState.uid=u;}catch(e){}
   window.__bz.fb().then(function(FB){var F=FB.F;var cu=FB.auth&&FB.auth.currentUser;var u2=cu&&cu.uid?String(cu.uid):u;
    return F.getDoc(F.doc(FB.db,'users',u2)).then(function(d){
@@ -4579,6 +4580,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     });
     KEYS.forEach(function(k){if(!blank(ls(k))&&blank(a[k]))push(k);});
     pulling=false;try{window.__bzAcctState.pulled++;window.__bzAcctState.keys=Object.keys(a).length;}catch(e){}
+    if(pend){var q=pend;pend=null;setTimeout(function(){pull(q);},300);return;}
+    if(!Object.keys(a).length&&atry<6){atry++;setTimeout(function(){pull(u);},2500);}
     try{window.__bzAcctPullNow=function(){pull(uid);};}catch(e){}
     try{window.dispatchEvent(new Event('bz-acct'));}catch(e){}
    });
@@ -4588,6 +4591,6 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(function(){
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   var id=(u&&u.uid)?String(u.uid):null;
-  if(id!==uid){uid=id;if(uid){pull(uid);setTimeout(function(){pulling=false;pull(uid);},6000);}}
+  if(id!==uid){uid=id;atry=0;if(uid){pull(uid);setTimeout(function(){pull(uid);},6000);}}
  },1500);
 }catch(e){}})();
