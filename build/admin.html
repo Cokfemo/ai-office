@@ -286,7 +286,7 @@ th{font-size:10px;letter-spacing:.06em}
     }catch(e){auth=null;}
   }else if(stored){storedKey=stored.key;}
   var $=function(id){return document.getElementById(id)};
-  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false,emails:{}};
+  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false,emails:{},meta:{}};
   var deniedOnce=false;
 
   function show(id){var bo=$('boot');if(bo)bo.classList.add('hide');['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');var so=$('so');if(so)so.classList.toggle('hide',id==='gate')}
@@ -314,12 +314,14 @@ th{font-size:10px;letter-spacing:.06em}
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
     // V560: the sign-in email lives on the member's own users record, not on the profile.
-    var emails={};
+    var emails={},meta={};
     try{
       var us=await db.collection('users').get();
-      us.forEach(function(d){var x=d.data()||{};var e=x.email||(x.data&&x.data['femo-email-v1'])||'';if(e)emails[d.id]=String(e);});
+      us.forEach(function(d){var x=d.data()||{};var e=x.email||(x.data&&x.data['femo-email-v1'])||'';
+        if(e)emails[d.id]=String(e);
+        meta[d.id]={email:e?String(e):'',piUid:x.piUid?String(x.piUid):'',piUser:x.piUser?String(x.piUser):''};});
     }catch(e){}
-    state.emails=emails;
+    state.emails=emails;state.meta=meta;
 
 
     var subsN=null,subsMap={},subsByPi={},subsOk=false,subsErr='';
@@ -343,7 +345,7 @@ th{font-size:10px;letter-spacing:.06em}
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
       p.__actT=tsOf(p);
-      if(p.piUid)piN++;
+      if(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))piN++;
       var t=tsOf(p); if(t&&t>=today)todayN++;
     });
     $('kTotal').textContent=profs.length;
@@ -449,7 +451,8 @@ th{font-size:10px;letter-spacing:.06em}
       var emTxt=(u.email||(state.emails&&state.emails[u.__id]))?esc(u.email||state.emails[u.__id]):'<span class="mono">no email</span>';
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
-      var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+coin+'</span>'):'<span class="tag no">not linked</span>';
+      var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
+      var pi=_pu?('<span class="tag pi">@'+esc(String(_pn||_pu))+coin+'</span>'):'<span class="tag no">not linked</span>';
       if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
       tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
@@ -504,8 +507,8 @@ th{font-size:10px;letter-spacing:.06em}
       +row('Photo',photo?'set':'none')
       +'</div>';
     h+='<div class="sect">Pi</div><div class="dl">'
-      +row('Pi user',p.piUid?('@'+esc(String(p.piUser||p.piUid))):'not linked')
-      +row('Pi uid',val(p.piUid))
+      +row('Pi user',(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))?('@'+esc(String(p.piUser||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUser)||p.piUid))):'not linked')
+      +row('Pi uid',val(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid)))
       +row('Badge',p.piBadge===false?'off':'on')
       +row('Subscription',sb?('<span class="big">'+esc(String(sb.amount!=null?sb.amount:1))+' Pi</span> until '+fmt(sb.expires)):(ud&&ud.piSub?('1 Pi until '+fmt(ud.piSub.expires)):'<span class="mono">none recorded</span>'))
       +'</div>';
