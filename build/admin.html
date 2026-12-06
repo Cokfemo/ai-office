@@ -8,12 +8,12 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#0b0e17;color:#e8ecf4;font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:#0b0e17;color:#e8ecf4;font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
 h1{font-size:18px;margin:0 0 2px}
 .brand{margin:2px 0 10px}
 .brand .adm{font-size:15px;font-weight:600;letter-spacing:.01em;color:#c9d3ee;margin-top:8px}
-.sub{font-size:12px;color:#8fa0c8;margin-bottom:18px}
+.sub{font-size:11.5px;color:#8fa0c8;margin-bottom:14px}
 .card{background:#111726;border:1px solid #232c44;border-radius:14px;padding:14px;margin-bottom:14px}
 label{display:block;font-size:12px;color:#8fa0c8;margin:10px 0 4px}
 input{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit}
@@ -25,17 +25,17 @@ button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bo
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
 .kpi{background:#0f1524;border:1px solid #232c44;border-radius:12px;padding:12px}
-.kpi b{display:block;font-size:22px;line-height:1.1}
-.kpi span{font-size:11px;color:#8fa0c8}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #1d2440;vertical-align:top}
-th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
-.tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;white-space:nowrap}
+.kpi b{display:block;font-size:20px;line-height:1.1}
+.kpi span{font-size:10.5px;color:#8fa0c8}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #1d2440;vertical-align:middle}
+th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;white-space:nowrap}
 .tag.pi{background:#12281f;color:#5df2a0;border:1px solid #1f5a3f}
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
 .tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
 .row-act{display:flex;gap:6px;flex-wrap:wrap}
-.row-act button{padding:7px 10px;font-size:12px;font-weight:600}
+.row-act button{padding:6px 10px;font-size:11.5px;font-weight:600}
 .warn{background:#1b1220;border:1px solid #4a2033;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
 .ok{background:#0f1f19;border:1px solid #1f5a3f;color:#9ff0c4;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
 .err{background:#1f1216;border:1px solid #5a1f30;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
@@ -46,11 +46,27 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
 .iconbtn{background:#1f2740;color:#e8ecf4;padding:9px 12px;font-size:12px;border-radius:10px;border:1px solid #2b3560}
 .iconbtn.on{background:#2a2036;border-color:#5b3f74;color:#e7d6ff}
 .act{font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#141b2c}
+tbody tr.open{background:#151d30}
+.sheet{position:fixed;inset:0;background:rgba(4,6,12,.66);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet .box{background:#111726;border:1px solid #232c44;border-radius:16px 16px 0 0;width:100%;max-width:560px;max-height:86vh;overflow:auto;padding:16px 16px 26px}
+@media(min-width:720px){.sheet{align-items:center}.sheet .box{border-radius:16px}}
+.sheet h2{font-size:15px;margin:0 0 2px}
+.sheet .close{position:sticky;top:0;float:right;background:#1f2740;color:#e8ecf4;border:1px solid #2b3560;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600}
+.dl{margin-top:12px;border-top:1px solid #1d2440}
+.dl .r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1d2440;font-size:12.5px}
+.dl .r span:first-child{color:#8fa0c8}
+.dl .r span:last-child{text-align:right;word-break:break-word}
+.dl .big{font-size:14px;font-weight:600;color:#fff}
+.sect{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#8fa0c8;margin:16px 0 4px}
+.sheet .pfp{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid #2b3560;display:block;margin-bottom:10px}
+.hint{font-size:11.5px;color:#8fa0c8;margin-top:10px;line-height:1.5}
 @media(max-width:600px){
   table,thead,tbody,tr,td{display:block}
   thead{display:none}
   tr{border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#0f1524}
-  td{border:0;padding:3px 0;font-size:13px}
+  td{border:0;padding:2px 0;font-size:12.5px}
   td[data-l]:before{content:attr(data-l);display:inline-block;min-width:80px;color:#8fa0c8;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
   .row-act{margin-top:8px}
   .row-act button{flex:1}
@@ -106,7 +122,7 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
       <div class="small" id="sortnote" style="margin-bottom:8px"></div>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Last active</th><th>Pi</th></tr></thead>
+          <thead><tr><th>Username</th><th>Email</th><th>Pi user</th><th class="actcol hide" style="width:1%"></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -117,6 +133,12 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
       <b style="display:block;margin-bottom:8px">Pi subscriptions</b>
       <div id="subs" class="small">Loading…</div>
     </div>
+  </div>
+</div>
+<div id="sheet" class="sheet hide">
+  <div class="box">
+    <button class="close" id="sheetX">Close</button>
+    <div id="sheetBody"></div>
   </div>
 </div>
 
@@ -188,27 +210,86 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     var f=(state.filter||'').toLowerCase();
     var list=state.users.filter(function(u){
       if(!f)return true;
-      return (String(u.handle||u.username||u.name||'').toLowerCase().indexOf(f)>-1)||(String(u.email||'').toLowerCase().indexOf(f)>-1);
+      return (String(u.handle||u.username||u.name||'').toLowerCase().indexOf(f)>-1)
+        ||(String(u.email||'').toLowerCase().indexOf(f)>-1)
+        ||(String(u.piUser||u.piUid||'').toLowerCase().indexOf(f)>-1);
     });
     $('empty').classList.toggle('hide',list.length>0);
+    var actCol=document.querySelector('th.actcol');if(actCol)actCol.classList.toggle('hide',!state.edit);
     list.slice(0,300).forEach(function(u){
       var tr=document.createElement('tr');
+      tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
-      var emTxt=u.email?esc(u.email):'<span class="mono">not readable</span>';
+      var emTxt=u.email?esc(u.email):'<span class="mono">no email</span>';
       var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+'</span>'):'<span class="tag no">not linked</span>';
-      if(u.blocked)pi+=' <span class="tag blk">blocked</span>';
-      var act='<span class="act">'+fmt(u.__actT)+'</span>';
-      tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Joined">'+fmt(tsOf(u))+'</td><td data-l="Last active">'+act+'</td><td data-l="Pi">'+pi+'</td>';
+      if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
+      tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='row-act';
-        var b1=document.createElement('button');b1.className='ghost';b1.textContent=u.blocked?'Unblock':'Block';
-        b1.onclick=function(){block(u,!u.blocked)};
+        var b1=document.createElement('button');b1.className='ghost';b1.textContent=u.blocked?'Unsuspend':'Suspend';
+        b1.onclick=function(ev){ev.stopPropagation();suspend(u,!u.blocked)};
         var b2=document.createElement('button');b2.className='ghost';b2.textContent='Delete';b2.style.color='#ff9db1';
-        b2.onclick=function(){del(u)};
+        b2.onclick=function(ev){ev.stopPropagation();del(u)};
         td.appendChild(b1);td.appendChild(b2);tr.appendChild(td);
       }
+      tr.onclick=function(){openUser(u)};
       tb.appendChild(tr);
     });
+  }
+
+  function val(v){return (v==null||v==='')?'<span class="mono">-</span>':esc(String(v))}
+  function row(label,v,cls){return '<div class="r"><span>'+esc(label)+'</span><span'+(cls?' class="'+cls+'"':'')+'>'+v+'</span></div>'}
+
+  async function openUser(u){
+    var box=$('sheetBody');
+    box.innerHTML='<h2>'+esc(String(u.handle||u.username||u.name||u.__id))+'</h2><div class="small">'+esc(u.__id)+'</div><div class="hint">Loading their data…</div>';
+    $('sheet').classList.remove('hide');
+    var pp=null,pc=null,ud=null,udErr='',sb=null;
+    try{var d=await db.collection('publicProfiles').doc(u.__id).get();pp=d&&d.exists()?d.data():null;}catch(e){}
+    try{var d2=await db.collection('profileCounts').doc(u.__id).get();pc=d2&&d2.exists()?d2.data():null;}catch(e){}
+    try{var d3=await db.collection('users').doc(u.__id).get();ud=d3&&d3.exists()?d3.data():null;}catch(e){udErr=(e&&e.code)||'denied';}
+    try{var d4=await db.collection('subs').doc(u.__id).get();sb=d4&&d4.exists()?d4.data():null;}catch(e){}
+    var p=pp||u;
+    var photo=String(p.photo||p.fig||'');
+    var h='';
+    if(/^https?:/.test(photo)||/^data:image/.test(photo))h+='<img class="pfp" src="'+esc(photo)+'" alt="">';
+    h+='<h2>'+esc(String(p.handle||p.name||u.__id))+'</h2><div class="small">'+esc(u.__id)+'</div>';
+    h+='<div class="sect">Account</div><div class="dl">'
+      +row('Username',val(p.handle||p.username))
+      +row('Name',val(p.name))
+      +row('Email',u.email?esc(u.email):'<span class="mono">no email on profile</span>')
+      +row('Joined',fmt(tsOf(p)))
+      +row('Last active',fmt(u.__actT||tsOf(p)))
+      +row('Suspended',p.blocked?'<span class="tag blk">yes</span>':'no')
+      +'</div>';
+    h+='<div class="sect">What they have</div><div class="dl">'
+      +row('Projects',pc&&pc.pcnt!=null?('<span class="big">'+esc(String(pc.pcnt))+'</span>'):(p.pc!=null?('<span class="big">'+esc(String(p.pc))+'</span>'):'<span class="mono">not readable</span>'))
+      +row('Followers',pc&&pc.fcnt!=null?('<span class="big">'+esc(String(pc.fcnt))+'</span>'):(p.fcnt!=null?('<span class="big">'+esc(String(p.fcnt))+'</span>'):'<span class="mono">not readable</span>'))
+      +row('Following',pc&&pc.wcnt!=null?esc(String(pc.wcnt)):(p.wcnt!=null?esc(String(p.wcnt)):'<span class="mono">not readable</span>'))
+      +row('Bio',val(p.bio))
+      +row('Photo',photo?'set':'none')
+      +'</div>';
+    h+='<div class="sect">Pi</div><div class="dl">'
+      +row('Pi user',p.piUid?('@'+esc(String(p.piUser||p.piUid))):'not linked')
+      +row('Pi uid',val(p.piUid))
+      +row('Badge',p.piBadge===false?'off':'on')
+      +row('Subscription',sb?('<span class="big">'+esc(String(sb.amount!=null?sb.amount:1))+' Pi</span> until '+fmt(sb.expires)):(ud&&ud.piSub?('1 Pi until '+fmt(ud.piSub.expires)):'<span class="mono">none recorded</span>'))
+      +'</div>';
+    h+='<div class="sect">Everything else on the record</div><div class="dl">';
+    var extra=[];
+    Object.keys(p).forEach(function(k){
+      if(k.indexOf('__')===0)return;
+      if(['handle','username','name','bio','photo','fig','piUid','piUser','piBadge','pc','fcnt','wcnt','email'].indexOf(k)>=0)return;
+      var v=p[k];
+      if(v==null||v==='')return;
+      if(typeof v==='object'){try{v=JSON.stringify(v)}catch(e){v=String(v)}}
+      extra.push(row(k,String(v).slice(0,300)));
+    });
+    h+=extra.join('')||row('Other fields','<span class="mono">none</span>');
+    h+='</div>';
+    if(udErr)h+='<div class="hint">The account document behind this profile is not readable by the owner account ('+esc(udErr)+'). Projects, followers and bio above come from the public profile and the public counts.</div>';
+    if(!sb)h+='<div class="hint">No subscription record found for this user. Subscriptions only appear after a confirmed 1 Pi payment and only once the rules allow the subscriptions collection.</div>';
+    box.innerHTML=h;
   }
 
   function renderSubs(profs,subs,err){
@@ -240,26 +321,32 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
       +'<table><thead><tr><th>Pi user</th><th>Botzaar</th><th>Amount</th><th>Paid</th><th>Until</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   }
 
-  async function block(u,on){
+  async function suspend(u,on){
     var name=u.handle||u.username||u.__id;
-    if(!confirm((on?'Block ':'Unblock ')+name+'?'))return;
+    if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
+      say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
+    }
+    if(!confirm((on?'Suspend ':'Unsuspend ')+name+'?\n\nSuspending hides their picture and their followers/following from other members. It does not delete anything.'))return;
     try{
       await db.collection('publicProfiles').doc(u.__id).set({blocked:!!on,blockedAt:on?Date.now():null},{merge:true});
-      say('note',(on?'Blocked ':'Unblocked ')+name+'.','ok'); load();
+      say('note',(on?'Suspended ':'Unsuspended ')+name+'.','ok'); load();
     }catch(e){
-      say('note','Could not '+(on?'block':'unblock')+' this user: '+(e.code||e.message)+'. The Firestore rules do not allow the owner to write another member\'s record yet.','err');
+      say('note','Could not '+(on?'suspend':'unsuspend')+' this user: '+(e.code||e.message)+'. The Firestore rules do not allow the owner to write another member\'s record yet.','err');
     }
   }
   async function del(u){
     var name=u.handle||u.username||u.__id;
-    if(!confirm('Delete '+name+'?\n\nThis removes the profile record and the account data document. The sign-in account itself has to be removed separately, because a browser cannot delete another sign-in.'))return;
+    if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
+      say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
+    }
+    if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their projects, followers, picture and Pi link go with the record.'))return;
     var removed=[],failed=[];
-    for(var col of ['publicProfiles','users']){
+    for(var col of ['publicProfiles','users','profileCounts']){
       try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
       catch(e){failed.push(col+': '+(e.code||e.message))}
     }
     if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
-    else say('note','Deleted '+name+'. The sign-in account itself is still there and must be removed separately.','ok');
+    else say('note','Deleted '+name+'. The record is gone; they will be signed out on their next open and start again from scratch.','ok');
     load();
   }
 
@@ -286,6 +373,8 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
   $('reload').onclick=load;
   $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
   $('q').oninput=function(){state.filter=this.value;renderRows()};
+  $('sheetX').onclick=function(){$('sheet').classList.add('hide')};
+  $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
   auth.onAuthStateChanged(gate);
 })();
 </script>

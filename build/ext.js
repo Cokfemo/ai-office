@@ -4062,3 +4062,50 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
 
 
 (function(){var st=document.createElement('style');st.textContent='#xAs #xAs_instinct,#xAs #xAs_instinct.on{background:transparent!important}';document.head.appendChild(st);})();
+
+/* v545: a deleted member starts again from scratch. When the owner deletes an account on the
+   admin page the profile record is removed. Here, an account older than ten minutes with no
+   profile record any more is signed out, so the next open starts at the first screen instead of
+   showing an empty shell of the old account. A brand-new sign-up keeps its ten minutes to create
+   the profile, so nobody is signed out mid-sign-up. */
+(function(){try{
+ var Z=window.__bz;if(!Z||!Z.fb)return;
+ var done=false;
+ function age(u){try{var c=u.metadata&&u.metadata.creationTime;if(!c)return 0;return Date.now()-new Date(c).getTime();}catch(e){return 0;}}
+ function check(){
+  if(done)return;
+  var u=null;try{u=Z.user&&Z.user();}catch(e){}
+  if(!u)return;
+  if(age(u)<10*60*1000)return;
+  done=true;
+  Z.fb().then(function(FB){
+   return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(d){
+    if(d&&d.exists&&d.exists())return;
+    try{sessionStorage.setItem('bz-removed','1');}catch(e){}
+    return FB.auth.signOut().then(function(){
+     try{location.replace(location.pathname+'?removed=1');}catch(e){}
+    });
+   });
+  }).catch(function(){done=false;});
+ }
+ setTimeout(check,4000);
+ setInterval(check,30000);
+ (function(){
+  try{
+   var gone=false;
+   try{gone=sessionStorage.getItem('bz-removed')==='1'||/[?&]removed=1/.test(location.search);}catch(e){}
+   if(!gone)return;
+   try{sessionStorage.removeItem('bz-removed');}catch(e){}
+   var tries=0,iv=setInterval(function(){
+    tries++;if(tries>40){clearInterval(iv);return;}
+    var host=document.getElementById('gate')||document.body;
+    if(!host)return;
+    var n=document.getElementById('bzGone');
+    if(!n){n=document.createElement('div');n.id='bzGone';
+     n.style.cssText='margin:12px auto 0;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid #4a2033;background:#1b1220;color:#ffb9c8;font-size:12px;line-height:1.5;text-align:center';
+     host.insertBefore(n,host.firstChild);}
+    n.textContent='This Botzaar account was removed. Sign up again to continue, with your email or with your Pi account.';
+   },250);
+  }catch(e){}
+ })();
+}catch(e){}})();
