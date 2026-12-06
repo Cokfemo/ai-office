@@ -160,6 +160,12 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
 
 
+    var subs=[],subsErr='';
+    try{
+      var ss=await db.collection('subs').get();
+      ss.forEach(function(d){var x=d.data()||{};x.__id=d.id;subs.push(x)});
+    }catch(e){subsErr=(e&&e.code)||String(e&&e.message||e);}
+
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
       p.__actT=tsOf(p);
@@ -169,12 +175,12 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     $('kTotal').textContent=profs.length;
     $('kToday').textContent=todayN;
     $('kPi').textContent=piN;
-    $('kSubs').textContent='—';
+    $('kSubs').textContent=subsErr?'—':subs.length;
 
     profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
     state.users=profs;
     $('sortnote').textContent='Sorted by last activity, most recent first.';
-    renderRows(); renderSubs(profs);
+    renderRows(); renderSubs(profs,subs,subsErr);
   }
 
   function renderRows(){
@@ -205,12 +211,33 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     });
   }
 
-  function renderSubs(profs){
+  function renderSubs(profs,subs,err){
     var el=$('subs');
-    var linked=profs.filter(function(p){return !!p.piUid});
-    el.innerHTML='<div style="margin-bottom:8px">Botzaar does not record subscriptions in its own database yet. They are recorded by the Pi payment server, which this page cannot read, so the subscriber list and the paid amounts are not available here.</div>'
-      +'<div style="margin-bottom:8px">What this page can show today is who has a Pi account linked: <b>'+linked.length+'</b> of '+profs.length+' users.</div>'
-      +linked.slice(0,20).map(function(p){return '<div style="padding:6px 0;border-bottom:1px solid #1d2440">@'+esc(String(p.piUser||p.piUid))+' <span class="mono">'+esc(String(p.handle||p.name||''))+'</span></div>';}).join('');
+    if(err){
+      el.innerHTML='<div style="margin-bottom:8px">Subscriptions are recorded by the Pi payment server. Botzaar mirrors each confirmed 1 Pi payment into its own store, but the current Firestore rules refuse that write and refuse to list it, so this list cannot show them yet ('+esc(err)+').</div>'
+        +'<div>Until the rules allow the subscriptions collection, the only Pi fact this page can show is who has a Pi account linked: <b>'+profs.filter(function(p){return !!p.piUid}).length+'</b> of '+profs.length+' users.</div>';
+      return;
+    }
+    if(!subs.length){ el.innerHTML='<div>No paid subscriptions recorded yet.</div>'; return; }
+    subs.sort(function(a,b){return (b.paidAt||0)-(a.paidAt||0)});
+    var byId={};profs.forEach(function(p){byId[p.__id]=p});
+    var unmatched=0;
+    var rowsHtml=subs.map(function(x){
+      var prof=byId[x.uid];
+      var who=x.handle||(prof&&(prof.handle||prof.name))||'';
+      var matched=!!(prof||who);
+      if(!matched)unmatched++;
+      var status=matched?('<span class="tag pi">matched</span>'):('<span class="tag blk">unmatched</span>');
+      return '<tr>'
+        +'<td data-l="Pi user">@'+esc(String(x.piUser||x.piUid||''))+'</td>'
+        +'<td data-l="Botzaar">'+esc(who||'no account')+' '+status+'</td>'
+        +'<td data-l="Amount">'+esc(String(x.amount!=null?x.amount:1))+' Pi</td>'
+        +'<td data-l="Paid">'+fmt(x.paidAt)+'</td>'
+        +'<td data-l="Until">'+fmt(x.expires)+'</td>'
+        +'</tr>';
+    }).join('');
+    el.innerHTML='<div style="margin-bottom:8px"><b>'+subs.length+'</b> paid subscription'+(subs.length===1?'':'s')+' recorded'+(unmatched?', '+unmatched+' unmatched to a Botzaar account':'')+'.</div>'
+      +'<table><thead><tr><th>Pi user</th><th>Botzaar</th><th>Amount</th><th>Paid</th><th>Until</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   }
 
   async function block(u,on){
