@@ -2863,24 +2863,47 @@ function pwBox(){
  var b=document.getElementById('bzPwBox');if(!b)return;b.style.display=b.style.display==='none'?'block':'none';
 }
 function setPw(){
- var i=document.getElementById('bzPwIn'),u=U();
- if(!u){M('Sign in first.',1);return;}
+ var i=document.getElementById('bzPwIn');
  var pw=i?i.value:'';
  if(!pw||pw.length<6){M('Password must be at least 6 characters.',1);return;}
- var em=u.email||'';
- if(!em){M('This account has no email on it.',1);return;}
  M('Saving password...');
- br().then(function(FB){var A=FB.A;return A.linkWithCredential(u,A.EmailAuthProvider.credential(em,pw)).then(function(){
-  M('Password set. You can sign in with email and password now.');if(i)i.value='';
- }).catch(function(e){
-  var c=e&&e.code||'';
-  if(c==='auth/provider-already-linked'||c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'){
-   return A.updatePassword(u,pw).then(function(){M('Password updated. You can sign in with email and password now.');if(i)i.value='';})
-    .catch(function(e2){var c2=e2&&e2.code||'';M(c2==='auth/requires-recent-login'?'Sign out and sign in again, then set the password.':'Could not set the password ('+c2+').',1);});
+ br().then(function(FB){
+  var A=FB.A,u=FB.auth&&FB.auth.currentUser;
+  if(!u){M('This device lost the session. Reload the page, then set the password again.',1);return;}
+  var em=u.email||'';
+  if(!em){M('This account has no email on it, so it cannot have a password. Use Continue with Pi instead.',1);return;}
+  function done(t){M(t,0);if(i)i.value='';}
+  function trySet(){return A.linkWithCredential(u,A.EmailAuthProvider.credential(em,pw)).then(function(){done('Password set. You can sign in with email and password now.');})
+   .catch(function(e){var c=e&&e.code||'';
+    if(c==='auth/provider-already-linked'||c==='auth/email-already-in-use'||c==='auth/credential-already-in-use'){
+     return A.updatePassword(u,pw).then(function(){done('Password updated. You can sign in with email and password now.');});}
+    throw e;});}
+  /* v625: a security check is not a sign-out. Confirm who it is, then save the password without leaving the screen. */
+  function reauth(){
+   var provs=[];try{(u.providerData||[]).forEach(function(pp){provs.push(pp.providerId);});}catch(e){}
+   if(provs.indexOf('google.com')>=0){
+    M('Confirming it is you with Google...');
+    return A.signInWithPopup(u,new A.GoogleAuthProvider()).then(function(){return trySet();});
+   }
+   var box=document.getElementById('bzPwCur');
+   if(!box){box=document.createElement('div');box.id='bzPwCur';box.style.cssText='padding:6px 0 10px';
+    box.innerHTML='<div style="font-size:11.5px;color:#8fa0c8;line-height:1.45;margin:0 0 6px">Type your current password once to confirm it is you, then tap Save again.</div><input id="bzPwCurIn" type="password" autocomplete="current-password" placeholder="Current password" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:15px">';
+    var host=document.getElementById('bzPwBox');if(host&&host.parentNode)host.parentNode.insertBefore(box,host.nextSibling);}
+   box.style.display='block';
+   var cur=document.getElementById('bzPwCurIn');
+   if(!cur||!cur.value){M('One security step: type your current password in the box below, then tap Save again.',1);return Promise.resolve();}
+   return u.reauthenticateWithCredential(A.EmailAuthProvider.credential(em,cur.value)).then(function(){box.style.display='none';return trySet();});
   }
-  M(c==='auth/requires-recent-login'?'Sign out and sign in again, then set the password.':('Could not set the password ('+(c||'error')+').'),1);
- });
- }).catch(function(){M('Could not set the password (no connection).',1);});
+  return trySet().catch(function(e){
+   var c=e&&e.code||'';
+   if(c==='auth/requires-recent-login'){return reauth().catch(function(e2){var c2=e2&&e2.code||'';
+     if(c2==='auth/requires-recent-login'){M('This sign-in is too old to change a password. Sign out, sign in again, then set it.',1);return;}
+     if(/popup-closed|cancelled|canceled/.test(c2)){M('The Google check was closed before it finished. Nothing was changed. Tap Save to try again.',1);return;}
+     M('Could not confirm it is you ('+(c2||'error')+'). Nothing was changed.',1);});}
+   if(c==='auth/weak-password'){M('Password must be at least 6 characters.',1);return;}
+   M('Could not set the password ('+(c||'error')+'). Nothing was changed.',1);
+  });
+ }).catch(function(){M('Could not reach the server. Check your connection and try again.',1);});
 }
 function build(){
  if(document.getElementById('bzPiSec'))return;
