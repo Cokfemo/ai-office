@@ -562,8 +562,8 @@ th{font-size:10px;letter-spacing:.06em}
       if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
       var lsN=lsOf(u.__id),onN=isOn(lsN);
       tr.setAttribute('data-ls',String(lsN));
-      if(!LIVE.seen[u.__id])h+=' <span class="tag new">new</span>';
-      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      var newTag=LIVE.seen[u.__id]?'':' <span class="tag new">new</span>';
+      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
         var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';

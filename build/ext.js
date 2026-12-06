@@ -4380,16 +4380,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    try{localStorage.setItem('bz-pi-link',JSON.stringify({uid:patch.piUid,username:patch.piUser}));}catch(e){}
   }).catch(function(){});
  };
- function tidy(){
-  var sec=document.getElementById('bzPiSec');if(!sec)return;
-  var L=document.getElementById('bzPiLink');
-  if(L){var r=L.closest?L.closest('.row'):null;if(r&&r.parentNode)r.parentNode.removeChild(r);}
-  var sw=document.getElementById('bzPiSw');
-  if(sw){var r2=sw.closest?sw.closest('.row'):null;if(r2&&r2.parentNode)r2.parentNode.removeChild(r2);}
-  var st=document.getElementById('bzPiState');
-  if(st){var r3=st.closest?st.closest('.row'):null;if(r3&&r3.parentNode)r3.parentNode.removeChild(r3);}
- }
- tidy();setInterval(tidy,1500);
+ /* v624: this used to strip the Pi account row, the badge row and the link button out of Settings every
+    1.5 seconds, so the Link button could never be tapped. The row paints its own true state now, so
+    nothing is removed here. */
 }catch(e){}})();
 
 /* v547: the owner's way into the admin page, inside Botzaar. Only the owner's own account sees it,
