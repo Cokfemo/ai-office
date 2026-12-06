@@ -4139,3 +4139,35 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  }
  tidy();setInterval(tidy,1500);
 }catch(e){}})();
+
+/* v547: the owner's way into the admin page, inside Botzaar. Only the owner's own account sees it,
+   and it sits at the top of Settings. The link is relative, so it opens admin.html next to the app
+   on whichever site the app is served from: botzaar.github.io/admin.html in production. */
+(function(){try{
+ var OWNER_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
+ var OWNER_EMAIL='ahmedfemoo@gmail.com';
+ function isOwner(){
+  try{
+   var u=window.__bz&&window.__bz.user&&window.__bz.user();
+   if(!u)return false;
+   return String(u.uid||'')===OWNER_UID && String(u.email||'').toLowerCase()===OWNER_EMAIL;
+  }catch(e){return false;}
+ }
+ function mount(force){
+  var set=document.getElementById('xSet');
+  if(!set)return false;
+  if(document.getElementById('bzAdminSec'))return true;
+  if(!force&&!isOwner())return false;
+  var d=document.createElement('div');
+  d.className='sec';d.id='bzAdminSec';
+  d.innerHTML='<h3>OWNER</h3>'
+   +'<a id="bzAdminGo" href="admin.html" style="display:flex;align-items:center;gap:10px;background:#12281f;border:1px solid #1f5a3f;border-radius:12px;padding:12px;text-decoration:none;color:#5df2a0;font:inherit;font-size:13px;font-weight:600">'
+   +'<span style="font-size:14px;line-height:1">\u25C9</span><span style="flex:1">Administration</span><span style="color:#7ee2a8">\u2192</span></a>'
+   +'<div style="font-size:11px;color:#8fa0c8;margin-top:6px;line-height:1.5">Owner only. Opens the admin page: users, suspend and delete, and Pi subscribers.</div>';
+  set.insertBefore(d,set.firstChild);
+  return true;
+ }
+ window.__bzAdminLink=mount;
+ setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},2000);
+ mount();
+}catch(e){}})();
