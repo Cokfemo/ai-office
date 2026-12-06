@@ -3412,10 +3412,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    var m=document.getElementById('bzPiMsg');if(m)m.style.display='none';
   }
   var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
-  if(!pb){
-   var btns=[].slice.call(document.querySelectorAll('button,a,div[role=button]'));
-   btns.forEach(function(b){var t=(b.textContent||'').trim();if(/^continue with pi$/i.test(t)&&b.style.display!=='none'){b.style.display='none';}});
-  }
+  /* v621: Continue with Pi is shown outside Pi Browser too, under the email form and the Google buttons. */
   /* v609: nothing to dedupe and nothing to move any more. pi.js builds the only Continue with Pi,
      directly under Sign in, and this file no longer builds a second one. */
  }
