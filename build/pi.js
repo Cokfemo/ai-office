@@ -13,7 +13,7 @@ var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false
    recorded on the member's own users record (trialStart, trialEnd, trialUsed) and the app trusts it. */
 var TRIAL_MS=3*24*60*60*1000;
 var T={end:0,used:false,known:false};
-var PAID=0;
+var PAID=0,TT=0;
 var $=function(i){return document.getElementById(i);};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -64,8 +64,8 @@ function trialOn(){return T.end>Date.now();}
    reports "no such document" instead of an error, which made an expired trial read as never used.
    The trial is read from the server, with the cache as a fallback. */
 function sread(F,ref){
- if(F&&F.getDocFromServer)return F.getDocFromServer(ref).catch(function(){return F.getDoc(ref);});
- return F.getDoc(ref);
+ if(F&&F.getDocFromServer)return F.getDocFromServer(ref).then(function(d){return {d:d,server:true};},function(){return F.getDoc(ref).then(function(d){return {d:d,server:false};},function(){return {d:null,server:false};});});
+ return F.getDoc(ref).then(function(d){return {d:d,server:false};},function(){return {d:null,server:false};});
 }
 var TRKEY='bz-trial-v1';
 function trRead(){try{var o=JSON.parse(localStorage.getItem(TRKEY)||'null');return (o&&o.u)?o:null;}catch(e){return null;}}
@@ -81,13 +81,19 @@ return window.__bz.fb().then(function(FB){
  if(!uid)return null;
  var lo=trRead();
  if(lo&&lo.u===uid){T.end=Number(lo.e||0);T.used=!!lo.k;T.known=true;paint();armExpiry();}
- return sread(FB.F,FB.F.doc(FB.db,'users',uid)).then(function(d){
+ return sread(FB.F,FB.F.doc(FB.db,'users',uid)).then(function(r){
+  var d=r&&r.d;
   var x=(d&&d.exists&&d.exists())?d.data():null;
+  /* A miss that did not come from the server is not an answer: at start-up the client has not
+     connected yet and an empty cache reports no document. Ask again shortly, a few times only. */
+  if(!x&&!(r&&r.server)){TT=TT+1;if(TT<=5){setTimeout(function(){try{loadTrial(who);}catch(e){}},1500);}return;}
+  TT=0;
   var de=Number((x&&x.trialEnd)||0),du=!!(x&&x.trialUsed);
   if(de>T.end)T.end=de;
   T.used=du||T.used;T.known=true;
   if(T.used||T.end)trWrite(uid,T.end,T.used);
-  sread(FB.F,FB.F.doc(FB.db,'subs',uid)).then(function(sd){
+  sread(FB.F,FB.F.doc(FB.db,'subs',uid)).then(function(sr){
+   var sd=sr&&sr.d;
    var sx=(sd&&sd.exists&&sd.exists())?(sd.data()||{}):{};
    PAID=Number(sx.expires||0);
   }).catch(function(){}).then(function(){paint();armExpiry();});
