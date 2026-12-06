@@ -1122,7 +1122,13 @@ function close(){pv.style.display='none';pv.innerHTML='';cur=null;try{pv.style.r
    return F.getDocs(F.query(F.collection(db,'publicProfiles'),F.where('handle','==',h),F.limit(1)));})
   .then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});if(!d||!d.exists||!d.exists())return;
    var p=d.data()||{},me2=null;try{me2=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-   window.__bzOpenPv(d.id,String(p.handle||h),me2?{}:{pub:1,photo:(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0)?p.photo:'',name:p.name||''});})
+   var opt=me2?{}:{pub:1,photo:(p.photo&&String(p.photo).indexOf('data:image/jpeg;base64,')===0)?p.photo:'',name:p.name||''};
+   var uid2=d.id,h2=String(p.handle||h);
+   function show(){try{window.__bzOpenPv(uid2,h2,opt);}catch(e){}}
+   show();
+   /* the app closes stray overlays while it starts up, so put it back if it was closed */
+   setTimeout(function(){try{var pv0=document.getElementById('xPv');
+     if(!pv0||getComputedStyle(pv0).display==='none'){if(window.__bzOpenPv)window.__bzOpenPv(uid2,h2,opt);}}catch(e){}},1700);})
   .catch(function(){});
  },400);
 }catch(e){}})();
