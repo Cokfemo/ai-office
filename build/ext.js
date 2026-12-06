@@ -208,7 +208,13 @@ function openDetail(i){var p=projs()[i];if(!p)return;var lg=p.photo?'<img src="'
  pd.style.display='block';pd.scrollTop=0;cmRender(pd.querySelector('.xcm'),i);}
 pd.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-d="back"]');if(b){pd.style.display='none';pd.innerHTML='';paintProj();return;}cmClick(e,pd.querySelector('.xcm'));});
 function paintProj(){var a=projs(),L=$('xPL');if(!L)return;
- if(!a.length&&!paintProj.__r){paintProj.__r=1;hydrateProj();}
+ /* v639: keep trying while the account has not answered, then say plainly that it did not answer. */
+ if(!a.length&&!window.__bzProjOk){
+  paintProj.__n=(paintProj.__n||0);
+  if(paintProj.__n<7){paintProj.__n++;setTimeout(function(){try{hydrateProj();}catch(e){}try{if(typeof paintProj==='function')paintProj();}catch(e){}},1200);}
+  else if(!window.__bzProjFail){window.__bzProjFail=1;}
+  hydrateProj();
+ }
  $('xN1').textContent=a.length;var _q=$('xCp');if(_q)_q.textContent=String(a.length);
  if(!a.length){L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,42,p.rc);
