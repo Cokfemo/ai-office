@@ -2884,8 +2884,9 @@ function build(){
  document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
  document.getElementById('bzPiSw').onclick=toggleBadge;
  recPull();
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')recPull();});
- setInterval(function(){if(!document.hidden)recPull();},60000);
+ /* v624: the Pi row used to re-read its record every 60 seconds for as long as the app was open.
+    It now reads when Settings is opened and when the row is painted, not on a timer. */
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&set.style.display==='block')recPull();});
  document.getElementById('bzPwBtn').onclick=pwBox;
  document.getElementById('bzPwGo').onclick=setPw;
  paint();
