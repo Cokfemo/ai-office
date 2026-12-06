@@ -829,7 +829,16 @@ window.__bzPiOnly=!!_pbOnly;
 {
 var mode='in';
 au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div id="xAg" style="display:none;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35;margin:8px 0 0"></div><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
-if(_pbOnly){['xAg1','xAg2'].forEach(function(i){var x=au.querySelector('#'+i);if(x&&x.parentNode)x.parentNode.removeChild(x);});var _or=au.querySelector('.or');if(_or&&_or.parentNode)_or.parentNode.removeChild(_or);}
+if(_pbOnly){['xAg1','xAg2'].forEach(function(i){var x=au.querySelector('#'+i);if(x&&x.parentNode)x.parentNode.removeChild(x);});var _or=au.querySelector('.or');if(_or&&_or.parentNode)_or.parentNode.removeChild(_or);
+ /* v625: inside Pi Browser the password form is folded away. Pi is the door; the password is the fallback
+    for a member who set one. Nobody is shown a box that cannot work for a Google account. */
+ var _fold=['xAe','xAp','xAgo','xAfg','xAmode'],_fOpen=false;
+ var _ft=document.createElement('a');_ft.href='#';_ft.id='xPwTog';_ft.style.cssText='display:block;margin:12px 0 2px;font-size:12.5px;color:#8fa0c8;text-align:center;text-decoration:underline';
+ function _foldSet(on){_fOpen=on;_fold.forEach(function(i){var e=au.querySelector('#'+i);if(e)e.style.display=on?'':'none';});
+  var h=au.querySelector('#xApiHint');if(h)h.style.display=on?'':'none';
+  _ft.textContent=on?'Hide password sign in':'I already have a Botzaar password';}
+ _ft.onclick=function(e){e.preventDefault();_foldSet(!_fOpen);};
+ _foldSet(false);au.appendChild(_ft);}
  var _nh=document.createElement('div');_nh.id='xApiHint';_nh.style.cssText='font-size:11.5px;color:#8fa0c8;text-align:left;line-height:1.45;margin:8px 0 0';_nh.textContent='Created your account with Google? Open botzaar.github.io in Safari, sign in with Google, open Settings and set a password. Then come back here and sign in with your email and that password.';var _sgb=au.querySelector('#xAgo');if(_sgb&&_sgb.parentNode)_sgb.parentNode.insertBefore(_nh,_sgb.nextSibling);else au.appendChild(_nh);
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
@@ -938,7 +947,16 @@ go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e'
   return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
  }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
   if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
-  else if(/missing-password|weak-password|wrong-password|invalid-credential|user-not-found/.test(_c)){fmsg('p',err(e));}
+  else if(/missing-password|weak-password|wrong-password|invalid-credential|user-not-found/.test(_c)){
+   /* v625: a Google account has no password. Say that, and say the way in, instead of "wrong password". */
+   var _triedGoogle=false;try{if(window.__bzPiOnly&&_isEm&&/invalid-credential|wrong-password|user-not-found/.test(_c))_triedGoogle=true;}catch(_tg){}
+   if(_triedGoogle){fmsg('p',err(e));
+    try{FB.A.fetchSignInMethodsForEmail(FB.auth,em).then(function(_ms){
+     if(_ms&&_ms.length&&_ms.indexOf('password')<0&&_ms.indexOf('google.com')>=0){
+      var _ar=(document.documentElement.getAttribute('lang')||'').slice(0,2)==='ar';
+      fmsg('p',_ar?'الحساب ده معمول بـ Google، فمفيش له كلمة سر. افتح botzaar.github.io مرة واحدة في Safari أو Chrome، ادخل بـ Google، وبعدين اضغط Link Pi في Settings. بعد كده اضغط Continue with Pi هنا.':'This account was made with Google, so it has no password yet. Open botzaar.github.io once in Safari or Chrome, sign in with Google, then tap Link Pi in Settings. After that, Continue with Pi here opens this account.');
+     }}).catch(function(){});}catch(_fg){}
+   }else{fmsg('p',err(e));}}
   else{gmsg(err(e));}});};
 var _afg=$('xAfg');if(_afg)_afg.onclick=function(e){e.preventDefault();var em=E.value.trim();if(!em){msg('Type your email above, then tap Forgot password.','e');return;}
  Z.fb().then(function(FB){return FB.A.sendPasswordResetEmail(FB.auth,em);}).then(function(){msg('If that email has an account, a reset link is on its way. Check your inbox and spam.','k');}).catch(function(e){var c=e&&e.code||'';msg(c==='auth/invalid-email'?'That email does not look right.':c==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Use Google for now.':'If that email has an account, a reset link is on its way. Check your inbox and spam.',c==='auth/invalid-email'||c==='auth/operation-not-allowed'?'e':'k');});};
