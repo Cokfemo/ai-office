@@ -60,6 +60,13 @@ if(!API)return Promise.reject(new Error('no-backend'));
 return fetch(API+path,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j&&j.error||('http '+r.status));return j;});});
 }
 function trialOn(){return T.end>Date.now();}
+/* V571: at start-up the Firestore cache answers before the first connection exists, and an empty cache
+   reports "no such document" instead of an error, which made an expired trial read as never used.
+   The trial is read from the server, with the cache as a fallback. */
+function sread(F,ref){
+ if(F&&F.getDocFromServer)return F.getDocFromServer(ref).catch(function(){return F.getDoc(ref);});
+ return F.getDoc(ref);
+}
 var TRKEY='bz-trial-v1';
 function trRead(){try{var o=JSON.parse(localStorage.getItem(TRKEY)||'null');return (o&&o.u)?o:null;}catch(e){return null;}}
 function trWrite(uid,end,used){try{localStorage.setItem(TRKEY,JSON.stringify({u:String(uid||''),e:Number(end||0),k:!!used}));}catch(e){}}
@@ -74,13 +81,13 @@ return window.__bz.fb().then(function(FB){
  if(!uid)return null;
  var lo=trRead();
  if(lo&&lo.u===uid){T.end=Number(lo.e||0);T.used=!!lo.k;T.known=true;paint();armExpiry();}
- return FB.F.getDoc(FB.F.doc(FB.db,'users',uid)).then(function(d){
+ return sread(FB.F,FB.F.doc(FB.db,'users',uid)).then(function(d){
   var x=(d&&d.exists&&d.exists())?d.data():null;
   var de=Number((x&&x.trialEnd)||0),du=!!(x&&x.trialUsed);
   if(de>T.end)T.end=de;
   T.used=du||T.used;T.known=true;
   if(T.used||T.end)trWrite(uid,T.end,T.used);
-  FB.F.getDoc(FB.F.doc(FB.db,'subs',uid)).then(function(sd){
+  sread(FB.F,FB.F.doc(FB.db,'subs',uid)).then(function(sd){
    var sx=(sd&&sd.exists&&sd.exists())?(sd.data()||{}):{};
    PAID=Number(sx.expires||0);
   }).catch(function(){}).then(function(){paint();armExpiry();});
