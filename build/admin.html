@@ -184,7 +184,6 @@ th{font-size:10px;letter-spacing:.06em}
   <div id="panel" class="hide">
     <div id="who" class="small" style="margin-bottom:12px"></div>
     <div id="note" class="small" style="margin-bottom:12px"></div>
-    <div id="unmatched" class="notice hide"></div>
     <div class="grid" style="margin-bottom:14px">
       <div class="kpi"><b id="kTotal">-</b><span>Users total</span></div>
       <div class="kpi"><b id="kToday">-</b><span>Joined today</span></div>
@@ -316,14 +315,11 @@ th{font-size:10px;letter-spacing:.06em}
     $('kSubs').textContent=(subsN==null)?'—':subsN;
 
     var mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);
-    var mSum=0,mN=0,unm=[];
+    var mSum=0,mN=0;
     if(subsOk){
-      var ids={},pis={};
-      profs.forEach(function(p){ids[p.__id]=1;if(p.piUid)pis[String(p.piUid)]=1;});
       Object.keys(subsMap).forEach(function(k){
         var r=subsMap[k];
         if(r.paidAt>=mStart.getTime()){mSum+=r.amount;mN++;}
-        if(!ids[k]&&!(r.piUid&&pis[r.piUid]))unm.push({id:k,r:r});
       });
     }
     var km=$('kMonth'),kms=$('kMonthSub');
@@ -332,18 +328,6 @@ th{font-size:10px;letter-spacing:.06em}
       else{
         km.textContent=(mSum?String(mSum):'0')+' Pi';
         if(kms)kms.textContent='Collected in '+new Date().toLocaleDateString(undefined,{month:'short'})+(mN?' · '+mN+(mN===1?' payment':' payments'):'');
-      }
-    }
-    var un=$('unmatched');
-    if(un){
-      if(!subsOk||!unm.length){un.classList.add('hide');un.innerHTML='';}
-      else{
-        var sum=unm.reduce(function(a,x){return a+(x.r.amount||0)},0);
-        var names=unm.slice(0,4).map(function(x){return '@'+esc(String(x.r.piUser||x.id).slice(0,24))}).join(', ');
-        un.innerHTML='<div><b>'+unm.length+(unm.length===1?' payment':' payments')+' with no Botzaar account behind '+(unm.length===1?'it':'them')+'.</b> '
-          +esc(String(sum))+' Pi came in from '+names+(unm.length>4?' and '+(unm.length-4)+' more':'')+'. '
-          +'<a href="admin-pi.html">Open Pi subscribers</a> to see the whole list.</div>';
-        un.classList.remove('hide');
       }
     }
 
