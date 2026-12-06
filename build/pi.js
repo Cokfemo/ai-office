@@ -430,6 +430,9 @@ if(_lk&&_lk.uid&&(!cur||!real)){S.msg='This Pi account is already linked to @'+S
 /* v627: a Pi sign-in never creates a parallel account on its own.
    Signed in: attach the Pi login to the account already open, which is what Link Pi does.
    Signed out and this Pi id is not linked: stop and say how to link, instead of minting an empty account. */
+/* v629: Pi is a first-class way in. Linked: enter that account. Signed in: attach. Neither: ask once, in plain words,
+   whether this is a new account or an older one. Nothing is created until they choose. */
+if(!cur&&!(_lk&&_lk.uid)&&!window.__bzPiMint)throw new Error('choose');
 if(cur){
  return A.linkWithCredential(cur,A.EmailAuthProvider.credential(j.email,j.password)).then(function(){LINKED=true;})
   .catch(function(e){var c=e&&e.code||'';
@@ -441,10 +444,10 @@ if(cur){
 return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
 var c=e&&e.code||'';
 if(/invalid-credential|user-not-found|wrong-password/.test(c)){
- S.msg='This Pi account is not linked to a Botzaar account yet. Sign in above with your email and password, then tap Link Pi in Settings. Nothing was created.';
+ S.msg='That Pi account is already used by a Botzaar account. Sign in with your email and password, then tap Link Pi in Settings.';
  throw new Error('nolink');}
 throw e;});});
-}).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
+}).then(function(){window.__bzPiMint=false;try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
  /* v623: a Pi sign-in must not skip the consent step. The stored consent is dropped and the gate goes
     to step 3, so a member who signs in with Pi still sees what the connection sends and allows it. */
  try{if(window.__bzGoStep3&&document.getElementById('gS2'))window.__bzGoStep3();}catch(e4){}
@@ -462,17 +465,25 @@ throw e;});});
  var m=String((e&&e.message)||'');
  if(m==='stale')return;
  _fin();
- /* v628: an unlinked Pi id is guidance about the order, not a failure. Open the email form right there,
-    say it in neutral words, and keep "nothing was created" quietly because that was his worry. */
- if(m==='nolink'){
-  try{['xAe','xAp','xAgo','xAfg','xAmode'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='';});
-   var tg=document.getElementById('xPwTog');if(tg)tg.textContent='Hide password sign in';}catch(x){}
-  var mm=document.getElementById('xAm');
-  if(mm){mm.textContent='Sign in with your email and password, then tap Link Pi in Settings. Nothing was created.';mm.className='ms';mm.style.color='#c7d2ee';}
-  var bb=document.getElementById('piGo');
-  if(bb){bb.disabled=false;bb.textContent='Sign in with email';
-   bb.onclick=function(){try{var f=document.getElementById('xAe');if(f){f.focus();if(f.scrollIntoView)f.scrollIntoView({block:'center'});}}catch(x){}};}
-  try{var f2=document.getElementById('xAe');if(f2){f2.focus();if(f2.scrollIntoView)f2.scrollIntoView({block:'center'});}}catch(x){}
+ /* v629: the only real fork is a Pi id that is not linked while the person may already have an older account.
+    It is asked as a plain choice, never as an error. */
+ if(m==='choose'){
+  try{
+   var mm=document.getElementById('xAm');if(mm){mm.textContent='';mm.className='ms';}
+   var old=document.getElementById('bzPiChoice');if(old&&old.parentNode)old.parentNode.removeChild(old);
+   var wrap=document.createElement('div');wrap.id='bzPiChoice';wrap.style.cssText='margin:8px 0 4px;display:flex;flex-direction:column;gap:8px';
+   var b1=document.createElement('button');b1.type='button';b1.className='piBtn';b1.id='bzPiNew';b1.textContent='Create a new account with Pi';
+   b1.onclick=function(){window.__bzPiMint=true;b1.disabled=true;var g=document.getElementById('piGo');if(g&&g.click)g.click();};
+   var b2=document.createElement('button');b2.type='button';b2.id='bzPiHave';b2.textContent='I already have an account, sign in';
+   b2.style.cssText='background:#1b2340;color:#dfe6f6;border:1px solid #3a4670;border-radius:10px;padding:11px 14px;font:inherit;font-size:13px;font-weight:bold';
+   b2.onclick=function(){try{var w=document.getElementById('bzPiChoice');if(w&&w.parentNode)w.parentNode.removeChild(w);
+    ['xAe','xAp','xAgo','xAfg','xAmode'].forEach(function(i2){var e=document.getElementById(i2);if(e)e.style.display='';});
+    var tg=document.getElementById('xPwTog');if(tg)tg.textContent='Hide password sign in';
+    var f=document.getElementById('xAe');if(f){f.focus();if(f.scrollIntoView)f.scrollIntoView({block:'center'});}}catch(x){}};
+   wrap.appendChild(b1);wrap.appendChild(b2);
+   var pi=document.getElementById('piGo');if(pi&&pi.parentNode)pi.parentNode.insertBefore(wrap,pi.nextSibling);else{var host=document.getElementById('xAu')||document.body;host.appendChild(wrap);}
+   if(pi)pi.textContent='Continue with Pi';
+  }catch(x){}
   return;
  }
  var t='Pi sign-in did not complete. Tap Continue with Pi to try again.';
@@ -482,6 +493,7 @@ throw e;});});
  else if(m==='notoken')t='Pi did not return a login token. Tap Continue with Pi to try again.';
  else if(m==='unreachable')t="Could not reach Botzaar's server. Check your connection and tap Continue with Pi again.";
  else if(/^refused/.test(m))t="Botzaar's server refused the Pi sign-in ("+m.slice(8)+"). It is not switched on yet, so nothing was changed.";
+ else if(m==='nolink'){set(S.msg||'Could not sign in with this Pi account. Tap Continue with Pi once more.',0,'Try again');return;}
  else if(m==='linkedelsewhere')t=S.msg;
 else if(m==='nologin'||m==='pi')t='The server answered but sent no login. Pi sign-in is not switched on yet.';
  else if(S.msg)t=S.msg;
