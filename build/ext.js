@@ -4655,3 +4655,19 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(id!==uid){uid=id;atry=0;if(uid){pull(uid);setTimeout(function(){pull(uid);},6000);}}
  },1500);
 }catch(e){}})();
+/* v627: a member who finished onboarding once is never walked through the six steps again, and opening the app
+   while signed in lands on their own profile instead of a first screen. */
+(function(){try{
+ function uid(){try{var u=(window.__bz&&window.__bz.user)?window.__bz.user():null;return String((u&&u.uid)||'');}catch(e){return '';}}
+ var landed=false;
+ function tickOn(){
+  var u=uid();if(!u)return;
+  var done=false;try{done=localStorage.getItem('bz-onboard-done')===u;}catch(e){}
+  if(!done&&window.__bzTok){try{localStorage.setItem('bz-onboard-done',u);}catch(e){}done=true;}
+  if(!done)return;
+  var g2=document.getElementById('gS2');if(g2&&g2.style.display!=='none')g2.style.display='none';
+  var gt=document.getElementById('gate');if(gt&&gt.style.display!=='none')gt.style.display='none';
+  if(!landed){landed=true;try{var t=document.querySelector('[data-t="pr"]');if(t&&t.click)t.click();}catch(e){}}
+ }
+ setInterval(tickOn,1200);setTimeout(tickOn,2500);
+}catch(e){}})();
