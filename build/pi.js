@@ -421,6 +421,9 @@ var c=e&&e.code||'';
 if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
 throw e;});});
 }).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
+ /* v623: a Pi sign-in must not skip the consent step. The stored consent is dropped and the gate goes
+    to step 3, so a member who signs in with Pi still sees what the connection sends and allows it. */
+ try{if(window.__bzGoStep3&&document.getElementById('gS2'))window.__bzGoStep3();}catch(e4){}
  try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
   var pu=String((S.user&&S.user.uid)||''),pn=String((S.user&&S.user.username)||'');
   return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1,piUid:pu,piUser:pn},{merge:true}).catch(function(){});});}catch(e3){}

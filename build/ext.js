@@ -1068,6 +1068,11 @@ try{
 var permDone=false;try{permDone=localStorage.getItem(PERM)==='1';}catch(e){}
 /* v615: called once per load by the gate for a member who has not finished onboarding. The choice and the
    consent are in memory as well as storage, so clearing storage alone would leave the gate mid-way. */
+/* v623: the Pi sign-in route must land on step 3 like every other route. Called by pi.js right after a
+   successful Pi sign-in: the stored consent no longer counts, and the gate goes to the consent step. */
+window.__bzGoStep3=function(){try{chosen=true;choosing=false;permDone=false;try{localStorage.removeItem(PERM);}catch(x){}
+ var s=document.getElementById('gS2');if(s){s.classList.remove('xp','x4','x4c','x5');s.classList.add('xq');}
+ mode();window.scrollTo(0,0);}catch(e){}};
 window.__bzOnboardReset=function(){
  try{
   chosen=false;permDone=false;choosing=true;
