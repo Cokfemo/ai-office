@@ -462,6 +462,19 @@ throw e;});});
  var m=String((e&&e.message)||'');
  if(m==='stale')return;
  _fin();
+ /* v628: an unlinked Pi id is guidance about the order, not a failure. Open the email form right there,
+    say it in neutral words, and keep "nothing was created" quietly because that was his worry. */
+ if(m==='nolink'){
+  try{['xAe','xAp','xAgo','xAfg','xAmode'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='';});
+   var tg=document.getElementById('xPwTog');if(tg)tg.textContent='Hide password sign in';}catch(x){}
+  var mm=document.getElementById('xAm');
+  if(mm){mm.textContent='Sign in with your email and password, then tap Link Pi in Settings. Nothing was created.';mm.className='ms';mm.style.color='#c7d2ee';}
+  var bb=document.getElementById('piGo');
+  if(bb){bb.disabled=false;bb.textContent='Sign in with email';
+   bb.onclick=function(){try{var f=document.getElementById('xAe');if(f){f.focus();if(f.scrollIntoView)f.scrollIntoView({block:'center'});}}catch(x){}};}
+  try{var f2=document.getElementById('xAe');if(f2){f2.focus();if(f2.scrollIntoView)f2.scrollIntoView({block:'center'});}}catch(x){}
+  return;
+ }
  var t='Pi sign-in did not complete. Tap Continue with Pi to try again.';
  if(m==='sdk')t='Pi did not load. Open Botzaar inside Pi Browser and try again.';
  else if(m==='nopi')t='This browser has no Pi. Open Botzaar inside Pi Browser to sign in.';
