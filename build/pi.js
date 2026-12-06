@@ -441,13 +441,14 @@ throw e;});});
 });
 }
 function mountGate(){
-/* v621: inside Pi Browser the button is the only sign-in. Outside it sits under the email form and the Google buttons. */
+/* v621: inside Pi Browser the button sits under the email form (no Google there). Outside Pi Browser the sign-in is unchanged and has no Pi button. */
+if(!window.__bzPiOnly)return;
 /* v616: the email field and the Sign in button are gone from this step, so the button is anchored on
    the step itself and the one line of text under it. */
 var box=$('xAu');if(!box||box.__pi)return;
 var m=$('xAm');
 box.__pi=1;
-var only=$('xPiOnly');if(only)only.style.display='none';
+
 var b=document.createElement('button');b.className='piBtn';b.id='piGo';b.type='button';b.textContent='Continue with Pi';b.style.cssText='margin:6px 0 8px';
 b.onclick=function(){
  if(b.disabled)return;
