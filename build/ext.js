@@ -4162,7 +4162,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   d.className='sec';d.id='bzAdminSec';
   d.innerHTML='<h3>OWNER</h3>'
    +'<a id="bzAdminGo" href="admin.html" style="display:flex;align-items:center;gap:10px;background:#12281f;border:1px solid #1f5a3f;border-radius:12px;padding:12px;text-decoration:none;color:#5df2a0;font:inherit;font-size:13px;font-weight:600">'
-   +'<span style="font-size:14px;line-height:1">\u25C9</span><span style="flex:1">Administration</span><span style="color:#7ee2a8">\u2192</span></a>'
+   +'<span style="font-size:14px;line-height:1">\u25C9</span><span style="flex:1">Admin Femo</span><span style="color:#7ee2a8">\u2192</span></a>'
    +'<div style="font-size:11px;color:#8fa0c8;margin-top:6px;line-height:1.5">Owner only. Opens the admin page: users, suspend and delete, and Pi subscribers.</div>';
   set.insertBefore(d,set.firstChild);
   return true;
