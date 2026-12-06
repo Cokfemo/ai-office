@@ -4109,3 +4109,33 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }catch(e){}
  })();
 }catch(e){}})();
+
+/* v546: one Pi surface. The ACCOUNT LINKS card is the only place Pi is linked, and the single
+   badge switch lives there too. The older PI NETWORK card keeps only the password row: its own
+   Link/Unlink row and its own badge switch are removed, so there are no two buttons doing the
+   same job and no two switches disagreeing. Linking through ACCOUNT LINKS now also records the
+   Pi identity on the member's own record, so the badge, the profile and the admin page all see
+   the same link. */
+(function(){try{
+ var Z=window.__bz;if(!Z||!Z.fb)return;
+ window.__bzPiMark=function(){
+  var u=window.__bzPiLast||null;if(!u||!u.uid)return;
+  return Z.fb().then(function(FB){
+   var cu=FB.auth.currentUser;if(!cu)return;
+   var patch={piUid:String(u.uid),piUser:String(u.username||''),piAt:Date.now(),piBadge:true};
+   try{FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){}
+   try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),{piUid:patch.piUid,piUser:patch.piUser},{merge:true}).catch(function(){});}catch(e){}
+   try{localStorage.setItem('bz-pi-link',JSON.stringify({uid:patch.piUid,username:patch.piUser}));}catch(e){}
+  }).catch(function(){});
+ };
+ function tidy(){
+  var sec=document.getElementById('bzPiSec');if(!sec)return;
+  var L=document.getElementById('bzPiLink');
+  if(L){var r=L.closest?L.closest('.row'):null;if(r&&r.parentNode)r.parentNode.removeChild(r);}
+  var sw=document.getElementById('bzPiSw');
+  if(sw){var r2=sw.closest?sw.closest('.row'):null;if(r2&&r2.parentNode)r2.parentNode.removeChild(r2);}
+  var st=document.getElementById('bzPiState');
+  if(st){var r3=st.closest?st.closest('.row'):null;if(r3&&r3.parentNode)r3.parentNode.removeChild(r3);}
+ }
+ tidy();setInterval(tidy,1500);
+}catch(e){}})();
