@@ -3,7 +3,9 @@
 var UA=navigator.userAgent||'';
 var TESTNET=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
 var isPi=/PiBrowser/i.test(UA)||/[?&]pi=1\b/.test(location.search)||/[?&]pimode=1\b/.test(location.search)||TESTNET;
-if(!isPi)return;
+/* V571: the trial and its lock run in every browser. Only the Pi sign-in and the Pi payment are
+   limited to Pi Browser, so a member cannot get an expired trial back by opening Safari. */
+var PI=!!isPi;
 var API=(window.BZ_PI_API||'https://botzaar-pi.femotest1.workers.dev').replace(/\/+$/,'');
 var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
 var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false};
@@ -11,6 +13,7 @@ var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false
    recorded on the member's own users record (trialStart, trialEnd, trialUsed) and the app trusts it. */
 var TRIAL_MS=3*24*60*60*1000;
 var T={end:0,used:false,known:false};
+var PAID=0;
 var $=function(i){return document.getElementById(i);};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -42,6 +45,7 @@ var anchor=d.querySelector('.counters');
 if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(w,anchor);else d.appendChild(w);
 d.__piTagged=1;var ia=$('iaSt');if(ia&&ia.parentNode){var n2=document.createElement('div');n2.id='piN2';n2.textContent='Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe in the Pi Network section below.';ia.parentNode.insertBefore(n2,ia);}
 /* profile section */
+if(!PI)return;
 var acc=$('acSt');var sec=acc&&acc.closest('.sec');
 var ps=document.createElement('div');ps.className='sec';ps.id='piSec';
 ps.innerHTML='<h3>PI NETWORK <em style="background:#5d3fd322;color:#b9a6ff;border-color:#5d3fd3">PI</em></h3><div class="acct"><div id="piSt"></div><button class="piBtn" id="piBtn"></button><div id="piNote">The live office and agent connection are part of the Botzaar subscription (1 Pi for 30 days).</div></div>';
@@ -76,7 +80,10 @@ return window.__bz.fb().then(function(FB){
   if(de>T.end)T.end=de;
   T.used=du||T.used;T.known=true;
   if(T.used||T.end)trWrite(uid,T.end,T.used);
-  paint();armExpiry();
+  FB.F.getDoc(FB.F.doc(FB.db,'subs',uid)).then(function(sd){
+   var sx=(sd&&sd.exists&&sd.exists())?(sd.data()||{}):{};
+   PAID=Number(sx.expires||0);
+  }).catch(function(){}).then(function(){paint();armExpiry();});
  }).catch(function(){});
 }).catch(function(){});
 }
@@ -123,6 +130,7 @@ function onIncomplete(p){
 try{if(p&&p.identifier)call('/payments/incomplete','POST',{paymentId:p.identifier,txid:p.transaction&&p.transaction.txid||null}).then(refresh).catch(function(){});}catch(e){}
 }
 function auth(){
+if(!PI)return Promise.resolve();
 S.busy=true;S.msg='';paint();
 return loadSdk().then(function(){
 var cfg={version:'2.0'};if(TESTNET)cfg.sandbox=true;var ini;try{ini=Promise.resolve(window.Pi.init(cfg));}catch(e){ini=Promise.resolve();}
@@ -142,7 +150,7 @@ function mirror(txid){
   }).catch(function(){});
 }
 function pay(){
-if(S.busy)return;S.busy=true;S.msg='';paint();
+if(!PI||S.busy)return;S.busy=true;S.msg='';paint();
 var done=function(m){S.busy=false;if(m)S.msg=m;paint();};
 try{
 window.Pi.createPayment({amount:PLAN.amount,memo:PLAN.memo,metadata:{plan:'pro30'}},{
@@ -162,28 +170,34 @@ if(!S.active&&!trialOn())pay();
 /* ---- paint ---- */
 function paint(){
 tag();
-var lock=!(S.active||trialOn());
+/* In Pi Browser an unsubscribed member is locked out as before. Everywhere else only a trial that has
+   ended locks the office, so a paying member reading in Safari is never shut out on an unverifiable state. */
+var paid=trialOn()||PAID>Date.now();
+var lock=PI?!(S.active||paid):!!(T.used&&!paid);
 document.body.classList.toggle('pi-lock',lock);
-var wall=$('piWall'),b=$('piBtn'),t=$('piSt');if(!wall||!b||!t)return;
+var wall=$('piWall'),b=$('piBtn'),t=$('piSt');if(!wall)return;
 var label,line,dis=false;
-if(S.busy){label='Please wait...';dis=true;line='Working...';}
+if(!PI&&!T.used){label='Start free, 3 days';line='Take 3 days free. Paying with Pi happens inside Pi Browser.';}
+else if(!PI&&T.used&&!trialOn()){label='Subscribe in Pi Browser';line='Your free trial has ended. Open Botzaar in Pi Browser to subscribe for 1 Pi for 30 days.';}
+else if(S.busy){label='Please wait...';dis=true;line='Working...';}
 else if(!S.token){label='Sign in with Pi';line='Sign in with Pi to use your Botzaar subscription.';}
 else if(S.active){label='Subscription active';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscription active until <b>'+dstr(S.expires)+'</b>.';}
 else if(trialOn()){label='Subscribe, 1 Pi / month';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Free trial: <b>'+dleft()+'</b> left. Subscribe any time to keep the office open when it ends.';}
 else if(!API){label='Subscribe, 1 Pi / month';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscriptions open very soon.';}
 else{label=T.used?'Subscribe, 1 Pi / month':'Choose: 1 Pi or 3 days free';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. '+(T.used?'Your free trial has ended.':'Not subscribed yet.');}
-t.className=S.msg?'er':'';t.innerHTML=S.msg?esc(S.msg):line;
-b.textContent=label;b.disabled=dis;
-var inner;
-if(!S.token){
+if(t){t.className=S.msg?'er':'';t.innerHTML=S.msg?esc(S.msg):line;}
+if(b){b.textContent=label;b.disabled=dis;}
+var inner,pd=(dis||!PI)?' disabled':'';
+if(PI&&!S.token){
  inner='<b>Open your live office</b><p>Sign in with Pi to take 3 days free or subscribe for 1 Pi for 30 days. Your profile and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>';
 }else if(T.used){
- inner='<b>Your free trial has ended</b><p>Subscribe for 1 Pi and the live office and your agent connection stay open for 30 days. Your profile, projects and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>';
+ inner='<b>Your free trial has ended</b><p>Subscribe for 1 Pi and the live office and your agent connection stay open for 30 days. Your profile, projects and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+pd+'>'+esc(label)+'</button>';
 }else{
  inner='<b>Choose how to start</b><p>Take 3 days free first, or subscribe now for 1 Pi for 30 days. Your profile and timeline stay free either way.</p>'
-  +'<button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>1 Pi &middot; 30 days</button>'
+  +'<button class="piBtn" id="piWallBtn"'+pd+'>1 Pi &middot; 30 days</button>'
   +'<button class="piBtn2" id="piWallTrial"'+(dis?' disabled':'')+'>3 days free</button>';
 }
+if(!PI)inner+='<p style="margin:10px 0 0;font-size:11px;color:#ffd166;line-height:1.45">Paying with Pi happens inside Pi Browser. Open Botzaar there to subscribe.</p>';
 wall.innerHTML=inner+(S.msg?'<p style="margin:10px 0 0;color:#ff8a8a">'+esc(S.msg)+'</p>':'');
 }
 
@@ -211,6 +225,7 @@ throw e;});});
 }).then(function(){_pd=true;clearTimeout(_pt);set('');}).catch(function(){_pd=true;clearTimeout(_pt);set('Pi sign-in did not work. Tap to try again, or use email below.',1);});
 }
 function mountGate(){
+if(!PI)return;
 var e=$('xAe');if(!e||e.__pi||!e.parentNode)return;
 var go=$('xAgo');if(!go)return;
 e.__pi=1;
@@ -223,7 +238,7 @@ if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.
 }
 setInterval(mountGate,1200);
 
-window.__pi={state:S,trial:T,auth:auth,pay:pay,refresh:refresh,paint:paint};
+window.__pi={state:S,trial:T,auth:auth,pay:pay,refresh:refresh,paint:paint,paid:function(){return PAID;},isPi:PI};
 function watchAuth(){
 if(!window.__bz||!window.__bz.fb)return;
 window.__bz.fb().then(function(FB){
@@ -232,6 +247,6 @@ window.__bz.fb().then(function(FB){
  });}catch(e){}
 }).catch(function(){});
 }
-function start(){tag();paint();auth();try{loadTrial();}catch(e){}try{watchAuth();}catch(e){}}
+function start(){tag();paint();if(PI)auth();try{loadTrial();}catch(e){}try{watchAuth();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,300);
 })();
