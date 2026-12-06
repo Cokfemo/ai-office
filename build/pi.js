@@ -13,6 +13,9 @@ var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false
    recorded on the member's own users record (trialStart, trialEnd, trialUsed) and the app trusts it. */
 /* v579: the trial shape is two constants. To go back to the 3-day choice card, set TRIAL_DAYS=3 and TRIAL_ONLY=false. */
 var TRIAL_DAYS=2,TRIAL_ONLY=true;
+/* v580: the subscription lives on the HQ page, not in a full-screen wall. HQPAY=true means the office
+   opens for everyone and the subscribe card sits inside HQ. Set HQPAY=false to bring the old wall back. */
+var HQPAY=true;
 var TRIAL_MS=TRIAL_DAYS*24*60*60*1000;
 var TD=TRIAL_DAYS+' day'+(TRIAL_DAYS===1?'':'s');
 var T={end:0,used:false,known:false};
@@ -232,9 +235,9 @@ tag();
    ended locks the office, so a paying member reading in Safari is never shut out on an unverifiable state. */
 var paid=trialOn()||PAID>Date.now();
 var res=resolved(),out=(FBU===false);
-var lock=res&&!out&&(PI?!(S.active||paid):!!(T.used&&!paid));
+var lock=HQPAY?false:(res&&!out&&(PI?!(S.active||paid):!!(T.used&&!paid)));
 document.body.classList.toggle('pi-lock',lock);
-document.body.classList.toggle('pi-load',!res&&!out);
+document.body.classList.toggle('pi-load',!HQPAY&&!res&&!out);
 /* V575: the lock has to block the office, not paint over it. A report that was open is closed, and a
    tap anywhere outside the block never reaches the office underneath. */
 if(lock){try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var rpX=document.getElementById('rpX');if(rpX&&rpX.onclick)rpX.onclick();else rpE.style.display='none';}}catch(e){}}
@@ -265,6 +268,42 @@ if(PI&&!S.token){
 }
 if(!PI)inner+='<p style="margin:10px 0 0;font-size:11px;color:#ffd166;line-height:1.45">Paying with Pi happens inside Pi Browser. Open Botzaar there to subscribe.</p>';
 wall.innerHTML=inner+(S.msg?'<p style="margin:10px 0 0;color:#ff8a8a">'+esc(S.msg)+'</p>':'');
+try{hqMount();}catch(e){}
+}
+
+/* ---- the subscription card on the HQ page ---- */
+function hqMount(){
+if(!HQPAY)return;
+var d=document.getElementById('dash');if(!d)return;
+var box=document.getElementById('piHq');
+if(!box){
+ box=document.createElement('div');box.id='piHq';
+ box.style.cssText='margin:10px 12px 4px;padding:12px 14px;border-radius:14px;border:1px solid #2b3560;background:#131a2c;color:#dfe6f6;text-align:center';
+ var f=d.firstElementChild;
+ if(f&&f.nextSibling)d.insertBefore(box,f.nextSibling);else d.appendChild(box);
+}
+var act=!!(S.active||paid);
+var line,btn='';
+if(act){
+ line='Active until <b>'+dstr(S.expires)+'</b>.';
+}else if(!PI){
+ line='Subscribe with Pi. Paying happens inside Pi Browser.';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #3a4670;background:#1b2340;color:#8fa0c8;font:inherit;font-size:13px;font-weight:bold" disabled>Subscribe, 1 Pi / 30 days</button>';
+}else if(!S.token){
+ line='Subscribe to open the live office and connect your agent. 1 Pi for 30 days.';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Subscribe, 1 Pi / 30 days</button>';
+}else{
+ line='Not subscribed yet. 1 Pi for 30 days. Your profile and timeline stay free.';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Subscribe, 1 Pi / 30 days</button>';
+}
+box.innerHTML='<b style="display:block;font-size:13px;margin-bottom:3px">Subscription</b><div style="font-size:12px;color:#c7d2ee;line-height:1.5">'+line+'</div>'+btn+(S.msg?'<div style="font-size:12px;color:#ff8a8a;margin-top:8px">'+esc(S.msg)+'</div>':'');
+var b=document.getElementById('piHqBtn');
+if(b&&!b.disabled)b.onclick=function(){b.disabled=true;subAct();};
+}
+function subAct(){
+if(!PI){S.msg='Open Botzaar inside Pi Browser to subscribe.';paint();return;}
+if(!S.token){auth();return;}
+pay();
 }
 
 /* ---- Continue with Pi on the first screen ---- */
