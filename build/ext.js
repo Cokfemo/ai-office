@@ -4206,9 +4206,14 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   Z.fb().then(function(FB){
    return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid)).then(function(d){
     if(d&&d.exists&&d.exists())return;
-    try{sessionStorage.setItem('bz-removed','1');}catch(e){}
-    return FB.auth.signOut().then(function(){
-     try{location.replace(location.pathname+'?removed=1');}catch(e){}
+    /* v587: no profile record alone is not proof of removal. Accounts that never finished onboarding
+       have no profile and were being signed out as "removed" ten minutes in. Both records must be gone. */
+    return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(ud){
+     if(ud&&ud.exists&&ud.exists()){done=false;return;}
+     try{sessionStorage.setItem('bz-removed','1');}catch(e){}
+     return FB.auth.signOut().then(function(){
+      try{location.replace(location.pathname+'?removed=1');}catch(e){}
+     });
     });
    });
   }).catch(function(){done=false;});

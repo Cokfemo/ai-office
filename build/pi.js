@@ -303,13 +303,13 @@ if(act){
  line='Active until <b>'+dstr(S.expires)+'</b>.';
 }else if(!PI){
  line='Subscribe with Pi. Paying happens inside Pi Browser.';
- btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #3a4670;background:#1b2340;color:#8fa0c8;font:inherit;font-size:13px;font-weight:bold" disabled>Subscribe, 1 Pi / 30 days</button>';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #3a4670;background:#1b2340;color:#8fa0c8;font:inherit;font-size:13px;font-weight:bold" disabled>'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
 }else if(!S.token){
  line='Subscribe to open the live office and connect your agent. 1 Pi for 30 days.';
- btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Subscribe, 1 Pi / 30 days</button>';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
 }else{
  line='Not subscribed yet. 1 Pi for 30 days. Your profile and timeline stay free.';
- btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Subscribe, 1 Pi / 30 days</button>';
+ btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
 }
 box.innerHTML='<b style="display:block;font-size:13px;margin-bottom:3px">Subscription</b><div style="font-size:12px;color:#c7d2ee;line-height:1.5">'+line+'</div>'+btn+(S.msg?'<div style="font-size:12px;color:#ff8a8a;margin-top:8px">'+esc(S.msg)+'</div>':'');
 var b=document.getElementById('piHqBtn');
