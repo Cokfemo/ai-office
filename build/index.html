@@ -1735,7 +1735,7 @@ clearTimeout(ecT);ecT=setTimeout(empCardHide,7000);
 window.__empCard=empCard;
 function rpOpen(keep){if(!keep)rpDet='';if(isConn()&&LIVE.ev&&LIVE.ev.length){clearInterval(rpTm);return rpLive();}clearInterval(rpTm);rpTm=setInterval(rpTick,1000);document.getElementById('rpT').textContent='Report';var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}),ST=stAg(),h='';
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
-var now=isLive()&&a&&!a.nodesk?(j.status==='working'?'Working':j.status==='waiting'?'Waiting for OK':'Sleeping'):!a?'':a.nodesk?'No desk':(a.st==='sleepbed'||a.st==='sleepdesk')?'Sleeping':a.st==='work'?'Working at its desk':'On a break';
+var now=a?agText(agKind(nm,a,j),nm):'';
 var task=(isLive()?'':f.detail||f.status)||j.task||(isLive()?'No task':'Office work');var pc=rpPct(nm,j);
 h+='<div class="rpb" data-n="'+nm+'" style="background:#131a2c;border:1px solid #232c44;border-radius:10px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+N+'</b><span style="color:#5fd0c4;font-size:11px">'+now+'</span></div><div style="font-size:12px;margin-top:4px"><span style="color:#8fa0c8">Task given by Boss:</span> '+dEsc(task)+tmTag(j)+'</div>'+(a&&a.nodesk?'':(pc===null?'<div style="font-size:11px;margin-top:6px;color:#8fa0c8">No progress reported</div>':'<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#3ddc84"><span>progress'+(typeof j.progress==='number'?'':' (demo)')+'</span><span class="rpp" data-n="'+nm+'">'+pc+'%</span></div><div style="height:5px;background:#0b0e17;border-radius:3px;margin-top:3px"><i class="rpf" data-n="'+nm+'" style="display:block;height:5px;border-radius:3px;width:'+pc+'%;background:linear-gradient(90deg,#2ee6c8,#5da9ff)"></i></div>'))+'<div class="rpn" style="font-size:12px;color:#9fb0d8;margin-top:4px;display:none">Now: '+dEsc(a&&a.nodesk?'waiting for a desk':(f.status||task))+'</div></div>';});
 document.getElementById('rpL').innerHTML=h||'No employees yet.';
@@ -2082,7 +2082,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='576';
+   var cur='577';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2094,5 +2094,5 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=576"></script><script src="pi.js?v=22"></script></body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><script src="i18n.js?v=205"></script><script src="ext.js?v=577"></script><script src="pi.js?v=22"></script></body>
 </html>
