@@ -263,7 +263,7 @@ th{font-size:10px;letter-spacing:.06em}
   function gate(u){
     if(!u){if(deniedOnce)return;show('gate');return}
     var em=String(u.email||'').toLowerCase();
-    if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL.toLowerCase()){deniedOnce=true;show('denied');auth.signOut();return}
+    if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL.toLowerCase()){deniedOnce=true;show('denied');return}
     show('panel');
     $('who').textContent='Signed in as '+(u.email||'(no email)')+' - '+u.uid;
     load();
