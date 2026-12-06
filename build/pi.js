@@ -35,6 +35,8 @@ function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth
 var st=document.createElement('style');
 st.textContent='.pi-lock .pi-g{display:none!important}'+
 '.pi-hq .pi-g{display:none!important}'+
+'.pi-hq .sc>*:not(.top):not(#piClosed):not(#piHq){display:none!important}'+
+'#piClosed{background:#000;border:1px solid #2b3560;border-radius:16px;margin:12px 0 0;height:330px;display:flex;align-items:center;justify-content:center;color:#5fd0c4;font:700 34px/1 "Courier New",Courier,monospace;letter-spacing:9px;text-shadow:3px 0 0 #2b3560,-3px 0 0 #2b3560,0 3px 0 #2b3560,0 -3px 0 #2b3560}'+
 '.pi-hq #iaGen,.pi-hq #gGen,.pi-hq #iaCopy{pointer-events:none;opacity:.35}'+
 '#piLoad{display:none;color:#8fa0c8;font-size:13px;text-align:center}.pi-load #piBlock{display:flex}.pi-load #piWall{display:none}.pi-load #piLoad{display:block}'+
 '.pi-lock #iaGen,.pi-lock #gGen,.pi-lock #iaCopy{pointer-events:none;opacity:.35}'+
@@ -281,13 +283,19 @@ try{hqMount();}catch(e){}
 function hqMount(){
 if(!HQPAY)return;
 var d=document.getElementById('dash');if(!d)return;
+var sc=d.querySelector('.sc')||d;
 var box=document.getElementById('piHq');
 if(!box){
  box=document.createElement('div');box.id='piHq';
- box.style.cssText='margin:10px 12px 96px;padding:12px 14px;border-radius:14px;border:1px solid #2b3560;background:#131a2c;color:#dfe6f6;text-align:center';
- var f=d.firstElementChild;
- if(f&&f.nextSibling)d.insertBefore(box,f.nextSibling);else d.appendChild(box);
+ box.style.cssText='margin:10px 0 96px;padding:12px 14px;border-radius:14px;border:1px solid #2b3560;background:#131a2c;color:#dfe6f6;text-align:center';
+ sc.appendChild(box);
 }
+/* v585: unpaid members see a solid CLOSED panel where HQ would be. */
+var cl=document.getElementById('piClosed');
+if(document.body.classList.contains('pi-hq')){
+ if(!cl){cl=document.createElement('div');cl.id='piClosed';cl.textContent='CLOSED';sc.insertBefore(cl,box);}
+ cl.style.display='flex';
+}else if(cl){cl.style.display='none';}
 var paidNow=trialOn()||PAID>Date.now();
 var act=!!(S.active||paidNow);
 var line,btn='';
