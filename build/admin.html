@@ -258,9 +258,33 @@ th{font-size:10px;letter-spacing:.06em}
   var ADMIN_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
   var ADMIN_EMAIL='ahmedfemoo@gmail.com';
   var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
-  var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
-  var persistReady=null;
-  try{persistReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){persistReady=null;}
+  // V555: never touch the shared Firebase session for anyone but the owner. Initializing the
+  // compat SDK into the default app slot deletes the stored firebase:authUser key, which signs
+  // the app out in any other open tab. So read the stored session first, and only start Firebase
+  // when nobody is signed in or the signed-in account is the owner.
+  var app=null,auth=null,db=null,persistReady=null,storedKey='';
+  function readStored(){
+    try{
+      var exact='firebase:authUser:'+cfg.apiKey+':[DEFAULT]';
+      var raw=localStorage.getItem(exact);
+      if(raw){try{var v=JSON.parse(raw);if(v&&v.email)return {key:exact,email:String(v.email).toLowerCase()};}catch(e){}}
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(!k||k.indexOf('firebase:authUser:')!==0)continue;
+        var v2=null;try{v2=JSON.parse(localStorage.getItem(k)||'null');}catch(e2){v2=null}
+        if(v2&&v2.email)return {key:k,email:String(v2.email).toLowerCase()};
+      }
+    }catch(e){}
+    return null;
+  }
+  var stored=readStored();
+  var ownerSignedIn=!!(stored&&stored.email===ADMIN_EMAIL.toLowerCase());
+  if(!stored||ownerSignedIn){
+    try{
+      app=firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
+      try{persistReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){persistReady=null;}
+    }catch(e){auth=null;}
+  }else if(stored){storedKey=stored.key;}
   var $=function(id){return document.getElementById(id)};
   var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false};
   var deniedOnce=false;
@@ -544,7 +568,12 @@ th{font-size:10px;letter-spacing:.06em}
     say('msg','Opening Google…','small');
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
   };
-  $('so').onclick=function(){auth.signOut()};
+  $('so').onclick=function(){
+    if(auth){auth.signOut();return}
+    // V555: Firebase was never started here, so clear the stored session by hand.
+    try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0)localStorage.removeItem(k);}}catch(e){}
+    location.reload();
+  };
   $('reload').onclick=load;
   $('logReload').onclick=loadLog;
   $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
@@ -567,9 +596,14 @@ th{font-size:10px;letter-spacing:.06em}
   $('sheetX').onclick=function(){$('sheet').classList.add('hide')};
   $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
   try{syncDir();$('sortnote').textContent=sortNote();}catch(e){}
-  var startGate=function(){auth.onAuthStateChanged(gate)};
-  if(persistReady&&persistReady.then)persistReady.then(startGate,startGate);else startGate();
-  setTimeout(function(){var bo=$('boot');if(bo&&!bo.classList.contains('hide'))show('gate')},7000);
+  if(auth){
+    var startGate=function(){auth.onAuthStateChanged(gate)};
+    if(persistReady&&persistReady.then)persistReady.then(startGate,startGate);else startGate();
+    setTimeout(function(){var bo=$('boot');if(bo&&!bo.classList.contains('hide'))show('gate')},7000);
+  }else{
+    // V555: another account is signed in. Deny, and leave their session exactly as it was.
+    deniedOnce=true;show('denied');
+  }
 })();
 </script>
 </body>
