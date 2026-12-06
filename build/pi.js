@@ -34,6 +34,8 @@ function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth
 /* ---- styles ---- */
 var st=document.createElement('style');
 st.textContent='.pi-lock .pi-g{display:none!important}'+
+'.pi-hq .pi-g{display:none!important}'+
+'.pi-hq #iaGen,.pi-hq #gGen,.pi-hq #iaCopy{pointer-events:none;opacity:.35}'+
 '#piLoad{display:none;color:#8fa0c8;font-size:13px;text-align:center}.pi-load #piBlock{display:flex}.pi-load #piWall{display:none}.pi-load #piLoad{display:block}'+
 '.pi-lock #iaGen,.pi-lock #gGen,.pi-lock #iaCopy{pointer-events:none;opacity:.35}'+
 '#piBlock{position:fixed;inset:0;z-index:2147482500;background:#0b0e17;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}.pi-lock #piBlock{display:flex}#piBlock #piWall{margin:0;max-width:430px;width:100%}'+
@@ -79,7 +81,7 @@ return fetch(API+path,{method:method,headers:{'Content-Type':'application/json',
 }
 function lockGuard(){
  if(window.__bzLockGuard)return;window.__bzLockGuard=true;
- function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load');}catch(e){return false;}}
+ function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load')||document.body.classList.contains('pi-hq');}catch(e){return false;}}
  function inside(t){try{return !!(t&&t.closest&&t.closest('#piBlock'));}catch(e){return false;}}
  function swallow(e){
   if(!locked()||inside(e.target))return;
@@ -237,6 +239,10 @@ var paid=trialOn()||PAID>Date.now();
 var res=resolved(),out=(FBU===false);
 var lock=HQPAY?false:(res&&!out&&(PI?!(S.active||paid):!!(T.used&&!paid)));
 document.body.classList.toggle('pi-lock',lock);
+/* v584: the office itself stays shut until the member has paid, and the subscribe card on HQ is the
+   only thing to tap. No trial, no free entry. */
+var hqLock=HQPAY&&res&&!out&&!(S.active||paid);
+document.body.classList.toggle('pi-hq',hqLock);
 document.body.classList.toggle('pi-load',!HQPAY&&!res&&!out);
 /* V575: the lock has to block the office, not paint over it. A report that was open is closed, and a
    tap anywhere outside the block never reaches the office underneath. */
