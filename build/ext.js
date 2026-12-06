@@ -136,14 +136,16 @@ function projs(){var a=rd(PK,[]);return Array.isArray(a)?a:[];}
 /* v579: the project count and list come from the account (publicProjects), not only this device.
    A device with empty local storage used to show 0 projects and then publish that 0 to the account. */
 function hydrateProj(){
- var u=null;try{u=user();}catch(e){}
- if(!u||!u.uid||!Z.fb)return;
- Z.fb().then(function(FB){var F=FB.F;
-  return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid))).then(function(s){
+ /* v594: this reads the account's projects through window.__bz, so it works from any scope. */
+ var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+ if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+ window.__bz.fb().then(function(FB){var F=FB.F;
+  return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))).then(function(s){
    var a=[];s.forEach(function(d){var x=d.data()||{};a.push({id:d.id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||''});});
    if(!a.length)return;
    a.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
-   wr(PK,a);try{paintProj();}catch(err){}
+   try{localStorage.setItem('femo-projects-v1',JSON.stringify(a));}catch(e){}
+   try{if(typeof paintProj==='function')paintProj();}catch(e){}
   });
  }).catch(function(){});
 }
