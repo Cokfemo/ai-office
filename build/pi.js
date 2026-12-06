@@ -60,10 +60,10 @@ function dleft(){var ms=T.end-Date.now();if(ms<=0)return '0';var h=Math.ceil(ms/
 function armExpiry(){
 try{if(!trialOn())return;var ms=T.end-Date.now();setTimeout(function(){try{paint();}catch(e){}},ms+1500);}catch(e){}
 }
-function loadTrial(){
+function loadTrial(who){
 if(!window.__bz||!window.__bz.fb)return Promise.resolve();
 return window.__bz.fb().then(function(FB){
- var u=FB.auth.currentUser;if(!u)return null;
+ var u=who||FB.auth.currentUser;if(!u)return null;
  return FB.F.getDoc(FB.F.doc(FB.db,'users',u.uid)).then(function(d){
   var x=(d&&d.exists&&d.exists())?d.data():null;
   T.end=Number((x&&x.trialEnd)||0);T.used=!!(x&&x.trialUsed);T.known=true;
@@ -212,12 +212,12 @@ if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.
 }
 setInterval(mountGate,1200);
 
-window.__pi={state:S,auth:auth,pay:pay,refresh:refresh,paint:paint};
+window.__pi={state:S,trial:T,auth:auth,pay:pay,refresh:refresh,paint:paint};
 function watchAuth(){
 if(!window.__bz||!window.__bz.fb)return;
 window.__bz.fb().then(function(FB){
  try{FB.A.onAuthStateChanged(FB.auth,function(u){
-  if(u){loadTrial();}else{T.end=0;T.used=false;T.known=false;paint();}
+  if(u){loadTrial(u);}else{T.end=0;T.used=false;T.known=false;paint();}
  });}catch(e){}
 }).catch(function(){});
 }
