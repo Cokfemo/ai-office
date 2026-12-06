@@ -364,11 +364,11 @@ th{font-size:10px;letter-spacing:.06em}
   async function load(){
     ['kTotal','kToday','kPi','kSubs'].forEach(function(k){$(k).textContent='…'});
     say('note','','small');
-    var profs=[];
+    var profs=[];state.profsErr=false;
     try{
       var snap=await db.collection('publicProfiles').get();
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
-    }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
+    }catch(e){state.profsErr=true;say('note','Could not read the user list: '+(e.code||e.message),'err')}
     // V560: the sign-in email lives on the member's own users record, not on the profile.
     var emails={},meta={};
     try{
@@ -398,15 +398,17 @@ th{font-size:10px;letter-spacing:.06em}
       else pn.innerHTML='The subscriptions store refused the read ('+esc(subsErr)+'), so the green paid marks and the Pi total for this month are off. Everything else on this page is unaffected.';
     }
 
+    /* v623: if the profile list could not be read, the counters are unknown, not zero. */
+    var profsOk=profs.length>0||!state.profsErr;
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
       p.__actT=Math.max(tsOf(p),lsOf(p.__id));
       if(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))piN++;
       var t=tsOf(p); if(t&&t>=today)todayN++;
     });
-    $('kTotal').textContent=profs.length;
-    $('kToday').textContent=todayN;
-    $('kPi').textContent=piN;
+    $('kTotal').textContent=profsOk?profs.length:'\u2014';
+    $('kToday').textContent=profsOk?todayN:'\u2014';
+    $('kPi').textContent=profsOk?piN:'\u2014';
     $('kSubs').textContent=(subsN==null)?'—':subsN;
 
     var mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);
@@ -505,7 +507,9 @@ th{font-size:10px;letter-spacing:.06em}
       tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
       var emRaw=cleanEmail(u.email||(state.emails&&state.emails[u.__id]));
-      var emTxt=emRaw?esc(emRaw):'<span class="mono">no email</span>';
+      var _mm=state.meta&&state.meta[u.__id]||{};var _pp=u.piUid||_mm.piUid||'';
+      /* v623: a member with no email came in through Pi Network. Show that in the email column instead of a blank. */
+      var emTxt=emRaw?esc(emRaw):(_pp?'<span class="tag pi">Pi account</span>':'<span class="mono">no email</span>');
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
