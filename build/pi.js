@@ -419,21 +419,23 @@ if(real&&A.EmailAuthProvider&&(window.__bzLinkCred||cur.linkWithCredential)){
  return _lk.then(function(){LINKED=true;}).catch(function(e){
   var c=e&&e.code||'';
   if(/provider-already-linked/.test(c)){LINKED=true;return;}
-  if(/credential-already-in-use|email-already-in-use/.test(c)){S.msg='This Pi login is already tied to a different Botzaar account. Nothing was changed here.';throw new Error('inuse');}
+  if(/credential-already-in-use|email-already-in-use/.test(c)){S.msg='This Pi account is already used by another Botzaar account. Sign out, then tap Continue with Pi to go into it.';throw new Error('inuse');}
   if(/requires-recent-login/.test(c)){S.msg='Sign out and sign in again, then tap Pi to link it.';throw new Error('recent');}
   S.msg='Could not link Pi to this account. Nothing was changed.';throw new Error('link');
  });
 }
 /* v624: a Pi account that is already linked belongs to an existing account. Do not mint a second one. */
 var _lk=window.__bzPiLink;
-if(_lk&&_lk.uid&&(!cur||!real)){S.msg='This Pi account is already linked to @'+String(_lk.handle||_lk.uid)+'. Sign in with your email and password first, then tap Continue with Pi to use it here.';throw new Error('linkedelsewhere');}
+/* v630: a linked Pi id is an entrance, not an error: the Pi login is a credential on that account,
+   so signing in with it lands the member in the account it is linked to. */
 /* v627: a Pi sign-in never creates a parallel account on its own.
    Signed in: attach the Pi login to the account already open, which is what Link Pi does.
    Signed out and this Pi id is not linked: stop and say how to link, instead of minting an empty account. */
 /* v629: Pi is a first-class way in. Linked: enter that account. Signed in: attach. Neither: ask once, in plain words,
    whether this is a new account or an older one. Nothing is created until they choose. */
-if(!cur&&!(_lk&&_lk.uid)&&!window.__bzPiMint)throw new Error('choose');
-if(cur){
+var _mint=!!window.__bzPiMint;
+if(!real&&!(_lk&&_lk.uid)&&!_mint)throw new Error('choose');
+if(cur&&real){
  return A.linkWithCredential(cur,A.EmailAuthProvider.credential(j.email,j.password)).then(function(){LINKED=true;})
   .catch(function(e){var c=e&&e.code||'';
    if(/provider-already-linked/.test(c)){LINKED=true;return;}
@@ -443,9 +445,14 @@ if(cur){
 }
 return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
 var c=e&&e.code||'';
-if(/invalid-credential|user-not-found|wrong-password/.test(c)){
- S.msg='That Pi account is already used by a Botzaar account. Sign in with your email and password, then tap Link Pi in Settings.';
- throw new Error('nolink');}
+if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c)){
+ /* v630: this Pi id is not attached to any account yet. If the member already said this is a new
+    account, create it from the Pi login and carry on into onboarding. */
+ if(_mint)return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e9){
+  var c9=e9&&e9.code||'';
+  if(/email-already-in-use/.test(c9)){S.msg='This Pi account already has a Botzaar account. Sign in with your email and password, then tap Link Pi in Settings.';throw new Error('nolink');}
+  throw e9;});
+ S.msg='';throw new Error('nolink');}
 throw e;});});
 }).then(function(){window.__bzPiMint=false;try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
  /* v623: a Pi sign-in must not skip the consent step. The stored consent is dropped and the gate goes
@@ -464,6 +471,7 @@ throw e;});});
 }).then(function(){_fin();set('',false,'Continue with Pi');}).catch(function(e){
  var m=String((e&&e.message)||'');
  if(m==='stale')return;
+ window.__bzPiMint=false;
  _fin();
  /* v629: the only real fork is a Pi id that is not linked while the person may already have an older account.
     It is asked as a plain choice, never as an error. */
@@ -493,6 +501,7 @@ throw e;});});
  else if(m==='notoken')t='Pi did not return a login token. Tap Continue with Pi to try again.';
  else if(m==='unreachable')t="Could not reach Botzaar's server. Check your connection and tap Continue with Pi again.";
  else if(/^refused/.test(m))t="Botzaar's server refused the Pi sign-in ("+m.slice(8)+"). It is not switched on yet, so nothing was changed.";
+ else if(m==='inuse'){set(S.msg,0,'OK');return;}
  else if(m==='nolink'){set(S.msg||'Could not sign in with this Pi account. Tap Continue with Pi once more.',0,'Try again');return;}
  else if(m==='linkedelsewhere')t=S.msg;
 else if(m==='nologin'||m==='pi')t='The server answered but sent no login. Pi sign-in is not switched on yet.';
