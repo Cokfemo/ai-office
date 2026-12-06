@@ -17,6 +17,7 @@ var TRIAL_MS=TRIAL_DAYS*24*60*60*1000;
 var TD=TRIAL_DAYS+' day'+(TRIAL_DAYS===1?'':'s');
 var T={end:0,used:false,known:false};
 var PAID=0,TT=0;
+var LINKED=false;
 /* v579: nothing that depends on the account paints until the account is known. FBU is the Firebase
    sign-in (false = signed out, true = signed in, null = not known yet, guessed from the stored session);
    FORCE ends the wait after 10 seconds so a stuck read can never leave the loader up. */
@@ -225,6 +226,7 @@ if(!S.active&&!trialOn())pay();
 
 /* ---- paint ---- */
 function paint(){
+try{document.documentElement.classList.remove('pi-pre');}catch(e0){}
 tag();
 /* In Pi Browser an unsubscribed member is locked out as before. Everywhere else only a trial that has
    ended locks the office, so a paying member reading in Safari is never shut out on an unverifiable state. */
@@ -279,14 +281,28 @@ if(!j)throw new Error('pi');
 return window.__bz.fb().then(function(FB){var A=FB.A;
 if(j.customToken)return A.signInWithCustomToken(FB.auth,j.customToken);
 if(!j.email||!j.password)throw new Error('pi');
+/* v579: if a real account is already signed in on this device, attach the Pi login to it instead of
+   switching the member into a separate Pi-only account. Same rule and copy as Settings. */
+var cur=A.auth&&A.auth.currentUser;
+var real=!!(cur&&cur.email&&!/\.invalid$/i.test(String(cur.email)));
+if(real&&A.EmailAuthProvider&&cur.linkWithCredential){
+ return cur.linkWithCredential(A.EmailAuthProvider.credential(j.email,j.password)).then(function(){LINKED=true;}).catch(function(e){
+  var c=e&&e.code||'';
+  if(/provider-already-linked/.test(c)){LINKED=true;return;}
+  if(/credential-already-in-use|email-already-in-use/.test(c)){S.msg='This Pi login is already tied to a different Botzaar account. Nothing was changed here.';throw new Error('inuse');}
+  if(/requires-recent-login/.test(c)){S.msg='Sign out and sign in again, then tap Pi to link it.';throw new Error('recent');}
+  S.msg='Could not link Pi to this account. Nothing was changed.';throw new Error('link');
+ });
+}
 return A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
 var c=e&&e.code||'';
 if(/invalid-credential|user-not-found|wrong-password/.test(c))return A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
 throw e;});});
 }).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
  try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
-  return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1},{merge:true}).catch(function(){});});}catch(e3){}
-}).then(function(){_pd=true;clearTimeout(_pt);set('');}).catch(function(){_pd=true;clearTimeout(_pt);set('Pi sign-in did not work. Tap to try again, or use email below.',1);});
+  var pu=String((S.user&&S.user.uid)||''),pn=String((S.user&&S.user.username)||'');
+  return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1,piUid:pu,piUser:pn},LINKED?{}:{merge:true}).catch(function(){});});}catch(e3){}
+}).then(function(){_pd=true;clearTimeout(_pt);set('');}).catch(function(){_pd=true;clearTimeout(_pt);set(S.msg||'Pi sign-in did not work. Tap to try again, or use email below.',1);});
 }
 function mountGate(){
 if(!PI)return;
