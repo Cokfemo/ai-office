@@ -4587,6 +4587,6 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(function(){
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
   var id=(u&&u.uid)?String(u.uid):null;
-  if(id!==uid){uid=id;if(uid)pull(uid);}
+  if(id!==uid){uid=id;if(uid){pull(uid);setTimeout(function(){pulling=false;pull(uid);},6000);}}
  },1500);
 }catch(e){}})();
