@@ -548,11 +548,14 @@ th{font-size:10px;letter-spacing:.06em}
       say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
     }
     if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their projects, followers, picture and Pi link go with the record.'))return;
+    if(!confirm('Last check before deleting '+name+'.\n\nThis removes their Botzaar records: profile, user record, counts, subscription record and handle. The sign-in account itself (their email or Google login) cannot be removed from this page, so the same person could sign in again and start a new empty office.\n\nDelete anyway?'))return;
     var removed=[],failed=[];
-    for(var col of ['publicProfiles','users','profileCounts']){
+    for(var col of ['publicProfiles','users','profileCounts','subs']){
       try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
       catch(e){failed.push(col+': '+(e.code||e.message))}
     }
+    var hd=String(u.handle||u.username||'').toLowerCase().replace(/^@+/,'');
+    if(hd){try{await db.collection('handles').doc(hd).delete();removed.push('handle @'+hd)}catch(e){failed.push('handle @'+hd+': '+(e.code||e.message))}}
     if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
     else say('note','Deleted '+name+'. The record is gone; they will be signed out on their next open and start again from scratch.','ok');
     logAction('delete',u);
