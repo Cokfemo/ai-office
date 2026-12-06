@@ -21,6 +21,9 @@ button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bo
 .pri{background:#5fd0c4;color:#08110f;width:100%;margin-top:12px}
 .goog{background:#fff;color:#111;width:100%;margin-top:8px}
 .ghost{background:#1f2740;color:#e8ecf4}
+.signout{background:transparent;border:1px solid #2b3450;color:#8fa0c8;border-radius:999px;padding:5px 11px;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;cursor:pointer}
+.signout:hover{color:#fff;border-color:#4a577a}
+.signout:active{background:#161c2e}
 .small{font-size:12px;color:#8fa0c8}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,1fr)}}
@@ -107,6 +110,7 @@ tbody tr.open{background:#151d30}
     <a class="topicon" href="admin.html" aria-label="Back to users">
       <span class="tico">&#8592;</span><span>Users</span>
     </a>
+    <button class="signout hide" id="so" type="button">Sign out</button>
   </div>
   <div class="brand">
     <svg viewBox="0 0 6235 1280" style="height:34px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>
@@ -130,7 +134,6 @@ tbody tr.open{background:#151d30}
 
   <div id="denied" class="hide">
     <div class="warn">This page is not available for this account.</div>
-    <button class="ghost" id="out1">Sign out</button>
   </div>
 
   <div id="panel" class="hide">
@@ -160,10 +163,11 @@ tbody tr.open{background:#151d30}
   var ADMIN_EMAIL='ahmedfemoo@gmail.com';
   var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
   var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
-  try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  var persistReady=null;
+  try{persistReady=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){persistReady=null;}
   var $=function(id){return document.getElementById(id)};
   var deniedOnce=false;
-  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide')}
+  function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');var so=$('so');if(so)so.classList.toggle('hide',id==='gate')}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className=cls||'small';}
   function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
@@ -227,9 +231,10 @@ tbody tr.open{background:#151d30}
     say('msg','Opening Google…','small');
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
   };
-  $('out1').onclick=function(){auth.signOut()};
+  $('so').onclick=function(){auth.signOut()};
   $('reload').onclick=load;
-  auth.onAuthStateChanged(gate);
+  var startGate=function(){auth.onAuthStateChanged(gate)};
+  if(persistReady&&persistReady.then)persistReady.then(startGate,startGate);else startGate();
 })();
 </script>
 </body>
