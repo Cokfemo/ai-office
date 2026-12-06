@@ -2883,7 +2883,25 @@ function setPw(){
    var provs=[];try{(u.providerData||[]).forEach(function(pp){provs.push(pp.providerId);});}catch(e){}
    if(provs.indexOf('google.com')>=0){
     M('Confirming it is you with Google...');
-    return A.signInWithPopup(u,new A.GoogleAuthProvider()).then(function(){return trySet();});
+    var pr=new A.GoogleAuthProvider();
+    /* v626: re-authentication is not sign-in. The old call passed the user where the auth object belongs, which threw
+       a bare error with no code. reauthenticateWithPopup is the call that keeps the same account. */
+    var call=null;
+    try{call=A.reauthenticateWithPopup?A.reauthenticateWithPopup(u,pr):(u.reauthenticateWithPopup?u.reauthenticateWithPopup(pr):null);}catch(e){}
+    if(!call)return Promise.reject(new Error('no-reauth'));
+    return Promise.resolve(call).then(function(){return trySet();}).catch(function(e2){
+     var c2=(e2&&e2.code)||'',m2=(e2&&e2.message)||'';
+     if(/popup-blocked|operation-not-supported|web-storage-unsupported|cancelled-popup-request|popup/i.test(c2+m2)){
+      /* On iPhone Safari the Google window is often blocked, and the redirect return loses the sign-in. The route that
+         works there is a fresh sign-in, which also makes the password save a recent-login action. */
+      try{localStorage.setItem('bz-pw-retry','1');}catch(x){}
+      M('Safari would not open the Google window. Signing you out so you can sign in with Google once, then set the password straight away.',1);
+      try{A.signOut(FB.auth);}catch(x){}
+      setTimeout(function(){try{var g1=document.getElementById('xAg1');if(g1&&g1.click)g1.click();}catch(x){}},700);
+      return;
+     }
+     throw e2;
+    });
    }
    var box=document.getElementById('bzPwCur');
    if(!box){box=document.createElement('div');box.id='bzPwCur';box.style.cssText='padding:6px 0 10px';
@@ -2896,10 +2914,11 @@ function setPw(){
   }
   return trySet().catch(function(e){
    var c=e&&e.code||'';
-   if(c==='auth/requires-recent-login'){return reauth().catch(function(e2){var c2=e2&&e2.code||'';
+   if(c==='auth/requires-recent-login'){return reauth().catch(function(e2){var c2=(e2&&e2.code)||'',m2=(e2&&e2.message)||'';
      if(c2==='auth/requires-recent-login'){M('This sign-in is too old to change a password. Sign out, sign in again, then set it.',1);return;}
-     if(/popup-closed|cancelled|canceled/.test(c2)){M('The Google check was closed before it finished. Nothing was changed. Tap Save to try again.',1);return;}
-     M('Could not confirm it is you ('+(c2||'error')+'). Nothing was changed.',1);});}
+     if(/popup-closed|cancelled|canceled/.test(c2+m2)){M('The Google check was closed before it finished. Nothing was changed. Tap Save to try again.',1);return;}
+     if(m2==='no-reauth'||/not a function/i.test(m2)){M('This build cannot open the Google check here. Sign out, sign in with Google again, then set the password straight away.',1);return;}
+     M('Could not confirm it is you'+(c2?(' ('+c2+')'):(m2?(': '+m2):''))+'. Nothing was changed.',1);});}
    if(c==='auth/weak-password'){M('Password must be at least 6 characters.',1);return;}
    M('Could not set the password ('+(c||'error')+'). Nothing was changed.',1);
   });
@@ -2928,6 +2947,11 @@ function build(){
  /* v624: the Pi row used to re-read its record every 60 seconds for as long as the app was open.
     It now reads when Settings is opened and when the row is painted, not on a timer. */
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&set.style.display==='block')recPull();});
+ /* v626: after the fresh Google sign-in, put the member back on the password box with one line telling him what to do. */
+ try{if(localStorage.getItem('bz-pw-retry')==='1'){localStorage.removeItem('bz-pw-retry');setTimeout(function(){try{
+  var bx=document.getElementById('bzPwBox');if(bx)bx.style.display='block';
+  var i2=document.getElementById('bzPwIn');if(i2&&i2.focus)i2.focus();
+  M('You are signed in again. Type the new password once more and tap Save.',0);}catch(e){}},1500);}}catch(e){}
  document.getElementById('bzPwBtn').onclick=pwBox;
  document.getElementById('bzPwGo').onclick=setPw;
  paint();
