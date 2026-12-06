@@ -37,7 +37,7 @@ th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;le
 .row-act{display:flex;gap:6px;flex-wrap:wrap}
 .searchrow{display:flex;gap:8px;margin-bottom:10px;align-items:center}
 .searchrow input{margin:0;flex:1;min-width:0}
-.searchrow select{flex:0 0 auto;max-width:150px;padding:11px 10px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit;font-size:12.5px}
+.searchrow select{flex:0 0 auto;max-width:132px;padding:11px 10px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit;font-size:12.5px}
 .kebabcell{width:1%;text-align:right;position:relative;white-space:nowrap}
 .kebab{background:transparent;border:0;color:#c9d3ee;font-size:20px;line-height:1;padding:2px 8px;border-radius:8px;cursor:pointer;font-weight:700}
 .kebab:hover{background:#1f2740}
@@ -143,6 +143,11 @@ tbody tr.open{background:#151d30}
           <option value="act">Last active</option>
           <option value="email">Email</option>
           <option value="account">Account</option>
+          <option value="followers">Followers</option>
+        </select>
+        <select id="sortdir" aria-label="Sort direction">
+          <option value="asc">A-Z</option>
+          <option value="desc">Z-A</option>
         </select>
       </div>
       <div class="small" id="sortnote" style="margin-bottom:8px"></div>
@@ -179,7 +184,7 @@ tbody tr.open{background:#151d30}
   var app=firebase.initializeApp(cfg),auth=firebase.auth(),db=firebase.firestore();
   try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
   var $=function(id){return document.getElementById(id)};
-  var state={users:[],filter:'',edit:false,sort:'act'};
+  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc'};
   var deniedOnce=false;
 
   function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide')}
@@ -227,7 +232,7 @@ tbody tr.open{background:#151d30}
 
     profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
     state.users=profs;
-    $('sortnote').textContent=state.sort==='email'?'Sorted by email, A to Z.':state.sort==='account'?'Sorted by account name, A to Z.':'Sorted by last activity, most recent first.';
+    syncDir();$('sortnote').textContent=sortNote();
     renderRows(); renderSubs(profs,subs,subsErr);
   }
 
@@ -241,18 +246,19 @@ tbody tr.open{background:#151d30}
         ||(String(u.piUser||u.piUid||'').toLowerCase().indexOf(f)>-1);
     });
     $('empty').classList.toggle('hide',list.length>0);
-    var srt=state.sort||'act';
+    var srt=state.sort||'act',dir=state.dir==='desc'?-1:1;
     var key=function(u){return String(u.handle||u.username||u.name||u.piUser||u.piUid||'').toLowerCase()};
+    var alpha=function(a,b){
+      if(!a&&!b)return 0; if(!a)return 1; if(!b)return -1;
+      return (a<b?-1:a>b?1:0)*dir;
+    };
     list.sort(function(a,b){
-      if(srt==='email'){
-        var ea=String(a.email||'').toLowerCase(),eb=String(b.email||'').toLowerCase();
-        if(!ea&&!eb)return 0; if(!ea)return 1; if(!eb)return -1;
-        return ea<eb?-1:ea>eb?1:0;
-      }
-      if(srt==='account'){
-        var ka=key(a),kb=key(b);
-        if(!ka&&!kb)return 0; if(!ka)return 1; if(!kb)return -1;
-        return ka<kb?-1:ka>kb?1:0;
+      if(srt==='email')return alpha(String(a.email||'').toLowerCase(),String(b.email||'').toLowerCase());
+      if(srt==='account')return alpha(key(a),key(b));
+      if(srt==='followers'){
+        var fa=Number(a.fcnt||a.followers||0),fb=Number(b.fcnt||b.followers||0);
+        if(fb!==fa)return fb-fa;
+        return alpha(key(a),key(b));
       }
       return (b.__actT||0)-(a.__actT||0);
     });
@@ -420,7 +426,21 @@ tbody tr.open{background:#151d30}
   $('reload').onclick=load;
   $('edit').onclick=function(){state.edit=!state.edit;this.classList.toggle('on',state.edit);this.textContent=state.edit?'Done':'Edit';renderRows()};
   $('q').oninput=function(){state.filter=this.value;renderRows()};
-  $('sortby').onchange=function(){state.sort=this.value;$('sortnote').textContent=this.value==='email'?'Sorted by email, A to Z.':this.value==='account'?'Sorted by account name, A to Z.':'Sorted by last activity, most recent first.';renderRows()};
+  function sortNote(){
+    var d=state.dir==='desc'?'Z to A':'A to Z';
+    if(state.sort==='email')return 'Sorted by email, '+d+'.';
+    if(state.sort==='account')return 'Sorted by account name, '+d+'.';
+    if(state.sort==='followers')return 'Sorted by followers, most at the top.';
+    return 'Sorted by last activity, most recent first.';
+  }
+  function syncDir(){
+    var d=$('sortdir'),f=state.sort;
+    if(f==='followers'){d.innerHTML='<option value="top">Top first</option>';d.disabled=true;}
+    else if(f==='act'){d.innerHTML='<option value="new">Newest first</option>';d.disabled=true;}
+    else{d.innerHTML='<option value="asc">A-Z</option><option value="desc">Z-A</option>';d.disabled=false;d.value=state.dir;}
+  }
+  $('sortby').onchange=function(){state.sort=this.value;if((this.value==='email'||this.value==='account')&&!state.dir)state.dir='asc';syncDir();$('sortnote').textContent=sortNote();renderRows()};
+  $('sortdir').onchange=function(){state.dir=this.value;$('sortnote').textContent=sortNote();renderRows()};
   $('sheetX').onclick=function(){$('sheet').classList.add('hide')};
   $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
   auth.onAuthStateChanged(gate);
