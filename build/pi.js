@@ -439,6 +439,8 @@ throw e;});});
 }
 function mountGate(){
 if(!PI)return;
+/* v617: the gate is Pi only inside Pi Browser; outside it the sign-in step keeps its own buttons. */
+if(!window.__bzPiOnly)return;
 /* v616: the email field and the Sign in button are gone from this step, so the button is anchored on
    the step itself and the one line of text under it. */
 var box=$('xAu');if(!box||box.__pi)return;

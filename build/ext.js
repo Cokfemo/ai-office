@@ -817,13 +817,132 @@ var c3=document.createElement('style');c3.textContent=
 '#xVer{background:#2a2410;border:1px solid #5fd0c4;border-radius:12px;padding:10px;margin:8px 0;font-size:12px;color:#5fd0c4;line-height:1.45;text-align:left}#xVer button{margin-top:8px;margin-right:8px;padding:8px 12px;border-radius:10px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:12px;font-weight:bold}';
 document.head.appendChild(c3);
 var au=document.createElement('div');au.id='xAu';
-/* v616: Pi is the only way in. The email and password fields, the Google buttons, the create-account
-   link, the mode toggle and the forgot-password link are gone from this step, not hidden. pi.js builds
-   the one button that is left. */
-au.innerHTML='<div id="xPiOnly" style="font-size:13px;color:#8fa0c8;line-height:1.5;margin:6px 0 0">Signing in works inside Pi Browser. Open Botzaar there to continue.</div><div class="ms" id="xAm" style="min-height:16px"></div>';
+/* v617: inside Pi Browser this step is Pi only. Outside Pi Browser the step is exactly what it was. */
+var _pbOnly=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
+window.__bzPiOnly=!!_pbOnly;
+if(_pbOnly){
+ au.innerHTML='<div id="xPiOnly" style="font-size:13px;color:#8fa0c8;line-height:1.5;margin:6px 0 0">Signing in works inside Pi Browser. Open Botzaar there to continue.</div><div class="ms" id="xAm" style="min-height:16px"></div>';
+ var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
+ t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi.';
+ gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
+}else{
+var mode='in';
+au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div id="xAg" style="display:none;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35;margin:8px 0 0"></div><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
-t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi.';
+t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
+/* Pi sign-in: only option inside Pi Browser, extra option outside */
+try{
+ var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
+ function _piM(t,e){var m=document.getElementById('xApiM')||document.getElementById('xAm');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
+ function _piGo(){
+  _piM('Opening Pi...');
+  if(typeof window.Pi==='undefined'){_piM('This browser has no Pi. Open Botzaar inside Pi Browser to sign in with Pi.',1);return;}
+  var _test=/[?&]pinet=test\b/.test(location.search)||(function(){try{var ao='';try{ao=location.ancestorOrigins&&location.ancestorOrigins[0]||'';}catch(e2){}function hn(u){if(!u)return '';try{return new URL(u).hostname;}catch(e3){return '';}}return hn(ao)==='sandbox.minepi.com'||hn(document.referrer)==='sandbox.minepi.com';}catch(e){return false;}})();
+  var _dbg=/[?&]pidebug=1\b/.test(location.search);
+  var _w=setTimeout(function(){_piM('Pi did not answer. Close Botzaar and open it again inside Pi Browser.',1);},20000);
+  (window.__bzPiInit||Promise.resolve().then(function(){try{return window.Pi.init({version:'2.0'});}catch(e){}})).then(function(){
+  return window.Pi.authenticate(['username'],function(){});}).then(function(a){
+  clearTimeout(_w);
+   var tok=a&&a.accessToken;if(!tok)throw new Error('notoken');
+   _piM('Signing in...');
+   return fetch('https://botzaar-pi.femotest1.workers.dev/auth/pi',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+tok,'X-Pi-Env':_test?'test':'main'},body:JSON.stringify({accessToken:tok})}).then(function(r){return r.json().catch(function(){return{};}).then(function(j){return {ok:r.ok,status:r.status,j:j||{}};});});
+  }).then(function(r){
+   var j=(r&&r.j)||{};
+   var tk=j.customToken||j.token||j.firebaseToken;
+   var _A=(typeof FB!=='undefined'&&FB.A)?FB.A:null;
+   if(j.email&&j.password&&_A&&_A.signInWithEmailAndPassword){
+    /* v318: if someone is already signed in with a real account, link the Pi login to it
+       instead of switching them into a separate Pi-only account. Nothing is deleted. */
+    var _cur=_A.auth&&_A.auth.currentUser;
+    var _real=!!(_cur&&_cur.email&&!/\.invalid$/i.test(String(_cur.email)));
+    if(_real&&_A.EmailAuthProvider&&(typeof _A.linkWithCredential==='function'||typeof _cur.linkWithCredential==='function')){
+     var _cred=_A.EmailAuthProvider.credential(j.email,j.password);
+     return bzLinkCred(_A,_cur,_cred).then(function(){
+      _piM('Pi is now linked to this account.');
+      setTimeout(function(){location.reload();},1400);
+     }).catch(function(e){
+      var c=(e&&e.code)||'';
+      if(/credential-already-in-use|email-already-in-use/.test(c)){_piM('This Pi login already belongs to a different Botzaar account, so nothing was changed here. To use that account, sign out and sign in with Pi. Your account and its data are untouched.',1);return;}
+      if(/provider-already-linked/.test(c)){_piM('Pi is already linked to this account.');return;}
+      if(/requires-recent-login/.test(c)){_piM('Sign in again with your usual sign-in, then tap Pi to link it.',1);return;}
+      _piM('Could not link Pi to this account. Nothing was changed.',1);
+      try{console.warn('[bz pi link]',c,e);}catch(x){}
+     });
+    }
+    return _A.signInWithEmailAndPassword(FB.auth,j.email,j.password).catch(function(e){
+     var c=(e&&e.code)||'';
+     if(/invalid-credential|user-not-found|wrong-password|invalid-login-credentials/.test(c))return _A.createUserWithEmailAndPassword(FB.auth,j.email,j.password);
+     throw e;
+    }).then(function(){setTimeout(function(){location.reload();},1200);});
+   }
+   if(tk&&_A&&_A.signInWithCustomToken){
+    return _A.signInWithCustomToken(FB.auth,tk).then(function(){setTimeout(function(){location.reload();},1200);});
+   }
+   if(!r){_piM('Could not reach the Pi server. Try again in a moment.',1);return;}
+   if(r.ok===false){
+    var _e=(r.j&&r.j.error)||('status '+r.status);
+    _piM(_dbg?('Pi server refused the sign-in: '+_e):('Pi did not accept this sign-in ('+(r.status===401?'token not accepted':'server said no')+'). Try again inside Pi Browser.'),1);
+    try{console.warn('[bz pi] /auth/pi',r.status,r.j);}catch(e2){}
+    return;
+   }
+   _piM('Pi sign-in is not switched on yet. The server still has to issue the login.',1);
+  }).catch(function(e){
+   clearTimeout(_w);
+   var m=(e&&e.message)||'';
+   if(m==='notoken'){_piM('Pi did not return a login. Open Botzaar inside Pi Browser and try again.',1);return;}
+   _piM('Pi sign-in did not complete. Open Botzaar inside Pi Browser and try again.',1);
+  });
+ }
+ if(_pb){
+  /* Inside Pi Browser the Google buttons used to be removed, which locked out members whose
+     account was created with Google. Keep them: Google stays available, and Pi is added next to it. */
+  t.innerHTML=(window.__bzPiLine?window.__bzPiLine():'<b style="color:#fff">Step 1 of 6.</b> Sign in with Pi, Google, or your email.');
+  var _a1=document.getElementById('xAg1'),_a2=document.getElementById('xAg2');
+  if(_a1)_a1.style.display='';
+  if(_a2)_a2.style.display='';
+  var _orr=au.querySelector('.or');if(_orr)_orr.style.display='';
+  var _go=document.getElementById('xAgo');if(_go){_go.textContent='Sign in';_go.className='b w';}
+  /* v609: this step no longer builds its own Continue with Pi. It used to add one above the Google
+     button while pi.js added another under Sign in, and the wrong one survived. pi.js owns the button. */
+ }
+}catch(e){}
 gBtn.style.display='none';var gst=$('gSt');if(gst)gst.style.display='none';
+var E=$('xAe'),P=$('xAp'),go=$('xAgo'),g1=$('xAg1'),g2=$('xAg2'),M=$('xAm');
+function msg(x,k){M.textContent=x;M.className='ms'+(k?' '+k:'');}
+var _fE=null,_fP=null;
+function _fd(field){return field==='p'?_fP:_fE;}
+function fmsg(field,text){var el=field==='p'?P:E;if(!el||!el.parentNode)return;try{msg('');}catch(_m){}var d=_fd(field);
+ if(!d){d=document.createElement('div');d.className='ms e';d.style.cssText='margin:-6px 0 10px;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35';el.parentNode.insertBefore(d,el.nextSibling);if(field==='p')_fP=d;else _fE=d;}
+ d.textContent=text;el.style.borderColor='#ff8a8a';el.style.boxShadow='0 0 0 1px #ff8a8a';}
+function gmsg(t){var g=document.getElementById('xAg');if(!g)return;g.textContent=t||'';g.style.display=t?'block':'none';}
+function fclear(){try{gmsg('');}catch(_g){}[[E,'e'],[P,'p']].forEach(function(x){var d=_fd(x[1]);if(d&&d.parentNode)d.parentNode.removeChild(d);if(x[1]==='p')_fP=null;else _fE=null;if(x[0]){x[0].style.borderColor='';x[0].style.boxShadow='';}});}
+[E,P].forEach(function(el){if(el)el.addEventListener('input',fclear);});
+function err(e){var c=e&&e.code||'';
+ var EN={'auth/invalid-email':'That email does not look right.','auth/missing-password':'Type your password.','auth/weak-password':'Password must be at least 6 characters.','auth/email-already-in-use':'That email already has an account. Tap Sign in instead.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/operation-not-allowed':'Email sign-in is not turned on yet. Use Google for now.','auth/user-disabled':'This account is disabled.'};
+ var AR={'auth/invalid-email':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u062f\u0647 \u0645\u0634 \u0634\u0643\u0644\u0647 \u0635\u062d.','auth/missing-password':'\u0627\u0643\u062a\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631.','auth/weak-password':'\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0644\u0627\u0632\u0645 6 \u062d\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.','auth/email-already-in-use':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u062f\u0647 \u0639\u0644\u064a\u0647 \u062d\u0633\u0627\u0628. \u0627\u0636\u063a\u0637 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644.','auth/invalid-credential':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u0644\u0637.','auth/wrong-password':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u0644\u0637.','auth/user-not-found':'\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u063a\u0644\u0637.','auth/too-many-requests':'\u0645\u062d\u0627\u0648\u0644\u0627\u062a \u0643\u062a\u064a\u0631. \u0627\u0633\u062a\u0646\u0649 \u0643\u0627\u0645 \u062f\u0642\u064a\u0642\u0629 \u0648\u062c\u0631\u0628 \u062a\u0627\u0646\u064a.','auth/network-request-failed':'\u0645\u0641\u064a\u0634 \u0627\u062a\u0635\u0627\u0644. \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0646\u062a \u0648\u062c\u0631\u0628 \u062a\u0627\u0646\u064a.','auth/operation-not-allowed':'\u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u0627\u0644\u0625\u064a\u0645\u064a\u0644 \u0645\u0634 \u0645\u062a\u0641\u0639\u0651\u0644. \u0627\u0633\u062a\u0639\u0645\u0644 Google \u062f\u0644\u0648\u0642\u062a\u064a.','auth/user-disabled':'\u0627\u0644\u062d\u0633\u0627\u0628 \u062f\u0647 \u0645\u0648\u0642\u0648\u0641.'};
+ var lang=document.documentElement.getAttribute('lang')||'en',ar=(lang==='ar');
+ var s=(ar?AR:EN)[c];
+ if(s&&lang!=='en'&&!ar){try{var _D=(window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[lang])||{};if(_D[s])s=_D[s];}catch(_x){}}
+ if(!s)s=ar?('\u0645\u0634 \u0639\u0627\u0631\u0641\u064a\u0646 \u0646\u0633\u062c\u0651\u0644 \u062f\u062e\u0648\u0644 ('+(c||'\u062e\u0637\u0623')+').'):('Could not sign in ('+(c||'error')+').');
+ return s;}
+function mood(m){mode=m;go.textContent=m==='in'?'Sign in':'Create account';$('xAmode').textContent=m==='in'?'Create account with email':'I already have an account';P.autocomplete=m==='in'?'current-password':'new-password';msg('');}
+$('xAmode').onclick=function(e){e.preventDefault();mood(mode==='in'?'up':'in');};
+go.onclick=function(){var em=E.value.trim(),pw=P.value;fclear();if(!em){fmsg('e','Type your email.');return;}if(!pw){fmsg('p','Type your password.');return;}
+ go.disabled=true;msg(mode==='in'?'Signing in...':'Creating your account...');
+ if(!Z.fb){go.disabled=false;gmsg('Sign-in is not ready. Reload the page.');return;}
+ Z.fb().then(function(FB){var A=FB.A;
+  var _isEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);var _un=em.replace(/^@/,'').toLowerCase();if(mode==='in'&&!_isEm&&!/^[a-z0-9_]{3,20}$/.test(_un)){go.disabled=false;fmsg('e','Type your email, or your @username.');return;}if(mode==='up'&&!_isEm){go.disabled=false;fmsg('e','Type your email.');return;}var p=mode==='in'?(_isEm?Promise.resolve(em):fetch('https://botzaar-pi.femotest1.workers.dev/auth/user',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:_un,password:pw})}).then(function(r){if(r.status===429){var x=new Error('t');x.code='auth/too-many-requests';throw x;}if(!r.ok){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return r.json();}).then(function(j){if(!j||!j.email){var y=new Error('w');y.code='auth/invalid-credential';throw y;}return j.email;},function(e){if(e&&e.code)throw e;var z=new Error('n');z.code='auth/network-request-failed';throw z;})).then(function(_em2){return A.signInWithEmailAndPassword(FB.auth,_em2,pw);}):A.createUserWithEmailAndPassword(FB.auth,em,pw).then(function(r){try{A.sendEmailVerification(r.user).catch(function(){});}catch(x){}return r;});
+  return p.then(function(){P.value='';msg(mode==='up'?'Account created. We sent a verification link to your email.':'','k');go.disabled=false;});
+ }).catch(function(e){go.disabled=false;var _c=(e&&e.code)||'';fclear();msg('');
+  if(/invalid-email|email-already-in-use/.test(_c)){fmsg('e',err(e));}
+  else if(/missing-password|weak-password|wrong-password|invalid-credential|user-not-found/.test(_c)){fmsg('p',err(e));}
+  else{gmsg(err(e));}});};
+var _afg=$('xAfg');if(_afg)_afg.onclick=function(e){e.preventDefault();var em=E.value.trim();if(!em){msg('Type your email above, then tap Forgot password.','e');return;}
+ Z.fb().then(function(FB){return FB.A.sendPasswordResetEmail(FB.auth,em);}).then(function(){msg('If that email has an account, a reset link is on its way. Check your inbox and spam.','k');}).catch(function(e){var c=e&&e.code||'';msg(c==='auth/invalid-email'?'That email does not look right.':c==='auth/operation-not-allowed'?'Email sign-in is not turned on yet. Use Google for now.':'If that email has an account, a reset link is on its way. Check your inbox and spam.',c==='auth/invalid-email'||c==='auth/operation-not-allowed'?'e':'k');});};
+function viaG(b){return function(){if(gBtn.disabled)return;window.__T(b,'Opening Google...');gBtn.click();setTimeout(function(){g1.textContent='Sign in with Google';g2.textContent='Sign up with Google';},4500);};}
+if(g1)g1.onclick=viaG(g1);if(g2)g2.onclick=viaG(g2);
+setInterval(function(){if(!g1||!g2||!gBtn)return;g1.disabled=g2.disabled=gBtn.disabled&&/Checking|Opening|No connection/.test(gBtn.textContent);if(/No connection/.test(gBtn.textContent))msg('Botzaar needs internet for the first sign-in. Connect and reload.','e');},400);
+}
 /* verify-email notice for email accounts, in Profile */
 var ph=$('xHead');
 if(ph){var vb=document.createElement('div');vb.id='xVer';vb.style.display='none';ph.parentNode.insertBefore(vb,ph.nextSibling);var cool=0;
