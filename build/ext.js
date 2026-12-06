@@ -151,7 +151,8 @@ function hydrateProj(){
  window.__bz.fb().then(function(FB){var F=FB.F;
   return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',u.uid),F.limit(50))).then(function(s){
    var a=[];s.forEach(function(d){var x=d.data()||{};a.push({id:d.id,name:x.title||'',link:x.link||'',desc:x.note||'',ts:x.ts||x.created||0,photo:x.photo||'',rc:x.rc||'',uid:x.uid||u.uid,handle:x.handle||''});});
-   if(!a.length)return;
+   try{window.__bzProjOk=1;window.__bzProjFail=0;}catch(e){}
+   if(!a.length){try{if(typeof paintProj==='function')paintProj();}catch(e){}return;}
    a.sort(function(p,q){return (q.ts||0)-(p.ts||0);});
    try{localStorage.setItem('femo-projects-v1',JSON.stringify(a));}catch(e){}
    try{window.__bzProjFail=0;}catch(e){}
@@ -159,7 +160,7 @@ function hydrateProj(){
   });
  }).catch(function(e){
   /* v636: a read that fails must not look like an account with nothing in it. */
-  try{window.__bzProjFail=1;}catch(x){}
+  try{window.__bzProjFail=1;window.__bzProjOk=1;}catch(x){}
   try{if(window.__bzReadFail)window.__bzReadFail(e);}catch(x){}
   try{if(typeof paintProj==='function')paintProj();}catch(x){}
  });
@@ -209,7 +210,7 @@ pd.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest
 function paintProj(){var a=projs(),L=$('xPL');if(!L)return;
  if(!a.length&&!paintProj.__r){paintProj.__r=1;hydrateProj();}
  $('xN1').textContent=a.length;var _q=$('xCp');if(_q)_q.textContent=String(a.length);
- if(!a.length){L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':'No projects yet. Tap + to add one.')+'</div>';return;}
+ if(!a.length){L.innerHTML='<div class="xnote">'+(window.__bzProjFail?'Could not load your projects. They are saved on your account; this screen could not reach the server.':(window.__bzProjOk?'No projects yet. Tap + to add one.':'Loading your projects...'))+'</div>';return;}
  L.innerHTML=a.map(function(p,i){var lg=p.photo?'<img src="'+esc(p.photo)+'" alt="">':robot(p.name||p.id,42,p.rc);
   var d=new Date(p.ts||0).toLocaleDateString();var lk=p.link?'<div class="lk">'+esc(p.link)+'</div>':'';var oh=p.handle||rd('femo-handle-v1','')||'me';
   return '<div class="xc"><div class="r"><div class="lg">'+lg+'</div><div style="min-width:0;flex:1"><b class="n">'+esc(p.name)+'</b>'+lk+'<div class="dt">Created '+esc(d)+'</div><div class="ow">'+robot(oh,16)+'<span dir="ltr">'+esc(oh)+'</span></div></div>'+pvHtml(p,i)+'</div>'+(p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
