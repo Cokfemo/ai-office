@@ -781,7 +781,7 @@ var E=$('xAe'),P=$('xAp'),go=$('xAgo'),g1=$('xAg1'),g2=$('xAg2'),M=$('xAm');
 function msg(x,k){M.textContent=x;M.className='ms'+(k?' '+k:'');}
 var _fE=null,_fP=null;
 function _fd(field){return field==='p'?_fP:_fE;}
-function fmsg(field,text){var el=field==='p'?P:E;if(!el||!el.parentNode)return;var d=_fd(field);
+function fmsg(field,text){var el=field==='p'?P:E;if(!el||!el.parentNode)return;try{msg('');}catch(_m){}var d=_fd(field);
  if(!d){d=document.createElement('div');d.className='ms e';d.style.cssText='margin:-6px 0 10px;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35';el.parentNode.insertBefore(d,el.nextSibling);if(field==='p')_fP=d;else _fE=d;}
  d.textContent=text;el.style.borderColor='#ff8a8a';el.style.boxShadow='0 0 0 1px #ff8a8a';}
 function gmsg(t){var g=document.getElementById('xAg');if(!g)return;g.textContent=t||'';g.style.display=t?'block':'none';}
