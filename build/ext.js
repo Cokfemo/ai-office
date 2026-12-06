@@ -462,6 +462,8 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
     if(x.robotColour&&!localStorage.getItem('femo-robocol-v1')){localStorage.setItem('femo-robocol-v1',String(x.robotColour));ch=true;}
    }catch(e){}
    if(ch){try{if(window.__bzShowPhoto)window.__bzShowPhoto();}catch(e){}try{window.__bzPublish&&0;}catch(e){}}
+   /* v592: the project list comes from the account too, so a second device shows it. */
+   try{hydrateProj();}catch(e){}
   }).catch(function(){});
  }
  /* v591: the account is not always ready two seconds in. Keep trying until there is a user. */
