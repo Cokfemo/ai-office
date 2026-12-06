@@ -824,7 +824,7 @@ var c3=document.createElement('style');c3.textContent=
 document.head.appendChild(c3);
 var au=document.createElement('div');au.id='xAu';
 /* v617: inside Pi Browser this step is Pi only. Outside Pi Browser the step is exactly what it was. */
-var _pbOnly=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
+var _pbOnly=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
 window.__bzPiOnly=!!_pbOnly;
 if(_pbOnly){
  au.innerHTML='<div id="xPiOnly" style="font-size:13px;color:#8fa0c8;line-height:1.5;margin:6px 0 0">Signing in works inside Pi Browser. Open Botzaar there to continue.</div><div class="ms" id="xAm" style="min-height:16px"></div>';
@@ -838,7 +838,7 @@ var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling)
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
 try{
- var _pb=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));
+ var _pb=!!window.__bzPiOnly;
  function _piM(t,e){var m=document.getElementById('xApiM')||document.getElementById('xAm');if(!m)return;m.textContent=t||'';m.className='ms'+(e?' e':' k');}
  function _piGo(){
   _piM('Opening Pi...');

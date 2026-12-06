@@ -96,7 +96,7 @@ return fetch(API+path,{method:method,headers:{'Content-Type':'application/json',
 }
 function lockGuard(){
  if(window.__bzLockGuard)return;window.__bzLockGuard=true;
- function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load')||document.body.classList.contains('pi-hq');}catch(e){return false;}}
+ function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load');}catch(e){return false;}}
  function inside(t){try{return !!(t&&t.closest&&(t.closest('#piBlock')||t.closest('#piUnreach')));}catch(e){return false;}}
 /* v612: the retry that sits where CLOSED was is a real button, so the lock must let its tap through. */
  function swallow(e){
@@ -375,6 +375,7 @@ return fetch(API+'/auth/pi',{method:'POST',headers:{'Content-Type':'application/
        function(){clearTimeout(t);throw new Error('unreachable');});
 }
 function piLogin(set){
+if(!PI){set('This browser has no Pi. Open Botzaar inside Pi Browser to use Continue with Pi, or sign in above.',1,'Continue with Pi');return Promise.resolve();}
 var _pd=false,_dead=false;
 set('Signing in with Pi...',false,'Signing in with Pi...');
 var _pt=setTimeout(function(){
@@ -440,9 +441,7 @@ throw e;});});
 });
 }
 function mountGate(){
-if(!PI)return;
-/* v617: the gate is Pi only inside Pi Browser; outside it the sign-in step keeps its own buttons. */
-if(!window.__bzPiOnly)return;
+/* v621: inside Pi Browser the button is the only sign-in. Outside it sits under the email form and the Google buttons. */
 /* v616: the email field and the Sign in button are gone from this step, so the button is anchored on
    the step itself and the one line of text under it. */
 var box=$('xAu');if(!box||box.__pi)return;
