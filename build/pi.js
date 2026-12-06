@@ -22,6 +22,7 @@ function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth
 var st=document.createElement('style');
 st.textContent='.pi-lock .pi-g{display:none!important}'+
 '.pi-lock #iaGen,.pi-lock #gGen,.pi-lock #iaCopy{pointer-events:none;opacity:.35}'+
+'#piBlock{position:fixed;inset:0;z-index:2147482500;background:#0b0e17;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}.pi-lock #piBlock{display:flex}#piBlock #piWall{margin:0;max-width:430px;width:100%}'+
 '#piWall{display:none;margin:13px 0;background:#131a2c;border:1px solid #5d3fd3;border-radius:14px;padding:16px;text-align:center;color:#e8ecf4;font-family:inherit}'+
 '.pi-lock #piWall{display:block}'+
 '#piWall b{display:block;font-size:15px;margin-bottom:6px}#piWall p{font-size:12px;color:#c7d2ee;line-height:1.5;margin:0 0 12px}'+
@@ -41,8 +42,11 @@ var list=[d.querySelector('.counters'),d.querySelector('.mw'),$('dChips')];
 ['dIn','dWait','dDone'].forEach(function(i){var e=$(i);if(e){var s=e.closest('section');if(s)list.push(s);}});
 list.forEach(function(e){if(e)e.classList.add('pi-g');});
 var w=document.createElement('div');w.id='piWall';
-var anchor=d.querySelector('.counters');
-if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(w,anchor);else d.appendChild(w);
+/* V574: the lock is a full-screen layer. Painting a card inside the office left the report chip,
+   the chat icon and the done-today chip live underneath it, so an expired member could still work. */
+var blk=document.getElementById('piBlock');
+if(!blk){blk=document.createElement('div');blk.id='piBlock';document.body.appendChild(blk);}
+blk.appendChild(w);
 d.__piTagged=1;var ia=$('iaSt');if(ia&&ia.parentNode){var n2=document.createElement('div');n2.id='piN2';n2.textContent='Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe in the Pi Network section below.';ia.parentNode.insertBefore(n2,ia);}
 /* profile section */
 if(!PI)return;
@@ -59,6 +63,7 @@ function call(path,method,body){
 if(!API)return Promise.reject(new Error('no-backend'));
 return fetch(API+path,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j&&j.error||('http '+r.status));return j;});});
 }
+function tlog(o){try{window.__bzTrialLog=window.__bzTrialLog||[];if(window.__bzTrialLog.length<40)window.__bzTrialLog.push(o);}catch(e){}}
 function trialOn(){return T.end>Date.now();}
 /* V571: at start-up the Firestore cache answers before the first connection exists, and an empty cache
    reports "no such document" instead of an error, which made an expired trial read as never used.
@@ -78,11 +83,14 @@ function loadTrial(who){
 if(!window.__bz||!window.__bz.fb)return Promise.resolve();
 return window.__bz.fb().then(function(FB){
  var u=who||FB.auth.currentUser;var uid=u&&u.uid?String(u.uid):'';
+ tlog({s:'start',who:!!who,uid:uid,cur:(FB.auth.currentUser&&FB.auth.currentUser.uid)||null,t:Date.now()});
  if(!uid)return null;
  var lo=trRead();
  if(lo&&lo.u===uid){T.end=Number(lo.e||0);T.used=!!lo.k;T.known=true;paint();armExpiry();}
  return sread(FB.F,FB.F.doc(FB.db,'users',uid)).then(function(r){
-  var d=r&&r.d;
+  var d=r&&r.d,ex=false,keys=null;
+  try{ex=!!(d&&(typeof d.exists==='function'?d.exists():d.exists));keys=(ex&&d.data)?Object.keys(d.data()||{}):null;}catch(e){}
+  tlog({s:'users',uid:uid,path:(d&&d.ref&&d.ref.path)||'',ex:ex,server:!!(r&&r.server),keys:keys,t:Date.now()});
   var x=(d&&d.exists&&d.exists())?d.data():null;
   /* A miss that did not come from the server is not an answer: at start-up the client has not
      connected yet and an empty cache reports no document. Ask again shortly, a few times only. */
