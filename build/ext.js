@@ -147,6 +147,7 @@ function hydrateProj(){
   });
  }).catch(function(){});
 }
+window.__bzHydrateProj=hydrateProj;
 var privMode=false;
 var LOCK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 function pvHtml(p,i){if(privMode)return '<div class="pvs"><button data-a="pvt" data-v="0" data-i="'+i+'" class="'+(p.pub?'':'on')+'" aria-label="Private">'+LOCK+' Private</button><button data-a="pvt" data-v="1" data-i="'+i+'" class="'+(p.pub?'on':'')+'">Public</button></div>';return p.pub?'<span class="pvl">Public</span>':'<span class="pvl" aria-label="Private">'+LOCK+'</span>';}
@@ -441,34 +442,41 @@ function publish(cb){var u=user(),h=handle();if(rd(OUTK,'')==='1'||!u||!h||!Z.fb
   if(hasProj){var _pl=rd('femo-projects-v1',[]);if(Array.isArray(_pl)&&_pl.length)d.pc=_pl.length;}
   return F.setDoc(ref,d,{merge:true}).catch(function(e){if(!('pc' in d))throw e;delete d.pc;return F.setDoc(ref,d,{merge:true});}).catch(function(e){if(noFig)throw e;noFig=true;delete d.fig;delete d.photo;return F.setDoc(ref,d,{merge:true});});}).then(function(){pubBusy=false;wr(LK,sig());if(cb)cb(true);}).catch(function(){pubBusy=false;if(cb)cb(false);});});}
 window.__bzPublish=function(){if(!pubBusy)publish();};
-/* v587: the profile draws from this device. When the device has nothing, take the account's own record
-   first so a second phone shows the member's photo, name and bio instead of an empty profile. */
+/* v593: the profile draws from this device, and when the device has nothing it takes the account's own
+   record first: photo, name, bio, frame colour and the project list. The bio has to go through the app's
+   own Save button, because the Profile tab repaints the bio box from a snapshot it took when the page
+   loaded, which would wipe a value written straight into storage. */
 (function(){
  var done=false;
+ function apply(x){
+  var ch=false;
+  try{
+   if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',String(x.photo));ch=true;}
+   if(x.robotColour&&/^#[0-9A-Fa-f]{6}$/.test(String(x.robotColour))&&!localStorage.getItem('femo-robocol-v1')){localStorage.setItem('femo-robocol-v1',String(x.robotColour));ch=true;}
+   var pf={};try{pf=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
+   if(x.name&&!String(pf.name||'').trim()){pf.name=String(x.name).slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(pf));ch=true;}
+  }catch(e){}
+  try{var nm=document.getElementById('ppName');if(nm&&!String(nm.value||'').trim()&&x.name){nm.value=String(x.name).slice(0,20);nm.dispatchEvent(new Event('input',{bubbles:true}));ch=true;}}catch(e){}
+  try{var bi=document.getElementById('ppBio');if(bi&&!String(bi.value||'').trim()&&x.bio){bi.value=String(x.bio).slice(0,80);bi.dispatchEvent(new Event('input',{bubbles:true}));var ok=document.getElementById('ppOk');if(ok)ok.click();ch=true;}}catch(e){}
+  if(ch){try{if(window.__bzShowPhoto)window.__bzShowPhoto();}catch(e){}try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}}
+  try{(window.__bzHydrateProj||hydrateProj)();}catch(e){}
+  return ch;
+ }
  function seed(){
-  if(done)return;
+  if(done)return false;
   var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
-  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return;
+  if(!u||!u.uid||!window.__bz||!window.__bz.fb)return false;
   done=true;
   window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
    var x=d&&d.exists&&d.exists()?d.data():null;if(!x)return;
-   var ch=false;
-   try{
-    if(x.photo&&String(x.photo).indexOf('data:image/')===0&&!localStorage.getItem('femo-photo-v1')){localStorage.setItem('femo-photo-v1',String(x.photo));ch=true;}
-    var pf={};try{pf=JSON.parse(localStorage.getItem('femo-profile-v1')||'{}')||{};}catch(e){}
-    if(x.name&&!String(pf.name||'').trim()){pf.name=String(x.name).slice(0,20);localStorage.setItem('femo-profile-v1',JSON.stringify(pf));ch=true;}
-    var ex={};try{ex=JSON.parse(localStorage.getItem('femo-profile-extra')||'{}')||{};}catch(e){}
-    if(x.bio&&!String(ex.bio||'').trim()){ex.bio=String(x.bio).slice(0,80);localStorage.setItem('femo-profile-extra',JSON.stringify(ex));ch=true;}
-    if(x.robotColour&&!localStorage.getItem('femo-robocol-v1')){localStorage.setItem('femo-robocol-v1',String(x.robotColour));ch=true;}
-   }catch(e){}
-   if(ch){try{if(window.__bzShowPhoto)window.__bzShowPhoto();}catch(e){}try{window.__bzPublish&&0;}catch(e){}}
-   /* v592: the project list comes from the account too, so a second device shows it. */
-   try{hydrateProj();}catch(e){}
+   apply(x);
+   setTimeout(function(){try{apply(x);}catch(e){}},4000);
   }).catch(function(){});
+  return true;
  }
- /* v591: the account is not always ready two seconds in. Keep trying until there is a user. */
  var tries=0,iv=setInterval(function(){tries++;if(done||tries>20){clearInterval(iv);return;}seed();},1500);
  setTimeout(function(){try{seed();}catch(e){}},2500);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&done){try{var u=window.__bz&&window.__bz.user&&window.__bz.user();if(u&&window.__bz&&window.__bz.fb){window.__bz.fb().then(function(FB){return FB.F.getDoc(FB.F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){var x=d&&d.exists&&d.exists()?d.data():null;if(x)apply(x);}).catch(function(){});}}catch(e){}}});
 })();
 /* v319: a Link Pi button inside the account, so Pi can be attached while signed in. */
 (function(){try{
