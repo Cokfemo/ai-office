@@ -830,6 +830,7 @@ window.__bzPiOnly=!!_pbOnly;
 var mode='in';
 au.innerHTML='<input id="xAe" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Email or username"><input id="xAp" type="password" autocomplete="current-password" placeholder="Password"><button class="b y" id="xAgo">Sign in</button><div id="xAg" style="display:none;font-size:12px;color:#ff8a8a;text-align:left;line-height:1.35;margin:8px 0 0"></div><div class="lk"><a href="#" id="xAfg">Forgot password?</a><a href="#" id="xAmode">Create account with email</a></div><div class="or">or</div><button class="b w" id="xAg1">Sign in with Google</button><button class="b o" id="xAg2">Sign up with Google</button><div class="ms" id="xAm"></div><div class="ms" style="color:#6f7da3;font-size:11px">Sign in with your email. Your Boss username is chosen after you sign in. Your password is handled by the sign-in service. Botzaar never stores or sees it.</div>';
 if(_pbOnly){['xAg1','xAg2'].forEach(function(i){var x=au.querySelector('#'+i);if(x&&x.parentNode)x.parentNode.removeChild(x);});var _or=au.querySelector('.or');if(_or&&_or.parentNode)_or.parentNode.removeChild(_or);}
+ var _nh=document.createElement('div');_nh.id='xApiHint';_nh.style.cssText='font-size:11.5px;color:#8fa0c8;text-align:left;line-height:1.45;margin:8px 0 0';_nh.textContent='Created your account with Google? Open botzaar.github.io in Safari, sign in with Google, open Settings and set a password. Then come back here and sign in with your email and that password.';var _sgb=document.getElementById('xAgo');if(_sgb&&_sgb.parentNode)_sgb.parentNode.insertBefore(_nh,_sgb.nextSibling);
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
@@ -2866,10 +2867,12 @@ function build(){
  d.innerHTML='<div class="cap">PI NETWORK</div><div class="card">'
   +'<div class="row"><span>Pi account</span><span class="st" id="bzPiState">Not linked</span><button type="button" class="b" id="bzPiLink" data-a="ln">Link</button></div>'
   +'<div class="row"><span>Show Pi badge</span><button type="button" class="sw" id="bzPiSw" role="switch" disabled></button></div>'
-  +'<div class="row"><span>Password (sign in inside Pi Browser)</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
+  +'<div class="row"><span>Password to sign in inside Pi Browser</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
+  +'<div id="bzPwTip" style="font-size:11.5px;color:#8fa0c8;line-height:1.45;text-align:left;margin:0 0 8px">Created with Google? Set a password here in Safari or Chrome, then sign in inside Pi Browser with your email and this password.</div>'
   +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
   +'</div><div id="bzPiMsg"></div>';
- var _inPi=(/PiBrowser/i.test(navigator.userAgent||''))||(typeof window.Pi!=='undefined')||(/[?&]pimode=1/.test(location.search));if(!_inPi)d.style.display='none';
+ var _inPi=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pi=1/.test(location.search))||(/[?&]pimode=1/.test(location.search))||(/pinet\.com|minepi\.com/i.test(document.referrer||''));
+ if(!_inPi){var _hint=document.createElement('div');_hint.id='bzPiHint';_hint.style.cssText='font-size:11.5px;color:#8fa0c8;margin-top:8px;line-height:1.45;text-align:left';_hint.textContent='To link Pi, open botzaar.github.io inside Pi Browser.';var _cd=d.querySelector('.card');if(_cd)_cd.appendChild(_hint);}
  N.appendChild(d);
  document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
  document.getElementById('bzPiSw').onclick=toggleBadge;
@@ -3404,9 +3407,6 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
    /* v346: the old badge row stays inside the hidden PI NETWORK card. Moving it into the Pi card
       left two "Show Pi badge" rows on screen next to the one the Pi card builds for itself. */
    if(row)row.style.display='none';
-   if(card)card.style.display='none';
-   var cap=card&&card.previousElementSibling;if(cap&&/PI NETWORK/i.test(cap.textContent||''))cap.style.display='none';
-   var m=document.getElementById('bzPiMsg');if(m)m.style.display='none';
   }
   var pb=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pimode=1/.test(location.search));
   if(!pb){
