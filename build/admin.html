@@ -136,10 +136,11 @@ tbody tr.open{background:#151d30}
   <div id="panel" class="hide">
     <div id="who" class="small" style="margin-bottom:12px"></div>
     <div id="note" class="small" style="margin-bottom:12px"></div>
-    <div class="grid g3" style="margin-bottom:14px">
+    <div class="grid" style="margin-bottom:14px">
       <div class="kpi"><b id="kTotal">-</b><span>Users total</span></div>
       <div class="kpi"><b id="kToday">-</b><span>Joined today</span></div>
       <div class="kpi"><b id="kPi">-</b><span>Pi linked</span></div>
+      <div class="kpi"><b id="kSubs">-</b><span>Pi subscribers</span></div>
     </div>
 
     <div class="card">
@@ -213,7 +214,7 @@ tbody tr.open{background:#151d30}
   function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
 
   async function load(){
-    ['kTotal','kToday','kPi'].forEach(function(k){$(k).textContent='…'});
+    ['kTotal','kToday','kPi','kSubs'].forEach(function(k){$(k).textContent='…'});
     say('note','','small');
     var profs=[];
     try{
@@ -221,6 +222,12 @@ tbody tr.open{background:#151d30}
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
 
+
+    var subsN=null;
+    try{
+      var ss=await db.collection('subs').get();
+      subsN=ss.size;
+    }catch(e){subsN=null;}
 
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
@@ -231,6 +238,7 @@ tbody tr.open{background:#151d30}
     $('kTotal').textContent=profs.length;
     $('kToday').textContent=todayN;
     $('kPi').textContent=piN;
+    $('kSubs').textContent=(subsN==null)?'—':subsN;
 
     profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
     state.users=profs;
