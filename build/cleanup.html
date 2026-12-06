@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Cleanup - test accounts</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e17;color:#e8ecf4;font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 70px}
+h1{font-size:18px;margin:0 0 2px}
+.sub{font-size:11.5px;color:#8fa0c8;margin:4px 0 16px}
+.card{background:#111726;border:1px solid #232c44;border-radius:14px;padding:14px;margin-bottom:14px}
+.card h2{font-size:13px;margin:0 0 8px;color:#c9d3ee}
+label{display:block;font-size:12px;color:#8fa0c8;margin:10px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit}
+button{padding:12px 14px;border-radius:10px;border:0;font:inherit;font-weight:bold;cursor:pointer}
+.pri{background:#5fd0c4;color:#08110f;width:100%;margin-top:12px}
+.goog{background:#fff;color:#111;width:100%;margin-top:8px}
+.ghost{background:#1f2740;color:#e8ecf4;width:100%;margin-top:8px}
+.danger{background:#ff5d6c;color:#1a0307;width:100%;margin-top:10px}
+.danger[disabled]{background:#3a1a22;color:#8f5a66;cursor:not-allowed}
+.small{font-size:12px;color:#8fa0c8}
+.warnbox{background:#2a1420;border:1px solid #5a1f30;border-radius:12px;padding:12px;color:#ffc2cd;font-size:12px;margin:8px 0}
+.okbox{background:#12281f;border:1px solid #1f5a3f;border-radius:12px;padding:12px;color:#b9f5d0;font-size:12px;margin:8px 0}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 5px;border-bottom:1px solid #1d2440;vertical-align:top}
+th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#9fb0d4;word-break:break-all}
+.g-ok{color:#5df2a0}
+.g-no{color:#ff8a8a}
+.g-none{color:#6b7899}
+.chip{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;border:1px solid #232c44;background:#161c2e;color:#8fa0c8}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+@media(min-width:720px){.kpi{grid-template-columns:repeat(4,1fr)}}
+.kpi div{background:#0f1524;border:1px solid #232c44;border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:19px;line-height:1.15}
+.kpi span{font-size:10.5px;color:#8fa0c8}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#c9d3ee}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cleanup</h1>
+  <div class="sub">One-off page: removes the test accounts and their Timeline posts. Owner only. Nothing is deleted until the red button is tapped, and the preview always runs first.</div>
+
+  <div id="gate" class="hide">
+    <div class="card">
+      <h2>Sign in as the owner</h2>
+      <div class="small" style="margin-bottom:6px">The page does nothing for any other account.</div>
+      <label for="em">Email</label>
+      <input id="em" type="email" autocomplete="username" placeholder="you@example.com">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+      <button class="pri" id="go">Sign in</button>
+      <button class="goog" id="gg">Sign in with Google</button>
+      <div id="msg" class="small" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="denied" class="hide">
+    <div class="card"><div class="warnbox">This page is not available for this account.</div></div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="small" id="who" style="margin-bottom:12px"></div>
+
+    <div class="card">
+      <h2>1. Preview</h2>
+      <div class="kpi" id="kpis">
+        <div><b id="kAcc">-</b><span>Accounts listed</span></div>
+        <div><b id="kDocs">-</b><span>Records found</span></div>
+        <div><b id="kPosts">-</b><span>Timeline posts found</span></div>
+        <div><b id="kSub">-</b><span>Likes / comments under them</span></div>
+      </div>
+      <div class="small" id="sum">Reading…</div>
+      <div style="overflow-x:auto;margin-top:10px"><table>
+        <thead><tr><th>Handle</th><th>Name</th><th class="num">Records</th><th class="num">Posts</th><th class="num">Sub</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table></div>
+      <button class="ghost" id="prev">Read it again</button>
+    </div>
+
+    <div class="card">
+      <h2>2. Delete</h2>
+      <div class="small" id="warn">The preview has not run yet.</div>
+      <button class="danger" id="run" disabled>Delete</button>
+      <div class="small" style="margin-top:10px">For each account: profile, user record, counts, subscription record, handle, then every Timeline post it wrote. A handle needs the new owner rule or its delete is refused; the page says so instead of pretending it worked.</div>
+    </div>
+
+    <div class="card hide" id="step3">
+      <h2>3. Result</h2>
+      <div id="res"></div>
+      <button class="ghost" id="copy">Copy report</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+'use strict';
+/* v1: one-off cleanup of the test accounts and their Timeline posts.
+   The list is fixed here on purpose: nothing is discovered at run time, so the page can only ever
+   delete what was reviewed. Protected accounts are also checked again before every single delete. */
+
+var ADMIN_UID='w4MIjWy7tubfZfU3sxnapdK1GSy1';
+var ADMIN_EMAIL='ahmedfemoo@gmail.com';
+var cfg={apiKey:"AIzaSyDPu0Ivxel6jTVxsIfSMwPl_5-hUoCW2uA",authDomain:"agent-hq-a5d21.firebaseapp.com",projectId:"agent-hq-a5d21"};
+
+/* The 28 QA accounts. */
+var QA=[
+ ['qa7315','lDucrJv0qYSBo13fGWaHD0f37Kp2','QA Trial'],
+ ['qa552','EUy32qTaK2XMuz4sXqfDWKILo2H3','QA Reviewer'],
+ ['karim','9AvgP7v4aUMo2uGFiSJ6FwHz8iz2','KaRiM QA'],
+ ['qa310_3349','22icGhM8AXZIhlsyiO0P1ia10y92','Temp Name'],
+ ['qa309_2435','WbZmshJBZldp1sxsW6wQQ3DgEHE2','Ahmed Fahim'],
+ ['qaback307','ZzxFtlcnF5bLpcxkOO0QcdJeuS82','Mona Test'],
+ ['qatest302','9SYieddahDTp9SPcKEIl7bUlyp93',''],
+ ['qa180gold','dRZsmFtcqwZJ4WnN1b56abtSY213',''],
+ ['bz_demo','uqsSn3NAYTTwkfZVI3j6rDWVMZX2',''],
+ ['qa_omar','3rwT6cm5C0bwm0iFIrBrv74fnOU2',''],
+ ['qa_nina','uCkOfCQW7Fa8aEfwNhzeb1ffwQZ2',''],
+ ['qa_mike','6X7sSomXZYWm59QKBawQkQPUUiE2',''],
+ ['qa_lima','sIVz6rpA5mXm2WPjF3PPT6x59UK2',''],
+ ['qa_kilo2','MCBiylNOgjZ0E9XSyCWEatqwFFp2',''],
+ ['qa_kilo','u3EEyAA5jwQIax7fk5x49lpqEo92',''],
+ ['qa_juliet','v18DadhL6odGBpTdn7yOPSRje1r1',''],
+ ['qa_india','136CAp07YLQ6RPHeIrGiMqCYmlE3',''],
+ ['qa_hotel','iQrDjww2yxSABev3x7RdnKDeITq2',''],
+ ['qa_golf','ei3edusBl7StoMCuBEZWCUesrrA2',''],
+ ['qa_foxtrot','NwjjzdYYQYP2tUtigOfZQ0OwSUu1',''],
+ ['qa_echo','e17qhzkixZY72p1f58YwWZn135D3',''],
+ ['qa_delta','hd7gKmOnA2UXy0KBEG4Li8jrbqj1',''],
+ ['qa_charlie','xiCZ2flCpIXs7es1lNqP2x7nGf42',''],
+ ['qa_beta','3uaZlYBRuHcsXuUKEIDvjLpiNyk1',''],
+ ['qa_alfa','auzmauXHNVfSnmMQzhUi2mAgWU72',''],
+ ['qa_four','M1urU5TJH1bfZU1He9MFOfnaPRH2',''],
+ ['qa_boss','q5c88LmSpPd2FbwxGs2jpGdsCEw2',''],
+ ['abcd','ngUv6lmuaJQsPAU7mqQl0KaM3xA3','TestNick']
+];
+/* The 8 seeded demo accounts that fill the Timeline. */
+var SEEDED=[
+ ['adam','wfJ4J9IUWtfBHzs47dtNbJ8ZXop1','Adam'],
+ ['mona','cW635Fu1NkaV1Vk5rR9R8srGTc12','Mona'],
+ ['tarek','j8D1QKFoauNc9IhvIUSxi8VROc92','Tarek'],
+ ['hana','tZhyXcT0oRV9v3kWyj11CnYmSG63','Hana'],
+ ['nora','N2zcIrTmFeXfpwudS2BZLBcunh02','Nora'],
+ ['youssef','Ygo9Fbh4opX2h4VniICb1X4mJzB2','Youssef'],
+ ['jack','fqDqfpiqiCSsdCMwrn0GrPs6HE72','JaCk Bz'],
+ ['omar','gEs0GD8IXadAlawpzgZZA66Wbcg1','OmAr QA']
+];
+var ACCTS=QA.concat(SEEDED).map(function(a){return {handle:a[0],uid:a[1],name:a[2]||'',group:(QA.indexOf(a)>=0?'QA':'Demo')};});
+
+/* Never touched, whatever the list says. */
+var PROT_UID={};
+['w4MIjWy7tubfZfU3sxnapdK1GSy1','AuNmdmTXERZ8XlzgFM1WIYvsYfP2','LnMoCAEGzIfwnaJCXMxOatrnTMJ2','ForRA1fCtFQv8fF7AMCYFaUs5ak1','Ydr9IjPYniUg6mkS1TcAMPcHAt32','cAFPCO0DtpbBsInnc8F8lxQDp1K2','GCyxYmow70h7XekmjPDGu04NdlU2','UAPMlOJht5NctTwy0mXii7mKtbA2'].forEach(function(u){PROT_UID[u]=1;});
+var PROT_HANDLE={femo:1,femoo:1,win:1,fahim:1,salma:1,sunil:1,ahgyf:1,ahmedfahim:1};
+
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function say(el,t,cls){var m=$(el);if(!m)return;m.textContent=t||'';m.className=cls||'small'}
+
+var app=null,auth=null,db=null,READY=null;
+function init(){
+  if(READY)return READY;
+  app=firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();
+  try{auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  READY=Promise.resolve();
+  return READY;
+}
+init();
+function show(id){['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');}
+
+auth.onAuthStateChanged(function(u){
+  if(!u){show('gate');return;}
+  var em=String(u.email||'').toLowerCase();
+  if(u.uid!==ADMIN_UID||em!==ADMIN_EMAIL){show('denied');return;}
+  $('who').textContent='Signed in as '+em+' · '+u.uid;
+  show('panel');
+  preview();
+});
+
+$('go').onclick=function(){
+  var em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||!pw){say('msg','Enter your email and password.','small');return;}
+  say('msg','Signing in…','small');
+  auth.signInWithEmailAndPassword(em,pw).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
+};
+$('gg').onclick=function(){
+  say('msg','Opening Google…','small');
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say('msg','Sign-in failed: '+(e.code||e.message),'small')});
+};
+
+/* ---------------- preview ---------------- */
+var P=null;   /* {accounts:[{...exists, posts:[ids], sub:n}], docs:n, posts:n, sub:n} */
+
+function subCount(pid){
+  var cols=['comments','likes','shares'];
+  return Promise.all(cols.map(function(c){
+    return db.collection('posts').doc(pid).collection(c).get().then(function(s){return s.size;}).catch(function(){return 0;});
+  })).then(function(n){return n[0]+n[1]+n[2];});
+}
+
+async function preview(){
+  $('run').disabled=true;
+  say('sum','Reading…');
+  $('tbl').innerHTML='';
+  var out={accounts:[],docs:0,posts:0,sub:0};
+  for(var i=0;i<ACCTS.length;i++){
+    var a=ACCTS[i],r={handle:a.handle,uid:a.uid,name:a.name,group:a.group,ex:{},posts:[],sub:0};
+    var cols=[['publicProfiles',a.uid],['users',a.uid],['profileCounts',a.uid],['subs',a.uid],['handles',a.handle]];
+    for(var j=0;j<cols.length;j++){
+      try{var d=await db.collection(cols[j][0]).doc(cols[j][1]).get();r.ex[cols[j][0]]=d.exists;}catch(e){r.ex[cols[j][0]]='ERR';}
+    }
+    try{
+      var ps=await db.collection('posts').where('uid','==',a.uid).get();
+      ps.forEach(function(d){r.posts.push(d.id);});
+    }catch(e){r.postsErr=(e.code||e.message);}
+    for(var k=0;k<r.posts.length;k++){ r.sub += await subCount(r.posts[k]); }
+    out.accounts.push(r);
+    out.posts+=r.posts.length;
+    out.sub+=r.sub;
+    Object.keys(r.ex).forEach(function(c){if(r.ex[c]===true)out.docs++;});
+  }
+  P=out;
+  $('kAcc').textContent=ACCTS.length;
+  $('kDocs').textContent=out.docs;
+  $('kPosts').textContent=out.posts;
+  $('kSub').textContent=out.sub;
+  var missing=out.accounts.filter(function(r){return !Object.keys(r.ex).some(function(c){return r.ex[c]===true;})&&!r.posts.length;});
+  say('sum','Found '+out.docs+' records across '+ACCTS.length+' accounts and '+out.posts+' Timeline posts. '+(missing.length?missing.length+' listed accounts have nothing left to remove.':'Every listed account has something to remove.'));
+  var rows=out.accounts.map(function(r){
+    var n=Object.keys(r.ex).filter(function(c){return r.ex[c]===true;}).length;
+    var errs=Object.keys(r.ex).filter(function(c){return r.ex[c]==='ERR';});
+    return '<tr><td><b dir="ltr">'+esc(r.handle)+'</b><div class="mono">'+esc(r.uid)+'</div></td>'
+      +'<td>'+esc(r.name||'-')+' <span class="chip">'+r.group+'</span></td>'
+      +'<td class="num">'+n+(errs.length?'<div class="g-no">'+errs.length+' unreadable</div>':'')+'</td>'
+      +'<td class="num">'+r.posts.length+(r.postsErr?'<div class="g-no">'+esc(r.postsErr)+'</div>':'')+'</td>'
+      +'<td class="num">'+r.sub+'</td></tr>';
+  }).join('');
+  $('tbl').innerHTML=rows;
+  if(out.docs||out.posts){
+    $('run').textContent='Delete '+out.docs+' records and '+out.posts+' posts';
+    $('run').disabled=false;
+    say('warn','This removes the accounts above and every Timeline post they wrote. It cannot be undone. The sign-in accounts (their emails) are not touched: this page cannot remove those.');
+  }else{
+    $('run').textContent='Nothing to delete';
+    say('warn','Nothing left to remove: the records and posts above are already gone.');
+  }
+}
+$('prev').onclick=function(){preview();};
+
+/* ---------------- delete ---------------- */
+function del(coll,id){
+  return db.collection(coll).doc(id).delete().then(function(){return 'ok';}).catch(function(e){return (e&&(e.code||e.message))||'error';});
+}
+
+async function run(){
+  if(!P)return;
+  var ok=confirm('Delete '+P.docs+' records and '+P.posts+' posts for '+ACCTS.length+' accounts?\n\nThis cannot be undone. The sign-in accounts (emails) stay.');
+  if(!ok)return;
+  $('run').disabled=true;
+  $('prev').disabled=true;
+  $('run').textContent='Deleting…';
+  $('step3').classList.remove('hide');
+  var lines=[],tot={ok:0,fail:0,none:0,posts:0,postFail:0};
+  for(var i=0;i<P.accounts.length;i++){
+    var r=P.accounts[i];
+    if(PROT_UID[r.uid]||PROT_HANDLE[String(r.handle).toLowerCase()]){
+      lines.push('SKIPPED (protected) @'+r.handle+' '+r.uid);continue;
+    }
+    var line='@'+r.handle+' ('+r.uid+')';
+    var cols=[['publicProfiles',r.uid],['users',r.uid],['profileCounts',r.uid],['subs',r.uid],['handles',r.handle]];
+    for(var j=0;j<cols.length;j++){
+      var c=cols[j][0];
+      if(r.ex[c]!==true){line+=' · '+c+'=none';tot.none++;continue;}
+      var res=await del(c,cols[j][1]);
+      if(res==='ok'){line+=' · '+c+'=ok';tot.ok++;}else{line+=' · '+c+'='+res;tot.fail++;}
+    }
+    for(var k=0;k<r.posts.length;k++){
+      var pr=await del('posts',r.posts[k]);
+      if(pr==='ok'){tot.posts++;}else{tot.postFail++;line+=' · post '+r.posts[k]+'='+pr;}
+    }
+    if(r.posts.length)line+=' · posts '+(tot.posts)+' deleted';
+    lines.push(line);
+    $('res').innerHTML='<pre>'+esc(lines.join('\n'))+'</pre>';
+  }
+  /* verify: read everything back, never claim what is not confirmed */
+  say('run','Verifying…');
+  var left={docs:0,posts:0,list:[]};
+  for(var m=0;m<P.accounts.length;m++){
+    var q=P.accounts[m];
+    if(PROT_UID[q.uid]||PROT_HANDLE[String(q.handle).toLowerCase()])continue;
+    var cols2=[['publicProfiles',q.uid],['users',q.uid],['profileCounts',q.uid],['subs',q.uid],['handles',q.handle]];
+    var alive=[];
+    for(var n=0;n<cols2.length;n++){
+      try{var dd=await db.collection(cols2[n][0]).doc(cols2[n][1]).get();if(dd.exists)alive.push(cols2[n][0]);}catch(e){alive.push(cols2[n][0]+'?');}
+    }
+    var ps2=await db.collection('posts').where('uid','==',q.uid).get().catch(function(){return null;});
+    var pc=ps2?ps2.size:0;
+    if(alive.length){left.docs+=alive.length;left.list.push('@'+q.handle+': '+alive.join(', '));}
+    if(pc){left.posts+=pc;left.list.push('@'+q.handle+': '+pc+' post(s) still there');}
+  }
+  var head='Deleted '+tot.ok+' records and '+tot.posts+' posts. '+tot.fail+' refusals, '+tot.postFail+' post refusals, '+tot.none+' records were already absent.\n';
+  head+= left.docs||left.posts ? 'STILL PRESENT after the pass: '+left.docs+' records, '+left.posts+' posts.\n'+left.list.join('\n')+'\n' : 'Verified: none of the listed records or posts remain.\n';
+  head+='\nLeft behind on purpose: the sign-in accounts (their email logins), and the likes/comments written under the deleted posts ('+P.sub+' in total). Those cannot be reached from the Timeline once the post is gone.\n\n';
+  $('res').innerHTML='<div class="'+(left.docs||left.posts?'warnbox':'okbox')+'">'+esc(head)+'</div><pre>'+esc(lines.join('\n'))+'</pre>';
+  $('run').textContent='Done';
+  $('prev').disabled=false;
+  window.__report=head+'\n'+lines.join('\n');
+}
+
+$('run').onclick=function(){run();};
+$('copy').onclick=function(){
+  var t=window.__report||'';
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$('copy').textContent='Copied';},function(){$('copy').textContent='Copy failed';});}
+  else{$('copy').textContent='Select the text above';}
+};
+window.__cleanup={accounts:ACCTS,protectedUids:Object.keys(PROT_UID),protectedHandles:Object.keys(PROT_HANDLE),state:function(){return P;}};
+})();
+</script>
+</body>
+</html>

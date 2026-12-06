@@ -112,6 +112,8 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'created']);
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      // V579: the owner can remove a member's handle, so a deleted account frees its @name.
+      allow delete: if isOwner();
     }
 
     // Find a member by exact email, only if that member turned it on. The document id is the SHA-256 of the lowercase
@@ -312,6 +314,8 @@ service cloud.firestore {
         && request.resource.data.note is string && request.resource.data.note.size() <= 300
         && (!('rc' in request.resource.data) || (request.resource.data.rc is string && request.resource.data.rc.matches('^#[0-9A-Fa-f]{6}$')));
       allow delete: if request.auth != null && pid.matches('^' + request.auth.uid + '_.+');
+      // V579: the owner can remove a member's post (admin cleanup and the Timeline).
+      allow delete: if isOwner();
 
       // One like per person per post (the like's id is the person's uid). Unlike is allowed.
       match /likes/{lid} {
