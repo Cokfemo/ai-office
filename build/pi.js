@@ -63,14 +63,38 @@ function call(path,method,body){
 if(!API)return Promise.reject(new Error('no-backend'));
 return fetch(API+path,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+(S.token||''),'X-Pi-Env':TESTNET?'test':'main'},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw new Error(j&&j.error||('http '+r.status));return j;});});
 }
+function lockGuard(){
+ if(window.__bzLockGuard)return;window.__bzLockGuard=true;
+ function locked(){try{return document.body.classList.contains('pi-lock');}catch(e){return false;}}
+ function inside(t){try{return !!(t&&t.closest&&t.closest('#piBlock'));}catch(e){return false;}}
+ function swallow(e){
+  if(!locked()||inside(e.target))return;
+  try{e.stopPropagation();}catch(x){}try{e.stopImmediatePropagation();}catch(x){}try{e.preventDefault();}catch(x){}
+ }
+ ['pointerdown','mousedown','touchstart','click','submit','keydown'].forEach(function(n){try{document.addEventListener(n,swallow,true);}catch(e){}});
+}
 function tlog(o){try{window.__bzTrialLog=window.__bzTrialLog||[];if(window.__bzTrialLog.length<40)window.__bzTrialLog.push(o);}catch(e){}}
 function trialOn(){return T.end>Date.now();}
 /* V571: at start-up the Firestore cache answers before the first connection exists, and an empty cache
    reports "no such document" instead of an error, which made an expired trial read as never used.
    The trial is read from the server, with the cache as a fallback. */
+/* V575: a snapshot taken while a local write is still in flight is not an answer. The email mirror
+   writes {email,emailTs} into a users record this client has not loaded yet, so for a moment the read
+   returns a document that exists and holds nothing but those two fields, and the trial read as unused.
+   The read waits for a settled snapshot instead of trusting a pending one. */
+function ssettled(d){try{var m=(d&&d.metadata)||{};return !m.hasPendingWrites;}catch(e){return true;}}
 function sread(F,ref){
- if(F&&F.getDocFromServer)return F.getDocFromServer(ref).then(function(d){return {d:d,server:true};},function(){return F.getDoc(ref).then(function(d){return {d:d,server:false};},function(){return {d:null,server:false};});});
- return F.getDoc(ref).then(function(d){return {d:d,server:false};},function(){return {d:null,server:false};});
+ function once(){
+  if(F&&F.getDocFromServer)return F.getDocFromServer(ref).then(function(d){return {d:d,server:true};},function(){return F.getDoc(ref).then(function(d){return {d:d,server:false};},function(){return {d:null,server:false};});});
+  return F.getDoc(ref).then(function(d){return {d:d,server:false};},function(){return {d:null,server:false};});
+ }
+ function again(n){
+  return once().then(function(r){
+   if(n>0&&r&&r.d&&!ssettled(r.d))return new Promise(function(res){setTimeout(res,600);}).then(function(){return again(n-1);});
+   return r;
+  });
+ }
+ return again(8);
 }
 var TRKEY='bz-trial-v1';
 function trRead(){try{var o=JSON.parse(localStorage.getItem(TRKEY)||'null');return (o&&o.u)?o:null;}catch(e){return null;}}
@@ -90,7 +114,7 @@ return window.__bz.fb().then(function(FB){
  return sread(FB.F,FB.F.doc(FB.db,'users',uid)).then(function(r){
   var d=r&&r.d,ex=false,keys=null;
   try{ex=!!(d&&(typeof d.exists==='function'?d.exists():d.exists));keys=(ex&&d.data)?Object.keys(d.data()||{}):null;}catch(e){}
-  tlog({s:'users',uid:uid,path:(d&&d.ref&&d.ref.path)||'',ex:ex,server:!!(r&&r.server),keys:keys,t:Date.now()});
+  tlog({s:'users',uid:uid,path:(d&&d.ref&&d.ref.path)||'',ex:ex,server:!!(r&&r.server),pend:!!(d&&d.metadata&&d.metadata.hasPendingWrites),keys:keys,t:Date.now()});
   var x=(d&&d.exists&&d.exists())?d.data():null;
   /* A miss that did not come from the server is not an answer: at start-up the client has not
      connected yet and an empty cache reports no document. Ask again shortly, a few times only. */
@@ -196,6 +220,10 @@ tag();
 var paid=trialOn()||PAID>Date.now();
 var lock=PI?!(S.active||paid):!!(T.used&&!paid);
 document.body.classList.toggle('pi-lock',lock);
+/* V575: the lock has to block the office, not paint over it. A report that was open is closed, and a
+   tap anywhere outside the block never reaches the office underneath. */
+if(lock){try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var rpX=document.getElementById('rpX');if(rpX&&rpX.onclick)rpX.onclick();else rpE.style.display='none';}}catch(e){}}
+lockGuard();
 var wall=$('piWall'),b=$('piBtn'),t=$('piSt');if(!wall)return;
 var label,line,dis=false;
 if(!PI&&!T.used){label='Start free, 3 days';line='Take 3 days free. Paying with Pi happens inside Pi Browser.';}
