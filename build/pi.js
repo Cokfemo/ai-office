@@ -437,6 +437,9 @@ throw e;});});
  try{if(window.__bzGoStep3&&document.getElementById('gS2'))window.__bzGoStep3();}catch(e4){}
  try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
   var pu=String((S.user&&S.user.uid)||''),pn=String((S.user&&S.user.username)||'');
+  /* v624: the Pi marker also goes on the member's own record, which is always writable, so the admin
+     list can name a Pi member even before they pick a username. */
+  try{F.setDoc(F.doc(FB.db,'users',u.uid),{piUid:pu,piUser:pn,piAt:Date.now()},{merge:true}).catch(function(){});}catch(e8){}
   return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1,piUid:pu,piUser:pn},{merge:true}).catch(function(){});});}catch(e3){}
  /* v624: record the link under the Pi id, so Continue with Pi finds this account next time instead of making a new one. */
  try{window.__bz.fb().then(function(FB){var F=FB.F,u2=FB.auth.currentUser;var pid=String((S.user&&S.user.uid)||'');if(!pid||!u2)return;
