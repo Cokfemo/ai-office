@@ -443,6 +443,7 @@ tbody tr.open{background:#151d30}
   $('sortdir').onchange=function(){state.dir=this.value;$('sortnote').textContent=sortNote();renderRows()};
   $('sheetX').onclick=function(){$('sheet').classList.add('hide')};
   $('sheet').onclick=function(e){if(e.target===this)this.classList.add('hide')};
+  try{syncDir();$('sortnote').textContent=sortNote();}catch(e){}
   auth.onAuthStateChanged(gate);
 })();
 </script>
