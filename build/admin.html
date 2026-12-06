@@ -35,6 +35,12 @@ th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;le
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
 .tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
 .row-act{display:flex;gap:6px;flex-wrap:wrap}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:6px}
+.topicon{display:inline-flex;align-items:center;gap:7px;text-decoration:none;background:#12281f;border:1px solid #1f5a3f;color:#5df2a0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600}
+.topicon .tico{font-size:13px;line-height:1}
+.topicon:hover{background:#16342a}
+.grid.g3{grid-template-columns:repeat(2,1fr)}
+@media(min-width:720px){.grid.g3{grid-template-columns:repeat(3,1fr)}}
 .searchrow{display:flex;gap:8px;margin-bottom:10px;align-items:center}
 .searchrow input{margin:0;flex:1;min-width:0}
 .searchrow select{flex:0 0 auto;max-width:132px;padding:11px 10px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#e8ecf4;font:inherit;font-size:12.5px}
@@ -97,6 +103,11 @@ tbody tr.open{background:#151d30}
 </head>
 <body>
 <div class="wrap">
+  <div class="topbar">
+    <a class="topicon" href="admin-pi.html" aria-label="Pi subscribers">
+      <span class="tico">&#9679;</span><span>Pi subscribers</span>
+    </a>
+  </div>
   <div class="brand">
     <svg viewBox="0 0 6235 1280" style="height:34px;width:auto;display:block" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg>
     <div class="adm">Administration</div>
@@ -125,11 +136,10 @@ tbody tr.open{background:#151d30}
   <div id="panel" class="hide">
     <div id="who" class="small" style="margin-bottom:12px"></div>
     <div id="note" class="small" style="margin-bottom:12px"></div>
-    <div class="grid" style="margin-bottom:14px">
+    <div class="grid g3" style="margin-bottom:14px">
       <div class="kpi"><b id="kTotal">-</b><span>Users total</span></div>
       <div class="kpi"><b id="kToday">-</b><span>Joined today</span></div>
       <div class="kpi"><b id="kPi">-</b><span>Pi linked</span></div>
-      <div class="kpi"><b id="kSubs">-</b><span>Pi subscribers</span></div>
     </div>
 
     <div class="card">
@@ -163,10 +173,6 @@ tbody tr.open{background:#151d30}
       <div id="empty" class="small hide" style="margin-top:10px">No users to show.</div>
     </div>
 
-    <div class="card">
-      <b style="display:block;margin-bottom:8px">Pi subscriptions</b>
-      <div id="subs" class="small">Loading…</div>
-    </div>
   </div>
 </div>
 <div id="sheet" class="sheet hide">
@@ -207,7 +213,7 @@ tbody tr.open{background:#151d30}
   function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
 
   async function load(){
-    ['kTotal','kToday','kPi','kSubs'].forEach(function(k){$(k).textContent='…'});
+    ['kTotal','kToday','kPi'].forEach(function(k){$(k).textContent='…'});
     say('note','','small');
     var profs=[];
     try{
@@ -215,12 +221,6 @@ tbody tr.open{background:#151d30}
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
 
-
-    var subs=[],subsErr='';
-    try{
-      var ss=await db.collection('subs').get();
-      ss.forEach(function(d){var x=d.data()||{};x.__id=d.id;subs.push(x)});
-    }catch(e){subsErr=(e&&e.code)||String(e&&e.message||e);}
 
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
@@ -231,12 +231,11 @@ tbody tr.open{background:#151d30}
     $('kTotal').textContent=profs.length;
     $('kToday').textContent=todayN;
     $('kPi').textContent=piN;
-    $('kSubs').textContent=subsErr?'—':subs.length;
 
     profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
     state.users=profs;
     syncDir();$('sortnote').textContent=sortNote();
-    renderRows(); renderSubs(profs,subs,subsErr);
+    renderRows();
   }
 
   function renderRows(){
@@ -346,35 +345,6 @@ tbody tr.open{background:#151d30}
     if(udErr)h+='<div class="hint">The account document behind this profile is not readable by the owner account ('+esc(udErr)+'). Projects, followers and bio above come from the public profile and the public counts.</div>';
     if(!sb)h+='<div class="hint">No subscription record found for this user. Subscriptions only appear after a confirmed 1 Pi payment and only once the rules allow the subscriptions collection.</div>';
     box.innerHTML=h;
-  }
-
-  function renderSubs(profs,subs,err){
-    var el=$('subs');
-    if(err){
-      el.innerHTML='<div style="margin-bottom:8px">Subscriptions are recorded by the Pi payment server. Botzaar mirrors each confirmed 1 Pi payment into its own store, but the current Firestore rules refuse that write and refuse to list it, so this list cannot show them yet ('+esc(err)+').</div>'
-        +'<div>Until the rules allow the subscriptions collection, the only Pi fact this page can show is who has a Pi account linked: <b>'+profs.filter(function(p){return !!p.piUid}).length+'</b> of '+profs.length+' users.</div>';
-      return;
-    }
-    if(!subs.length){ el.innerHTML='<div>No paid subscriptions recorded yet.</div>'; return; }
-    subs.sort(function(a,b){return (b.paidAt||0)-(a.paidAt||0)});
-    var byId={};profs.forEach(function(p){byId[p.__id]=p});
-    var unmatched=0;
-    var rowsHtml=subs.map(function(x){
-      var prof=byId[x.uid];
-      var who=x.handle||(prof&&(prof.handle||prof.name))||'';
-      var matched=!!(prof||who);
-      if(!matched)unmatched++;
-      var status=matched?('<span class="tag pi">matched</span>'):('<span class="tag blk">unmatched</span>');
-      return '<tr>'
-        +'<td data-l="Pi user">@'+esc(String(x.piUser||x.piUid||''))+'</td>'
-        +'<td data-l="Botzaar">'+esc(who||'no account')+' '+status+'</td>'
-        +'<td data-l="Amount">'+esc(String(x.amount!=null?x.amount:1))+' Pi</td>'
-        +'<td data-l="Paid">'+fmt(x.paidAt)+'</td>'
-        +'<td data-l="Until">'+fmt(x.expires)+'</td>'
-        +'</tr>';
-    }).join('');
-    el.innerHTML='<div style="margin-bottom:8px"><b>'+subs.length+'</b> paid subscription'+(subs.length===1?'':'s')+' recorded'+(unmatched?', '+unmatched+' unmatched to a Botzaar account':'')+'.</div>'
-      +'<table><thead><tr><th>Pi user</th><th>Botzaar</th><th>Amount</th><th>Paid</th><th>Until</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
   }
 
   async function suspend(u,on){
