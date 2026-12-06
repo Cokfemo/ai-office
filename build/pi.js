@@ -73,24 +73,27 @@ return window.__bz.fb().then(function(FB){
 }
 function startTrial(){
 if(T.used&&!trialOn())return Promise.resolve(false);
-if(!window.__bz||!window.__bz.fb)return Promise.resolve(false);
-return window.__bz.fb().then(function(FB){
- var u=FB.auth.currentUser;if(!u)return false;
- var now=Date.now(),rec={trialStart:now,trialEnd:now+TRIAL_MS,trialUsed:true};
- return FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),rec,{merge:true}).then(function(){
-  T.end=rec.trialEnd;T.used=true;T.known=true;paint();armExpiry();return true;
+var now=Date.now(),rec={trialStart:now,trialEnd:now+TRIAL_MS,trialUsed:true};
+T.end=rec.trialEnd;T.used=true;T.known=true;paint();armExpiry();
+if(!window.__bz||!window.__bz.fb)return Promise.resolve(true);
+function save(tries){
+ return window.__bz.fb().then(function(FB){
+  var u=FB.auth.currentUser;if(!u)return true;
+  return FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),rec,{merge:true}).then(function(){return true;}).catch(function(){
+   if(tries>0)return new Promise(function(res){setTimeout(function(){res(save(tries-1));},4000);});
+   S.msg='The free days are open on this phone. They could not be saved to your account yet, so they save when the connection is back.';
+   paint();return false;
+  });
  }).catch(function(){return false;});
-}).catch(function(){return false;});
+}
+save(2);
+return Promise.resolve(true);
 }
 function trialTap(){
 if(!S.token){auth();return;}
 if(S.busy)return;
 S.busy=true;S.msg='';paint();
-startTrial().then(function(ok){
- S.busy=false;
- if(!ok)S.msg='The free days could not be started. Try again, or subscribe for 1 Pi.';
- paint();
-});
+startTrial().then(function(){S.busy=false;paint();}).catch(function(){S.busy=false;paint();});
 }
 function refresh(){
 if(!S.token)return Promise.resolve();
@@ -210,6 +213,14 @@ if(go.nextSibling){c.insertBefore(m,go.nextSibling);c.insertBefore(b,m);}else{c.
 setInterval(mountGate,1200);
 
 window.__pi={state:S,auth:auth,pay:pay,refresh:refresh,paint:paint};
-function start(){tag();paint();auth();try{loadTrial();}catch(e){}}
+function watchAuth(){
+if(!window.__bz||!window.__bz.fb)return;
+window.__bz.fb().then(function(FB){
+ try{FB.A.onAuthStateChanged(FB.auth,function(u){
+  if(u){loadTrial();}else{T.end=0;T.used=false;T.known=false;paint();}
+ });}catch(e){}
+}).catch(function(){});
+}
+function start(){tag();paint();auth();try{loadTrial();}catch(e){}try{watchAuth();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,300);
 })();
