@@ -4516,3 +4516,74 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   window.__bz.fb().then(function(FB){try{beat(FB);}catch(e){}}).catch(function(){});
  },20000);}catch(e){}
 }catch(e){}})();
+
+/* v624: the account is the record. Femo's rule: anything a member makes must be saved on their account, so it
+   follows them to another phone or browser and survives a browser reset. This mirrors the member's own data
+   between this device and their users document, and never lets an empty value overwrite a real one.
+   Device flags, caches and anything secret (tokens, keys) are deliberately left on the device. */
+(function(){try{
+ var KEYS=['femo-profile-v1','femo-profile-extra','femo-photo-v1','femo-photo-bak-v1','femo-projects-v1',
+  'femo-handle-v1','femo-handle-st-v1','femo-bossfig','femo-robocol-v1','femo-empn-v1','femo-empo-v1',
+  'femo-lang-v1','femo-hidden-v1','femo-assistant-set-v1','femo-assistant-perm-v1','femo-consent',
+  'femo-ia-skip','femo-taskmap','femo-botmap','bz-pi-link','bz-pi-badge','bz-pi-badge-v2',
+  'femo-listed-v1','femo-pubprof-v1','femo-home-src'];
+ var RAW=localStorage.setItem.bind(localStorage);
+ var uid=null,pulling=false,tm={};
+ function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+ function lset(k,v){try{RAW(k,v);}catch(e){}}
+ function blank(v){return v==null||v===''||v==='[]'||v==='{}'||v==='null';}
+ function parse(v){try{return JSON.parse(v);}catch(e){return undefined;}}
+ function merge(a,b){
+  var A=parse(a),B=parse(b);
+  if(A===undefined||B===undefined)return String(b);
+  if(Array.isArray(A)&&Array.isArray(B)){
+   var byId={};A.forEach(function(x){if(x&&x.id!=null)byId[String(x.id)]=x;});
+   var out=[],seen={};
+   B.forEach(function(x){var id=x&&x.id!=null?String(x.id):null;if(id&&byId[id]){out.push(byId[id]);seen[id]=1;}else out.push(x);});
+   A.forEach(function(x){var id=x&&x.id!=null?String(x.id):null;if(id){if(!seen[id]){out.push(x);seen[id]=1;}}else out.push(x);});
+   return JSON.stringify(out);
+  }
+  if(A&&B&&typeof A==='object'&&typeof B==='object'){
+   var o={};Object.keys(B).forEach(function(k){o[k]=B[k];});Object.keys(A).forEach(function(k){o[k]=A[k];});return JSON.stringify(o);
+  }
+  return String(a);
+ }
+ function push(k){
+  var v=ls(k);if(blank(v)||!uid)return;
+  var u=uid;
+  window.__bz.fb().then(function(FB){var F=FB.F,patch={};patch[k]=String(v).slice(0,600000);
+   return F.setDoc(F.doc(FB.db,'users',u),{acct:patch},{merge:true});}).catch(function(){});
+ }
+ function sched(k){if(tm[k])clearTimeout(tm[k]);tm[k]=setTimeout(function(){tm[k]=0;push(k);},1200);}
+ function pull(u){
+  if(pulling)return;pulling=true;
+  window.__bz.fb().then(function(FB){var F=FB.F;
+   return F.getDoc(F.doc(FB.db,'users',u)).then(function(d){
+    var x=(d&&d.exists&&d.exists())?d.data():null;var a=(x&&x.acct)||{};
+    return F.getDoc(F.doc(FB.db,'publicProfiles',u)).then(function(pd){
+     var p2=(pd&&pd.exists&&pd.exists())?pd.data():null;
+     if(p2&&p2.photo&&blank(ls('femo-photo-v1')))lset('femo-photo-v1',String(p2.photo));
+     if(p2&&p2.robotColour&&blank(ls('femo-robocol-v1')))lset('femo-robocol-v1',String(p2.robotColour));
+     return a;
+    }).catch(function(){return a;});
+   }).then(function(a){
+    KEYS.forEach(function(k){
+     var v=a[k];if(blank(v))return;
+     var cur=ls(k);
+     if(blank(cur)){lset(k,String(v));return;}
+     var m=merge(cur,v);
+     if(m&&m!==cur)lset(k,m);
+    });
+    KEYS.forEach(function(k){if(!blank(ls(k))&&blank(a[k]))push(k);});
+    pulling=false;
+    try{window.dispatchEvent(new Event('bz-acct'));}catch(e){}
+   });
+  }).catch(function(){pulling=false;});
+ }
+ localStorage.setItem=function(k,v){RAW(k,v);if(KEYS.indexOf(String(k))>=0)sched(String(k));};
+ setInterval(function(){
+  var u=null;try{u=window.__bz&&window.__bz.user&&window.__bz.user();}catch(e){}
+  var id=(u&&u.uid)?String(u.uid):null;
+  if(id!==uid){uid=id;if(uid)pull(uid);}
+ },1500);
+}catch(e){}})();
