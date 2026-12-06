@@ -91,7 +91,7 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
       <div class="kpi"><b id="kTotal">-</b><span>Users total</span></div>
       <div class="kpi"><b id="kToday">-</b><span>Joined today</span></div>
       <div class="kpi"><b id="kPi">-</b><span>Pi linked</span></div>
-      <div class="kpi"><b id="kPosts">-</b><span>Timeline posts</span></div>
+      <div class="kpi"><b id="kSubs">-</b><span>Pi subscribers</span></div>
     </div>
 
     <div class="card">
@@ -106,7 +106,7 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
       <div class="small" id="sortnote" style="margin-bottom:8px"></div>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Activity</th><th>Pi</th></tr></thead>
+          <thead><tr><th>Username</th><th>Email</th><th>Joined</th><th>Last active</th><th>Pi</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -114,8 +114,8 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     </div>
 
     <div class="card">
-      <b style="display:block;margin-bottom:8px">Recent timeline activity</b>
-      <div id="posts" class="small">-</div>
+      <b style="display:block;margin-bottom:8px">Pi subscriptions</b>
+      <div id="subs" class="small">Loading…</div>
     </div>
   </div>
 </div>
@@ -151,49 +151,30 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
   function fmt(ms){if(!ms)return '-';var d=new Date(ms);return d.toLocaleDateString(undefined,{day:'2-digit',month:'short'})+' '+String(d.getFullYear()).slice(2);}
 
   async function load(){
-    ['kTotal','kToday','kPi','kPosts'].forEach(function(k){$(k).textContent='…'});
+    ['kTotal','kToday','kPi','kSubs'].forEach(function(k){$(k).textContent='…'});
     say('note','','small');
-    var profs=[],posts=[];
+    var profs=[];
     try{
       var snap=await db.collection('publicProfiles').get();
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
-    try{
-      var ps=await db.collection('posts').limit(500).get();
-      ps.forEach(function(d){var x=d.data()||{};x.__id=d.id;posts.push(x)});
-    }catch(e){}
 
-    // activity per user: posts written, plus their newest timestamp
-    var by={};
-    posts.forEach(function(p){
-      var k=p.uid||p.authorUid||p.author||p.handle||p.username||'';
-      k=String(k).toLowerCase();
-      if(!k)return;
-      var a=by[k]||(by[k]={n:0,t:0});
-      a.n++;var t=tsOf(p);if(t>a.t)a.t=t;
-    });
 
     var today=dayStart(),todayN=0,piN=0;
     profs.forEach(function(p){
-      var key=String(p.handle||p.username||p.name||p.uid||p.__id||'').toLowerCase();
-      var a=by[key]||by[String(p.uid||'').toLowerCase()]||{n:0,t:0};
-      p.__act=a.n; p.__actT=a.t;
+      p.__actT=tsOf(p);
       if(p.piUid)piN++;
       var t=tsOf(p); if(t&&t>=today)todayN++;
     });
     $('kTotal').textContent=profs.length;
     $('kToday').textContent=todayN;
     $('kPi').textContent=piN;
-    $('kPosts').textContent=posts.length;
+    $('kSubs').textContent='—';
 
-    profs.sort(function(a,b){
-      if((b.__act||0)!==(a.__act||0))return (b.__act||0)-(a.__act||0);
-      if((b.__actT||0)!==(a.__actT||0))return (b.__actT||0)-(a.__actT||0);
-      return (tsOf(b)||0)-(tsOf(a)||0);
-    });
+    profs.sort(function(a,b){ return (b.__actT||0)-(a.__actT||0); });
     state.users=profs;
-    $('sortnote').textContent='Sorted by activity, most active first ('+posts.length+' posts counted).';
-    renderRows(); renderPosts(posts);
+    $('sortnote').textContent='Sorted by last activity, most recent first.';
+    renderRows(); renderSubs(profs);
   }
 
   function renderRows(){
@@ -210,8 +191,8 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
       var emTxt=u.email?esc(u.email):'<span class="mono">not readable</span>';
       var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+'</span>'):'<span class="tag no">not linked</span>';
       if(u.blocked)pi+=' <span class="tag blk">blocked</span>';
-      var act='<span class="act">'+(u.__act||0)+'</span>';
-      tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Joined">'+fmt(tsOf(u))+'</td><td data-l="Activity">'+act+'</td><td data-l="Pi">'+pi+'</td>';
+      var act='<span class="act">'+fmt(u.__actT)+'</span>';
+      tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Joined">'+fmt(tsOf(u))+'</td><td data-l="Last active">'+act+'</td><td data-l="Pi">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='row-act';
         var b1=document.createElement('button');b1.className='ghost';b1.textContent=u.blocked?'Unblock':'Block';
@@ -224,15 +205,12 @@ th{font-size:11px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;lett
     });
   }
 
-  function renderPosts(posts){
-    var el=$('posts');
-    if(!posts.length){el.textContent='No posts readable yet.';return}
-    posts.sort(function(a,b){return (tsOf(b)||0)-(tsOf(a)||0)});
-    el.innerHTML=posts.slice(0,12).map(function(p){
-      var who=p.handle||p.username||p.name||p.author||p.uid||'';
-      var txt=String(p.text||p.body||p.caption||p.content||'').slice(0,90);
-      return '<div style="padding:6px 0;border-bottom:1px solid #1d2440"><b>'+esc(who)+'</b> <span class="mono">'+fmt(tsOf(p))+'</span><br>'+esc(txt)+'</div>';
-    }).join('');
+  function renderSubs(profs){
+    var el=$('subs');
+    var linked=profs.filter(function(p){return !!p.piUid});
+    el.innerHTML='<div style="margin-bottom:8px">Botzaar does not record subscriptions in its own database yet. They are recorded by the Pi payment server, which this page cannot read, so the subscriber list and the paid amounts are not available here.</div>'
+      +'<div style="margin-bottom:8px">What this page can show today is who has a Pi account linked: <b>'+linked.length+'</b> of '+profs.length+' users.</div>'
+      +linked.slice(0,20).map(function(p){return '<div style="padding:6px 0;border-bottom:1px solid #1d2440">@'+esc(String(p.piUser||p.piUid))+' <span class="mono">'+esc(String(p.handle||p.name||''))+'</span></div>';}).join('');
   }
 
   async function block(u,on){
