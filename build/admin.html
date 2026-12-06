@@ -509,7 +509,11 @@ th{font-size:10px;letter-spacing:.06em}
       var emRaw=cleanEmail(u.email||(state.emails&&state.emails[u.__id]));
       var _mm=state.meta&&state.meta[u.__id]||{};var _pp=u.piUid||_mm.piUid||'';
       /* v623: a member with no email came in through Pi Network. Show that in the email column instead of a blank. */
-      var emTxt=emRaw?esc(emRaw):(_pp?'<span class="tag pi">Pi account</span>':'<span class="mono">no email</span>');
+      /* v624: a Pi account is recognised by its own markers, not by a missing email. The Pi sign-in mints
+         an address like pi-<uuid>@pi.botzaar.invalid, which carries an email but is still a Pi account. */
+      var emLow=String(emRaw||'').toLowerCase();
+      var isPiAcct=!!_pp||/@pi\.botzaar\.invalid$/.test(emLow)||/^pi-[0-9a-f-]{8,}$/.test(emLow.split('@')[0]||'');
+      var emTxt=isPiAcct?('<span class="tag pi">Pi account</span>'+(emRaw?' <span class="mono">'+esc(emRaw)+'</span>':'')):(emRaw?esc(emRaw):'<span class="mono">no email</span>');
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var _m=state.meta&&state.meta[u.__id]||{};var _pu=u.piUid||_m.piUid||'',_pn=u.piUser||_m.piUser||'';
