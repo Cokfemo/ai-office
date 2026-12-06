@@ -301,7 +301,7 @@ throw e;});});
 }).then(function(){try{localStorage.setItem('femo-pi-v1','1');}catch(e2){}
  try{return window.__bz.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
   var pu=String((S.user&&S.user.uid)||''),pn=String((S.user&&S.user.username)||'');
-  return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1,piUid:pu,piUser:pn},LINKED?{}:{merge:true}).catch(function(){});});}catch(e3){}
+  return F.setDoc(F.doc(FB.db,'publicProfiles',u.uid),{pi:1,piUid:pu,piUser:pn},{merge:true}).catch(function(){});});}catch(e3){}
 }).then(function(){_pd=true;clearTimeout(_pt);set('');}).catch(function(){_pd=true;clearTimeout(_pt);set(S.msg||'Pi sign-in did not work. Tap to try again, or use email below.',1);});
 }
 function mountGate(){
