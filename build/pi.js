@@ -17,6 +17,12 @@ var TRIAL_MS=TRIAL_DAYS*24*60*60*1000;
 var TD=TRIAL_DAYS+' day'+(TRIAL_DAYS===1?'':'s');
 var T={end:0,used:false,known:false};
 var PAID=0,TT=0;
+/* v579: nothing that depends on the account paints until the account is known. FBU is the Firebase
+   sign-in (false = signed out, true = signed in, null = not known yet, guessed from the stored session);
+   FORCE ends the wait after 10 seconds so a stuck read can never leave the loader up. */
+var FBU=(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0)return null;}}catch(e){return null;}return false;})();
+var FORCE=false;setTimeout(function(){FORCE=true;try{paint();}catch(e){}},10000);
+function resolved(){if(FORCE)return true;if(!T.known)return false;if(!PI)return true;return !!S.authDone&&(!S.token||!!S.statusDone);}
 var $=function(i){return document.getElementById(i);};
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -24,6 +30,7 @@ function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth
 /* ---- styles ---- */
 var st=document.createElement('style');
 st.textContent='.pi-lock .pi-g{display:none!important}'+
+'#piLoad{display:none;color:#8fa0c8;font-size:13px;text-align:center}.pi-load #piBlock{display:flex}.pi-load #piWall{display:none}.pi-load #piLoad{display:block}'+
 '.pi-lock #iaGen,.pi-lock #gGen,.pi-lock #iaCopy{pointer-events:none;opacity:.35}'+
 '#piBlock{position:fixed;inset:0;z-index:2147482500;background:#0b0e17;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}.pi-lock #piBlock{display:flex}#piBlock #piWall{margin:0;max-width:430px;width:100%}'+
 '#piWall{display:none;margin:13px 0;background:#131a2c;border:1px solid #5d3fd3;border-radius:14px;padding:16px;text-align:center;color:#e8ecf4;font-family:inherit}'+
@@ -49,7 +56,7 @@ var w=document.createElement('div');w.id='piWall';
    the chat icon and the done-today chip live underneath it, so an expired member could still work. */
 var blk=document.getElementById('piBlock');
 if(!blk){blk=document.createElement('div');blk.id='piBlock';document.body.appendChild(blk);}
-blk.appendChild(w);
+blk.appendChild(w);var ld=document.createElement('div');ld.id='piLoad';ld.textContent='Loading...';blk.appendChild(ld);
 d.__piTagged=1;var ia=$('iaSt');if(ia&&ia.parentNode){var n2=document.createElement('div');n2.id='piN2';n2.textContent='Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe in the Pi Network section below.';ia.parentNode.insertBefore(n2,ia);}
 /* profile section */
 if(!PI)return;
@@ -68,7 +75,7 @@ return fetch(API+path,{method:method,headers:{'Content-Type':'application/json',
 }
 function lockGuard(){
  if(window.__bzLockGuard)return;window.__bzLockGuard=true;
- function locked(){try{return document.body.classList.contains('pi-lock');}catch(e){return false;}}
+ function locked(){try{return document.body.classList.contains('pi-lock')||document.body.classList.contains('pi-load');}catch(e){return false;}}
  function inside(t){try{return !!(t&&t.closest&&t.closest('#piBlock'));}catch(e){return false;}}
  function swallow(e){
   if(!locked()||inside(e.target))return;
@@ -163,7 +170,7 @@ startTrial().then(function(){S.busy=false;paint();}).catch(function(){S.busy=fal
 }
 function refresh(){
 if(!S.token)return Promise.resolve();
-return call('/status','GET').then(function(j){S.active=!!(j&&j.active&&j.expires>Date.now());S.expires=j&&j.expires||0;S.statusKnown=true;paint();}).catch(function(e){S.statusKnown=false;if(e.message!=='no-backend')S.msg='Could not check your subscription. Try again.';paint();});
+return call('/status','GET').then(function(j){S.active=!!(j&&j.active&&j.expires>Date.now());S.expires=j&&j.expires||0;S.statusKnown=true;S.statusDone=true;paint();}).catch(function(e){S.statusKnown=false;S.statusDone=true;if(e.message!=='no-backend')S.msg='Could not check your subscription. Try again.';paint();});
 }
 
 /* ---- Pi SDK ---- */
@@ -184,8 +191,8 @@ return loadSdk().then(function(){
 var cfg={version:'2.0'};if(TESTNET)cfg.sandbox=true;var ini;try{ini=Promise.resolve(window.Pi.init(cfg));}catch(e){ini=Promise.resolve();}
 return ini.catch(function(){}).then(function(){return window.Pi.authenticate(['username','payments'],onIncomplete);});
 }).then(function(a){
-S.user=a&&a.user||null;S.token=a&&a.accessToken||null;S.busy=false;paint();return refresh();
-}).catch(function(e){S.busy=false;S.msg=(e&&e.message==='sdk')?'Could not load Pi. Open Botzaar inside Pi Browser.':'Pi sign-in was not completed. Tap to try again.';paint();});
+S.user=a&&a.user||null;S.token=a&&a.accessToken||null;S.busy=false;S.authDone=true;paint();return refresh();
+}).catch(function(e){S.busy=false;S.authDone=true;S.msg=(e&&e.message==='sdk')?'Could not load Pi. Open Botzaar inside Pi Browser.':'Pi sign-in was not completed. Tap to try again.';paint();});
 }
 function mirror(txid){
   if(!window.__bz||!window.__bz.fb)return;
@@ -222,8 +229,10 @@ tag();
 /* In Pi Browser an unsubscribed member is locked out as before. Everywhere else only a trial that has
    ended locks the office, so a paying member reading in Safari is never shut out on an unverifiable state. */
 var paid=trialOn()||PAID>Date.now();
-var lock=PI?!(S.active||paid):!!(T.used&&!paid);
+var res=resolved(),out=(FBU===false);
+var lock=res&&!out&&(PI?!(S.active||paid):!!(T.used&&!paid));
 document.body.classList.toggle('pi-lock',lock);
+document.body.classList.toggle('pi-load',!res&&!out);
 /* V575: the lock has to block the office, not paint over it. A report that was open is closed, and a
    tap anywhere outside the block never reaches the office underneath. */
 if(lock){try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='block'){var rpX=document.getElementById('rpX');if(rpX&&rpX.onclick)rpX.onclick();else rpE.style.display='none';}}catch(e){}}
@@ -298,7 +307,7 @@ function watchAuth(){
 if(!window.__bz||!window.__bz.fb)return;
 window.__bz.fb().then(function(FB){
  try{FB.A.onAuthStateChanged(FB.auth,function(u){
-  if(u){loadTrial(u);}else{T.end=0;T.used=false;T.known=false;paint();}
+  if(u){FBU=true;loadTrial(u);paint();}else{FBU=false;T.end=0;T.used=false;T.known=false;paint();}
  });}catch(e){}
 }).catch(function(){});
 }
