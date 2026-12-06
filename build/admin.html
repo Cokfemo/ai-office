@@ -286,7 +286,7 @@ th{font-size:10px;letter-spacing:.06em}
     }catch(e){auth=null;}
   }else if(stored){storedKey=stored.key;}
   var $=function(id){return document.getElementById(id)};
-  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false};
+  var state={users:[],filter:'',edit:false,sort:'act',dir:'asc',subs:{},subsByPi:{},subsOk:false,emails:{}};
   var deniedOnce=false;
 
   function show(id){var bo=$('boot');if(bo)bo.classList.add('hide');['gate','denied','panel'].forEach(function(k){$(k).classList.add('hide')});$(id).classList.remove('hide');var so=$('so');if(so)so.classList.toggle('hide',id==='gate')}
@@ -313,6 +313,13 @@ th{font-size:10px;letter-spacing:.06em}
       var snap=await db.collection('publicProfiles').get();
       snap.forEach(function(d){var x=d.data()||{};x.__id=d.id;profs.push(x)});
     }catch(e){say('note','Could not read the user list: '+(e.code||e.message),'err')}
+    // V560: the sign-in email lives on the member's own users record, not on the profile.
+    var emails={};
+    try{
+      var us=await db.collection('users').get();
+      us.forEach(function(d){var x=d.data()||{};var e=x.email||(x.data&&x.data['femo-email-v1'])||'';if(e)emails[d.id]=String(e);});
+    }catch(e){}
+    state.emails=emails;
 
 
     var subsN=null,subsMap={},subsByPi={},subsOk=false,subsErr='';
@@ -439,7 +446,7 @@ th{font-size:10px;letter-spacing:.06em}
       var tr=document.createElement('tr');
       tr.dataset.uid=u.__id;
       var h=String(u.handle||u.username||u.name||'')||'(no username)';
-      var emTxt=u.email?esc(u.email):'<span class="mono">no email</span>';
+      var emTxt=(u.email||(state.emails&&state.emails[u.__id]))?esc(u.email||state.emails[u.__id]):'<span class="mono">no email</span>';
       var pay=paidOf(u);
       var coin=(pay&&pay.live)?'<i class="pay" aria-label="paid" title="Paid, until '+fmt(pay.expires)+'">&#10003;</i>':'';
       var pi=u.piUid?('<span class="tag pi">@'+esc(String(u.piUser||u.piUid))+coin+'</span>'):'<span class="tag no">not linked</span>';
@@ -484,7 +491,7 @@ th{font-size:10px;letter-spacing:.06em}
     h+='<div class="sect">Account</div><div class="dl">'
       +row('Username',val(p.handle||p.username))
       +row('Name',val(p.name))
-      +row('Email',u.email?esc(u.email):'<span class="mono">no email on profile</span>')
+      +row('Email',(u.email||(state.emails&&state.emails[u.__id]))?esc(u.email||state.emails[u.__id]):'<span class="mono">no email on profile</span>')
       +row('Joined',fmt(tsOf(p)))
       +row('Last active',fmt(u.__actT||tsOf(p)))
       +row('Suspended',p.blocked?'<span class="tag blk">yes</span>':'no')

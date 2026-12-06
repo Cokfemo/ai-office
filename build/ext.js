@@ -4210,3 +4210,21 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},2000);
  mount();
 }catch(e){}})();
+
+/* v560: keep the member's own sign-in email on their users record, so the owner's admin list can show it.
+   Only a real address is copied; Pi accounts carry a .invalid address and are skipped. */
+(function(){try{
+ var seen='';
+ function start(FB){
+  try{FB.A.onAuthStateChanged(FB.auth,function(u){
+   if(!u||!u.email)return;
+   var em=String(u.email);
+   if(/\.invalid$/i.test(em))return;
+   if(seen===u.uid+'|'+em)return;seen=u.uid+'|'+em;
+   try{FB.F.setDoc(FB.F.doc(FB.db,'users',u.uid),{email:em,emailTs:Date.now()},{merge:true}).catch(function(){});}catch(e){}
+  });}catch(e){}
+ }
+ var n=0;var t=setInterval(function(){n++;
+  if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
+  else if(n>80)clearInterval(t);},300);
+}catch(e){}})();
