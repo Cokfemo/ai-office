@@ -4258,3 +4258,31 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
   else if(n>80)clearInterval(t);},300);
 }catch(e){}})();
+
+/* v563: presence. While a member is signed in and the tab is visible, their app writes lastSeen on
+   their own users record about once a minute, so the owner's admin list can show a green or red dot.
+   Nothing is written while the tab is hidden, when the phone is asleep, or when nobody is signed in. */
+(function(){try{
+ var BEAT=60000,uid='',last=0;
+ function beat(FB){
+  if(!uid)return;
+  if(document.visibilityState&&document.visibilityState!=='visible')return;
+  var now=Date.now();
+  if(now-last<BEAT-3000)return;
+  last=now;
+  try{FB.F.setDoc(FB.F.doc(FB.db,'users',uid),{lastSeen:now},{merge:true}).catch(function(){});}catch(e){}
+ }
+ function start(FB){
+  try{FB.A.onAuthStateChanged(FB.auth,function(u){
+   uid=(u&&u.uid)?String(u.uid):'';
+   if(uid){last=0;setTimeout(function(){try{beat(FB);}catch(e){}},3000+Math.random()*5000);}
+  });}catch(e){}
+  try{document.addEventListener('visibilitychange',function(){
+   if(document.visibilityState==='visible'){last=0;try{beat(FB);}catch(e){}}
+  });}catch(e){}
+  try{setInterval(function(){try{beat(FB);}catch(e){}},20000);}catch(e){}
+ }
+ var n=0;var t=setInterval(function(){n++;
+  if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(start).catch(function(){});}
+  else if(n>80)clearInterval(t);},300);
+}catch(e){}})();
