@@ -4682,7 +4682,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!u){if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);btn=null;return;}
   if(btn&&btn.parentNode)return;
   btn=document.createElement('button');btn.type='button';btn.id='bzGateOut';btn.textContent='Sign out';
-  btn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147482000;padding:9px 16px;border-radius:999px;border:1px solid #46538a;background:rgba(18,24,42,.95);color:#eef2fb;font:inherit;font-size:13px;font-weight:800;letter-spacing:.2px;box-shadow:0 4px 14px rgba(0,0,0,.5)';
+  btn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;z-index:2147483600;padding:9px 16px;border-radius:999px;border:1px solid #46538a;background:rgba(18,24,42,.95);color:#eef2fb;font:inherit;font-size:13px;font-weight:800;letter-spacing:.2px;box-shadow:0 4px 14px rgba(0,0,0,.5)';
   btn.onclick=function(){try{btn.disabled=true;btn.textContent='Signing out...';}catch(e){}try{if(window.__bzManualOutSet)window.__bzManualOutSet();}catch(e0){}try{FBref.A.signOut(FBref.auth);}catch(e2){}try{location.reload();}catch(e3){}};
   document.body.appendChild(btn);
  }
