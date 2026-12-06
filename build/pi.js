@@ -11,7 +11,10 @@ var PLAN={amount:1,memo:'Botzaar subscription, 30 days',days:30};
 var S={user:null,token:null,active:false,expires:0,busy:false,msg:'',ready:false,statusKnown:false};
 /* v565: the choice. A member either pays 1 Pi for 30 days or takes 3 days free first. The trial is
    recorded on the member's own users record (trialStart, trialEnd, trialUsed) and the app trusts it. */
-var TRIAL_MS=3*24*60*60*1000;
+/* v579: the trial shape is two constants. To go back to the 3-day choice card, set TRIAL_DAYS=3 and TRIAL_ONLY=false. */
+var TRIAL_DAYS=2,TRIAL_ONLY=true;
+var TRIAL_MS=TRIAL_DAYS*24*60*60*1000;
+var TD=TRIAL_DAYS+' day'+(TRIAL_DAYS===1?'':'s');
 var T={end:0,used:false,known:false};
 var PAID=0,TT=0;
 var $=function(i){return document.getElementById(i);};
@@ -209,6 +212,7 @@ onError:function(e){done('Payment failed: '+((e&&e.message)||'error')+'. Nothing
 function act(){
 if(!S.token){auth();return;}
 if(!API){return;}
+if(TRIAL_ONLY&&!T.used&&!S.active&&!trialOn()){trialTap();return;}
 if(!S.active&&!trialOn())pay();
 }
 
@@ -226,25 +230,27 @@ if(lock){try{var rpE=document.getElementById('rp');if(rpE&&rpE.style.display==='
 lockGuard();
 var wall=$('piWall'),b=$('piBtn'),t=$('piSt');if(!wall)return;
 var label,line,dis=false;
-if(!PI&&!T.used){label='Start free, 3 days';line='Take 3 days free. Paying with Pi happens inside Pi Browser.';}
+if(!PI&&!T.used){label='Start free, '+TD;line='Take '+TD+' free. Paying with Pi happens inside Pi Browser.';}
 else if(!PI&&T.used&&!trialOn()){label='Subscribe in Pi Browser';line='Your free trial has ended. Open Botzaar in Pi Browser to subscribe for 1 Pi for 30 days.';}
 else if(S.busy){label='Please wait...';dis=true;line='Working...';}
 else if(!S.token){label='Sign in with Pi';line='Sign in with Pi to use your Botzaar subscription.';}
 else if(S.active){label='Subscription active';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscription active until <b>'+dstr(S.expires)+'</b>.';}
 else if(trialOn()){label='Subscribe, 1 Pi / month';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Free trial: <b>'+dleft()+'</b> left. Subscribe any time to keep the office open when it ends.';}
 else if(!API){label='Subscribe, 1 Pi / month';dis=true;line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. Subscriptions open very soon.';}
-else{label=T.used?'Subscribe, 1 Pi / month':'Choose: 1 Pi or 3 days free';line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. '+(T.used?'Your free trial has ended.':'Not subscribed yet.');}
+else{label=T.used?'Subscribe, 1 Pi / month':(TRIAL_ONLY?'Start '+TD+' free':'Choose: 1 Pi or '+TD+' free');line='Signed in as <b>@'+esc(S.user&&S.user.username||'pioneer')+'</b>. '+(T.used?'Your free trial has ended.':'Not subscribed yet.');}
 if(t){t.className=S.msg?'er':'';t.innerHTML=S.msg?esc(S.msg):line;}
 if(b){b.textContent=label;b.disabled=dis;}
 var inner,pd=(dis||!PI)?' disabled':'';
 if(PI&&!S.token){
- inner='<b>Open your live office</b><p>Sign in with Pi to take 3 days free or subscribe for 1 Pi for 30 days. Your profile and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>';
+ inner='<b>Open your live office</b><p>'+(TRIAL_ONLY?'Sign in with Pi to start '+TD+' free. After that it is 1 Pi for 30 days.':'Sign in with Pi to take '+TD+' free or subscribe for 1 Pi for 30 days.')+' Your profile and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+(dis?' disabled':'')+'>'+esc(label)+'</button>';
 }else if(T.used){
  inner='<b>Your free trial has ended</b><p>Subscribe for 1 Pi and the live office and your agent connection stay open for 30 days. Your profile, projects and timeline stay free.</p><button class="piBtn" id="piWallBtn"'+pd+'>'+esc(label)+'</button>';
 }else{
- inner='<b>Choose how to start</b><p>Take 3 days free first, or subscribe now for 1 Pi for 30 days. Your profile and timeline stay free either way.</p>'
+ if(TRIAL_ONLY){inner='<b>Start your free '+TD+'</b><p>Open your live office free for '+TD+'. When it ends, 1 Pi keeps it open for 30 days. Your profile and timeline stay free either way.</p>'
+  +'<button class="piBtn" id="piWallTrial"'+(dis?' disabled':'')+'>Start '+TD+' free</button>';}
+ else{inner='<b>Choose how to start</b><p>Take '+TD+' free first, or subscribe now for 1 Pi for 30 days. Your profile and timeline stay free either way.</p>'
   +'<button class="piBtn" id="piWallBtn"'+pd+'>1 Pi &middot; 30 days</button>'
-  +'<button class="piBtn2" id="piWallTrial"'+(dis?' disabled':'')+'>3 days free</button>';
+  +'<button class="piBtn2" id="piWallTrial"'+(dis?' disabled':'')+'>'+TD+' free</button>';}
 }
 if(!PI)inner+='<p style="margin:10px 0 0;font-size:11px;color:#ffd166;line-height:1.45">Paying with Pi happens inside Pi Browser. Open Botzaar there to subscribe.</p>';
 wall.innerHTML=inner+(S.msg?'<p style="margin:10px 0 0;color:#ff8a8a">'+esc(S.msg)+'</p>':'');
