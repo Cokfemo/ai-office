@@ -35,6 +35,14 @@ th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;le
 .tag.no{background:#161c2e;color:#8fa0c8;border:1px solid #232c44}
 .tag.blk{background:#2a1420;color:#ff9db1;border:1px solid #5a1f30}
 .row-act{display:flex;gap:6px;flex-wrap:wrap}
+.kebabcell{width:1%;text-align:right;position:relative;white-space:nowrap}
+.kebab{background:transparent;border:0;color:#c9d3ee;font-size:20px;line-height:1;padding:2px 8px;border-radius:8px;cursor:pointer;font-weight:700}
+.kebab:hover{background:#1f2740}
+.menu{position:absolute;right:0;top:calc(100% + 2px);background:#151d30;border:1px solid #2b3560;border-radius:10px;padding:4px;display:none;z-index:20;min-width:132px;box-shadow:0 10px 24px rgba(0,0,0,.45);text-align:left}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;background:transparent;color:#e8ecf4;border:0;padding:9px 10px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer}
+.menu button:hover{background:#1f2740}
+.menu button.danger{color:#ff9db1}
 .row-act button{padding:6px 10px;font-size:11.5px;font-weight:600}
 .warn{background:#1b1220;border:1px solid #4a2033;color:#ffb9c8;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
 .ok{background:#0f1f19;border:1px solid #1f5a3f;color:#9ff0c4;border-radius:12px;padding:12px;font-size:13px;margin-bottom:14px}
@@ -46,7 +54,7 @@ th{font-size:10.5px;color:#8fa0c8;font-weight:normal;text-transform:uppercase;le
 .iconbtn{background:#1f2740;color:#e8ecf4;padding:9px 12px;font-size:12px;border-radius:10px;border:1px solid #2b3560}
 .iconbtn.on{background:#2a2036;border-color:#5b3f74;color:#e7d6ff}
 .act{font-variant-numeric:tabular-nums}
-tbody tr{cursor:pointer}
+tbody tr{cursor:pointer;position:relative}
 tbody tr:hover{background:#141b2c}
 tbody tr.open{background:#151d30}
 .sheet{position:fixed;inset:0;background:rgba(4,6,12,.66);display:flex;align-items:flex-end;justify-content:center;z-index:50}
@@ -67,11 +75,15 @@ tbody tr.open{background:#151d30}
   .row-act button{white-space:nowrap}
 }
 @media(max-width:600px){
+  .kebabcell{position:absolute;top:4px;right:4px;border:0;padding:0;width:auto}
+  tr{padding-right:44px}
+}
+@media(max-width:600px){
   table,thead,tbody,tr,td{display:block}
   thead{display:none}
-  tr{border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#0f1524}
-  td{border:0;padding:2px 0;font-size:12.5px}
-  td[data-l]:before{content:attr(data-l);display:inline-block;min-width:80px;color:#8fa0c8;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  tr{border:1px solid #232c44;border-radius:12px;padding:8px 40px 8px 10px;margin-bottom:8px;background:#0f1524}
+  td{border:0;padding:1px 0;font-size:12.5px;line-height:1.3}
+  td[data-l]:before{content:attr(data-l);display:inline-block;min-width:74px;color:#8fa0c8;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
   .row-act{margin-top:8px;justify-content:flex-end}
   .row-act button{flex:0 0 auto}
 }
@@ -229,18 +241,24 @@ tbody tr.open{background:#151d30}
       if(u.blocked)pi+=' <span class="tag blk">suspended</span>';
       tr.innerHTML='<td data-l="Username">'+esc(h)+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
-        var td=document.createElement('td');td.className='row-act';
-        var b1=document.createElement('button');b1.className='ghost';b1.textContent=u.blocked?'Unsuspend':'Suspend';
-        b1.onclick=function(ev){ev.stopPropagation();suspend(u,!u.blocked)};
-        var b2=document.createElement('button');b2.className='ghost';b2.textContent='Delete';b2.style.color='#ff9db1';
-        b2.onclick=function(ev){ev.stopPropagation();del(u)};
-        td.appendChild(b1);td.appendChild(b2);tr.appendChild(td);
+        var td=document.createElement('td');td.className='kebabcell';
+        var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
+        var menu=document.createElement('div');menu.className='menu';
+        var b1=document.createElement('button');b1.type='button';b1.textContent=u.blocked?'Unsuspend':'Suspend';
+        b1.onclick=function(ev){ev.stopPropagation();closeMenus();suspend(u,!u.blocked)};
+        var b2=document.createElement('button');b2.type='button';b2.className='danger';b2.textContent='Delete';
+        b2.onclick=function(ev){ev.stopPropagation();closeMenus();del(u)};
+        menu.appendChild(b1);menu.appendChild(b2);
+        kb.onclick=function(ev){ev.stopPropagation();var was=menu.classList.contains('open');closeMenus();if(!was)menu.classList.add('open');};
+        td.appendChild(kb);td.appendChild(menu);tr.appendChild(td);
       }
       tr.onclick=function(){openUser(u)};
       tb.appendChild(tr);
     });
   }
 
+  function closeMenus(){var o=document.querySelectorAll('.menu.open');for(var i=0;i<o.length;i++)o[i].classList.remove('open');}
+  document.addEventListener('click',function(){closeMenus()});
   function val(v){return (v==null||v==='')?'<span class="mono">-</span>':esc(String(v))}
   function row(label,v,cls){return '<div class="r"><span>'+esc(label)+'</span><span'+(cls?' class="'+cls+'"':'')+'>'+v+'</span></div>'}
 
