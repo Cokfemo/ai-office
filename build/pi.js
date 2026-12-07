@@ -520,7 +520,8 @@ b.onclick=function(){
   if(t==='' || er)b.disabled=false;
  }).then(function(){b.disabled=false;}).catch(function(){b.disabled=false;});
 };
-if(m&&m.parentNode)m.parentNode.insertBefore(b,m);else box.appendChild(b);
+/* v677: the Pi button is the first thing on the step, above the Google option. */
+ if(box.firstChild)box.insertBefore(b,box.firstChild);else box.appendChild(b);
 }
 setInterval(mountGate,1200);
 /* v622: do not wait for the timer, so the Pi button is not seen arriving late. */
