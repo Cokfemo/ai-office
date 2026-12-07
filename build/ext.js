@@ -4724,6 +4724,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    var _host=(best&&best.parentNode)||document.getElementById('xSetN')||set;
    if(_host.lastElementChild!==_sec)_host.appendChild(_sec);
   }
+  /* v647: the old account block carried its own red Sign out. There must be one sign-out, at the bottom. */
+  var _old=document.getElementById('acBtn');
+  if(_old){var _os=_old.closest?_old.closest('.sec'):null;if(_os&&_os.style.display!=='none')_os.style.display='none';}
   if(setBtn&&setBtn.parentNode)return;
   var sec=document.createElement('div');sec.className='sec';sec.id='bzSetOutSec';
   sec.innerHTML='<h3>ACCOUNT</h3>';
