@@ -631,7 +631,11 @@ function setPick(v){pick=v;$('xFb').classList.toggle('on',v==='boy');$('xFg').cl
 $('xFb').onclick=function(){setPick('boy');};$('xFg').onclick=function(){setPick('girl');};
 function applyFig(v){try{var pp=$('pp'),pr=$('prof');pr.click();($(v==='girl'?'bfG':'bfB')).click();$('ppOk').click();pp.style.display='none';}catch(e){try{localStorage.setItem('femo-bossfig',v);}catch(x){}}wr(FK,1);}
 function done(){ge.textContent='';gi.value='';g.style.display='none';}
-gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
+gb.onclick=function(){/* v684: while the background claim is in flight, say so instead of returning silently. */
+  if(busy){gb.disabled=true;gb.textContent='Checking...';ge.textContent='Checking your username with the server. One moment.';
+   var _wt=setInterval(function(){try{if(!busy){clearInterval(_wt);gb.disabled=false;gb.textContent='Continue';}}catch(e){clearInterval(_wt);}},300);
+   return;}
+  var needU=!handle(),needF=!figHave();
  var nmv=gnm.value.replace(/[<>&"]/g,'').trim().slice(0,14);if(needU&&nmv.length<2){ge.textContent='Enter your Botzaar name (2 to 14 characters).';return;}
  var h=gi.value.trim().toLowerCase(),e=needU?valid(h):'';if(e){ge.textContent=e;return;}
  if(needF&&!pick){ge.textContent='Choose your avatar.';return;}
