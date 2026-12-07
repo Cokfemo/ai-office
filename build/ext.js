@@ -5085,7 +5085,8 @@ function sec(){return $('gLinkSec');}
 
 function mount(){
  if(sec())return true;
- var ac=$('acSt');var box=ac&&ac.closest&&ac.closest('.sec');if(!box||!box.parentNode)return false;
+ /* the Settings panel is #pp .box; the ACCOUNT section can sit in a hidden container, so anchor here */
+ var box=document.querySelector('#pp .box')||document.getElementById('pp');if(!box)return false;
  var d=document.createElement('div');d.className='sec';d.id='gLinkSec';
  d.innerHTML='<h3>PI ACCOUNT <em style="background:#5d3fd322;color:#b9a6ff;border-color:#5d3fd3">PI</em></h3>'
   +'<div class="acct"><div id="gLinkT" style="font-size:12px;color:#c7d2ee;line-height:1.5;margin-bottom:8px"></div>'
@@ -5098,7 +5099,8 @@ function mount(){
   +'<input id="gLinkIn" maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="7-character code" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:20px;letter-spacing:6px;text-align:center;text-transform:uppercase">'
   +'<button id="gLinkGo" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:14px;font-weight:bold">Link Google Account</button></div>'
   +'<div id="gLinkM" style="font-size:12px;line-height:1.5;margin-top:8px;color:#c7d2ee"></div></div>';
- box.parentNode.insertBefore(d,box.nextSibling);
+ var anchor=$('ver');
+ if(anchor&&anchor.parentNode===box)box.insertBefore(d,anchor);else box.appendChild(d);
  $('gLinkGen').onclick=gen;
  $('gLinkGo').onclick=claim;
  var inp=$('gLinkIn');if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter')claim();});
