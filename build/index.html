@@ -1572,7 +1572,7 @@ if(!bzDashVis())return;
    (and the office layout is loaded), the counters read "Connecting" instead of zeros and stand-by rows. */
 var _CONN=!!(isConn()&&!LIVE.ok);
 var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;});
-if(!ags.length)_CONN=true;var rest=ags.filter(function(o){return o.id!=='a_femo';});rest.sort(function(a,b){var x=EMPO.indexOf(a.id.slice(2)),y=EMPO.indexOf(b.id.slice(2));if(x<0)x=999;if(y<0)y=999;return x-y;});ags=ags.filter(function(o){return o.id==='a_femo';}).concat(rest);
+if(!ags.length&&isConn())_CONN=true;var rest=ags.filter(function(o){return o.id!=='a_femo';});rest.sort(function(a,b){var x=EMPO.indexOf(a.id.slice(2)),y=EMPO.indexOf(b.id.slice(2));if(x<0)x=999;if(y<0)y=999;return x-y;});ags=ags.filter(function(o){return o.id==='a_femo';}).concat(rest);
 var ST=stAg(),inp='',inO='',wt='',dn='',chips='',nR=0,nW=0;
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
 var f=empInfo[nm]||{},j=ST[nm]||{},N=dispN(nm);
@@ -2085,7 +2085,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='709';
+   var cur='710';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2110,5 +2110,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=709"></script><script src="pi.js?v=57"></script></body>
+</script><script src="ext.js?v=710"></script><script src="pi.js?v=57"></script></body>
 </html>
