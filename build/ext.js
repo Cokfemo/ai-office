@@ -2975,12 +2975,11 @@ function build(){
  d.innerHTML='<div class="cap">PI NETWORK</div><div class="card">'
   +'<div class="row"><span>Pi account</span><span class="st" id="bzPiState">Not linked</span><button type="button" class="b" id="bzPiLink" data-a="ln">Link</button></div>'
   +'<div class="row"><span>Password to sign in inside Pi Browser</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
-  +'<div id="bzPwTip" style="font-size:11.5px;color:#8fa0c8;line-height:1.45;text-align:left;margin:0 0 8px">Set a password to sign in inside Pi Browser.</div>'
+  +''
   +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
   +'</div><div id="bzPiMsg"></div>';
  var _inPi=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pi=1/.test(location.search))||(/[?&]pimode=1/.test(location.search))||(/pinet\.com|minepi\.com/i.test(document.referrer||''));
- if(!_inPi){var _hint=document.createElement('div');_hint.id='bzPiHint';_hint.style.cssText='font-size:11.5px;color:#8fa0c8;margin-top:8px;line-height:1.45;text-align:left';_hint.textContent='To link Pi, open botzaar.github.io inside Pi Browser.';var _cd=d.querySelector('.card');if(_cd)_cd.appendChild(_hint);}
- var _lc=null,_caps=N.querySelectorAll('.cap');
+var _lc=null,_caps=N.querySelectorAll('.cap');
  for(var _i=0;_i<_caps.length;_i++){if(/^LANGUAGE$/i.test((_caps[_i].textContent||'').trim())){_lc=_caps[_i];break;}}
  if(_lc&&_lc.parentNode===N)N.insertBefore(d,_lc);else N.appendChild(d);
  document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
@@ -5087,7 +5086,7 @@ function mount(){
  if(sec())return true;
  /* v698: one place for Pi linking, inside the PI NETWORK section of Settings (#bzPiSec).
     Nothing about linking is drawn on the profile page. */
- var host=document.getElementById('bzPiSec')||document.getElementById('xSet');if(!host)return false;
+ var host=document.getElementById('bzPiSec');if(!host)return false;
  var d=document.createElement('div');d.id='gLinkSec';
  d.style.cssText='margin-top:10px;padding:10px 12px;border:1px solid #232c44;border-radius:12px;background:#10141f';
  d.innerHTML='<div id="gLinkT" style="font-size:12px;color:#c9d3ee;line-height:1.5;margin-bottom:8px"></div>'
