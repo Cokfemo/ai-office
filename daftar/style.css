@@ -102,6 +102,18 @@ h1{
 .stamp dt{color:var(--ink-55)}
 .stamp dd{margin:0;font-weight:600;color:var(--ink-70)}
 
+.live{
+  margin:8px 0 0;
+  padding:8px 10px;
+  border:1.5px solid var(--ink-20);
+  background:rgba(244,239,228,.6);
+  color:var(--ink-70);
+  border-radius:8px;
+  font-size:13px;
+}
+.live-ok{border-color:rgba(30,90,50,.35);color:var(--green)}
+.live-warn{border-color:rgba(138,90,0,.4);color:var(--amber)}
+
 .stale{
   margin:12px 0 0;
   padding:8px 10px;
@@ -212,6 +224,8 @@ h1{
 .badge.s-done{color:var(--green)}
 .badge.s-paused{color:#6a6558}
 .badge.wait{color:var(--amber)}
+.badge.live{color:var(--green);font-size:11px;padding:1px 6px}
+.num-live{display:flex;justify-content:flex-start;margin-bottom:4px}
 
 .detail{
   margin:6px 0 0;
