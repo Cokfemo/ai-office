@@ -130,6 +130,7 @@ def main():
             })
             live_numbers.append({
                 "label": spec["number_label"],
+                "repo": spec["repo"],
                 "value": ver,
                 "unit": spec["unit"],
                 "as_of": iso(dt),
