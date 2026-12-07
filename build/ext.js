@@ -884,7 +884,7 @@ if(_pbOnly){/* v685: no Google buttons inside Pi Browser. One line of small prin
   var hh=au.querySelector('#xApiHint');if(hh&&hh.style.display==='none')hh.style.display='';
   if(_fOpen!==!open){_fOpen=!open;_ft.textContent=open?'Hide password sign in':'Have a Google account? Sign in here';}
  }catch(e){}},700);}
- var _nh=document.createElement('div');_nh.id='xApiHint';_nh.style.cssText='font-size:11.5px;color:#8fa0c8;text-align:left;line-height:1.45;margin:8px 0 0';_nh.textContent='Created your account with Google? Open botzaar.github.io in Safari, sign in with Google, open Settings and set a password. Then come back here and sign in with your email and that password.';var _sgb=au.querySelector('#xAgo');if(_sgb&&_sgb.parentNode)_sgb.parentNode.insertBefore(_nh,_sgb.nextSibling);else au.appendChild(_nh);
+ /* v706: the paragraph about Google accounts and passwords is gone; the sign-in link below carries it. */
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
 t.innerHTML='<b style="color:#fff">Step 1 of 6.</b> Sign in or create your account.';
 /* Pi sign-in: only option inside Pi Browser, extra option outside */
