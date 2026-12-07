@@ -79,14 +79,16 @@ def to_cairo(dt):
 
 
 def github_number(repo):
-    data = json.loads(get("https://api.github.com/repos/%s/commits?per_page=1" % repo))
-    c = data[0]
-    msg = c["commit"]["message"].splitlines()[0]
-    m = re.match(r"v(\d+)", msg.strip())
-    if not m:
-        raise ValueError("newest commit is not versioned: %r" % msg[:60])
-    dt = to_cairo(datetime.fromisoformat(c["commit"]["committer"]["date"].replace("Z", "+00:00")))
-    return m.group(1), dt.replace(microsecond=0)
+    """Newest versioned commit ("v714: ..."), skipping other commits on the branch."""
+    data = json.loads(get("https://api.github.com/repos/%s/commits?per_page=20" % repo))
+    for c in data:
+        msg = c["commit"]["message"].splitlines()[0].strip()
+        m = re.match(r"v(\d+)", msg)
+        if not m:
+            continue
+        dt = to_cairo(datetime.fromisoformat(c["commit"]["committer"]["date"].replace("Z", "+00:00")))
+        return m.group(1), dt.replace(microsecond=0)
+    raise ValueError("no versioned commit in the last 20")
 
 
 def youtube_latest():
