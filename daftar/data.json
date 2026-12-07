@@ -1,7 +1,7 @@
 {
   "title": "الدفتر",
   "subtitle": "كل شغلنا في مكان واحد، علشان مننساش حاجة",
-  "updated_at": "2026-12-08T00:53:42+02:00",
+  "updated_at": "2026-12-08T01:11:59+02:00",
   "generated_by": "update.py",
   "sections": [
     {
@@ -34,7 +34,7 @@
       "id": "botzaar",
       "title": "بوتزار",
       "note": "موقع مكاتب للـ AI agents. الأرقام الحقيقية في تاب «أرقام».",
-      "as_of": "2026-12-08T00:53:42+02:00",
+      "as_of": "2026-12-08T01:11:59+02:00",
       "source": "كوميتات ريبو جيت هاب",
       "url": "https://botzaar.github.io/"
     },
@@ -56,7 +56,7 @@
       "id": "lehkeda",
       "title": "قناة ليه كده",
       "note": "قناة يوتيوب (@lehkeda_docs): فيديو + شورت عن أخبار موثّقة.",
-      "as_of": "2026-12-08T00:53:42+02:00",
+      "as_of": "2026-12-08T01:11:59+02:00",
       "source": "فيد يوتيوب القناة",
       "url": "https://www.youtube.com/channel/UCHUQXJ4NXLnzfSA4bFc0oxw"
     },
@@ -94,7 +94,7 @@
       "id": "daftar",
       "title": "الدفتر (الصفحة دي)",
       "note": "صفحة واحدة بتقرا ملف JSON واحد. مفيش سيرفر ومفيش داتابيز.",
-      "as_of": "2026-12-08T00:53:42+02:00",
+      "as_of": "2026-12-08T01:11:59+02:00",
       "source": "السكريبت اللي بيبني الملف"
     },
     {
@@ -131,8 +131,8 @@
       "project": "botzaar",
       "title": "نسخة الإنتاج",
       "status": "open",
-      "detail": "آخر كوميت v719 · 8 ديسمبر",
-      "as_of": "2026-12-08T00:45:05+02:00",
+      "detail": "آخر كوميت v721 · 8 ديسمبر",
+      "as_of": "2026-12-08T01:10:27+02:00",
       "source": "كوميت ريبو botzaar.github.io",
       "url": "https://github.com/botzaar/botzaar.github.io/commits/main"
     },
@@ -140,8 +140,8 @@
       "project": "botzaar",
       "title": "نسخة التجربة",
       "status": "open",
-      "detail": "آخر كوميت v719 · 8 ديسمبر",
-      "as_of": "2026-12-08T00:44:01+02:00",
+      "detail": "آخر كوميت v721 · 8 ديسمبر",
+      "as_of": "2026-12-08T01:10:16+02:00",
       "source": "كوميت ريبو ai-office",
       "url": "https://github.com/Cokfemo/ai-office/commits/main"
     },
@@ -446,7 +446,7 @@
       "title": "النسخة الأولى",
       "status": "open",
       "detail": "كل المشاريع وكل البنود المفتوحة والمقفولة. بتزيد من غير ما الصفحة تتغير.",
-      "as_of": "2026-12-08T00:53:42+02:00",
+      "as_of": "2026-12-08T01:11:59+02:00",
       "source": "السكريبت اللي بيبني الملف",
       "next": "أي شغل جديد يتسجل هنا في نفس اليوم."
     },
@@ -455,7 +455,7 @@
       "title": "سكريبت التحديث",
       "status": "done",
       "detail": "بيجيب أرقام النسخ من جيت هاب وآخر فيديو من يوتيوب، وبيشيل أي رقم من غير وقته ومصدره.",
-      "as_of": "2026-12-08T00:53:42+02:00",
+      "as_of": "2026-12-08T01:11:59+02:00",
       "source": "scripts/update.py"
     },
     {
@@ -570,18 +570,18 @@
     {
       "label": "نسخة بوتزار الرسمية",
       "repo": "botzaar/botzaar.github.io",
-      "value": "719",
+      "value": "721",
       "unit": "botzaar.github.io",
-      "as_of": "2026-12-08T00:45:05+02:00",
+      "as_of": "2026-12-08T01:10:27+02:00",
       "source": "كوميت ريبو botzaar.github.io",
       "url": "https://github.com/botzaar/botzaar.github.io/commits/main"
     },
     {
       "label": "نسخة التجربة",
       "repo": "Cokfemo/ai-office",
-      "value": "719",
+      "value": "721",
       "unit": "ai-office",
-      "as_of": "2026-12-08T00:44:01+02:00",
+      "as_of": "2026-12-08T01:10:16+02:00",
       "source": "كوميت ريبو ai-office",
       "url": "https://github.com/Cokfemo/ai-office/commits/main"
     },
@@ -599,19 +599,19 @@
       "label": "بوتزار — الموقع الرسمي",
       "url": "https://botzaar.github.io/",
       "note": "النسخة اللي عليها الناس",
-      "as_of": "2026-12-08T00:53:42+02:00"
+      "as_of": "2026-12-08T01:11:59+02:00"
     },
     {
       "label": "بوتزار — نسخة التجربة",
       "url": "https://cokfemo.github.io/ai-office/build/",
       "note": "التعديلات بتتجرب هنا الأول",
-      "as_of": "2026-12-08T00:53:42+02:00"
+      "as_of": "2026-12-08T01:11:59+02:00"
     },
     {
       "label": "قناة ليه كده",
       "url": "https://www.youtube.com/channel/UCHUQXJ4NXLnzfSA4bFc0oxw",
       "note": "فيديو + شورت",
-      "as_of": "2026-12-08T00:53:42+02:00"
+      "as_of": "2026-12-08T01:11:59+02:00"
     },
     {
       "label": "الجمهورية سكان",
