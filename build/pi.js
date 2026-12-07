@@ -78,13 +78,15 @@ var w=document.createElement('div');w.id='piWall';
 var blk=document.getElementById('piBlock');
 if(!blk){blk=document.createElement('div');blk.id='piBlock';document.body.appendChild(blk);}
 blk.appendChild(w);var ld=document.createElement('div');ld.id='piLoad';ld.textContent='Loading...';blk.appendChild(ld);
-d.__piTagged=1;var ia=$('iaSt');if(ia&&ia.parentNode){var n2=document.createElement('div');n2.id='piN2';n2.textContent='Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe in the Pi Network section below.';ia.parentNode.insertBefore(n2,ia);}
+d.__piTagged=1;var ia=$('iaSt');if(ia&&ia.parentNode){var n2=document.createElement('div');n2.id='piN2';n2.textContent='Connecting your agent is part of the Botzaar subscription (1 Pi for 30 days). Subscribe from the HQ screen.';ia.parentNode.insertBefore(n2,ia);}
 /* profile section */
 if(!PI)return;
 var acc=$('acSt');var sec=acc&&acc.closest('.sec');
 var ps=document.createElement('div');ps.className='sec';ps.id='piSec';
 ps.innerHTML='<h3>PI NETWORK <em style="background:#5d3fd322;color:#b9a6ff;border-color:#5d3fd3">PI</em></h3><div class="acct"><div id="piSt"></div><button class="piBtn" id="piBtn"></button><div id="piNote">The live office and agent connection are part of the Botzaar subscription (1 Pi for 30 days).</div></div>';
-if(sec&&sec.parentNode)sec.parentNode.insertBefore(ps,sec.nextSibling);
+/* v693: no Pi block inside Settings any more. The card is kept alive but out of the way, because the
+   subscription state still paints into it; it is not shown to the member. */
+ps.style.display='none';document.body.appendChild(ps);
 w.onclick=function(e){var id=e.target&&e.target.id;if(id==='piWallBtn')act();else if(id==='piWallTrial')trialTap();};
 ps.addEventListener('click',function(e){if(e.target&&e.target.id==='piBtn')act();});
 }
