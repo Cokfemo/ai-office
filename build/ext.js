@@ -4977,7 +4977,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function scan(){
   try{
    var all=document.querySelectorAll('.bzEye');
-   for(var k=0;k<all.length;k++){var bb=all[k];if(!bb.__inp||!bb.__inp.isConnected||bb.__inp.type!=='password'||bb.parentNode!==bb.__inp.parentNode){bb.parentNode.removeChild(bb);}}
+   for(var k=0;k<all.length;k++){var bb=all[k];if(!bb.__inp||!bb.__inp.isConnected||bb.parentNode!==bb.__inp.parentNode){bb.parentNode.removeChild(bb);}}
    var a=document.querySelectorAll('input[type="password"]');
    for(var i=0;i<a.length;i++)wire(a[i]);
   }catch(e){}
