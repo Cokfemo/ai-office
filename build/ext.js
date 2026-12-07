@@ -866,7 +866,7 @@ if(_pbOnly){/* v677: Pi leads, and the Google option stays under it as the secon
  _foldSet(true);au.appendChild(_ft);
  /* v678: the step is rebuilt after this runs, which re-showed the password form. Put the fold back. */
  setInterval(function(){try{
-  if(_fOpen)return;
+  if(!_fOpen)return;
   _fold.forEach(function(i){var e=au.querySelector('#'+i);if(e&&e.style.display!=='none')e.style.display='none';});
   var hh=au.querySelector('#xApiHint');if(hh&&hh.style.display!=='none')hh.style.display='none';
  }catch(e){}},700);}
