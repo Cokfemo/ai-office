@@ -72,3 +72,10 @@ h1{margin:0;font-size:36px;line-height:1.08;font-weight:300;color:#fdfaf5}
 .ftr{margin-top:30px;padding-top:14px;border-top:1px solid var(--hair);font-size:10.5px;color:var(--muted)}
 .ftr p{margin:0 0 4px}
 .ftr code{font-size:10px;color:#9c968c}
+
+/* live-read disclosure: which numbers were read this load, and which are from the committed file */
+.live{margin:10px 0 0;padding:9px 12px;border:1px solid var(--hair);background:rgba(255,255,255,.02);color:var(--ink2);border-radius:8px;font-size:11.5px}
+.live-ok{border-color:rgba(127,209,164,.3);color:var(--green)}
+.live-warn{border-color:rgba(227,189,122,.3);color:var(--amber)}
+.num-live{margin-bottom:6px}
+.badge.live{color:var(--green)}
