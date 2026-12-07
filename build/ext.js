@@ -4817,7 +4817,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    +'<div style="font-size:12.5px;line-height:1.6;color:#c7d2ee">This deletes your Botzaar account and its data: your profile, your projects, your posts and your followers, on the server, not only on this phone. It cannot be undone.</div>';
   if(uname){
    html+='<div style="font-size:12.5px;color:#c7d2ee;margin:14px 0 6px">Type your username <b dir="ltr">@'+uname.replace(/[<>&"]/g,'')+'</b> to confirm.</div>'
-    +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="@'+uname.replace(/[<>&"]/g,'')+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
+    +'<input id="bzDelUn" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Your username" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3560;background:#0b0f1a;color:#fff;font:inherit">';
   }else{
    html+='<div style="font-size:12.5px;color:#ff9a9a;margin:14px 0 6px">Your username could not be read on this phone, so there is nothing to confirm against. Sign in again and try from Settings.</div>';
   }
