@@ -5013,3 +5013,44 @@ window.__bzKeyWire=function(k){
   document.addEventListener('click',function(ev){try{if(box.style.display!=='block')return;if(row.contains(ev.target))return;hide();}catch(e){}},true);
  }catch(e){}
 };
+/* v676: the Instinct connection card gets a Show API key control. The key itself stays off screen
+   until asked for, then a Copy button sits beside it, and a second tap or any tap outside hides it. */
+(function(){try{
+ function key(){try{return window.__bzTok||null;}catch(e){return null;}}
+ function build(st){
+  var card=document.createElement('div');card.id='bzKeyCard';
+  card.style.cssText='margin-top:8px';
+  card.innerHTML='<button type="button" id="bzKeyShow" style="padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Show API key</button>'+
+   '<div id="bzKeyBox" style="display:none;margin-top:8px"><div id="bzKeyVal" style="word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;color:#5fd0c4;background:#0b0e17;border:1px solid #2b3560;border-radius:10px;padding:10px;text-align:left"></div>'+
+   '<button type="button" id="bzKeyCopy" style="margin-top:8px;padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:13px">Copy</button></div>';
+  st.parentNode.insertBefore(card,st.nextSibling);
+  var btn=card.querySelector('#bzKeyShow'),box=card.querySelector('#bzKeyBox'),val=card.querySelector('#bzKeyVal'),cp=card.querySelector('#bzKeyCopy');
+  function hide(){box.style.display='none';btn.textContent='Show API key';}
+  btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
+   if(box.style.display==='block'){hide();}else{var k=key();val.textContent=k||'';if(!k)return;box.style.display='block';btn.textContent='Hide API key';}});
+  card.addEventListener('click',function(e){e.stopPropagation();});
+  cp.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
+   var t=val.textContent||'';if(!t)return;
+   try{if(typeof window.doCopy==='function'){window.doCopy(t,cp,'Copied','Copy');return;}}catch(err){}
+   try{navigator.clipboard.writeText(t);}catch(err){}
+   cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},1500);});
+  document.addEventListener('click',function(ev){try{if(box.style.display!=='block')return;if(card.contains(ev.target))return;hide();}catch(e){}},true);
+  return card;
+ }
+ function scan(){
+  try{
+   var st=document.getElementById('iaSt');if(!st||!st.parentNode)return;
+   var k=key();
+   var txt=(st.textContent||'').trim();
+   var linked=/^API linked/.test(txt)||/^Key ending \.\.\./.test(txt)||/^Key ready \(ending/.test(txt);
+   var card=document.getElementById('bzKeyCard');
+   if(!k||!linked){if(card)card.style.display='none';st.style.display='';return;}
+   if(!card)card=build(st);
+   if(!card)return;
+   card.style.display='block';
+   if(st.style.display!=='none')st.style.display='none';
+   var val=document.getElementById('bzKeyVal');if(val&&val.textContent!==k&&document.getElementById('bzKeyBox').style.display==='block')val.textContent=k;
+  }catch(e){}
+ }
+ setInterval(scan,800);scan();setTimeout(scan,300);setTimeout(scan,1500);
+}catch(e){}})();
