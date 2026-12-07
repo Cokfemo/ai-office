@@ -862,7 +862,7 @@ if(_pbOnly){/* v677: Pi leads, and the Google option stays under it as the secon
  function _foldSet(on){_fOpen=on;_fold.forEach(function(i){var e=au.querySelector('#'+i);if(e)e.style.display=on?'':'none';});
   var h=au.querySelector('#xApiHint');if(h)h.style.display=on?'':'none';
   _ft.textContent=on?'I already have a Botzaar password':'Hide password sign in';}
- _ft.onclick=function(e){e.preventDefault();window.__bzPiPwOpen=!_fOpen;_foldSet(!_fOpen);};
+ _ft.onclick=function(e){e.preventDefault();window.__bzPiPwOpen=_fOpen;_foldSet(!_fOpen);};
  _foldSet(true);au.appendChild(_ft);
  /* v678: the step is rebuilt after this runs, which re-showed the password form. Put the fold back. */
  setInterval(function(){try{
