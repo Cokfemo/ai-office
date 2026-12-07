@@ -598,7 +598,7 @@ window.__bzPublish=function(){if(!pubBusy)publish();};
  }
  setTimeout(seed,4000);setInterval(function(){if(!document.hidden)seed();},60000);
 }catch(e){}})();
-var c2=document.createElement('style');c2.textContent=
+var c2=document.createElement('style');c2.textContent='#xPiLink{display:none!important}'+
 '#xGate{position:fixed;inset:0;z-index:300;background:#0b0e17;display:none;overflow-y:auto;padding:70px 20px 40px;text-align:center;color:#e8ecf4}'+
 '#xGate input{width:100%;box-sizing:border-box;padding:14px 14px 14px 30px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font-size:18px;font-family:inherit;text-align:left}'+
 '#xGate .at{position:absolute;left:13px;top:13px;font-size:18px;color:#8fa0c8}#xGate .er{color:#ff8c8c;font-size:12px;min-height:16px;margin:8px 0;text-align:left}#xGate .go{width:100%;padding:14px;border-radius:12px;border:0;background:#5fd0c4;color:#000;font:inherit;font-size:16px;font-weight:bold;margin-top:6px}#xGate .go:disabled{opacity:.5}'+
@@ -5085,21 +5085,22 @@ function sec(){return $('gLinkSec');}
 
 function mount(){
  if(sec())return true;
- /* v697: the linking entry lives in Settings only (#xSet, opened from the menu), never on the profile page. */
- var box=document.getElementById('xSet')||document.querySelector('#pp .box')||document.getElementById('pp');if(!box)return false;
- var d=document.createElement('div');d.className='sec';d.id='gLinkSec';
- d.innerHTML='<h3>PI ACCOUNT <em style="background:#5d3fd322;color:#b9a6ff;border-color:#5d3fd3">PI</em></h3>'
-  +'<div class="acct"><div id="gLinkT" style="font-size:12px;color:#c7d2ee;line-height:1.5;margin-bottom:8px"></div>'
+ /* v698: one place for Pi linking, inside the PI NETWORK section of Settings (#bzPiSec).
+    Nothing about linking is drawn on the profile page. */
+ var host=document.getElementById('bzPiSec')||document.getElementById('xSet');if(!host)return false;
+ var d=document.createElement('div');d.id='gLinkSec';
+ d.style.cssText='margin-top:10px;padding:10px 12px;border:1px solid #232c44;border-radius:12px;background:#10141f';
+ d.innerHTML='<div id="gLinkT" style="font-size:12px;color:#c9d3ee;line-height:1.5;margin-bottom:8px"></div>'
   +'<div id="gLinkA" style="display:none">'
-  +'<button id="gLinkGen" style="width:100%;padding:12px;border-radius:12px;border:1px solid #5d3fd3;background:#2a1f52;color:#e7dcff;font:inherit;font-size:14px;font-weight:bold">Generate a code</button>'
-  +'<div id="gLinkBox" style="display:none;margin-top:10px;text-align:center"><div style="font-size:11px;color:#8fa0c8">Give this code to the Pi account</div>'
-  +'<div id="gLinkCode" style="font:700 30px/1.2 "Courier New",Courier,monospace;letter-spacing:8px;color:#5fd0c4;margin:8px 0;text-shadow:2px 0 0 #2b3560,-2px 0 0 #2b3560"></div>'
+  +'<button id="gLinkGen" style="width:100%;padding:11px;border-radius:10px;border:1px solid #5d3fd3;background:#2a1f52;color:#e7dcff;font:inherit;font-size:13px;font-weight:bold">Generate a code</button>'
+  +'<div id="gLinkBox" style="display:none;margin-top:8px;text-align:center"><div style="font-size:11px;color:#8fa0c8">Give this code to the Pi account</div>'
+  +'<div id="gLinkCode" style="font:700 28px/1.2 Courier New,monospace;letter-spacing:7px;color:#5fd0c4;margin:6px 0"></div>'
   +'<div id="gLinkLeft" style="font-size:11px;color:#8fa0c8"></div></div></div>'
   +'<div id="gLinkB" style="display:none">'
-  +'<input id="gLinkIn" maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="7-character code" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:20px;letter-spacing:6px;text-align:center;text-transform:uppercase">'
-  +'<button id="gLinkGo" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:14px;font-weight:bold">Link Google Account</button></div>'
-  +'<div id="gLinkM" style="font-size:12px;line-height:1.5;margin-top:8px;color:#c7d2ee"></div></div>';
- box.appendChild(d);
+  +'<input id="gLinkIn" maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="7-character code" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2b3560;background:#0b0e17;color:#fff;font:inherit;font-size:18px;letter-spacing:5px;text-align:center;text-transform:uppercase">'
+  +'<button id="gLinkGo" style="width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:13px;font-weight:bold">Link Google Account</button></div>'
+  +'<div id="gLinkM" style="font-size:12px;line-height:1.5;margin-top:8px;color:#c7d2ee"></div>';
+ host.appendChild(d);
  $('gLinkGen').onclick=gen;
  $('gLinkGo').onclick=claim;
  var inp=$('gLinkIn');if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter')claim();});
