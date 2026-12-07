@@ -4714,11 +4714,16 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function ensureSet(){
   var set=document.getElementById('xSet');if(!set)return;
   /* v644: keep the block last, even when another section is added to Settings later. */
-  /* v645: the last visible section is the Pi one, so the Account block joins that same container. */
-  var _anchor=document.getElementById('bzPiSec');
-  var _host=(_anchor&&_anchor.parentNode)||document.getElementById('xSetN')||set;
+  /* v646: put the block after whatever section is visually last on the screen, whatever container it lives in. */
   var _sec=document.getElementById('bzSetOutSec');
-  if(_sec&&(_sec.parentNode!==_host||_host.lastElementChild!==_sec))_host.appendChild(_sec);
+  if(_sec){
+   var best=null,bt=-1;
+   [].forEach.call(set.querySelectorAll('.sec'),function(e){
+    if(e===_sec)return;var r=e.getBoundingClientRect();if(r.height<40)return;if(r.top>bt){bt=r.top;best=e;}
+   });
+   var _host=(best&&best.parentNode)||document.getElementById('xSetN')||set;
+   if(_host.lastElementChild!==_sec)_host.appendChild(_sec);
+  }
   if(setBtn&&setBtn.parentNode)return;
   var sec=document.createElement('div');sec.className='sec';sec.id='bzSetOutSec';
   sec.innerHTML='<h3>ACCOUNT</h3>';
