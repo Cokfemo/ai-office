@@ -5277,3 +5277,25 @@ setTimeout(function(){try{paint();}catch(e){}},1500);
 setTimeout(function(){try{paint();}catch(e){}},4000);
 try{Z.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){try{guard(u);}catch(e){}try{paint();}catch(e){}});}).catch(function(){});}catch(e){}
 }catch(e){}})();
+
+/* v696: a member whose handle is on the account but not on this device could not post. The post path
+   reads the handle from this device and falls back to the word "member", which the rules refuse,
+   so the first post from a fresh member was rejected by the server. Seed the handle from the
+   account once, and never overwrite a handle that is already on this device. */
+(function(){try{
+var Z=window.__bz;if(!Z||!Z.fb)return;var busy=false;
+function seed(){
+ if(busy)return;
+ var u=null;try{u=Z.user&&Z.user();}catch(e){}
+ if(!u||!u.uid)return;
+ try{if(String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').replace(/^@/,''))return;}catch(e){}
+ busy=true;
+ Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'publicProfiles',u.uid));}).then(function(d){
+  var h=(d&&d.exists&&d.exists())?String((d.data()||{}).handle||'').replace(/^@/,''):'';
+  if(h){try{localStorage.setItem('femo-handle-v1',JSON.stringify(h));}catch(e){}}
+  busy=false;
+ }).catch(function(){busy=false;});
+}
+setTimeout(seed,2500);setTimeout(seed,6000);
+setInterval(function(){if(!document.hidden)seed();},5000);
+}catch(e){}})();
