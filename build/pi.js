@@ -42,7 +42,7 @@ if(_ar){
  _ar['Active until the trial ends']='\u0634\u063a\u0627\u0644 \u0644\u062d\u062f \u0622\u062e\u0631 \u0627\u0644\u062a\u062c\u0631\u0628\u0629';
 }}catch(e){}
 function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function dstr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function dstr(ms){ms=Number(ms)||0;if(ms<=0)return '';var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 
 /* ---- styles ---- */
 var st=document.createElement('style');
@@ -340,11 +340,15 @@ if(document.body.classList.contains('pi-unk')){
   cl.style.display='flex';
  }else if(cl){cl.style.display='none';}
 }
-var paidNow=trialOn()||PAID>Date.now();
-var act=!!(S.active||paidNow);
+/* v691: the card must never print a date it does not have. Paid expiry first, then the trial,
+   then the subscribe lines. A zero or missing date is never formatted. */
+var subEnd=(S.active&&Number(S.expires)>Date.now())?Number(S.expires):((Number(PAID)||0)>Date.now()?Number(PAID):0);
+var trialEnd=(T.end>Date.now())?T.end:0;
 var line,btn='';
-if(act){
- line='Active until <b>'+dstr(S.expires)+'</b>.';
+if(subEnd>0){
+ line=tr('Active until')+' <b>'+dstr(subEnd)+'</b>.';
+}else if(trialEnd>0){
+ line=tr('Active until the trial ends')+' <b>'+dstr(trialEnd)+'</b>.';
 }else if(!PI){
  line='Subscribe with Pi. Paying happens inside Pi Browser.';
  btn='<button class="piBtn" id="piHqBtn" style="margin-top:9px;padding:11px 18px;border-radius:11px;border:1px solid #3a4670;background:#1b2340;color:#8fa0c8;font:inherit;font-size:13px;font-weight:bold" disabled>'+tr('Subscribe, 1 Pi / 30 days')+'</button>';
