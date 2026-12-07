@@ -2255,7 +2255,7 @@ try{new MutationObserver(function(){if(set.style.display==='block')build();}).ob
 (function(){
 function rd(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function myh(){return String(rd('femo-handle-v1','')||'').toLowerCase();}
-function badge(h){if(String(h||'').toLowerCase()!=='femo')return '';if(window.__bzFounder)return '<span class="ceoB">FOUNDER</span>';return '<span class="bzW" dir="ltr"><svg viewBox="0 0 6235 1280" style="height:1.2em;width:auto;display:inline-block;vertical-align:-0.18em" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></span>';}
+function badge(h){if(String(h||'').toLowerCase()!=='femo')return '';if(window.__bzBzOff===true)return '';if(window.__bzFounder)return '<span class="ceoB">FOUNDER</span>';return '<span class="bzW" dir="ltr"><svg viewBox="0 0 6235 1280" style="height:1.2em;width:auto;display:inline-block;vertical-align:-0.18em" role="img" aria-label="BOTZAAR"><use href="#bzLG"/></svg></span>';}
 function av(h,size,col){size=size||26;var s=String(h||'?'),mine=myh()&&s.toLowerCase()===myh();
  if(mine){var ph=rd('femo-photo-v1','')||'';if(typeof ph==='string'&&ph.indexOf('data:image/')===0)return '<img src="'+ph+'" alt="" style="width:'+size+'px;height:'+size+'px;object-fit:cover;border-radius:50%;display:block">';}
  if(window.__bzRobotImg)return window.__bzRobotImg(s,size,mine?(rd('femo-robocol-v1','')||''):(col||''));
@@ -4895,9 +4895,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function myHandle(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
  function myState(){try{var s=window.__bzPiDbg;return !!(s&&s.loaded&&s.linked&&s.on);}catch(e){return false;}}
  function coinFor(h){ var r=recs[h];
-  if(h===myHandle()&&myState()){ return marks({bzBadge:(r&&r.bzBadge),piVerified:(r&&r.piVerified),piUid:(r&&r.piUid),piBadge:(r&&r.piBadge)}); }
+  if(h===myHandle()&&myState()){ return marks({bzBadge:(r&&r.bzBadge),piVerified:(r&&r.piVerified),piUid:(r&&r.piUid),piBadge:(r&&r.piBadge)},h); }
   if(!r){want(h);return '';} if(r.state!=='ready')return '';
-  return marks(r); }
+  return marks(r,h); }
  function rowsFor(h){var out=[],rows=document.querySelectorAll('.nmx2');
   for(var i=0;i<rows.length;i++){var el=rows[i];var hd=el.getAttribute('data-h');
    if(!hd){var inr=el.querySelector('[data-h]');if(inr)hd=inr.getAttribute('data-h');}
@@ -4917,11 +4917,13 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
    }).then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});
     var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};
     recs[h]={state:'ready',piUid:String(p.piUid||''),piVerified:p.piVerified===true,bzBadge:p.bzBadge===true,piBadge:(typeof p.piBadge==='boolean')?p.piBadge:true};
+  if(String(h||'').toLowerCase()==='femo')window.__bzBzOff=(p.bzBadge!==true);
     paint(h);
    }).catch(function(){recs[h]={state:'ready',piUid:'',piBadge:true};});
   }catch(e){recs[h]={state:'ready',piUid:'',piBadge:true};} }
  var prevCeo=window.__bzCeo;
- function seed(h,rec){ if(!rec)return; recs[h]={state:'ready',piUid:String(rec.piUid||''),piVerified:rec.piVerified===true,bzBadge:rec.bzBadge===true,piBadge:(typeof rec.piBadge==='boolean')?rec.piBadge:true}; }
+ function seed(h,rec){ if(!rec)return; recs[h]={state:'ready',piUid:String(rec.piUid||''),piVerified:rec.piVerified===true,bzBadge:rec.bzBadge===true,piBadge:(typeof rec.piBadge==='boolean')?rec.piBadge:true};
+  if(String(h||'').toLowerCase()==='femo')window.__bzBzOff=(rec.bzBadge!==true); }
  window.__bzCeo=function(h,rec){
   var hd=String(h||'').toLowerCase();
   if(rec&&typeof rec==='object')seed(hd,rec);
@@ -4932,12 +4934,35 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  /* v659: one decision for the two marks. Botzaar badge is admin-granted (bzBadge), the Pi coin is the
     verified link: piVerified stamped by the server, piUid present, piBadge not forced off. */
  function bzB(){try{return (window.__bzId&&window.__bzId.badge)?window.__bzId.badge('femo'):'';}catch(e){return '';}}
- function marks(rec){ var out='';
-  try{ if(rec&&rec.bzBadge===true){out+=bzB();}
-   if(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false&&window.__bzPiB){out+=window.__bzPiB();}
+ /* v704: at most one mark per name. BOTZAAR belongs to the owner's account alone and shows only while
+    his flag is on; with it off his Pi badge comes back. Everyone else shows the Pi badge if they are Pi. */
+ function marks(rec,h){ var out='';
+  try{
+   var hd=String(h||'').toLowerCase();
+   var mineBz=(hd==='femo')&&rec&&rec.bzBadge===true;
+   if(mineBz){out+=bzB();}
+   else if(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false&&window.__bzPiB){out+=window.__bzPiB();}
   }catch(e){} return out; }
  window.__bzMarks=marks;
  window.__bzPiOk=function(rec){try{return !!(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false);}catch(e){return false;}};
+ /* v704: the older badge sweeps run independently of each other, so a row could end up wearing both
+    marks. This pass keeps one: if a BOTZAAR wordmark is there, the Pi coin is removed from that row. */
+ (function(){
+  function tidy(root){
+   if(!root||!root.querySelectorAll)return;
+   var bz=root.querySelectorAll('.bzW,.ceoB');
+   if(!bz.length)return;
+   var pi=root.querySelectorAll('.piB');
+   for(var i=0;i<pi.length;i++){try{pi[i].parentNode.removeChild(pi[i]);}catch(e){}}
+  }
+  setInterval(function(){
+   try{
+    var own=document.getElementById('xNm');if(own)tidy(own);
+    var rows=document.querySelectorAll('.nmx2,.nm2');
+    for(var i=0;i<rows.length;i++)tidy(rows[i]);
+   }catch(e){}
+  },800);
+ })();
  window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
  window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
  document.addEventListener('click',function(e){
