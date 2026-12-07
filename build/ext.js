@@ -5119,10 +5119,19 @@ function paint(){
    return FB.F.getDoc(FB.F.doc(FB.db,'users',cu.uid)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):{};}).catch(function(){return {};});
  }).then(function(x){x=x||{};
    var lk=String(x.piUid||''),lu=String(x.piUser||'');
+   /* v702: the PI NETWORK row is rewritten here too, because the card is rebuilt with "Not linked"
+      hardcoded every time Settings opens, which used to wipe the state read from the account record. */
+   var row=document.getElementById('bzPiState'),rb=document.getElementById('bzPiLink'),sw=document.getElementById('bzPiSw');
    if(lk){
+     if(row)row.textContent='\u2066@'+(lu||lk)+'\u2069';
+     if(rb){rb.textContent='Unlink';rb.setAttribute('data-a','un');}
+     if(sw){sw.disabled=false;}
      t.innerHTML='Pi linked: <b style="color:#7ee2a8">'+E(lu?('@'+lu):lk)+'</b>';
      a.style.display='none';b.style.display='none';if(box)box.style.display='none';S.code='';S.exp=0;return;
    }
+   if(row&&/@/.test(row.textContent||'')){row.textContent='Not linked';}
+   if(rb){rb.textContent='Link';rb.setAttribute('data-a','ln');}
+   if(sw){sw.disabled=true;sw.classList.remove('on');}
    if(piOnly(u)){a.style.display='none';b.style.display='block';t.innerHTML='Enter the 7-character code from your Google account.';}
    else{b.style.display='none';a.style.display='block';t.innerHTML='';
      if(S.code){if(box)box.style.display='block';$('gLinkCode').textContent=S.code;tick();}else if(box){box.style.display='none';}}
