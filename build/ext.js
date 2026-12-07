@@ -5066,3 +5066,212 @@ window.__bzKeyWire=function(k){
  }
  setInterval(scan,800);scan();setTimeout(scan,300);setTimeout(scan,1500);
 }catch(e){}})();
+
+/* v694: move a Pi account into a Google account with a 7-character code.
+   Google side: generate a code in Settings. Pi side: Settings -> Link Google Account, type the code.
+   The Pi account hands over its badge fields and its posts and projects, then stops being a way in.
+   Nothing here writes another account's records: the Pi account writes the claim on the code document
+   it was given, and the Google account writes its own badge and its own copies when it reads it. */
+(function(){try{
+var Z=window.__bz;if(!Z||!Z.fb)return;
+var ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',TTL=15*60*1000,MAXN=60;
+var S={busy:false,code:'',exp:0,done:false,timer:0};
+var $=function(i){return document.getElementById(i);};
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function setMsg(t,er){var m=$('gLinkM');if(m){m.textContent=t||'';m.style.color=er?'#ff9c9c':'#7ee2a8';}}
+function piOnly(u){try{return !!(u&&u.email&&/@pi\.botzaar\.invalid$/i.test(String(u.email)));}catch(e){return false;}}
+function rnd(n){var s='';try{var a=new Uint8Array(n);crypto.getRandomValues(a);for(var i=0;i<n;i++)s+=ALPHA.charAt(a[i]%ALPHA.length);}catch(e){for(var j=0;j<n;j++)s+=ALPHA.charAt(Math.floor(Math.random()*ALPHA.length));}return s;}
+function sec(){return $('gLinkSec');}
+
+function mount(){
+ if(sec())return true;
+ var ac=$('acSt');var box=ac&&ac.closest&&ac.closest('.sec');if(!box||!box.parentNode)return false;
+ var d=document.createElement('div');d.className='sec';d.id='gLinkSec';
+ d.innerHTML='<h3>PI ACCOUNT <em style="background:#5d3fd322;color:#b9a6ff;border-color:#5d3fd3">PI</em></h3>'
+  +'<div class="acct"><div id="gLinkT" style="font-size:12px;color:#c7d2ee;line-height:1.5;margin-bottom:8px"></div>'
+  +'<div id="gLinkA" style="display:none">'
+  +'<button id="gLinkGen" style="width:100%;padding:12px;border-radius:12px;border:1px solid #5d3fd3;background:#2a1f52;color:#e7dcff;font:inherit;font-size:14px;font-weight:bold">Generate a code</button>'
+  +'<div id="gLinkBox" style="display:none;margin-top:10px;text-align:center"><div style="font-size:11px;color:#8fa0c8">Give this code to the Pi account</div>'
+  +'<div id="gLinkCode" style="font:700 30px/1.2 "Courier New",Courier,monospace;letter-spacing:8px;color:#5fd0c4;margin:8px 0;text-shadow:2px 0 0 #2b3560,-2px 0 0 #2b3560"></div>'
+  +'<div id="gLinkLeft" style="font-size:11px;color:#8fa0c8"></div></div></div>'
+  +'<div id="gLinkB" style="display:none">'
+  +'<input id="gLinkIn" maxlength="7" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="7-character code" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2b3560;background:#10141f;color:#fff;font:inherit;font-size:20px;letter-spacing:6px;text-align:center;text-transform:uppercase">'
+  +'<button id="gLinkGo" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #5fd0c4;background:#5fd0c4;color:#000;font:inherit;font-size:14px;font-weight:bold">Link Google Account</button></div>'
+  +'<div id="gLinkM" style="font-size:12px;line-height:1.5;margin-top:8px;color:#c7d2ee"></div></div>';
+ box.parentNode.insertBefore(d,box.nextSibling);
+ $('gLinkGen').onclick=gen;
+ $('gLinkGo').onclick=claim;
+ var inp=$('gLinkIn');if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter')claim();});
+ return true;
+}
+
+function paint(){
+ if(!mount())return;
+ var u=null;try{u=Z.user&&Z.user();}catch(e){}
+ var t=$('gLinkT'),a=$('gLinkA'),b=$('gLinkB');if(!t||!a||!b)return;
+ if(!u){t.textContent='Sign in first.';a.style.display='none';b.style.display='none';return;}
+ if(piOnly(u)){
+  a.style.display='none';b.style.display='block';
+  t.innerHTML='This is a Pi account. To use it with your Google account, generate a code there (Settings, then Generate a code), and type it here. Your posts, projects and Pi badge move to the Google account.';
+ }else{
+  b.style.display='none';a.style.display='block';
+  t.innerHTML='Link your Pi account to this account. Generate a code here, then open Botzaar on the Pi account: Settings, then Link Google Account, and type the code. The code works once and lasts 15 minutes.';
+ }
+ if(S.code){$('gLinkBox').style.display='block';$('gLinkCode').textContent=S.code;tick();}
+ else{$('gLinkBox').style.display='none';}
+}
+
+function tick(){
+ var e=$('gLinkLeft');if(!e)return;
+ if(!S.code){e.textContent='';return;}
+ var ms=S.exp-Date.now();
+ if(ms<=0){S.code='';S.exp=0;$('gLinkBox').style.display='none';setMsg('That code expired. Generate a new one.',1);return;}
+ var m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000);
+ e.textContent='Waiting for the Pi account. Expires in '+m+':'+('0'+s).slice(-2);
+}
+
+function gen(){
+ if(S.busy)return;S.busy=true;setMsg('Generating...',0);
+ Z.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;
+  if(!u){S.busy=false;setMsg('Sign in first.',1);return;}
+  if(piOnly(u)){S.busy=false;setMsg('This is a Pi account. The code is generated on the Google account.',1);return;}
+  var code=rnd(7),exp=Date.now()+TTL;
+  return F.setDoc(F.doc(FB.db,'linkCodes',code),{googleUid:u.uid,ts:Date.now(),exp:exp,used:false}).then(function(){
+   S.code=code;S.exp=exp;S.done=false;S.busy=false;
+   try{F.setDoc(F.doc(FB.db,'users',u.uid),{linkCode:code,linkCodeTs:Date.now()},{merge:true}).catch(function(){});}catch(e){}
+   setMsg('Code ready. Type it on the Pi account.',0);paint();
+  }).catch(function(err){S.busy=false;
+   var c=(err&&(err.code||err.message))||'refused';
+   setMsg(/permission|insufficient/i.test(String(c))?'The linking rules are not switched on yet, so no code was made. Nothing changed.':'Could not create the code ('+c+'). Nothing changed.',1);});
+ }).catch(function(){S.busy=false;setMsg('Could not reach Botzaar. Try again.',1);});
+}
+
+function claim(){
+ var inp=$('gLinkIn');var c=String((inp&&inp.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(c.length!==7){setMsg('The code is 7 characters. Check it and try again.',1);return;}
+ if(S.busy)return;S.busy=true;setMsg('Checking the code...',0);
+ Z.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;
+  if(!u){S.busy=false;setMsg('Sign in first.',1);return;}
+  if(!piOnly(u)){S.busy=false;setMsg('This account is not a Pi account.',1);return;}
+  var me=u.uid;
+  return F.getDoc(F.doc(FB.db,'linkCodes',c)).then(function(d){
+   if(!d||!d.exists||!d.exists())throw new Error('That code was not found. Check it and try again.');
+   var x=d.data()||{};
+   if(x.used)throw new Error('That code was already used. Ask for a new one.');
+   if(Number(x.exp||0)<Date.now())throw new Error('That code has expired. Ask for a new one.');
+   if(String(x.googleUid||'')===me)throw new Error('That code belongs to this account.');
+   setMsg('Moving your account...',0);
+   return Promise.all([
+    F.getDoc(F.doc(FB.db,'publicProfiles',me)).catch(function(){return null;}),
+    F.getDocs(F.query(F.collection(FB.db,'posts'),F.where('uid','==',me),F.limit(MAXN))).catch(function(){return null;}),
+    F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',me),F.limit(MAXN))).catch(function(){return null;})
+   ]).then(function(r){
+    var pp=(r[0]&&r[0].exists&&r[0].exists())?(r[0].data()||{}):{};
+    var posts=[];try{r[1].forEach(function(q){var v=q.data()||{};if(v.kind==='text'&&v.text)posts.push({text:String(v.text).slice(0,280),ts:Number(v.ts)||Date.now()});});}catch(e){}
+    var projs=[];try{r[2].forEach(function(q){var v=q.data()||{};if(v.title)projs.push({title:String(v.title).slice(0,40),note:String(v.note||'').slice(0,300),ts:Number(v.ts)||Date.now()});});}catch(e){}
+    var hd=String(pp.handle||'').replace(/^@/,'');
+    var up={used:true,piUid:me,piUser:String((window.__pi&&window.__pi.state&&window.__pi.state.user&&window.__pi.state.user.username)||pp.piUser||''),piAt:Date.now(),claimTs:Date.now(),handle:hd,name:String(pp.name||'').slice(0,20),bio:String(pp.bio||'').slice(0,80),fig:String(pp.fig||''),rc:String(pp.robotColour||''),posts:posts,projects:projs};
+    return F.updateDoc(F.doc(FB.db,'linkCodes',c),up).then(function(){
+     return F.getDoc(F.doc(FB.db,'linkCodes',c)).then(function(chk){
+      if(!chk||!chk.exists||!chk.exists()||!chk.data().used)throw new Error('The code could not be marked as used. Nothing was removed.');
+      return retire(FB,me,hd,x.googleUid,posts.length,projs.length);
+     });
+    });
+   });
+  });
+ }).then(function(res){
+  S.busy=false;S.done=true;
+  setMsg('Done. This Pi account is now part of your Google account. Sign in with Google from now on.',0);
+  var b=$('gLinkB');if(b)b.style.display='none';
+ }).catch(function(err){
+  S.busy=false;setMsg((err&&err.message)||'That did not work. Nothing was changed.',1);
+ });
+}
+
+/* The Pi account gives up its own records. Its posts and projects were copied into the claim first,
+   so the Google account can put them back under itself. Its own record keeps a note of where it went,
+   which is what stops it being a way in. */
+function retire(FB,me,hd,googleUid,nP,nJ){
+ var F=FB.F,jobs=[];
+ function del(col,id){jobs.push(F.deleteDoc(F.doc(FB.db,col,id)).catch(function(){}));}
+ return F.getDocs(F.query(F.collection(FB.db,'posts'),F.where('uid','==',me),F.limit(MAXN))).catch(function(){return null;}).then(function(sn){
+  try{sn.forEach(function(q){del('posts',q.id);});}catch(e){}
+  return F.getDocs(F.query(F.collection(FB.db,'publicProjects'),F.where('uid','==',me),F.limit(MAXN))).catch(function(){return null;});
+ }).then(function(sn2){
+  try{sn2.forEach(function(q){del('publicProjects',q.id);});}catch(e){}
+  return Promise.all(jobs);
+ }).then(function(){
+  return F.setDoc(F.doc(FB.db,'users',me),{mergedInto:googleUid,mergedAt:Date.now(),piUid:me},{merge:true}).catch(function(){});
+ }).then(function(){
+  return F.deleteDoc(F.doc(FB.db,'publicProfiles',me)).catch(function(){});
+ }).then(function(){
+  if(!hd)return null;
+  return F.deleteDoc(F.doc(FB.db,'handles',hd)).catch(function(){});
+ }).then(function(){
+  try{F.setDoc(F.doc(FB.db,'acct',me),{mergedInto:googleUid,mergedAt:Date.now()},{merge:true}).catch(function(){});}catch(e){}
+  try{if(window.__bzSetBossName)window.__bzSetBossName('');}catch(e){}
+  return true;
+ });
+}
+
+/* Google side: pick the claim up, now or the next time this account opens the app. */
+function apply(FB,claim,code){
+ var F=FB.F,u=FB.auth.currentUser;if(!u)return Promise.resolve(false);
+ var uid=u.uid;
+ return F.getDoc(F.doc(FB.db,'publicProfiles',uid)).catch(function(){return null;}).then(function(pp){
+  var hd=String(((pp&&pp.exists&&pp.exists())?(pp.data()||{}).handle:'')||'').replace(/^@/,'');
+  var badge={piUid:String(claim.piUid||''),piUser:String(claim.piUser||''),piAt:Number(claim.piAt)||Date.now(),piBadge:true};
+  var jobs=[];
+  jobs.push(F.setDoc(F.doc(FB.db,'users',uid),Object.assign({},badge,{linkCode:'',linkDone:Date.now(),piVerifiedAt:badge.piAt}),{merge:true}).catch(function(){}));
+  jobs.push(F.setDoc(F.doc(FB.db,'publicProfiles',uid),badge,{merge:true}).catch(function(){}));
+  jobs.push(F.setDoc(F.doc(FB.db,'publicProfiles',uid),{piVerified:true},{merge:true}).catch(function(){}));
+  var nP=0,nJ=0;
+  (claim.posts||[]).slice(0,MAXN).forEach(function(p,i){
+   if(!p||!p.text||!hd)return;nP++;
+   jobs.push(F.setDoc(F.doc(FB.db,'posts',uid+'_'+String(Number(p.ts)||Date.now())+'_'+i),{uid:uid,handle:hd,kind:'text',text:String(p.text).slice(0,280),ts:Number(p.ts)||Date.now()}).catch(function(){}));
+  });
+  (claim.projects||[]).slice(0,MAXN).forEach(function(pr,i){
+   if(!pr||!pr.title||!hd)return;nJ++;
+   jobs.push(F.setDoc(F.doc(FB.db,'publicProjects',uid+'_'+String(Number(pr.ts)||Date.now())+'_p'+i),{uid:uid,handle:hd,title:String(pr.title).slice(0,40),note:String(pr.note||'').slice(0,300),ts:Number(pr.ts)||Date.now(),created:Number(pr.ts)||Date.now()}).catch(function(){}));
+  });
+  return Promise.all(jobs).then(function(){
+   if(code){try{F.deleteDoc(F.doc(FB.db,'linkCodes',code)).catch(function(){});}catch(e){}}
+   S.code='';S.done=true;paint();
+   setMsg('Linked. The Pi badge is on this account'+(nP?', '+nP+' post'+(nP===1?'':'s')+' copied':'')+(nJ?', '+nJ+' project'+(nJ===1?'':'s')+' copied':'')+'.',0);
+   return true;
+  });
+ });
+}
+
+function poll(){
+ if(!S.code||S.busy)return;
+ Z.fb().then(function(FB){var F=FB.F,u=FB.auth.currentUser;if(!u)return;
+  return F.getDoc(F.doc(FB.db,'linkCodes',S.code)).then(function(d){
+   if(!d||!d.exists||!d.exists()){S.code='';S.exp=0;paint();return;}
+   var x=d.data()||{};
+   if(Number(x.exp||0)<Date.now()&&!x.used){S.code='';S.exp=0;paint();setMsg('That code expired. Generate a new one.',1);return;}
+   if(x.used&&x.piUid){S.busy=true;apply(FB,x,S.code).catch(function(){S.busy=false;});}
+  }).catch(function(){});
+ }).catch(function(){});
+}
+
+/* The Pi account is not a way in once it has moved. */
+function guard(u){
+ if(!u||!piOnly(u))return;
+ if(guard['x'+u.uid])return;guard['x'+u.uid]=1;
+ Z.fb().then(function(FB){var F=FB.F;
+  return F.getDoc(F.doc(FB.db,'users',u.uid)).then(function(d){
+   var x=(d&&d.exists&&d.exists())?(d.data()||{}):{};
+   if(!x.mergedInto)return;
+   var m=$('gLinkM');
+   try{alert('This Pi account is now part of a Google account. Sign in with Google from now on.');}catch(e){}
+   try{FB.A.signOut(FB.auth);}catch(e){}
+  }).catch(function(){});
+ }).catch(function(){});
+}
+
+setInterval(function(){if(document.hidden)return;try{paint();tick();poll();}catch(e){}},3000);
+setTimeout(function(){try{paint();}catch(e){}},1500);
+setTimeout(function(){try{paint();}catch(e){}},4000);
+try{Z.fb().then(function(FB){FB.A.onAuthStateChanged(FB.auth,function(u){try{guard(u);}catch(e){}try{paint();}catch(e){}});}).catch(function(){});}catch(e){}
+}catch(e){}})();
