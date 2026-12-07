@@ -2222,7 +2222,10 @@ function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q
  var pn=q('#xProfNote');if(pn){var tx=D.nick?'Public. Anyone signed in can see this.':'Private. Your name, bio and projects are hidden. Your avatar and counts stay visible.';if(pn.textContent!==tx)pn.textContent=tx;}
  [].forEach.call(N.querySelectorAll('#xHmSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===D.hm);});
  [].forEach.call(N.querySelectorAll('#xNickSeg button'),function(b){b.classList.toggle('on',(b.getAttribute('data-v')==='1')===!!D.nick);b.disabled=!!q('#xPubB').disabled;});
- [].forEach.call(N.querySelectorAll('#xLgG button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===D.lang);});
+ /* v674: the language row shows the language actually in use, and it takes the first slot. */
+ var _live=D.lang;try{if(window.__bzLangCur)_live=window.__bzLangCur();}catch(e){}
+ [].forEach.call(N.querySelectorAll('#xLgG button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===_live);});
+ var _g=N.querySelector('#xLgG');if(_g){var _on=_g.querySelector('button.on');if(_on&&_g.firstElementChild!==_on)_g.insertBefore(_on,_g.firstElementChild);}
  var sv=$('xSetSave');if(sv){var _v=false;try{_v=getComputedStyle(set).display!=='none';}catch(e){}var _dirty=!same(A,D);if(savedFlash&&_v){sv.className='on ok';sv.firstChild.disabled=true;sv.firstChild.setAttribute('data-st','saved');sv.firstChild.textContent='\u2713 '+L('Saved');sv.firstChild.setAttribute('aria-label',L('Saved'));return;}sv.className=(_v&&_dirty)?'on':'';sv.firstChild.disabled=busy;sv.firstChild.setAttribute('data-st',busy?'saving':'save');sv.firstChild.textContent=busy?'\u22ef':L('Save');sv.firstChild.setAttribute('aria-label',L('Save'));}}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function flip(el,key,want){if(!el||el.disabled)return Promise.resolve(false);if(on(el)===want)return Promise.resolve(true);el.click();var n=0;return (function poll(){return wait(250).then(function(){n++;if(on(el)===want)return true;if(n>16)return false;return poll();});})();}
