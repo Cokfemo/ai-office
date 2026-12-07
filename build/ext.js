@@ -4924,9 +4924,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  window.__bzPiOk=function(rec){try{return !!(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false);}catch(e){return false;}};
  /* v663: the Pi rows sit above the language block. */
  function liftPi(){try{var g=document.getElementById('xLgG'),pi=document.getElementById('bzPiSec');
-  if(!g||!pi)return;var lg=g;while(lg&&lg!==document.body&&!(lg.className||'').match(/\bsec\b/))lg=lg.parentElement;
-  if(!lg||lg===document.body)return;if(pi.compareDocumentPosition(lg)&Node.DOCUMENT_POSITION_FOLLOWING)return;
-  lg.parentNode.insertBefore(pi,lg);}catch(e){}}
+  if(!g||!pi||!pi.parentNode)return;var par=pi.parentNode,lg=g;
+  while(lg&&lg.parentNode!==par)lg=lg.parentNode;
+  if(!lg||lg===pi)return;if(pi.compareDocumentPosition(lg)&Node.DOCUMENT_POSITION_FOLLOWING)return;
+  par.insertBefore(pi,lg);}catch(e){}}
  setInterval(function(){try{if(!document.hidden)liftPi();}catch(e){}},1500);
  window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
  window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
