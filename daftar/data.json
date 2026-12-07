@@ -1,7 +1,7 @@
 {
   "title": "الدفتر",
   "subtitle": "كل شغلنا في مكان واحد، علشان مننساش حاجة",
-  "updated_at": "2026-12-08T01:11:59+02:00",
+  "updated_at": "2026-12-08T01:51:23+02:00",
   "generated_by": "update.py",
   "sections": [
     {
@@ -34,7 +34,7 @@
       "id": "botzaar",
       "title": "بوتزار",
       "note": "موقع مكاتب للـ AI agents. الأرقام الحقيقية في تاب «أرقام».",
-      "as_of": "2026-12-08T01:11:59+02:00",
+      "as_of": "2026-12-08T01:51:23+02:00",
       "source": "كوميتات ريبو جيت هاب",
       "url": "https://botzaar.github.io/"
     },
@@ -56,7 +56,7 @@
       "id": "lehkeda",
       "title": "قناة ليه كده",
       "note": "قناة يوتيوب (@lehkeda_docs): فيديو + شورت عن أخبار موثّقة.",
-      "as_of": "2026-12-08T01:11:59+02:00",
+      "as_of": "2026-12-08T01:51:23+02:00",
       "source": "فيد يوتيوب القناة",
       "url": "https://www.youtube.com/channel/UCHUQXJ4NXLnzfSA4bFc0oxw"
     },
@@ -94,7 +94,7 @@
       "id": "daftar",
       "title": "الدفتر (الصفحة دي)",
       "note": "صفحة واحدة بتقرا ملف JSON واحد. مفيش سيرفر ومفيش داتابيز.",
-      "as_of": "2026-12-08T01:11:59+02:00",
+      "as_of": "2026-12-08T01:51:23+02:00",
       "source": "السكريبت اللي بيبني الملف"
     },
     {
@@ -127,24 +127,6 @@
     }
   ],
   "items": [
-    {
-      "project": "botzaar",
-      "title": "نسخة الإنتاج",
-      "status": "open",
-      "detail": "آخر كوميت v721 · 8 ديسمبر",
-      "as_of": "2026-12-08T01:10:27+02:00",
-      "source": "كوميت ريبو botzaar.github.io",
-      "url": "https://github.com/botzaar/botzaar.github.io/commits/main"
-    },
-    {
-      "project": "botzaar",
-      "title": "نسخة التجربة",
-      "status": "open",
-      "detail": "آخر كوميت v721 · 8 ديسمبر",
-      "as_of": "2026-12-08T01:10:16+02:00",
-      "source": "كوميت ريبو ai-office",
-      "url": "https://github.com/Cokfemo/ai-office/commits/main"
-    },
     {
       "project": "lehkeda",
       "title": "آخر فيديو منشور",
@@ -191,19 +173,19 @@
     },
     {
       "project": "botzaar",
-      "title": "نسخة التجربة — اتنشرت على الموقع الرسمي",
+      "title": "نسخة التجربة 717 نزلت على الرسمي",
       "status": "done",
-      "detail": "أول شاشة للأوفيس الفاضي وإصلاح اسم مستخدم Pi بقوا على botzaar.github.io (نسخة 719). التجربة عليها 720: إصلاح إنشاء المفتاح.",
-      "as_of": "2026-12-08T00:53:42+02:00",
-      "source": "كوميت v719",
-      "url": "https://github.com/Cokfemo/ai-office/commits/main"
+      "detail": "717 كانت على التجربة، ونزلت على botzaar.github.io الساعة 12:32. البيلد دلوقتي 734 على النسختين.",
+      "as_of": "2026-12-08T00:32:11+02:00",
+      "source": "كوميت v717 على botzaar.github.io",
+      "url": "https://github.com/botzaar/botzaar.github.io/commits/main"
     },
     {
       "project": "botzaar",
       "title": "اسم مستخدم Pi ظهر غلط في الأدمن",
       "status": "waiting",
-      "detail": "إصلاح الاسم كان في 717 لكن الملف كله كان واقف بسبب خطأ في السطر، فاتصلح في 719 وبقى شغال على الموقع الرسمي. اللي فاضل إن اسمك الحقيقي يتسجل، وده محتاج تسجيل دخول Pi حقيقي جوه Pi Browser منك انت.",
-      "as_of": "2026-12-08T00:53:42+02:00",
+      "detail": "الكود اتصلح على 717: الأدمن مبقاش يطبع بادئة id كأنها اسم المستخدم. اللي فاضل إن اسمك الحقيقي يتسجل، وده محتاج تسجيل دخول Pi حقيقي جوه Pi Browser منك انت.",
+      "as_of": "2026-12-08T00:31:00+02:00",
       "source": "سجل main — تصحيح 8 ديسمبر",
       "next": "تدخل Pi Browser وتسجل دخول Pi مرة واحدة، فالاسم الحقيقي يتسجل."
     },
@@ -444,18 +426,17 @@
     {
       "project": "daftar",
       "title": "النسخة الأولى",
-      "status": "open",
-      "detail": "كل المشاريع وكل البنود المفتوحة والمقفولة. بتزيد من غير ما الصفحة تتغير.",
-      "as_of": "2026-12-08T01:11:59+02:00",
-      "source": "السكريبت اللي بيبني الملف",
-      "next": "أي شغل جديد يتسجل هنا في نفس اليوم."
+      "status": "done",
+      "detail": "الصفحة شغالة على cokfemo.github.io/ai-office/daftar: بتقرا ملف واحد، وأرقام البيلد بتتقرا حية من GitHub كل مرة تتفتح.",
+      "as_of": "2026-12-08T00:26:00+02:00",
+      "source": "رفعها على GitHub Pages"
     },
     {
       "project": "daftar",
       "title": "سكريبت التحديث",
       "status": "done",
       "detail": "بيجيب أرقام النسخ من جيت هاب وآخر فيديو من يوتيوب، وبيشيل أي رقم من غير وقته ومصدره.",
-      "as_of": "2026-12-08T01:11:59+02:00",
+      "as_of": "2026-12-08T01:51:23+02:00",
       "source": "scripts/update.py"
     },
     {
@@ -518,6 +499,15 @@
       "as_of": "2026-12-04T00:00:00+02:00",
       "source": "سؤالي — من غير رد",
       "next": "تأكيدك للخريطة."
+    },
+    {
+      "project": "botzaar",
+      "title": "فيلم ستوري بوتزار — v7 اترفض",
+      "status": "open",
+      "detail": "v7 اترفض علشان هلال أخضر مفصول في الهامش الشمال حوالين x200/y1085 في مقطع DONE TODAY عند 30.5–34.5 ثانية.",
+      "as_of": "2026-12-08T01:41:00+02:00",
+      "source": "main — رفضك لـ v7، 1:41",
+      "next": "مسح 15.0–22.5 و30.5–34.5 و50.5–54.5، وستيلز للتلات مقاطع."
     }
   ],
   "decisions": [
@@ -570,18 +560,18 @@
     {
       "label": "نسخة بوتزار الرسمية",
       "repo": "botzaar/botzaar.github.io",
-      "value": "721",
+      "value": "734",
       "unit": "botzaar.github.io",
-      "as_of": "2026-12-08T01:10:27+02:00",
+      "as_of": "2026-12-08T01:43:44+02:00",
       "source": "كوميت ريبو botzaar.github.io",
       "url": "https://github.com/botzaar/botzaar.github.io/commits/main"
     },
     {
       "label": "نسخة التجربة",
       "repo": "Cokfemo/ai-office",
-      "value": "721",
+      "value": "734",
       "unit": "ai-office",
-      "as_of": "2026-12-08T01:10:16+02:00",
+      "as_of": "2026-12-08T01:43:43+02:00",
       "source": "كوميت ريبو ai-office",
       "url": "https://github.com/Cokfemo/ai-office/commits/main"
     },
@@ -599,19 +589,19 @@
       "label": "بوتزار — الموقع الرسمي",
       "url": "https://botzaar.github.io/",
       "note": "النسخة اللي عليها الناس",
-      "as_of": "2026-12-08T01:11:59+02:00"
+      "as_of": "2026-12-08T01:51:23+02:00"
     },
     {
       "label": "بوتزار — نسخة التجربة",
       "url": "https://cokfemo.github.io/ai-office/build/",
       "note": "التعديلات بتتجرب هنا الأول",
-      "as_of": "2026-12-08T01:11:59+02:00"
+      "as_of": "2026-12-08T01:51:23+02:00"
     },
     {
       "label": "قناة ليه كده",
       "url": "https://www.youtube.com/channel/UCHUQXJ4NXLnzfSA4bFc0oxw",
       "note": "فيديو + شورت",
-      "as_of": "2026-12-08T01:11:59+02:00"
+      "as_of": "2026-12-08T01:51:23+02:00"
     },
     {
       "label": "الجمهورية سكان",
