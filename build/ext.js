@@ -4992,3 +4992,24 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(scan,900);
  window.addEventListener('resize',function(){try{var a=document.querySelectorAll('.bzEye');for(var i=0;i<a.length;i++)place(a[i].__inp,a[i]);}catch(e){}},{passive:true});
 }catch(e){}})();
+/* v675: reveal the API key from the Instinct connection card. Hidden by default, copy in one tap,
+   a second tap hides it, and any tap outside hides it. */
+window.__bzKeyWire=function(k){
+ try{
+  var row=document.getElementById('bzKeyRow');if(!row||!k)return;
+  var btn=document.getElementById('bzKeyShow'),box=document.getElementById('bzKeyBox'),val=document.getElementById('bzKeyVal'),cp=document.getElementById('bzKeyCopy');
+  if(!btn||!box||!val||!cp)return;
+  if(val.textContent!==k)val.textContent=k;
+  if(btn.__bzKeyWired)return;btn.__bzKeyWired=1;
+  function hide(){box.style.display='none';btn.textContent='Show API key';}
+  btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
+   if(box.style.display==='block'){hide();}else{box.style.display='block';btn.textContent='Hide API key';}});
+  box.addEventListener('click',function(e){e.stopPropagation();});
+  cp.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
+   var t=val.textContent||'';if(!t)return;
+   try{if(typeof window.doCopy==='function'){window.doCopy(t,cp,'Copied','Copy');return;}}catch(err){}
+   try{navigator.clipboard.writeText(t);}catch(err){}
+   cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},1500);});
+  document.addEventListener('click',function(ev){try{if(box.style.display!=='block')return;if(row.contains(ev.target))return;hide();}catch(e){}},true);
+ }catch(e){}
+};
