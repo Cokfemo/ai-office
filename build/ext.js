@@ -4714,7 +4714,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  function ensureSet(){
   var set=document.getElementById('xSet');if(!set)return;
   /* v644: keep the block last, even when another section is added to Settings later. */
-  var _host=document.getElementById('xSetN')||set;
+  /* v645: the last visible section is the Pi one, so the Account block joins that same container. */
+  var _anchor=document.getElementById('bzPiSec');
+  var _host=(_anchor&&_anchor.parentNode)||document.getElementById('xSetN')||set;
   var _sec=document.getElementById('bzSetOutSec');
   if(_sec&&(_sec.parentNode!==_host||_host.lastElementChild!==_sec))_host.appendChild(_sec);
   if(setBtn&&setBtn.parentNode)return;
@@ -4725,7 +4727,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   setBtn.onclick=function(){try{setBtn.disabled=true;setBtn.textContent='Signing out...';}catch(e){}out();};
   sec.appendChild(setBtn);
   /* v643: he wants Sign out last, so the block goes at the very bottom of the settings list. */
-  var host=document.getElementById('xSetN')||set;
+  var _a=document.getElementById('bzPiSec');
+  var host=(_a&&_a.parentNode)||document.getElementById('xSetN')||set;
   host.appendChild(sec);
  }
  var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
