@@ -2958,7 +2958,6 @@ function build(){
  var d=document.createElement('div');d.id='bzPiSec';
  d.innerHTML='<div class="cap">PI NETWORK</div><div class="card">'
   +'<div class="row"><span>Pi account</span><span class="st" id="bzPiState">Not linked</span><button type="button" class="b" id="bzPiLink" data-a="ln">Link</button></div>'
-  +'<div class="row"><span>Show Pi badge</span><button type="button" class="sw" id="bzPiSw" role="switch" disabled></button></div>'
   +'<div class="row"><span>Password to sign in inside Pi Browser</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
   +'<div id="bzPwTip" style="font-size:11.5px;color:#8fa0c8;line-height:1.45;text-align:left;margin:0 0 8px">Created with Google? Set a password here in Safari or Chrome, then sign in inside Pi Browser with your email and this password.</div>'
   +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
@@ -3543,7 +3542,6 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var row=document.getElementById('xBadgeRow');
   if(!row){
    row=document.createElement('div');row.id='xBadgeRow';
-   row.innerHTML='<span>Show Pi badge</span><button type="button" class="sw2" id="xBadgeSw" role="switch"></button>';
    host.appendChild(row);
    var b=document.getElementById('xBadgeSw');
    b.onclick=function(){var o=document.getElementById('bzPiSw');if(o&&!o.disabled){o.click();}setTimeout(tick,400);};
@@ -3723,14 +3721,13 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  }
  function host(){return document.getElementById('xPiHost')||document.getElementById('xLinkSec');}
  function row(){return document.getElementById('xPiBadgeRow');}
- function build(){
+ function build(){return; /* v661: member switch removed */
    var h=host();if(!h||row())return;
    var old=document.getElementById('xBadgeRow');if(old)old.style.display='none';
    var o2=document.getElementById('bzPiSw');if(o2&&o2.closest){var r2=o2.closest('.row');if(r2)r2.style.display='none';}
    var n0=document.getElementById('xBadgeNote');if(n0)n0.style.display='none';
    var d=document.createElement('div');d.id='xPiBadgeRow';
    d.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid #1d2440';
-   d.innerHTML='<span style="flex:1;font-size:14px;color:#e8ecf8">'+TT('Show Pi badge')+'</span><button type="button" id="xPiBadgeSw" role="switch" aria-label="'+TT('Show Pi badge')+'" style="position:relative;width:46px;height:26px;border-radius:13px;border:0;background:#2b3560;cursor:pointer;padding:0"></button>';
    var note=document.createElement('div');note.id='xPiBadgeNote';note.style.cssText='font-size:11px;line-height:1.45;color:#8fa0c8;padding:0 2px 10px;display:none';
    h.appendChild(d);h.appendChild(note);
    var sw=d.querySelector('#xPiBadgeSw');
