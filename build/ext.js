@@ -2347,6 +2347,8 @@ if(!startLang()){var _k=0,_t=setInterval(function(){_k++;if(startLang()||_k>120)
 function paintGrid(){
   [].forEach.call(document.querySelectorAll('#xLang .xlgb'),function(b){var c=NAMES[(b.textContent||'').trim()];var on=(c===cur);
     b.style.background=on?'#5fd0c4':'#161c2e';b.style.borderColor=on?'#5fd0c4':'#2b3560';b.style.color=on?'#000':'#fff';b.style.fontWeight=on?'bold':'normal';});
+  /* v673: the language in use takes the first slot, whichever way the block was painted. */
+  var _l=document.querySelector('#xLangL');if(_l){var _act=null;[].forEach.call(_l.children,function(x){if(x.classList&&x.classList.contains('xlgb')&&NAMES[(x.textContent||'').trim()]===cur)_act=x;});if(_act&&_l.firstElementChild!==_act)_l.insertBefore(_act,_l.firstElementChild);}
   var sb=$('setBar');if(sb)sb.style.display='none';
   var sv=$('xSetSave');if(sv)sv.style.display='block';
   try{if(window.__bzPillPaint)window.__bzPillPaint();}catch(e){}
