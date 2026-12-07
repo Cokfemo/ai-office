@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Admin Femo</title>
 <style>
+  .bzTgl{font:inherit;font-size:11px;font-weight:bold;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid #2b3560;background:#141a2b;color:#7d8aa8;cursor:pointer;vertical-align:middle}
+  .bzTgl.on{border-color:#5fd0c4;background:#123c39;color:#5fd0c4}
+  .bzTgl:active{transform:scale(.97)}
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:#0b0e17;color:#e8ecf4;font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -563,7 +566,8 @@ th{font-size:10px;letter-spacing:.06em}
       var lsN=lsOf(u.__id),onN=isOn(lsN);
       tr.setAttribute('data-ls',String(lsN));
       var newTag=LIVE.seen[u.__id]?'':' <span class="tag new">new</span>';
-      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag+'</td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
+      tr.innerHTML='<td data-l="Username"><i class="dot'+(onN?' on':'')+'" title="'+(onN?'Online now':'Offline')+'"></i>'+esc(h)+newTag
+        +' <button type="button" class="bzTgl'+((u.bzBadge===true)?' on':'')+'" title="BOTZAAR badge for @'+esc(h)+'" aria-pressed="'+((u.bzBadge===true)?'true':'false')+'">BOTZAAR '+((u.bzBadge===true)?'ON':'OFF')+'</button></td><td data-l="Email">'+emTxt+'</td><td data-l="Pi user">'+pi+'</td>';
       if(state.edit){
         var td=document.createElement('td');td.className='kebabcell';
         var kb=document.createElement('button');kb.type='button';kb.className='kebab';kb.setAttribute('aria-label','Actions for '+h);kb.textContent='\u22ee';
@@ -572,16 +576,12 @@ th{font-size:10px;letter-spacing:.06em}
         b1.onclick=function(ev){ev.stopPropagation();closeMenus();suspend(u,!u.blocked)};
         var b2=document.createElement('button');b2.type='button';b2.className='danger';b2.textContent='Delete';
         b2.onclick=function(ev){ev.stopPropagation();closeMenus();del(u)};
-        /* v703: badges are set here, on the member's profile record, so the change shows on their profile
-           on any device. The Pi circle stays tied to the Pi link: this can only hide or show it. */
-        var b3=document.createElement('button');b3.type='button';b3.textContent='BOTZAAR badge: '+(u.bzBadge===true?'ON':'OFF');
-        b3.onclick=function(ev){ev.stopPropagation();closeMenus();badgeSet(u,'bzBadge',u.bzBadge!==true)};
-        var b4=document.createElement('button');b4.type='button';b4.textContent='Pi circle: '+((u.piBadge===false)?'OFF':'ON');
-        b4.onclick=function(ev){ev.stopPropagation();closeMenus();badgeSet(u,'piBadge',u.piBadge===false)};
-        menu.appendChild(b1);menu.appendChild(b2);menu.appendChild(b3);menu.appendChild(b4);
+        menu.appendChild(b1);menu.appendChild(b2);
         kb.onclick=function(ev){ev.stopPropagation();var was=menu.classList.contains('open');closeMenus();if(!was)menu.classList.add('open');};
         td.appendChild(kb);td.appendChild(menu);tr.appendChild(td);
       }
+      var tg=tr.querySelector('.bzTgl');
+      if(tg)tg.onclick=function(ev){ev.stopPropagation();ev.preventDefault();var want=!(u.bzBadge===true);badgeSet(u,want);};
       tr.onclick=function(){openUser(u)};
       tb.appendChild(tr);
     });
@@ -626,8 +626,7 @@ th{font-size:10px;letter-spacing:.06em}
     h+='<div class="sect">Pi</div><div class="dl">'
       +row('Pi user',(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid))?('@'+esc(String(p.piUser||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUser)||p.piUid))):'not linked')
       +row('Pi uid',val(p.piUid||(state.meta&&state.meta[p.__id]&&state.meta[p.__id].piUid)))
-      +row('BOTZAAR badge',p.bzBadge===true?'on':'off')
-      +row('Pi circle',p.piBadge===false?'off':'on')
+      +row('Badge',p.piBadge===false?'off':'on')
       +row('Subscription',sb?('<span class="big">'+esc(String(sb.amount!=null?sb.amount:1))+' Pi</span> until '+fmt(sb.expires)):(ud&&ud.piSub?('1 Pi until '+fmt(ud.piSub.expires)):'<span class="mono">none recorded</span>'))
       +'</div>';
     h+='<div class="sect">Everything else on the record</div><div class="dl">';
@@ -647,24 +646,17 @@ th{font-size:10px;letter-spacing:.06em}
     box.innerHTML=h;
   }
 
-  async function badgeSet(u,field,on){
+  /* v703: one BOTZAAR badge switch per member, next to the member in the list. It writes bzBadge on
+     that member's profile record, so the pill follows them to any device. The Pi circle is not here:
+     it follows the Pi link. */
+  async function badgeSet(u,on){
     var name=u.handle||u.username||u.__id;
-    if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
-      say('note','This account is protected. Badges are not changed here for it.','err');return;
-    }
-    if(field==='bzBadge'&&on&&!(confirm('Give '+name+' the BOTZAAR badge?')))return;
-    if(field==='bzBadge'&&!on&&!(confirm('Remove the BOTZAAR badge from '+name+'?')))return;
     try{
-      var patch={};patch[field]=!!on;
-      await db.collection('publicProfiles').doc(u.__id).set(patch,{merge:true});
-      if(field==='piBadge'){
-        say('note',on?('Pi circle shown for '+name+'. It only appears if the account has a verified Pi link.'):('Pi circle hidden for '+name+'.'),'ok');
-      }else{
-        say('note',(on?'BOTZAAR badge given to ':'BOTZAAR badge removed from ')+name+'.','ok');
-      }
-      logAction(field==='bzBadge'?(on?'badge-on':'badge-off'):(on?'pi-circle-on':'pi-circle-off'),u); load();
+      await db.collection('publicProfiles').doc(u.__id).set({bzBadge:!!on},{merge:true});
+      say('note',(on?'BOTZAAR badge on for ':'BOTZAAR badge off for ')+name+'.','ok');
+      logAction(on?'badge-on':'badge-off',u); load();
     }catch(e){
-      say('note','Could not change the badge: '+((e&&(e.code||e.message))||'refused')+'. The Firestore rules do not allow the owner to write this member\'s record.','err');
+      say('note','Could not change the badge for '+name+': '+((e&&(e.code||e.message))||'refused')+'. The Firestore rules do not allow the owner to write this member\'s record yet.','err');
     }
   }
   async function suspend(u,on){
