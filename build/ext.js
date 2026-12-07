@@ -4829,8 +4829,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   var go=el('bzDelGo'),msg=el('bzDelM'),inp=el('bzDelUn');
   function typed(){return String((inp&&inp.value)||'').replace(/^@/,'').trim().toLowerCase();}
   function matches(){return !!uname&&typed()===uname.toLowerCase();}
-  function paintGo(){if(!go)return;go.style.opacity=matches()?'1':'.5';}
-  if(inp){inp.oninput=paintGo;setTimeout(function(){try{inp.focus();}catch(e){}},150);}
+  /* v649: the rejection must never sit under a value that is now right, so any edit clears it. */
+  function paintGo(){if(!go)return;go.style.opacity=matches()?'1':'.5';if(msg&&matches()){msg.textContent='';}}
+  if(inp){inp.oninput=function(){if(msg)msg.textContent='';paintGo();};setTimeout(function(){try{inp.focus();}catch(e){}},150);}
   paintGo();
   go.onclick=function(){
    if(busy)return;var u=null;try{u=FBref.auth.currentUser;}catch(e){}
