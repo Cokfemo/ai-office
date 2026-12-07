@@ -3581,7 +3581,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  if(!pb)return;
  var s1=document.getElementById('gS1');if(!s1)return;
  var L=document.documentElement.getAttribute('lang')||'en';
- var PI={en:'Continue with Pi.',ar:'أكمل باستخدام Pi.',it:'Continua con Pi.',fr:'Continuer avec Pi.',es:'Continúa con Pi.',pt:'Continue com Pi.',ru:'Продолжить с Pi.',zh:'继续使用 Pi。',ko:'Pi로 계속하기',hi:'Pi के साथ जारी रखें'};
+ var PI={en:'',ar:'',it:'',fr:'',es:'',pt:'',ru:'',zh:'',ko:'',hi:''};
  window.__bzPiLine=function(){var L2='';try{var _v=JSON.parse(localStorage.getItem('femo-lang-v1')||'""');if(_v)L2=String(_v);}catch(e){}if(!L2)L2=document.documentElement.getAttribute('lang')||'en';return '<b style="color:#fff">Step 1 of 6.</b>';};
  var t=null;
  [].forEach.call(s1.children,function(c){if(!t&&c.id!=='bzGLogo'&&/Step 1 of 6/i.test(c.textContent||''))t=c;});
