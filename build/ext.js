@@ -4930,3 +4930,44 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!t)return; setTimeout(function(){try{window.__bzPiRepaintOwn();}catch(x){}},60);
  },true);
 }catch(e){}})();
+
+/* v669: one show-password eye for every password field in the app. It starts hidden, the eye reveals it,
+   and the same button hides it again. One module covers every field, including ones built later. */
+(function(){try{
+ var css=document.createElement('style');
+ css.textContent='.bzEyeWrap{position:relative}'+
+  '.bzEye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;padding:0;margin:0;color:#8fa0c8;cursor:pointer;border-radius:8px;z-index:3}'+
+  '.bzEye:active{background:rgba(255,255,255,.06)}'+
+  '.bzEye svg{width:19px;height:19px;display:block}'+
+  '.bzEye.on{color:#5fd0c4}';
+ document.head.appendChild(css);
+ var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
+ var OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M3 3l18 18"/></svg>';
+ function wire(inp){
+  try{
+   if(!inp||inp.__bzEye||inp.type!=='password')return;
+   var par=inp.parentNode;if(!par)return;
+   inp.__bzEye=1;
+   if(getComputedStyle(par).position==='static')par.classList.add('bzEyeWrap');
+   inp.style.paddingRight='42px';
+   var b=document.createElement('button');
+   b.type='button';b.className='bzEye';b.setAttribute('aria-label','Show password');b.setAttribute('aria-pressed','false');
+   b.innerHTML=EYE;
+   b.onclick=function(ev){
+    ev.preventDefault();ev.stopPropagation();
+    var show=inp.type==='password';
+    inp.type=show?'text':'password';
+    b.innerHTML=show?OFF:EYE;
+    b.classList.toggle('on',show);
+    b.setAttribute('aria-label',show?'Hide password':'Show password');
+    b.setAttribute('aria-pressed',show?'true':'false');
+    try{var n=inp.value.length;inp.focus();inp.setSelectionRange(n,n);}catch(e){inp.focus();}
+   };
+   par.appendChild(b);
+  }catch(e){}
+ }
+ function scan(){try{var a=document.querySelectorAll('input[type="password"]');for(var i=0;i<a.length;i++)wire(a[i]);}catch(e){}}
+ scan();
+ try{new MutationObserver(function(){scan();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+ setInterval(scan,1200);
+}catch(e){}})();
