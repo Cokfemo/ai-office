@@ -4930,44 +4930,60 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!t)return; setTimeout(function(){try{window.__bzPiRepaintOwn();}catch(x){}},60);
  },true);
 }catch(e){}})();
-
-/* v669: one show-password eye for every password field in the app. It starts hidden, the eye reveals it,
-   and the same button hides it again. One module covers every field, including ones built later. */
+/* v670: one show-password eye for every password field. It is anchored to the field's own box, not to
+   whatever container happens to hold it, and a stray button from a rebuilt form is removed. */
 (function(){try{
  var css=document.createElement('style');
- css.textContent='.bzEyeWrap{position:relative}'+
-  '.bzEye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;padding:0;margin:0;color:#8fa0c8;cursor:pointer;border-radius:8px;z-index:3}'+
-  '.bzEye:active{background:rgba(255,255,255,.06)}'+
+ css.textContent='.bzEye{position:absolute;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;padding:0;margin:0;color:#8fa0c8;cursor:pointer;border-radius:8px;z-index:5}'+
+  '.bzEye:active{background:rgba(255,255,255,.07)}'+
   '.bzEye svg{width:19px;height:19px;display:block}'+
   '.bzEye.on{color:#5fd0c4}';
  document.head.appendChild(css);
  var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>';
  var OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M3 3l18 18"/></svg>';
+ function place(inp,b){
+  try{
+   var par=inp.parentNode;if(!par||!inp.offsetParent)return;
+   if(getComputedStyle(par).position==='static')par.style.position='relative';
+   var top=inp.offsetTop+inp.offsetHeight/2;
+   b.style.top=top+'px';
+   b.style.right='8px';
+   b.style.transform='translateY(-50%)';
+  }catch(e){}
+ }
  function wire(inp){
   try{
-   if(!inp||inp.__bzEye||inp.type!=='password')return;
-   var par=inp.parentNode;if(!par)return;
-   inp.__bzEye=1;
-   if(getComputedStyle(par).position==='static')par.classList.add('bzEyeWrap');
+   if(!inp||inp.type!=='password'||!inp.parentNode)return;
+   if(inp.__bzEye&&inp.__bzEye.parentNode===inp.parentNode&&inp.__bzEye.__inp===inp){place(inp,inp.__bzEye);return;}
+   if(inp.__bzEye&&inp.__bzEye.parentNode)inp.__bzEye.parentNode.removeChild(inp.__bzEye);
    inp.style.paddingRight='42px';
    var b=document.createElement('button');
    b.type='button';b.className='bzEye';b.setAttribute('aria-label','Show password');b.setAttribute('aria-pressed','false');
-   b.innerHTML=EYE;
+   b.innerHTML=EYE;b.__inp=inp;
    b.onclick=function(ev){
     ev.preventDefault();ev.stopPropagation();
     var show=inp.type==='password';
     inp.type=show?'text':'password';
-    b.innerHTML=show?OFF:EYE;
-    b.classList.toggle('on',show);
+    b.innerHTML=show?OFF:EYE;b.classList.toggle('on',show);
     b.setAttribute('aria-label',show?'Hide password':'Show password');
     b.setAttribute('aria-pressed',show?'true':'false');
     try{var n=inp.value.length;inp.focus();inp.setSelectionRange(n,n);}catch(e){inp.focus();}
    };
-   par.appendChild(b);
+   inp.parentNode.appendChild(b);
+   inp.__bzEye=b;
+   place(inp,b);
   }catch(e){}
  }
- function scan(){try{var a=document.querySelectorAll('input[type="password"]');for(var i=0;i<a.length;i++)wire(a[i]);}catch(e){}}
+ function scan(){
+  try{
+   var all=document.querySelectorAll('.bzEye');
+   for(var k=0;k<all.length;k++){var bb=all[k];if(!bb.__inp||!bb.__inp.isConnected||bb.__inp.type!=='password'||bb.parentNode!==bb.__inp.parentNode){bb.parentNode.removeChild(bb);}}
+   var a=document.querySelectorAll('input[type="password"]');
+   for(var i=0;i<a.length;i++)wire(a[i]);
+  }catch(e){}
+ }
  scan();
  try{new MutationObserver(function(){scan();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
- setInterval(scan,1200);
+ setInterval(scan,900);
+ window.addEventListener('resize',function(){try{var a=document.querySelectorAll('.bzEye');for(var i=0;i<a.length;i++)place(a[i].__inp,a[i]);}catch(e){}},{passive:true});
 }catch(e){}})();
