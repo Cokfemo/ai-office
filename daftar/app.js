@@ -9,9 +9,11 @@
   var dataTimeEl = document.getElementById('data-time');
   var readTimeEl = document.getElementById('read-time');
   var staleEl = document.getElementById('stale');
+  var liveEl = document.getElementById('live');
   var refreshBtn = document.getElementById('refresh');
 
   var DATA = null;
+  var LIVE = { status: 'idle', got: 0, total: 0, at: null };
 
   var timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
     day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit'
@@ -233,6 +235,11 @@
         var grid = el('div', 'nums');
         nums.forEach(function (n) {
           var card = el('article', 'num');
+          if (n.live) {
+            var lh = el('div', 'num-live');
+            lh.appendChild(el('span', 'badge live', 'حيّ الآن'));
+            card.appendChild(lh);
+          }
           card.appendChild(el('div', 'v', n.value));
           if (n.unit) card.appendChild(el('div', 'u', n.unit));
           card.appendChild(el('div', 'l', n.label));
@@ -253,6 +260,82 @@
     }
 
     if (!shown) main.appendChild(el('p', 'empty', 'مفيش حاجة هنا دلوقتي.'));
+  }
+
+  var GH_RE = /^v(\d+)\b/i;
+
+  function githubNumber(repo) {
+    var url = 'https://api.github.com/repos/' + repo + '/commits?per_page=20';
+    return fetch(url, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (list) {
+        if (!Array.isArray(list)) throw new Error('رد غير متوقع');
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i].commit || {};
+          var first = String(c.message || '').split('\n')[0].trim();
+          var m = first.match(GH_RE);
+          if (m) {
+            var who = c.committer || c.author || {};
+            return { value: m[1], as_of: who.date || null, url: list[i].html_url || null };
+          }
+        }
+        throw new Error('مفيش كوميت vNNN');
+      });
+  }
+
+  function renderLive() {
+    if (!liveEl) return;
+    var total = LIVE.total;
+    if (LIVE.status === 'idle' || !total) { liveEl.hidden = true; return; }
+    liveEl.hidden = false;
+    if (LIVE.status === 'pending') {
+      liveEl.className = 'live';
+      liveEl.textContent = 'بقرا نسخ البيلد الحية من api.github.com…';
+      return;
+    }
+    if (LIVE.status === 'ok') {
+      liveEl.className = 'live live-ok';
+      liveEl.textContent = 'الحي دلوقتي: ' + LIVE.got + ' أرقام اتقروا من api.github.com الساعة ' +
+        fmtFull(LIVE.at) + '. الباقي (المشاريع والبنود و' + (total ? 'باقي الأرقام' : '') +
+        ') من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + '.';
+      return;
+    }
+    if (LIVE.status === 'partial') {
+      liveEl.className = 'live live-warn';
+      liveEl.textContent = 'الحي دلوقتي: ' + LIVE.got + ' من ' + total +
+        ' أرقام اتقروا من api.github.com الساعة ' + fmtFull(LIVE.at) +
+        '. الباقي — ومنهم رقم البيلد اللي مقراش — من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + '.';
+      return;
+    }
+    liveEl.className = 'live live-warn';
+    liveEl.textContent = 'الأرقام الحية مش راضية تتقرا من api.github.com (rate limit أو النت). ' +
+      'كل الأرقام دي من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + ' — مش من اللحظة دي.';
+  }
+
+  function refreshLive() {
+    var targets = (DATA.numbers || []).filter(function (n) { return n.repo; });
+    LIVE.total = targets.length;
+    if (!targets.length) { LIVE.status = 'idle'; renderLive(); return; }
+    LIVE.status = 'pending';
+    renderLive();
+    Promise.all(targets.map(function (n) {
+      return githubNumber(n.repo).then(function (r) {
+        n.value = r.value;
+        n.as_of = r.as_of;
+        if (r.url) n.url = r.url;
+        n.live = true;
+        return true;
+      }).catch(function () { n.live = false; return false; });
+    })).then(function (res) {
+      LIVE.got = res.filter(Boolean).length;
+      LIVE.at = new Date().toISOString();
+      LIVE.status = LIVE.got === LIVE.total ? 'ok' : (LIVE.got ? 'partial' : 'fail');
+      renderLive();
+      if ((location.hash || '').replace('#', '') === 'numbers') renderSection();
+    });
   }
 
   function renderStamp() {
@@ -299,6 +382,7 @@
       renderTabs();
       renderStamp();
       renderSection();
+      refreshLive();
       refreshBtn.disabled = false;
     }).catch(function (e) {
       showError(e && e.message ? e.message : String(e));
