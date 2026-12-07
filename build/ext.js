@@ -2830,7 +2830,7 @@ function paint(){
  if(lk&&lk.uid){st.textContent='\u2066@'+(lk.username||lk.uid)+'\u2069';L.textContent='Unlink';L.setAttribute('data-a','un');sw.disabled=false;if(recBadge())sw.classList.add('on');else sw.classList.remove('on');}
  else{st.textContent='Not linked';L.textContent='Link';L.setAttribute('data-a','ln');sw.disabled=true;sw.classList.remove('on');}
 }
-function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu)return false; var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now(),piBadge:!!badge}; try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){}
+function writeLink(u,badge){ return br().then(function(FB){ var cu=FB.auth.currentUser;if(!cu)return false; var patch={piUid:String(u.uid||''),piUser:String(u.username||''),piAt:Date.now()}; try{FB.F.setDoc(FB.F.doc(FB.db,'publicProfiles',cu.uid),patch,{merge:true}).catch(function(){});}catch(e){}
  /* v624: the link also goes under the Pi id, so Continue with Pi finds this account instead of making a new one. */
  try{FB.F.setDoc(FB.F.doc(FB.db,'piLinks',String(patch.piUid)),{uid:String(cu.uid),handle:String((window.__bz&&window.__bz.handle&&window.__bz.handle())||''),piUid:String(patch.piUid),piUser:String(patch.piUser||''),ts:Date.now()},{merge:true}).catch(function(){});}catch(e){} return FB.F.setDoc(FB.F.doc(FB.db,'users',cu.uid),patch,{merge:true}).then(function(){return true;}).catch(function(e){return false;}); }).catch(function(){return false;}); }
 function linkPi(){
@@ -4882,9 +4882,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  var recs={};
  function myHandle(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
  function myState(){try{var s=window.__bzPiDbg;return !!(s&&s.loaded&&s.linked&&s.on);}catch(e){return false;}}
- function coinFor(h){ if(h===myHandle())return (myState()&&window.__bzPiB)?window.__bzPiB():'';
-  var r=recs[h]; if(!r){want(h);return '';} if(r.state!=='ready')return '';
-  return (r.piUid&&r.piBadge!==false&&window.__bzPiB)?window.__bzPiB():''; }
+ function coinFor(h){ var r=recs[h];
+  if(h===myHandle()&&myState()){ return marks({bzBadge:(r&&r.bzBadge),piVerified:(r&&r.piVerified),piUid:(r&&r.piUid),piBadge:(r&&r.piBadge)}); }
+  if(!r){want(h);return '';} if(r.state!=='ready')return '';
+  return marks(r); }
  function rowsFor(h){var out=[],rows=document.querySelectorAll('.nmx2');
   for(var i=0;i<rows.length;i++){var el=rows[i];var hd=el.getAttribute('data-h');
    if(!hd){var inr=el.querySelector('[data-h]');if(inr)hd=inr.getAttribute('data-h');}
@@ -4903,7 +4904,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
     return FB.F.getDocs(FB.F.query(FB.F.collection(FB.F.db,'publicProfiles'),FB.F.where('handle','==',h),FB.F.limit(1)));
    }).then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});
     var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};
-    recs[h]={state:'ready',piUid:String(p.piUid||''),piBadge:(typeof p.piBadge==='boolean')?p.piBadge:true};
+    recs[h]={state:'ready',piUid:String(p.piUid||''),piVerified:p.piVerified===true,bzBadge:p.bzBadge===true,piBadge:(typeof p.piBadge==='boolean')?p.piBadge:true};
     paint(h);
    }).catch(function(){recs[h]={state:'ready',piUid:'',piBadge:true};});
   }catch(e){recs[h]={state:'ready',piUid:'',piBadge:true};} }
@@ -4914,8 +4915,17 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(hd==='femo'&&prevCeo)return prevCeo(hd);
   return ''; };
  window.__bzPiPaintHeader=function(h,rec){ h=String(h||'').toLowerCase(); if(!h)return;
-  if(rec){recs[h]={state:'ready',piUid:String(rec.piUid||''),piBadge:(typeof rec.piBadge==='boolean')?rec.piBadge:true};}
+  if(rec){recs[h]={state:'ready',piUid:String(rec.piUid||''),piVerified:rec.piVerified===true,bzBadge:rec.bzBadge===true,piBadge:(typeof rec.piBadge==='boolean')?rec.piBadge:true};}
   paint(h); return coinFor(h); };
+ /* v659: one decision for the two marks. Botzaar badge is admin-granted (bzBadge), the Pi coin is the
+    verified link: piVerified stamped by the server, piUid present, piBadge not forced off. */
+ function bzB(){try{return (window.__bzId&&window.__bzId.badge)?window.__bzId.badge('femo'):'';}catch(e){return '';}}
+ function marks(rec){ var out='';
+  try{ if(rec&&rec.bzBadge===true){out+=bzB();}
+   if(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false&&window.__bzPiB){out+=window.__bzPiB();}
+  }catch(e){} return out; }
+ window.__bzMarks=marks;
+ window.__bzPiOk=function(rec){try{return !!(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false);}catch(e){return false;}};
  window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
  window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
  document.addEventListener('click',function(e){
