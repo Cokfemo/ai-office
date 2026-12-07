@@ -1492,7 +1492,7 @@ function dashMap(){}
 var EMPN={},EMPO=[],empEdit=false,empDrag=false;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}
 function empSave(){try{localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
 window.__bzSetBossName=function(n){n=String(n||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(!n)return;EMPN.femo=n;empSave();try{dashRender();}catch(e){}};
-function dispN(nm){return EMPN[nm]||(nm==='hazel'?'API':nm.charAt(0).toUpperCase()+nm.slice(1));}
+function dispN(nm){var v=EMPN[nm];if(v)return v;if(nm==='hazel')return 'API';if(nm==='femo'){var pn='';try{pn=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'').trim();}catch(e){}if(!pn){try{pn=String(localStorage.getItem('bz-nick')||'').trim();}catch(e){}}return pn||'You';}return nm.charAt(0).toUpperCase()+nm.slice(1);}
 function clnT(t){t=String(t==null?'':t);var m=t.match(/^\s*([^:\n]{1,20})\s*:\s*/);if(!m)return t;var p=m[1].trim().toLowerCase();for(var i=1;i<arguments.length;i++){var k=String(arguments[i]||'').toLowerCase(),d='';try{d=String(dispN(arguments[i])||'').toLowerCase();}catch(x){}if(k&&(p===k||p===d))return t.slice(m[0].length);}return t;}
 window.__bzCln=clnT;
 window.__bzName=function(k){try{return dispN(String(k||''));}catch(e){return String(k||'');}};
@@ -2081,7 +2081,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='690';
+   var cur='691';
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
     var x=/ext\.js\?v=(\d+)/.exec(t);if(!x)return;
     var want=x[1];if(want===cur)return;
@@ -2106,5 +2106,5 @@ ar['Active.']='شغال.';
 ar['Active until the trial ends']='شغال لحد آخر التجربة';
 XX='مقفول';
 }catch(e){}})();
-</script><script src="ext.js?v=690"></script><script src="pi.js?v=55"></script></body>
+</script><script src="ext.js?v=691"></script><script src="pi.js?v=55"></script></body>
 </html>
