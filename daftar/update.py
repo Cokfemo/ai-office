@@ -118,16 +118,6 @@ def main():
     for spec in REPOS:
         try:
             ver, dt = github_number(spec["repo"])
-            detail = "آخر كوميت v%s · %s" % (ver, ar_date(dt))
-            live_items.append({
-                "project": "botzaar",
-                "title": spec["title"],
-                "status": "open",
-                "detail": detail,
-                "as_of": iso(dt),
-                "source": spec["source"],
-                "url": spec["url"],
-            })
             live_numbers.append({
                 "label": spec["number_label"],
                 "repo": spec["repo"],
