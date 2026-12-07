@@ -286,8 +286,19 @@
       });
   }
 
+  function ensureLiveStyles() {
+    if (document.getElementById('live-style')) return;
+    var st = document.createElement('style');
+    st.id = 'live-style';
+    st.textContent =
+      '.live{margin:10px 0 0;padding:9px 12px;border:1px solid rgba(128,128,128,.32);border-radius:8px;font-size:11.5px;line-height:1.6}' +
+      '.num-live{margin-bottom:6px}';
+    document.head.appendChild(st);
+  }
+
   function renderLive() {
     if (!liveEl) return;
+    ensureLiveStyles();
     var total = LIVE.total;
     if (LIVE.status === 'idle' || !total) { liveEl.hidden = true; return; }
     liveEl.hidden = false;
