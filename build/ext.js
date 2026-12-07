@@ -862,13 +862,14 @@ if(_pbOnly){/* v677: Pi leads, and the Google option stays under it as the secon
  function _foldSet(on){_fOpen=on;_fold.forEach(function(i){var e=au.querySelector('#'+i);if(e)e.style.display=on?'':'none';});
   var h=au.querySelector('#xApiHint');if(h)h.style.display=on?'':'none';
   _ft.textContent=on?'I already have a Botzaar password':'Hide password sign in';}
- _ft.onclick=function(e){e.preventDefault();_foldSet(!_fOpen);};
+ _ft.onclick=function(e){e.preventDefault();window.__bzPiPwOpen=!_fOpen;_foldSet(!_fOpen);};
  _foldSet(true);au.appendChild(_ft);
  /* v678: the step is rebuilt after this runs, which re-showed the password form. Put the fold back. */
  setInterval(function(){try{
-  if(!_fOpen)return;
-  _fold.forEach(function(i){var e=au.querySelector('#'+i);if(e&&e.style.display!=='none')e.style.display='none';});
-  var hh=au.querySelector('#xApiHint');if(hh&&hh.style.display!=='none')hh.style.display='none';
+  var open=!!window.__bzPiPwOpen;
+  _fold.forEach(function(i){var e=au.querySelector('#'+i);if(!e)return;var want=open?'':'none';if(e.style.display!==want)e.style.display=want;});
+  var hh=au.querySelector('#xApiHint');if(hh){var wh=open?'':'none';if(hh.style.display!==wh)hh.style.display=wh;}
+  if(_fOpen!==!open){_fOpen=!open;_ft.textContent=open?'Hide password sign in':'I already have a Botzaar password';}
  }catch(e){}},700);}
  var _nh=document.createElement('div');_nh.id='xApiHint';_nh.style.cssText='font-size:11.5px;color:#8fa0c8;text-align:left;line-height:1.45;margin:8px 0 0';_nh.textContent='Created your account with Google? Open botzaar.github.io in Safari, sign in with Google, open Settings and set a password. Then come back here and sign in with your email and that password.';var _sgb=au.querySelector('#xAgo');if(_sgb&&_sgb.parentNode)_sgb.parentNode.insertBefore(_nh,_sgb.nextSibling);else au.appendChild(_nh);
 var t=s1.firstElementChild;if(t&&t.nextSibling)s1.insertBefore(au,t.nextSibling);else s1.appendChild(au);
