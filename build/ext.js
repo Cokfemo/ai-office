@@ -1491,7 +1491,7 @@ function go(){
  title(em,'Find me by email',true);sub(em,'Members can always find you by @username. Email search is off unless you turn it on.');
  grp('YOUR OFFICE',hm);
  title(hm,'Home map',true);sub(hm,'Choose which office Home shows.');
- var lg=document.createElement('div');lg.className='sec';lg.id='xLang';lg.innerHTML='<h3>Language</h3><div class="sub2">Pick the app language.</div><div id="xLangL" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>';var langs=[['ar','\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],['en','English'],['it','Italiano'],['fr','Fran\u00e7ais'],['zh','\u4e2d\u6587'],['ko','\ud55c\uad6d\uc5b4'],['hi','\u0939\u093f\u0928\u094d\u0926\u0940'],['ru','\u0420\u0443\u0441\u0441\u043a\u0438\u0439'],['pt','Portugu\u00eas'],['es','Espa\u00f1ol']];var lgl=lg.querySelector('#xLangL');var curLang='ar';try{curLang=JSON.parse(localStorage.getItem('femo-lang-v1'))||'ar';}catch(e){}langs.forEach(function(L,i){var b=document.createElement('button');b.type='button';b.className='xlgb';b.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK SC","Noto Sans Devanagari",sans-serif;font-size:14px';b.textContent=L[1];b._p=function(){var on=L[0]===curLang;b.style.background=on?'#5fd0c4':'#161c2e';b.style.borderColor=on?'#5fd0c4':'#2b3560';b.style.color=on?'#000':'#fff';b.style.fontWeight=on?'bold':'normal';};b.onclick=function(){curLang=L[0];try{localStorage.setItem('femo-lang-v1',JSON.stringify(L[0]));}catch(e){}[].forEach.call(lgl.children,function(x){if(x._p)x._p();});};b._p();lgl.appendChild(b);});
+ var lg=document.createElement('div');lg.className='sec';lg.id='xLang';lg.innerHTML='<h3>Language</h3><div class="sub2">Pick the app language.</div><div id="xLangL" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>';var langs=[['ar','\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],['en','English'],['it','Italiano'],['fr','Fran\u00e7ais'],['zh','\u4e2d\u6587'],['ko','Korean'],['hi','\u0939\u093f\u0928\u094d\u0926\u0940'],['ru','\u0420\u0443\u0441\u0441\u043a\u0438\u0439'],['pt','Portugu\u00eas'],['es','Espa\u00f1ol']];var lgl=lg.querySelector('#xLangL');var curLang='ar';try{curLang=JSON.parse(localStorage.getItem('femo-lang-v1'))||'ar';}catch(e){}langs.forEach(function(L,i){var b=document.createElement('button');b.type='button';b.className='xlgb';b.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:12px;border:1px solid #2b3560;background:#161c2e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK SC","Noto Sans Devanagari",sans-serif;font-size:14px';b.textContent=L[1];b._p=function(){var on=L[0]===curLang;b.style.background=on?'#5fd0c4':'#161c2e';b.style.borderColor=on?'#5fd0c4':'#2b3560';b.style.color=on?'#000':'#fff';b.style.fontWeight=on?'bold':'normal';};b.onclick=function(){curLang=L[0];try{localStorage.setItem('femo-lang-v1',JSON.stringify(L[0]));}catch(e){}[].forEach.call(lgl.children,function(x){if(x._p)x._p();});};b._p();lgl.appendChild(b);});
  hm.parentNode.insertBefore(lg,hm.nextSibling); grp('APP',lg);
  grp('CONNECTION',ia);
  var ih=ia.querySelector('h3');if(ih){ih.textContent='Instinct connection';var q2=document.createElement('button');q2.type='button';q2.className='qi';q2.textContent='?';q2.setAttribute('aria-label','More about this');q2.onclick=function(){ia.classList.toggle('open');};ih.appendChild(q2);}
@@ -2165,7 +2165,7 @@ if(grid){
 /* v28: Settings tidy. One switch per row, a Save button that applies the changes, language picker. Original controls stay in the page (hidden) and do the real work on Save. */
 (function(){
 var $=function(i){return document.getElementById(i);},set=$('xSet');if(!set)return;
-var LANGS=[['ar','\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],['en','English'],['it','Italiano'],['fr','Fran\u00e7ais'],['zh','\u4e2d\u6587'],['ko','\ud55c\uad6d\uc5b4'],['hi','\u0939\u093f\u0928\u094d\u0926\u0940'],['ru','\u0420\u0443\u0441\u0441\u043a\u0438\u0439'],['pt','Portugu\u00eas'],['es','Espa\u00f1ol']];
+var LANGS=[['ar','\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],['en','English'],['it','Italiano'],['fr','Fran\u00e7ais'],['zh','\u4e2d\u6587'],['ko','Korean'],['hi','\u0939\u093f\u0928\u094d\u0926\u0940'],['ru','\u0420\u0443\u0441\u0441\u043a\u0438\u0439'],['pt','Portugu\u00eas'],['es','Espa\u00f1ol']];
 var st=document.createElement('style');st.textContent=
 '#xSet.v3>.grp,#xSet.v3>#xPub,#xSet.v3>#xPubP,#xSet.v3>#xEmF,#xSet.v3>#xLang,#xSet.v3>.sec.hmS,#xSet.v3 #iaRecv,#xSet.v3 #xSet .qi,#xSet.v3 .qi{display:none!important}'+
 '#xSetN{display:flex;flex-direction:column;gap:12px}'+
@@ -2219,7 +2219,7 @@ function build(){
 }
 function paint(){if(!N)return;var A=actual(),dis={nick:q('#xPubB').disabled,ph:q('#xPhB').disabled||!/\S/.test(''),em:q('#xEmB').disabled};
  [].forEach.call(N.querySelectorAll('.sw'),function(b){var k=b.getAttribute('data-k');b.classList.toggle('on',!!D[k]);b.setAttribute('aria-checked',D[k]?'true':'false');b.disabled=(k==='nick'&&q('#xPubB').disabled)||(k==='ph'&&q('#xPhB').disabled&&false)||(k==='em'&&q('#xEmB').disabled);});
- var pn=q('#xProfNote');if(pn){var tx=D.nick?'Public. Anyone signed in sees your name, bio, projects and counts.':'Private. Your name, bio and projects are hidden. Your avatar and counts stay visible.';if(pn.textContent!==tx)pn.textContent=tx;}
+ var pn=q('#xProfNote');if(pn){var tx=D.nick?'Public. Anyone signed in can see this.':'Private. Your name, bio and projects are hidden. Your avatar and counts stay visible.';if(pn.textContent!==tx)pn.textContent=tx;}
  [].forEach.call(N.querySelectorAll('#xHmSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-v')===D.hm);});
  [].forEach.call(N.querySelectorAll('#xNickSeg button'),function(b){b.classList.toggle('on',(b.getAttribute('data-v')==='1')===!!D.nick);b.disabled=!!q('#xPubB').disabled;});
  [].forEach.call(N.querySelectorAll('#xLgG button'),function(b){b.classList.toggle('on',b.getAttribute('data-l')===D.lang);});
@@ -2959,7 +2959,7 @@ function build(){
  d.innerHTML='<div class="cap">PI NETWORK</div><div class="card">'
   +'<div class="row"><span>Pi account</span><span class="st" id="bzPiState">Not linked</span><button type="button" class="b" id="bzPiLink" data-a="ln">Link</button></div>'
   +'<div class="row"><span>Password to sign in inside Pi Browser</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
-  +'<div id="bzPwTip" style="font-size:11.5px;color:#8fa0c8;line-height:1.45;text-align:left;margin:0 0 8px">Created with Google? Set a password here in Safari or Chrome, then sign in inside Pi Browser with your email and this password.</div>'
+  +'<div id="bzPwTip" style="font-size:11.5px;color:#8fa0c8;line-height:1.45;text-align:left;margin:0 0 8px">Set a password to sign in inside Pi Browser.</div>'
   +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
   +'</div><div id="bzPiMsg"></div>';
  var _inPi=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pi=1/.test(location.search))||(/[?&]pimode=1/.test(location.search))||(/pinet\.com|minepi\.com/i.test(document.referrer||''));
@@ -4922,6 +4922,12 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }catch(e){} return out; }
  window.__bzMarks=marks;
  window.__bzPiOk=function(rec){try{return !!(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false);}catch(e){return false;}};
+ /* v663: the Pi rows sit above the language block. */
+ function liftPi(){try{var g=document.getElementById('xLgG'),pi=document.getElementById('bzPiSec');
+  if(!g||!pi)return;var lg=g;while(lg&&lg!==document.body&&!(lg.className||'').match(/\bsec\b/))lg=lg.parentElement;
+  if(!lg||lg===document.body)return;if(pi.compareDocumentPosition(lg)&Node.DOCUMENT_POSITION_FOLLOWING)return;
+  lg.parentNode.insertBefore(pi,lg);}catch(e){}}
+ setInterval(function(){try{if(!document.hidden)liftPi();}catch(e){}},1500);
  window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
  window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
  document.addEventListener('click',function(e){
