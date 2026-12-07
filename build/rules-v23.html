@@ -23,8 +23,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#111726;border:1px sol
 </style>
 </head>
 <body>
-<h1>Botzaar rules V23</h1><p style="max-width:640px;line-height:1.6">V23 fixes a real fault: a member could not save their own profile settings (the Private/Public switch, name, bio) once their record carried a field the member rule did not list, because the rule checked every key on the document. A member write is now checked on the fields it actually changes, so untouched fields no longer block the save. The field checks are the same as V21, and the owner-only bzBadge rule is unchanged.</p>
-<p>Changes from V13: public projects can carry a link, photo, created date and robot color; owners can refresh their project timeline posts so edits show everywhere; profiles can show the total project count.</p>
+<h1>Botzaar rules V23</h1><p style="max-width:640px;line-height:1.6">V23 closes one hole in V22. In V22 the rule that lets an assistant post to an office with its key also matched a signed-in member, so any member could post into any other member's office. V23 adds one condition, request.auth == null, to that branch: the key branch now applies only to a caller with no sign-in. Assistants are unaffected because they post with no sign-in and the key in the path. Nothing else in V22 changed.</p>
 <div class="steps">
   <b>Two taps</b>
   <ol>
