@@ -2967,7 +2967,6 @@ function build(){
  if(!_inPi){var _hint=document.createElement('div');_hint.id='bzPiHint';_hint.style.cssText='font-size:11.5px;color:#8fa0c8;margin-top:8px;line-height:1.45;text-align:left';_hint.textContent='To link Pi, open botzaar.github.io inside Pi Browser.';var _cd=d.querySelector('.card');if(_cd)_cd.appendChild(_hint);}
  N.appendChild(d);
  document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
- document.getElementById('bzPiSw').onclick=toggleBadge;
  recPull();
  /* v624: the Pi row used to re-read its record every 60 seconds for as long as the app was open.
     It now reads when Settings is opened and when the row is painted, not on a timer. */
@@ -3556,7 +3555,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var pb=document.getElementById('xPiB');
   if(pb&&linked&&!pb.disabled){window.__T(pb,'Pi is linked');pb.style.opacity='.7';pb.disabled=true;}
  }
- setInterval(tick,1000);tick();
+ /* v661: the member badge switch is gone; the badge is automatic. */
 }catch(e){}})();
 /* v610: this used to hide the Google buttons and the "or" divider inside Pi Browser, and it ran after
    the block that shows them, so it won. An account made with Google has no password, so that member
