@@ -643,7 +643,17 @@ gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
  claim(h,function(r){clearTimeout(_wd);busy=false;gb.disabled=false;gb.textContent='Continue';
   if(r==='taken'){ge.textContent='That username is taken. Try another.';return;}
   wr(HK,h);wr(SK,r==='ok'?'claimed':'local');if(needF)applyFig(pick);applyName(nmv);done();if(r==='ok')publish();});};
-function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack;
+/* v654: the username/avatar screen is step 6 of the same flow, not a separate gate that can open over an
+   unfinished flow. A member who has not chosen an assistant and given consent yet is taken through steps 2
+   to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
+   pulled from users/{uid}.acct on sign-in, so a member who finished on another device is not walked again. */
+function onbDone6(){try{
+ if(localStorage.getItem('femo-assistant-set-v1')==='1'&&localStorage.getItem('femo-assistant-perm-v1')==='1')return true;
+ var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
+ var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
+ if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
+}catch(e){}return false;}
+function gateTick(){if(window.__bzGateBack){var gg0=document.getElementById('gate');if(gg0&&gg0.style.display==='none')window.__bzGateBack=false;}var need=(!handle()||!figHave())&&dashUp()&&!window.__bzGateBack&&onbDone6();
  /* v618: this screen is for a signed-in member only. Signed out, the sign-in step comes first. A member whose
     handle exists in their public profile is held back until that lookup has answered, so they never see empty fields. */
  if(need&&!user())need=false;
