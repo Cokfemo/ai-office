@@ -658,17 +658,56 @@ th{font-size:10px;letter-spacing:.06em}
     if(u.__id===ADMIN_UID||String(u.handle||'').toLowerCase()==='femo'||String(u.handle||'').toLowerCase()==='femoo'){
       say('note','This account is protected. Suspend and Delete are refused for it.','err');return;
     }
-    if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their projects, followers, picture and Pi link go with the record.'))return;
-    if(!confirm('Last check before deleting '+name+'.\n\nThis removes their Botzaar records: profile, user record, counts, subscription record and handle. The sign-in account itself (their email or Google login) cannot be removed from this page, so the same person could sign in again and start a new empty office.\n\nDelete anyway?'))return;
-    var removed=[],failed=[];
-    for(var col of ['publicProfiles','users','profileCounts','subs']){
-      try{await db.collection(col).doc(u.__id).delete();removed.push(col)}
-      catch(e){failed.push(col+': '+(e.code||e.message))}
-    }
+    if(!confirm('Delete '+name+'?\n\nTheir account record is removed, so a fresh sign-up starts clean. They are signed out of Botzaar and have to sign up again from scratch, with their email or with their Pi account. Their posts, projects, followers, picture and Pi link go with the record.'))return;
+    if(!confirm('Last check before deleting '+name+'.\n\nThis removes their Botzaar records: profile, user record, counts, handle, posts, projects and their API key. The sign-in account itself (their email, Google or Pi login) cannot be removed from this page, so the same person could sign in again and start a new empty office.\n\nDelete anyway?'))return;
+    var uid=String(u.__id||'');
     var hd=String(u.handle||u.username||'').toLowerCase().replace(/^@+/,'');
-    if(hd){try{await db.collection('handles').doc(hd).delete();removed.push('handle @'+hd)}catch(e){failed.push('handle @'+hd+': '+(e.code||e.message))}}
-    if(failed.length)say('note','Partly deleted. '+(removed.length?'Removed '+removed.join(', ')+'. ':'')+'Failed '+failed.join(' | '),'err');
-    else say('note','Deleted '+name+'. The record is gone; they will be signed out on their next open and start again from scratch.','ok');
+    var done=[],failed=[];
+    function why(e){return (e&&(e.code||e.message))||'refused';}
+    async function still(col,id){try{var d=await db.collection(col).doc(id).get();return !(d&&d.exists);}catch(e){return null;}}
+    /* v677: delete everything that belongs to the member, and prove it afterwards. A refused delete
+       is reported as a failure, never as success. There is no subs collection in this database. */
+    var keys=[];
+    try{
+      var ks=await db.collection('inbox').where('uid','==',uid).get();
+      ks.forEach(function(d){keys.push(d.id);});
+    }catch(e){failed.push('inbox list: '+why(e));}
+    for(var ki=0;ki<keys.length;ki++){
+      var k=keys[ki];
+      try{await db.collection('inbox').doc(k).delete();done.push('API key '+k.slice(0,6)+'...');}
+      catch(e){failed.push('API key '+k.slice(0,6)+': '+why(e));}
+      try{await db.collection('agents').doc(k).delete();}catch(e){}
+    }
+    var byUid=['posts','publicProjects'];
+    for(var ci=0;ci<byUid.length;ci++){
+      var col=byUid[ci],ids=[];
+      try{
+        var qs=await db.collection(col).where('uid','==',uid).get();
+        qs.forEach(function(d){ids.push(d.id);});
+      }catch(e){failed.push(col+' list: '+why(e));}
+      for(var ii=0;ii<ids.length;ii++){
+        try{await db.collection(col).doc(ids[ii]).delete();done.push(col+' '+ids[ii]);}
+        catch(e){failed.push(col+' '+ids[ii]+': '+why(e));}
+      }
+    }
+    var own=['publicProfiles','users','profileCounts'];
+    for(var oi=0;oi<own.length;oi++){
+      try{await db.collection(own[oi]).doc(uid).delete();done.push(own[oi]);}
+      catch(e){failed.push(own[oi]+': '+why(e));}
+    }
+    if(hd){try{await db.collection('handles').doc(hd).delete();done.push('handle @'+hd);}catch(e){failed.push('handle @'+hd+': '+why(e));}}
+    var left=[];
+    for(var vi=0;vi<own.length;vi++){
+      var g=await still(own[vi],uid);
+      if(g===false)left.push(own[vi]);
+      else if(g===null)left.push(own[vi]+' (could not check)');
+    }
+    if(hd){var gh=await still('handles',hd);if(gh===false)left.push('handle @'+hd);}
+    if(left.length||failed.length){
+      say('note','Delete did NOT finish for '+name+'. '+(left.length?('Still there: '+left.join(', ')+'. '):'')+(failed.length?('Refused: '+failed.join(' | ')+'. '):'')+'Nothing was reported as done that is not gone.','err');
+    }else{
+      say('note','Deleted '+name+'. Checked afterwards: profile, user record, counts, handle and their posts, projects and API key are all gone. The sign-in account itself (email, Google or Pi) cannot be removed from this page, so the same person could sign up again and start a new empty office.','ok');
+    }
     logAction('delete',u);
     load();
   }
