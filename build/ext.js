@@ -4720,8 +4720,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   setBtn.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #3a4670;background:#161c2e;color:#e8eefc;font:inherit;font-size:14px;font-weight:800';
   setBtn.onclick=function(){try{setBtn.disabled=true;setBtn.textContent='Signing out...';}catch(e){}out();};
   sec.appendChild(setBtn);
-  /* v641: at the top of Settings, under the title, so it is found without scrolling past the language grid. */
-  set.insertBefore(sec,set.children.length>1?set.children[1]:null);
+  /* v642: the visible list lives inside the settings group, so the row goes at the top of that group. */
+  var host=document.getElementById('xSetN')||set;
+  host.insertBefore(sec,host.firstChild);
  }
  var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
  setInterval(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},900);
