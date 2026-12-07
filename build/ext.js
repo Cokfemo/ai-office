@@ -648,7 +648,9 @@ gb.onclick=function(){if(busy)return;var needU=!handle(),needF=!figHave();
    to 5 first, and this screen opens when that is done. Completion is read from the acct mirror, which is
    pulled from users/{uid}.acct on sign-in, so a member who finished on another device is not walked again. */
 function onbDone6(){try{
- if(localStorage.getItem('femo-assistant-set-v1')==='1'&&localStorage.getItem('femo-assistant-perm-v1')==='1')return true;
+ /* v655: consent alone is not the end of the flow - the key step comes after it, so step 6 waits for the key
+    (or for a claimed username, which a returning member already has). */
+ if(localStorage.getItem('femo-assistant-set-v1')==='1'&&localStorage.getItem('femo-assistant-perm-v1')==='1'&&window.__bzTok)return true;
  var _h=JSON.parse(localStorage.getItem('femo-handle-v1')||'""');
  var _st=JSON.parse(localStorage.getItem('femo-handle-st-v1')||'""');
  if(_h&&String(_h).replace(/^@/,'')&&_st==='claimed')return true;
