@@ -4875,41 +4875,48 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  setInterval(function(){try{if(!document.hidden)mount();}catch(e){}},1200);
 }catch(e){}})();
 
-/* v654: one owner for the Pi coin. This block is the only code that decides whether a name row
-   shows the coin, and it decides from data: the viewer's own row follows the viewer's link and
-   switch, another member's row follows that member's own record. The row is painted with the
-   answer, so nothing inserts or removes a coin after the paint. */
+/* v657: one owner for the Pi coin. The decision is data: the viewer's own row follows the viewer's link
+   and switch, another member's row follows that member's own record. Asking a row for its badge starts the
+   read, and when the record arrives every row with that handle is repainted in one write. */
 (function(){try{
  var recs={};
  function myHandle(){try{return String(JSON.parse(localStorage.getItem('femo-handle-v1')||'""')||'').toLowerCase();}catch(e){return '';}}
  function myState(){try{var s=window.__bzPiDbg;return !!(s&&s.loaded&&s.linked&&s.on);}catch(e){return false;}}
  function coinFor(h){ if(h===myHandle())return (myState()&&window.__bzPiB)?window.__bzPiB():'';
-  var r=recs[h];if(!r)return '';
+  var r=recs[h]; if(!r){want(h);return '';} if(r.state!=='ready')return '';
   return (r.piUid&&r.piBadge!==false&&window.__bzPiB)?window.__bzPiB():''; }
- function paintRow(h){
-  var rows=document.querySelectorAll('.nmx2');var n=0;
-  for(var i=0;i<rows.length;i++){var el=rows[i];
-   var hd=el.getAttribute('data-h')||(el.querySelector('[data-h]')?el.querySelector('[data-h]').getAttribute('data-h'):'');
-   if(String(hd||'').toLowerCase()!==h)continue;
-   var name=window.__bzDN?window.__bzDN(h,'up'):String(h).toUpperCase();
-   var c=coinFor(h);
-   el.innerHTML='<span class="bzdn" data-h="'+h+'" data-m="up">'+name+'</span><span class="bdgx">'+(c||'')+'</span>';
-   n++;}
-  return n; }
- function want(h){ if(!h||recs[h])return; recs[h]={};
+ function rowsFor(h){var out=[],rows=document.querySelectorAll('.nmx2');
+  for(var i=0;i<rows.length;i++){var el=rows[i];var hd=el.getAttribute('data-h');
+   if(!hd){var inr=el.querySelector('[data-h]');if(inr)hd=inr.getAttribute('data-h');}
+   if(String(hd||'').toLowerCase()===h)out.push(el);}
+  return out;}
+ function paintNameRow(el,h){
+  if(!el)return;
+  var name=window.__bzDN?window.__bzDN(h,'up'):('<span class="bzdn" data-h="'+h+'" data-m="up">'+String(h).toUpperCase()+'</span>');
+  var c=coinFor(h);
+  el.innerHTML=name+'<span class="bdgx">'+(c||'')+'</span>';
+ }
+ function paint(h){var r=rowsFor(h);for(var i=0;i<r.length;i++)paintNameRow(r[i],h);return r.length;}
+ function want(h){ if(!h)return; var r=recs[h]; if(r&&(r.state==='inflight'||r.state==='ready'))return;
+  recs[h]={state:'inflight'};
   try{window.__bz.fb().then(function(FB){
     return FB.F.getDocs(FB.F.query(FB.F.collection(FB.F.db,'publicProfiles'),FB.F.where('handle','==',h),FB.F.limit(1)));
    }).then(function(sn){var d=null;sn.forEach(function(x){if(!d)d=x;});
     var p=(d&&d.exists&&d.exists())?(d.data()||{}):{};
-    recs[h]={piUid:String(p.piUid||''),piBadge:(typeof p.piBadge==='boolean')?p.piBadge:true};
-    paintRow(h);
-   }).catch(function(){});}catch(e){} }
+    recs[h]={state:'ready',piUid:String(p.piUid||''),piBadge:(typeof p.piBadge==='boolean')?p.piBadge:true};
+    paint(h);
+   }).catch(function(){recs[h]={state:'ready',piUid:'',piBadge:true};});
+  }catch(e){recs[h]={state:'ready',piUid:'',piBadge:true};} }
  var prevCeo=window.__bzCeo;
  window.__bzCeo=function(h,remote){
   var hd=String(h||'').toLowerCase();
-  if(typeof remote==='boolean')return prevCeo?prevCeo(h,remote):'';
   var c=coinFor(hd); if(c)return c;
   if(hd==='femo'&&prevCeo)return prevCeo(hd);
   return ''; };
- window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();want(h);return coinFor(h);};
+ window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
+ window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
+ document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#xPiBadgeSw,#xBadgeSw'):null;
+  if(!t)return; setTimeout(function(){try{window.__bzPiRepaintOwn();}catch(x){}},60);
+ },true);
 }catch(e){}})();
