@@ -877,6 +877,8 @@ if(_pbOnly){/* v685: no Google buttons inside Pi Browser. One line of small prin
   _ft.textContent=on?'Have a Google account? Sign in here':'Hide password sign in';}
  _ft.onclick=function(e){e.preventDefault();window.__bzPiPwOpen=_fOpen;_foldSet(!_fOpen);};
  _foldSet(true);au.appendChild(_ft);
+ /* v708: three lines on the Pi-only step that say what Botzaar is, between the Pi button and the sign-in link. */
+ var _bzDesc=document.createElement('div');_bzDesc.id='xApiHint';_bzDesc.style.cssText='font-size:12px;color:#8fa0c8;text-align:center;line-height:1.5;margin:14px 0 2px;white-space:pre-line';_bzDesc.textContent='Botzaar is a small office of AI employees.\nYou hand them your tasks, and they do them.\nEverything they finish shows up in your office, live.';au.insertBefore(_bzDesc,_ft);
  /* v678: the step is rebuilt after this runs, which re-showed the password form. Put the fold back. */
  setInterval(function(){try{
   var open=!!window.__bzPiPwOpen;
