@@ -4713,6 +4713,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  var setBtn=null;
  function ensureSet(){
   var set=document.getElementById('xSet');if(!set)return;
+  /* v644: keep the block last, even when another section is added to Settings later. */
+  var _host=document.getElementById('xSetN')||set;
+  var _sec=document.getElementById('bzSetOutSec');
+  if(_sec&&(_sec.parentNode!==_host||_host.lastElementChild!==_sec))_host.appendChild(_sec);
   if(setBtn&&setBtn.parentNode)return;
   var sec=document.createElement('div');sec.className='sec';sec.id='bzSetOutSec';
   sec.innerHTML='<h3>ACCOUNT</h3>';
