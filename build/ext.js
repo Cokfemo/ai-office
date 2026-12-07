@@ -5113,10 +5113,10 @@ function paint(){
  if(!u){t.textContent='Sign in first.';a.style.display='none';b.style.display='none';return;}
  if(piOnly(u)){
   a.style.display='none';b.style.display='block';
-  t.innerHTML='This is a Pi account. To use it with your Google account, generate a code there (Settings, then Generate a code), and type it here. Your posts, projects and Pi badge move to the Google account.';
+  t.innerHTML='Enter the 7-character code from your Google account.';
  }else{
   b.style.display='none';a.style.display='block';
-  t.innerHTML='Link your Pi account to this account. Generate a code here, then open Botzaar on the Pi account: Settings, then Link Google Account, and type the code. The code works once and lasts 15 minutes.';
+  t.innerHTML='';
  }
  if(S.code){$('gLinkBox').style.display='block';$('gLinkCode').textContent=S.code;tick();}
  else{$('gLinkBox').style.display='none';}
