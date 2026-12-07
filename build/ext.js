@@ -861,7 +861,7 @@ if(_pbOnly){/* v677: Pi leads, and the Google option stays under it as the secon
  var _ft=document.createElement('a');_ft.href='#';_ft.id='xPwTog';_ft.style.cssText='display:block;margin:12px 0 2px;font-size:12.5px;color:#8fa0c8;text-align:center;text-decoration:underline';
  function _foldSet(on){_fOpen=on;_fold.forEach(function(i){var e=au.querySelector('#'+i);if(e)e.style.display=on?'':'none';});
   var h=au.querySelector('#xApiHint');if(h)h.style.display=on?'':'none';
-  _ft.textContent=on?'Hide password sign in':'I already have a Botzaar password';}
+  _ft.textContent=on?'I already have a Botzaar password':'Hide password sign in';}
  _ft.onclick=function(e){e.preventDefault();_foldSet(!_fOpen);};
  _foldSet(true);au.appendChild(_ft);
  /* v678: the step is rebuilt after this runs, which re-showed the password form. Put the fold back. */
@@ -4954,7 +4954,8 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  var OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M3 3l18 18"/></svg>';
  function place(inp,b){
   try{
-   var par=inp.parentNode;if(!par||!inp.offsetParent)return;
+   var par=inp.parentNode;if(!par||!inp.offsetParent||getComputedStyle(inp).display==='none'){b.style.display='none';return;}
+   b.style.display='flex';
    if(getComputedStyle(par).position==='static')par.style.position='relative';
    var top=inp.offsetTop+inp.offsetHeight/2;
    b.style.top=top+'px';
