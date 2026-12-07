@@ -4719,7 +4719,9 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   setBtn=document.createElement('button');setBtn.type='button';setBtn.id='bzSetOut';setBtn.textContent='Sign out';
   setBtn.style.cssText='width:100%;margin-top:8px;padding:13px;border-radius:12px;border:1px solid #3a4670;background:#161c2e;color:#e8eefc;font:inherit;font-size:14px;font-weight:800';
   setBtn.onclick=function(){try{setBtn.disabled=true;setBtn.textContent='Signing out...';}catch(e){}out();};
-  sec.appendChild(setBtn);set.appendChild(sec);
+  sec.appendChild(setBtn);
+  /* v641: at the top of Settings, under the title, so it is found without scrolling past the language grid. */
+  set.insertBefore(sec,set.children.length>1?set.children[1]:null);
  }
  var n=0,t=setInterval(function(){n++;if(window.__bz&&window.__bz.fb){clearInterval(t);window.__bz.fb().then(function(x){FBref=x;ensure();ensureSet();}).catch(function(){});}else if(n>80)clearInterval(t);},300);
  setInterval(function(){try{if(document.hidden)return;ensure();ensureSet();}catch(e){}},900);
