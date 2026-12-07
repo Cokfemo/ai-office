@@ -3,46 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4efe4">
-<meta name="description" content="الدفتر — كل شغلنا في مكان واحد">
+<meta name="theme-color" content="#080a0f">
 <title>الدفتر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand+SC&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
-<body>
+<body class="look3">
 <div class="wrap">
-
   <header class="hdr">
     <div class="hdr-top">
-      <div>
+      <div class="ttl">
         <h1>الدفتر</h1>
         <p class="sub">كل شغلنا في مكان واحد، علشان مننساش حاجة</p>
       </div>
       <button id="refresh" class="refresh" type="button" aria-label="اقرا الملف من جديد">تحديث</button>
     </div>
+    <div class="rule"></div>
     <dl class="stamp">
       <div><dt>آخر تحديث للداتا</dt><dd id="data-time">—</dd></div>
       <div><dt>الملف اتقرأ</dt><dd id="read-time">—</dd></div>
     </dl>
     <p id="stale" class="stale" hidden></p>
-    <p id="live" class="live" hidden></p>
   </header>
-
   <nav id="tabs" class="tabs" aria-label="أقسام الدفتر"></nav>
-
-  <main id="main" aria-live="polite">
-    <p class="loading">بقرا الملف…</p>
-  </main>
-
+  <main id="main" aria-live="polite"><p class="loading">بقرا الملف…</p></main>
   <footer class="ftr">
     <p>الصفحة دي بتقرا ملف <code>data.json</code> واحد. مفيش سيرفر ومفيش داتابيز.</p>
-    <p>كل رقم مكتوب جنبه وقته ومصدره. أي رقم من غير وقته ومصدره بيتشال قبل ما الصفحة تشوفه.</p>
+    <p>كل رقم مكتوب جنبه وقته ومصدره.</p>
   </footer>
-
 </div>
-<noscript><p class="noscript">الصفحة محتاجة JavaScript علشان تقرا الملف.</p></noscript>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=1"></script>
 </body>
 </html>
