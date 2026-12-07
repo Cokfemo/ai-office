@@ -3243,15 +3243,15 @@ function mine(h){try{var m=String(JSON.parse(localStorage.getItem('femo-handle-v
    Now a miss only clears the pending flag and the retry interval asks again; a handle that still has no
    answer after 20 tries stops asking so a nameless member cannot cost a read every 800ms. */
 function look(h){h=String(h).toLowerCase();var m=mine(h);if(m!==null){cache[h]=m;return;}if(h in cache||pend[h]||stop[h])return;
- pend[h]=1;tries[h]=(tries[h]||0)+1;if(tries[h]>20){stop[h]=1;pend[h]=0;return;}
+ pend[h]=1;tries[h]=(tries[h]||0)+1;if(tries[h]>3){stop[h]=1;pend[h]=0;return;}
  if(!window.__bz||!window.__bz.fb){pend[h]=0;return;}
  window.__bz.fb().then(function(FB){var F=FB.F;if(!FB.auth||!FB.auth.currentUser){return;}
   return F.getDoc(F.doc(FB.db,'handles',h)).then(function(d){var uid=(d&&d.exists&&d.exists())?String(d.data().uid||''):'';if(!uid){return;}
-   return F.getDoc(F.doc(FB.db,'publicProfiles',uid)).then(function(p){var x=(p&&p.exists&&p.exists())?(p.data()||{}):{};var nm=String(x.name||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(nm)cache[h]=nm;});});
+   return F.getDoc(F.doc(FB.db,'publicProfiles',uid)).then(function(p){var x=(p&&p.exists&&p.exists())?(p.data()||{}):{};var nm=String(x.name||'').replace(/[<>&"]/g,'').trim().slice(0,20);cache[h]=nm;});});
  }).catch(function(){}).then(function(){pend[h]=0;});}
 function label(h,m){var k=String(h).toLowerCase(),n=mine(k);if(n===null)n=cache[k];return n?n:(m==='up'?String(h).toUpperCase():String(h));}
 window.__bzDN=function(h,m){h=String(h||'');if(!h)return '';return '<span class="bzdn" data-h="'+esc2(h)+'" data-m="'+(m||'')+'">'+esc2(label(h,m))+'</span>';};
-setInterval(function(){if(document.hidden)return;var els=document.querySelectorAll('.bzdn');for(var i=0;i<els.length;i++){var e=els[i],h=e.getAttribute('data-h'),m=e.getAttribute('data-m');look(h);var t=label(h,m);if(e.textContent!==t)e.textContent=t;}},800);
+setInterval(function(){if(document.hidden)return;var els=document.querySelectorAll('.bzdn');for(var i=0;i<els.length;i++){var e=els[i],h=e.getAttribute('data-h'),m=e.getAttribute('data-m');look(h);var t=label(h,m);if(e.textContent!==t)e.textContent=t;}},3000);
 })();
 /* v323: account linking lives in Settings, not on the profile. The verify-email notice moves to
    Settings as well (only for real-email accounts). Pi and Google linking are one-time: no unlink,
