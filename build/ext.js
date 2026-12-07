@@ -2983,7 +2983,7 @@ function build(){
  var d=document.createElement('div');d.id='bzPiSec';
  d.innerHTML='<div class="cap">PI NETWORK</div><div class="card">'
   +'<div class="row"><span>Pi account</span><span class="st" id="bzPiState">Not linked</span><button type="button" class="b" id="bzPiLink" data-a="ln">Link</button></div>'
-  +'<div class="row"><span>Password to sign in inside Pi Browser</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
+  +'<div class="row"><span>Password for signing in with email</span><button type="button" class="b" id="bzPwBtn">Set</button></div>'
   +''
   +'<div id="bzPwBox"><input id="bzPwIn" type="password" autocomplete="new-password" placeholder="New password"><button type="button" class="b" id="bzPwGo">Save password</button></div>'
   +'</div><div id="bzPiMsg"></div>';
