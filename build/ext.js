@@ -2964,7 +2964,9 @@ function build(){
   +'</div><div id="bzPiMsg"></div>';
  var _inPi=(/PiBrowser/i.test(navigator.userAgent||''))||(/[?&]pi=1/.test(location.search))||(/[?&]pimode=1/.test(location.search))||(/pinet\.com|minepi\.com/i.test(document.referrer||''));
  if(!_inPi){var _hint=document.createElement('div');_hint.id='bzPiHint';_hint.style.cssText='font-size:11.5px;color:#8fa0c8;margin-top:8px;line-height:1.45;text-align:left';_hint.textContent='To link Pi, open botzaar.github.io inside Pi Browser.';var _cd=d.querySelector('.card');if(_cd)_cd.appendChild(_hint);}
- N.appendChild(d);
+ var _lc=null,_caps=N.querySelectorAll('.cap');
+ for(var _i=0;_i<_caps.length;_i++){if(/^LANGUAGE$/i.test((_caps[_i].textContent||'').trim())){_lc=_caps[_i];break;}}
+ if(_lc&&_lc.parentNode===N)N.insertBefore(d,_lc);else N.appendChild(d);
  document.getElementById('bzPiLink').onclick=function(){if(this.getAttribute('data-a')==='un')unlink();else linkPi();};
  recPull();
  /* v624: the Pi row used to re-read its record every 60 seconds for as long as the app was open.
@@ -3278,7 +3280,6 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var d=document.createElement('div');d.className='sec';d.id='xLinkSec';
   d.innerHTML='<h3>ACCOUNT LINKS</h3>'
    +'<div class="st" style="font-size:12px;color:#c9d3ee;line-height:1.5">Linking is one-time. Once Pi or Google is linked, it stays on this account and cannot be removed.</div>'
-   +'<div id="xPiHost" style="margin-top:10px"></div>'
    +'<div id="xGLink" style="margin-top:10px"></div>'
    +'<div id="xVerHost"></div>';
   var vis=el('xVis');
@@ -4922,12 +4923,6 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   }catch(e){} return out; }
  window.__bzMarks=marks;
  window.__bzPiOk=function(rec){try{return !!(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false);}catch(e){return false;}};
- /* v663: the Pi rows sit above the language block. */
- function liftPi(){try{var set=document.getElementById('xSet'),xl=document.getElementById('xLang'),setN=document.getElementById('xSetN');
-  if(!set||!xl||!setN)return;
-  if(setN.nextElementSibling===xl)return;
-  set.insertBefore(xl,setN.nextElementSibling);}catch(e){}}
- setInterval(function(){try{if(!document.hidden)liftPi();}catch(e){}},1500);
  window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
  window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
  document.addEventListener('click',function(e){
