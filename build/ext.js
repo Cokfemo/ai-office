@@ -3300,7 +3300,7 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var vis=el('xVis');
   if(vis&&vis.parentNode===set){set.insertBefore(d,vis.nextSibling);}else{set.insertBefore(d,set.children[1]||null);}
   var gl=el('xGLink');
-  gl.innerHTML='<div style="font-size:12px;color:#c9d3ee;line-height:1.45">Link your Google account to this one. After that, Sign in with Google opens this account.</div>'
+  gl.innerHTML='<div id="xGT" style="font-size:12px;color:#c9d3ee;line-height:1.45">Link your Google account to this one. After that, Sign in with Google opens this account.</div>'
    +'<button id="xGB" style="margin-top:8px;padding:10px 16px;border-radius:12px;border:1px solid #5fd0c4;background:transparent;color:#5fd0c4;font:inherit;font-size:13px;font-weight:bold">Link Google to this account</button>'
    +'<div id="xGC" style="display:none;margin-top:8px;font-size:12px;color:#ffd479">This can\'t be undone. Tap again to link Google.</div>'
    +'<div id="xGLM" style="font-size:12px;margin-top:8px;color:#c9d3ee"></div>';
@@ -3337,8 +3337,8 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
   var u=U();
   if(!u){b.disabled=true;window.__T(b,'Sign in to link Google');return;}
   if(b.__busy)return;
-  if(provs(u).indexOf('google.com')>=0){window.__T(b,'Google is linked');if(b.style.opacity!=='.7')b.style.opacity='.7';b.disabled=true;var c=el('xGC');if(c)c.style.display='none';return;}
-  b.disabled=false;b.style.opacity='';
+  if(provs(u).indexOf('google.com')>=0){var _gm='';try{(u.providerData||[]).forEach(function(x){if(x&&x.providerId==='google.com'&&x.email)_gm=String(x.email);});}catch(e){}var _gt=el('xGT');if(_gt)_gt.textContent=_gm?('Google account: '+_gm):'Google is linked to this account.';b.style.display='none';b.disabled=true;var c=el('xGC');if(c)c.style.display='none';return;}
+  b.disabled=false;b.style.opacity='';b.style.display='';
   if(!b.__armed)window.__T(b,'Link Google to this account');
  }
  setInterval(function(){if(!build())return;move();paint();},1200);build();move();paint();
@@ -5106,11 +5106,36 @@ function mount(){
  return true;
 }
 
+function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+/* v701: the linked state is read from the member's account record (users/{uid}.piUid), not from this
+   device, so a linked account shows what it is linked to on any device and after a reinstall. */
 function paint(){
  if(!mount())return;
  var u=null;try{u=Z.user&&Z.user();}catch(e){}
  var t=$('gLinkT'),a=$('gLinkA'),b=$('gLinkB');if(!t||!a||!b)return;
  if(!u){t.textContent='Sign in first.';a.style.display='none';b.style.display='none';return;}
+ var box=$('gLinkBox');
+ Z.fb().then(function(FB){var cu=FB.auth.currentUser;if(!cu)return null;
+   return FB.F.getDoc(FB.F.doc(FB.db,'users',cu.uid)).then(function(d){return (d&&d.exists&&d.exists())?(d.data()||{}):{};}).catch(function(){return {};});
+ }).then(function(x){x=x||{};
+   var lk=String(x.piUid||''),lu=String(x.piUser||'');
+   if(lk){
+     t.innerHTML='Pi linked: <b style="color:#7ee2a8">'+E(lu?('@'+lu):lk)+'</b>';
+     a.style.display='none';b.style.display='none';if(box)box.style.display='none';S.code='';S.exp=0;return;
+   }
+   if(piOnly(u)){a.style.display='none';b.style.display='block';t.innerHTML='Enter the 7-character code from your Google account.';}
+   else{b.style.display='none';a.style.display='block';t.innerHTML='';
+     if(S.code){if(box)box.style.display='block';$('gLinkCode').textContent=S.code;tick();}else if(box){box.style.display='none';}}
+ }).catch(function(){paintFallback(u);});
+}
+function paintFallback(u){
+ var t=$('gLinkT'),a=$('gLinkA'),b=$('gLinkB');if(!t||!a||!b)return;
+ if(piOnly(u)){a.style.display='none';b.style.display='block';t.innerHTML='Enter the 7-character code from your Google account.';}
+ else{b.style.display='none';a.style.display='block';t.innerHTML='';}
+}
+function _oldPaint(){
+ var u=null;try{u=Z.user&&Z.user();}catch(e){}
+ var t=$('gLinkT'),a=$('gLinkA'),b=$('gLinkB');if(!t||!a||!b)return;
  if(piOnly(u)){
   a.style.display='none';b.style.display='block';
   t.innerHTML='Enter the 7-character code from your Google account.';
