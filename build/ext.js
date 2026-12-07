@@ -4923,10 +4923,10 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
  window.__bzMarks=marks;
  window.__bzPiOk=function(rec){try{return !!(rec&&rec.piVerified===true&&rec.piUid&&rec.piBadge!==false);}catch(e){return false;}};
  /* v663: the Pi rows sit above the language block. */
- function liftPi(){try{var set=document.getElementById('xSet'),xl=document.getElementById('xLang'),pi=document.getElementById('bzPiSec');
-  if(!set||!xl||!pi)return;
-  if(pi.parentNode===set&&pi.nextElementSibling===xl)return;
-  set.insertBefore(pi,xl);}catch(e){}}
+ function liftPi(){try{var set=document.getElementById('xSet'),xl=document.getElementById('xLang'),setN=document.getElementById('xSetN');
+  if(!set||!xl||!setN)return;
+  if(setN.nextElementSibling===xl)return;
+  set.insertBefore(xl,setN.nextElementSibling);}catch(e){}}
  setInterval(function(){try{if(!document.hidden)liftPi();}catch(e){}},1500);
  window.__bzPiCoinPaint=function(h){h=String(h||'').toLowerCase();paint(h);return coinFor(h);};
  window.__bzPiRepaintOwn=function(){var m=myHandle();if(m)paint(m);};
