@@ -1870,9 +1870,23 @@ try{var _bk=[];for(var _i=0;_i<localStorage.length;_i++){var _k=localStorage.key
 var authRes=false,gTouched=false,gT0=Date.now(),gLT=0,FB=null,fbLoading=null,cUser=null,cPushT=0,cBusy=false;
 function acSet(t,er){var e=document.getElementById('acSt');e.innerHTML=t;e.className='st'+(er?' er':'');}
 function acPaint(){var b=document.getElementById('acBtn');if(cUser){acSet('Signed in as <b>'+dEsc(cUser.email||'your account')+'</b>. Your office and profile are saved to your account, on any device you sign in on.');b.textContent='Sign out';b.className='so';b.style.cssText='background:#2a1418;color:#ff8a8a;border:2px solid #ff5a5a;font-weight:bold;font-size:15px;padding:13px';}else{acSet('Not signed in. New here? Google creates your account automatically the first time you sign in.');b.textContent='Sign in / Sign up with Google';b.className='';b.style.cssText='';}b.disabled=false;}
+function gMask(v){v=String(v==null?'':v);if(!v)return '';if(v.length<=4)return '\u2022'.repeat(v.length);return '\u2022'.repeat(Math.min(28,Math.max(8,v.length-4)))+v.slice(-4);}
 function fbLoad(){if(fbLoading)return fbLoading;var V='https://www.gstatic.com/firebasejs/13.4.0/';
 fbLoading=Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]).then(function(m){
-var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};function _rr(){try{m[1].getRedirectResult(_au).then(function(r){},function(e){var c=(e&&e.code)||'';try{acSet('Google sign-in did not complete'+(c?' ('+c+')':'')+'. Tap Sign in again, or use email and password.',true);}catch(x){}});}catch(e){}}
+var app=m[0].initializeApp(FBCFG);var _au=m[1].getAuth(app);FB={app:app,A:m[1],F:m[2],auth:_au,db:m[2].getFirestore(app)};
+/* v751: a read meter. Every Firestore read in the app goes through FB.F, so counting here counts everything:
+   getDoc and getDocs calls, and the documents a live listener delivers. It changes no data path and costs
+   nothing; it exists so the read bill per session is measured, not guessed. */
+try{(function(){var F=m[2];var C={doc:0,docs:0,snap:0,snapDocs:0,calls:[]};
+function tick(kind,path){try{C[kind]++;if(C.calls.length<300)C.calls.push(kind+' '+path);}catch(e){}}
+function pathOf(a){try{if(!a)return '';if(typeof a.path==='string')return a.path;if(a._query&&a._query.path)return String(a._query.path);if(a._query&&a._query.canonicalId)return String(a._query.canonicalId);if(a.converter&&a._query)return String(a._query.path||'');}catch(e){}return '';}
+var P={};for(var k in F){P[k]=F[k];}
+['getDoc','getDocs'].forEach(function(n){var fn=F[n];if(typeof fn!=='function')return;P[n]=function(){tick(n==='getDoc'?'doc':'docs',pathOf(arguments[0]));return fn.apply(F,arguments);};});
+(function(){var fn=F.onSnapshot;if(typeof fn!=='function')return;
+ P.onSnapshot=function(){var a=arguments,i=a.length,cb=a[i-1];
+  if(typeof cb==='function'){a[i-1]=function(sn){try{C.snap++;C.snapDocs+=((sn&&sn.size)||(sn&&sn.docs&&sn.docs.length)||0);tick('snap',pathOf(a[0]));}catch(e){}return cb.apply(this,arguments);};}
+  return fn.apply(F,a);};})();
+window.__bzReads=C;FB.F=P;})();}catch(e){try{window.__bzReadsErr=String(e&&e.message||e);}catch(x){}}function _rr(){try{m[1].getRedirectResult(_au).then(function(r){},function(e){var c=(e&&e.code)||'';try{acSet('Google sign-in did not complete'+(c?' ('+c+')':'')+'. Tap Sign in again, or use email and password.',true);}catch(x){}});}catch(e){}}
 try{m[1].setPersistence(_au,m[1].browserLocalPersistence).then(function(){window.__bzPersist='local';_rr();},function(){window.__bzPersist='memory';_rr();});}catch(e){window.__bzPersist='memory';_rr();}
 var KEEPK=/^femo-(lang-v1|pi-v1|consent|cloud|reconn|entered|dbg|owner-uid|empn-v1|empo-v1|empts-v1|bak-.*)$/;
 function idKeys(){var a=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('femo-')===0&&!KEEPK.test(k))a.push(k);}return a;}
@@ -1904,7 +1918,7 @@ FB.F.getDoc(ref).then(function(snap){
 if(snap.exists()&&snap.data().data){var dd=snap.data().data,lg=snap.data().gen!==2,ch=false,chh='';try{chh=String(JSON.parse(dd['femo-handle-v1']||'""')||'').toLowerCase();}catch(e){}
 return (lg||!chh?Promise.resolve(false):window.__bzHOwn(cUser,chh)).then(function(okh){if(okh!==true)lg=true;ch=cloudApply(dd,lg);if(chh&&okh===false){try{FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2}).catch(function(){});window.__bzScrub(cUser);}catch(e){}}cBusy=false;acPaint();try{cloudPush();}catch(e){}
 if(ch&&!sessionStorage.getItem('femo-cloud-reload')){sessionStorage.setItem('femo-cloud-reload','1');if(window.__bzPersist==='memory'){try{window.__bzPaintHead&&window.__bzPaintHead();}catch(e){}try{if(window.__bz&&window.__bz.show)window.__bz.show('home');}catch(e){}return;}setTimeout(function(){window.__bzReload('cloud');},1200);return;}
-/* v750: the guard is not removed inside the same session, so a sync that keeps finding a difference cannot reload twice. */if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
+/* v751: the guard is not removed inside the same session, so a sync that keeps finding a difference cannot reload twice. */if(snap.data().gen!==2){try{cloudPush();}catch(e){}}});}
 else{return FB.F.setDoc(ref,{data:cloudCollect(),updated:Date.now(),ownerId:cUser.uid,gen:2},{merge:true}).then(function(){cBusy=false;acPaint();});}
 }).catch(function(e){cBusy=false;acSet('Could not sync: '+dEsc(e&&e.code||e&&e.message||'error')+'. Your changes stay on this phone.',true);});}
 function cloudPush(){if(!FB||!cUser||(homeDef&&!homeMine()))return;clearTimeout(cPushT);cPushT=setTimeout(function(){if(!FB||!cUser)return;
@@ -2076,7 +2090,7 @@ try{window.__bzApiMint=apiMint;}catch(e){}
 document.getElementById('iaRev').onclick=function(){if(!cUser||!apiTok)return;var _rk=apiTok;apiDel().then(function(){try{if(FB&&_rk)return FB.F.deleteDoc(FB.F.doc(FB.db,'agents',_rk));}catch(e){}return null;}).then(function(){apiTok=window.__bzTok=null;apiNew=null;apiErr='';apiPaint();apiListen();}).catch(function(e){apiErr='Could not revoke ('+(e&&e.code||'error')+')';apiPaint();});};
 document.getElementById('iaCopy').onclick=function(){doCopy(assistMsg(apiNew),this,'Copied','Copy message for my Instinct');};
 var _acSet=acSet;acSet=function(t,e){try{var _l=document.documentElement.lang||'en',_d=window.__bzI18N&&window.__bzI18N.D&&window.__bzI18N.D[_l];if(_d&&_d[t])t=_d[t];}catch(_x){}_acSet(t,e);var g=document.getElementById('gSt');if(g&&!gateOff)g.innerHTML=t;};
-/* v750: no automatic reload can repeat. Every automatic reload goes through __bzReload, which records
+/* v751: no automatic reload can repeat. Every automatic reload goes through __bzReload, which records
    its reason and allows at most two per tab session, so a guard that fails to stick cannot spin. */
 window.__bzReload=function(tag){try{var n=parseInt(sessionStorage.getItem('bzAR')||'0',10)||0;
  if(n>=2){try{window.__bzReloadLog=(window.__bzReloadLog||[]).concat([tag+':capped']);}catch(e){}return false;}
@@ -2133,7 +2147,13 @@ gT.innerHTML='<b style="color:#fff">Step 2 of 3.</b> Tick the box, copy this mes
 gBk.style.display='none';if(gN){if(hc){gN.style.display='none';}else{try{gN.style.setProperty('display','block','important');}catch(e){gN.style.display='block';}}}k.style.display='block';gC.style.display='';gNx.style.display='';gNx.disabled=!(hc||document.getElementById('gChk').checked);gNx.style.opacity=gNx.disabled?'0.5':'1';gG.style.display='none';gGo.style.display='none';kf.style.display='none';gCK.style.display='none';}
 else{
 gBk.style.display='block';gN.style.display='none';k.style.display='none';gC.style.display='none';gNx.style.display='none';gG.style.display='';gGo.style.display='';gG.textContent=apiTok?'Replace my key with a new one':'Generate API key';gG.disabled=false;
-if(apiTok){kf.style.display='block';kf.innerHTML='<div style="font-size:10px;color:#8fa0c8;margin-bottom:4px">Your API key (tied to your Botzaar account)</div>'+apiTok;gCK.style.display='block';gCK.textContent='Copy API key';
+if(apiTok){kf.style.display='block';kf.innerHTML='<div style="font-size:10px;color:#8fa0c8;margin-bottom:4px">Your API key (tied to your Botzaar account)</div><span id="gKFv" style="overflow-wrap:anywhere;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace"></span> <button type="button" id="gKFs" style="margin-top:6px;padding:5px 10px;border-radius:8px;border:1px solid #2b3560;background:#161c2e;color:#cfe0ff;font:inherit;font-size:11.5px">Show</button>';
+ /* v751: the key is shown masked, last four only. Show reveals it, Hide masks it again, and Copy API key
+    copies the real key without putting it on screen. */
+ var _kfv=document.getElementById('gKFv'),_kfs=document.getElementById('gKFs');
+ if(_kfv){_kfv.__bzFull=apiTok;_kfv.textContent=kf.__shown?apiTok:gMask(apiTok);}
+ if(_kfs){_kfs.textContent=kf.__shown?'Hide':'Show';_kfs.onclick=function(){kf.__shown=!kf.__shown;if(_kfv)_kfv.textContent=kf.__shown?apiTok:gMask(apiTok);_kfs.textContent=kf.__shown?'Hide':'Show';};}
+ gCK.style.display='block';gCK.textContent='Copy API key';
 gT.innerHTML='<b style="color:#fff">Step 3 of 3.</b> Your key is ready. Copy it with Copy API key and enter it in the secure link your Instinct sends you, not in the chat. Then press Enter my office, or wait: the office opens by itself on the first event. Do not press the Replace button unless you want a new key: it stops the old one.';}
 else{kf.style.display='none';gCK.style.display='none';gT.innerHTML='<b style="color:#fff">Step 3 of 3.</b> Press Generate API key. You can press it again any time: a new key replaces the old one. Without a first event the office stays offline with all bots sleeping.';}}
 if(apiErr&&step===1){gT.textContent=apiErr;}}
@@ -2157,7 +2177,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
 <script>(function(){
  function go(){
   try{
-   var cur='750';
+   var cur='751';
    function bzShowBuild(){var e=document.getElementById('bldno');if(e)e.textContent='Build '+cur;}
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bzShowBuild);else bzShowBuild();
    fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
