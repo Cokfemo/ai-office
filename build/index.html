@@ -1496,7 +1496,7 @@ function everConn(){try{return localStorage.getItem('bz-ever-conn')==='1';}catch
  lv.addEventListener('click',function(){try{var t=document.querySelector('[data-t="prof"]');if(t)t.click();
   setTimeout(function(){var g=document.getElementById('iaGen');if(g&&g.scrollIntoView)g.scrollIntoView({block:'center'});},400);}catch(e){}});
 }catch(e){}})();function stAg(){var o={},b=isLive()?{}:((SJ&&SJ.agents)||{}),k;for(k in b)o[k]=b[k];for(k in LIVE.a){var m={},p=o[k]||{},q;for(q in p)m[q]=p[q];for(q in LIVE.a[k])m[q]=LIVE.a[k][q];if(m.status==='working'&&!m.conn&&!m.ts){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Update time unknown';}else if(m.ts&&Date.now()-m.ts>LIVE_EXP){if(m.status==='working'&&!m.conn){m.status='sleep';m.stale=true;m.progress=undefined;m.task='No recent update. Last update '+agoTxt(m.ts);}else if(m.status==='waiting'){m.task=(m.task||'')+' (updated '+agoTxt(m.ts)+')';}}o[k]=m;}return o;}
-var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;
+var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;var dashS0='',dashN=0;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function dashMap(){}
 var EMPN={},EMPO=[],empEdit=false,empDrag=false;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}
@@ -1619,7 +1619,19 @@ var pb=document.getElementById('prof'),db=document.getElementById('dProf');var b
 dashMap();try{window.__bzFocusSync(window.__bzFocus);}catch(e){}
 }
 function dashShow(){setTimeout(function(){try{dashRender();}catch(e){}},80);if(!homeDef){realMode=curMode;curMode='def';homeDef=true;undo.length=0;selObj=null;selRoom=null;menu=false;load();}dashOn=true;document.getElementById('dash').style.display='flex';var mw=document.querySelector('#dash .mw'),st=document.getElementById('stage');if(st.parentNode!==mw)mw.insertBefore(st,mw.firstChild);if(!playing)enterPlay();size();home();setTimeout(function(){size();home();},120);if(!SJload){SJload=true;try{fetch('../status.json?x='+Date.now()).then(function(r){return r.json();}).then(function(j){SJ=j;try{GATEMSG=(j&&j.gate&&typeof j.gate.message==='string')?String(j.gate.message):'';}catch(e){}if(dashOn)dashRender();}).catch(function(){});}catch(e){}}
-dashRender();clearInterval(dashT);dashT=setInterval(function(){if(!window.__bzEmpEdit)dashRender();},1500);clearInterval(dashMapT);}
+/* v765: the HQ screen rebuilt itself every 1.5 s whether or not anything had changed, which reads as the page
+   refreshing over and over on a phone. The timer now draws only when the data it draws has changed, with a
+   30 s safety pass so a missed input can never leave a stale screen. */
+function dashSig(){try{var s=[isConn()?1:0,LIVE.ok?1:0,(LIVE.ev?LIVE.ev.length:0),(LIVE.done?LIVE.done.length:0),(LIVE.waits?LIVE.waits.length:0),everConn?1:0,apiChecked?1:0,playing?1:0,BOSSG?1:0,String(window.__bzFocus||''),document.hidden?1:0,dashOn?1:0,bzDashVis()?1:0,objs.length].join(',');
+s+='|'+JSON.stringify(EMPN||{})+'|'+JSON.stringify(EMPO||[]);
+var la=[];for(var k in LIVE.a){la.push(k+':'+JSON.stringify(LIVE.a[k]));}la.sort();s+='|'+la.join(';');
+var evs=[];(LIVE.ev||[]).slice(0,60).forEach(function(e){evs.push([e.bot,e.task,e.state,e.progress,e.done,e.ts].join('~'));});s+='|'+evs.join(';');
+var ds=[];(LIVE.done||[]).slice(0,60).forEach(function(e){ds.push([e.bot,e.task,e.ts].join('~'));});s+='|'+ds.join(';');
+var ws=[];(LIVE.waits||[]).slice(0,60).forEach(function(e){ws.push([e.bot,e.task,e.ts].join('~'));});s+='|'+ws.join(';');
+s+='|'+objs.map(function(o){return o.id+':'+o.c+','+o.r;}).join(';');
+return s;}catch(e){return null;}}
+dashRender();dashS0=dashSig();dashN=0;clearInterval(dashT);dashT=setInterval(function(){if(window.__bzEmpEdit)return;dashN++;
+var s=dashSig();if(s===null||s!==dashS0||dashN>=20){dashN=0;dashS0=s;dashRender();}},1500);clearInterval(dashMapT);}
 function dashHide(){dashOn=false;window.__bzFocus='';document.getElementById('dash').style.display='none';var mn=document.getElementById('main'),st=document.getElementById('stage');if(st.parentNode!==mn)mn.appendChild(st);clearInterval(dashT);clearInterval(dashMapT);size();draw();}
 /* v348: the highlighted chip is the employee the strip is showing and the map is following,
    never a fixed one, so the row and the header can't disagree. */
@@ -2219,7 +2231,7 @@ window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)sc
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();</script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.active&&r.active.scriptURL.indexOf('sw.js?v=4')<0){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=4',{scope:'.'}).catch(function(){});});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){/* v765: browsers strip the ?v= query from scriptURL, so the old test never matched and every load unregistered the working worker. Match the path instead. */if(r.active&&!/\/sw\.js$/.test(String(r.active.scriptURL||'').split('?')[0])){try{r.unregister();}catch(e){}}});}).catch(function(){});navigator.serviceWorker.register('sw.js?v=5',{scope:'.'}).catch(function(){});});}</script><style>html.bzpLock #ppCard{visibility:hidden!important}
 /* v730: the consent tick was a 0x0 input that focus() could not reach, so a keyboard or screen-reader
    member had no control to tick and Next stayed disabled. Real box, real focus ring, real name. */
 #gChk,#iaChk{position:static!important;display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;opacity:1!important;visibility:visible!important;appearance:auto!important;-webkit-appearance:checkbox!important;clip:auto!important;clip-path:none!important;transform:none!important;flex:none!important;margin:2px 0 0!important;accent-color:#5fd0c4;cursor:pointer}
