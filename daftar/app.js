@@ -27,10 +27,22 @@
     paused: { label: 'واقف', cls: 's-paused' }
   };
 
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Arabic runs RTL; a Latin token inside it must be isolated or the bidi
+  // algorithm re-orders its letters (data.json renders as data . j son).
+  function bdi(text) {
+    return escHtml(text).replace(/[A-Za-z][A-Za-z0-9@._:+\/#-]*/g, function (m) {
+      return '<bdi dir="ltr">' + m + '</bdi>';
+    });
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
+    if (text != null) n.innerHTML = bdi(text);
     return n;
   }
 
@@ -63,7 +75,7 @@
     if (obj.as_of) {
       var t = el('span');
       t.appendChild(el('b', null, 'الوقت: '));
-      t.appendChild(document.createTextNode(fmtFull(obj.as_of) + ' (' + fmtRel(obj.as_of) + ')'));
+      t.appendChild(el('span', null, fmtFull(obj.as_of) + ' (' + fmtRel(obj.as_of) + ')'));
       meta.appendChild(t);
     }
     if (obj.source) {
@@ -74,7 +86,7 @@
         a.href = obj.url; a.target = '_blank'; a.rel = 'noopener';
         s.appendChild(a);
       } else {
-        s.appendChild(document.createTextNode(obj.source));
+        s.appendChild(el('span', null, obj.source));
       }
       meta.appendChild(s);
     }
@@ -96,7 +108,7 @@
     if (item.next) {
       var nx = el('p', 'next');
       nx.appendChild(el('b', null, 'الجاي: '));
-      nx.appendChild(document.createTextNode(item.next));
+      nx.appendChild(el('span', null, item.next));
       card.appendChild(nx);
     }
     card.appendChild(metaLine(item));
@@ -308,26 +320,26 @@
     liveEl.hidden = false;
     if (LIVE.status === 'pending') {
       liveEl.className = 'live';
-      liveEl.textContent = 'بقرا نسخ البيلد الحية من api.github.com…';
+      liveEl.innerHTML = bdi('بقرا نسخ البيلد الحية من api.github.com…');
       return;
     }
     if (LIVE.status === 'ok') {
       liveEl.className = 'live live-ok';
-      liveEl.textContent = 'الحي دلوقتي: ' + LIVE.got + ' أرقام اتقروا من api.github.com الساعة ' +
-        fmtFull(LIVE.at) + '. الباقي (المشاريع والبنود و' + (total ? 'باقي الأرقام' : '') +
-        ') من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + '.';
+      liveEl.innerHTML = bdi('الحي دلوقتي: ' + LIVE.got + ' أرقام اتقروا من api.github.com الساعة ' +
+        fmtFull(LIVE.at) + '. الباقي (المشاريع والبنود وباقي الأرقام) من الملف الملتزم، آخر تحديث ' +
+        fmtFull(DATA.updated_at) + '.');
       return;
     }
     if (LIVE.status === 'partial') {
       liveEl.className = 'live live-warn';
-      liveEl.textContent = 'الحي دلوقتي: ' + LIVE.got + ' من ' + total +
+      liveEl.innerHTML = bdi('الحي دلوقتي: ' + LIVE.got + ' من ' + total +
         ' أرقام اتقروا من api.github.com الساعة ' + fmtFull(LIVE.at) +
-        '. الباقي — ومنهم رقم البيلد اللي مقراش — من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + '.';
+        '. الباقي — ومنهم رقم البيلد اللي مقراش — من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + '.');
       return;
     }
     liveEl.className = 'live live-warn';
-    liveEl.textContent = 'الأرقام الحية مش راضية تتقرا من api.github.com (rate limit أو النت). ' +
-      'كل الأرقام دي من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + ' — مش من اللحظة دي.';
+    liveEl.innerHTML = bdi('الأرقام الحية مش راضية تتقرا من api.github.com (rate limit أو النت). ' +
+      'كل الأرقام دي من الملف الملتزم، آخر تحديث ' + fmtFull(DATA.updated_at) + ' — مش من اللحظة دي.');
   }
 
   function refreshLive() {
