@@ -2280,9 +2280,15 @@ var N=null,D=null,busy=false,savedFlash=false;
 var EMS={on:null,busy:false,msg:''},EMK='femo-emailfind-v1';
 function emCur(){return EMS.on===null?(function(){try{return localStorage.getItem(EMK)==='1';}catch(e){return false;}})():!!EMS.on;}
 function emHash2(){var u=user(),e=u&&u.email;if(!e||!window.crypto||!crypto.subtle)return Promise.resolve('');return crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(e).toLowerCase().trim())).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
-function emPaintMsg(){var m=q('#xSetMsg');if(!m)return;if(EMS.busy){m.style.color='#c9d3ee';m.textContent='Saving...';return;}if(EMS.msg==='saved'){m.style.color='#7ee2a8';m.textContent='Saved. This is now your setting on the server.';return;}if(EMS.msg){m.style.color='#ff9c9c';m.textContent=EMS.msg;return;}m.textContent='';}
+function emPaintMsg(){var m=q('#xSetMsg');if(!m)return;if(EMS.busy){m.style.color='#c9d3ee';m.textContent='Saving...';return;}if(EMS.msg==='saved'){m.style.color='#7ee2a8';m.textContent='Saved. This is now your setting on the server.';return;}if(EMS.msg){m.style.color='#ff9c9c';m.textContent=EMS.msg;return;}m.textContent=''/* v752: a switch that is off and cannot be tapped has to say why. This one waits for the email to be saved,
+    and until now it just sat there dead. */
+ try{var _emB=q('#xEmB');if(_emB&&_emB.disabled){m.style.color='#8fa0c8';m.textContent='Email search needs your email saved on your profile first. Save your email above, then this switch works.';return;}}catch(e){}
+ m.textContent='';}
 function emRead(){var u=user();if(!u||!Z.fb)return;emHash2().then(function(hs){if(!hs)return;return Z.fb().then(function(FB){var F=FB.F;return F.getDoc(F.doc(FB.db,'emailLookup',hs));}).then(function(d){EMS.on=!!(d&&d.exists&&d.exists());try{localStorage.setItem(EMK,EMS.on?'1':'');}catch(e){}paint();});}).catch(function(){EMS.msg='Could not read this setting from the server.';paint();});}
-function emToggle(){var u=user(),h=handle();if(!u||!h||!Z.fb||EMS.busy)return;var want=!emCur();
+function emToggle(){var u=user(),h=handle();if(EMS.busy)return;
+ /* v752: every early return says why instead of doing nothing */
+ if(!u||!h||!Z.fb){EMS.msg=!u?'Sign in first, then this switch works.':(!h?'Choose your username first: email search is tied to your username.':'Not connected yet. Try again in a moment.');emPaintMsg();return;}
+ var want=!emCur();
  EMS.busy=true;EMS.msg='';paint();
  emHash2().then(function(hs){if(!hs)throw new Error('x');return Z.fb().then(function(FB){var F=FB.F,ref=F.doc(FB.db,'emailLookup',hs);return want?F.setDoc(ref,{uid:u.uid,handle:h}):F.deleteDoc(ref);});}).then(function(){EMS.on=want;EMS.busy=false;EMS.msg='saved';try{localStorage.setItem(EMK,want?'1':'');}catch(e){}paint();setTimeout(function(){if(EMS.msg==='saved'){EMS.msg='';paint();}},2500);}).catch(function(){EMS.busy=false;EMS.msg='Not saved. The server did not allow it.';paint();});}window.__bzFlash=function(v){savedFlash=!!v;paint();};
 function same(a,b){return a.nick===b.nick&&a.ph===b.ph&&a.em===b.em&&a.hm===b.hm&&a.lang===b.lang;}
@@ -2755,7 +2761,7 @@ setInterval(function(){if(!document.hidden)bf();},700);setTimeout(bf,1200);})();
 
 /* v92: the Settings screen names the exact build, so he can tell two builds apart. */
 (function(){window.__bzBuild=(function(){try{var e=document.getElementById('bldno');var m=e&&String(e.textContent||'').match(/(\d+)/);if(m)return m[1];}catch(x){}return String(window.cur||window.BUILD||'158');})();
-function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=null,bzB=(function(){try{var e=document.getElementById('bldno');var m=e&&String(e.textContent||'').match(/(\d+)/);if(m)return m[1];}catch(x){}try{var c=window.cur||window.BUILD;if(c)return String(c);}catch(x){}return '?';})();var t='Botzaar v0.7 \u00b7 build '+bzB;if(e.textContent!==t)e.textContent=t;try{var st=document.getElementById('xSet');if(st){var f=document.getElementById('xVerF');if(!f){var sty=document.createElement('style');sty.textContent='#xSet #ver{display:none!important}#xVerF{text-align:center;color:#7f8db0;font-size:11px;padding:0 0 10px;letter-spacing:.04em}';document.head.appendChild(sty);f=document.createElement('div');f.id='xVerF';f.setAttribute('dir','ltr');}/* v345: the build number sits at the top of Settings, where it is seen without scrolling. */if(st.children[1]!==f)st.insertBefore(f,st.children[1]||null);if(f.textContent!==t)f.textContent=t;}}catch(x){}}
+function v(){var e=document.getElementById('ver');if(!e)return;var bzS=document.querySelector('script[src*="ext.js"]'),bzM=null,bzB=(function(){try{var e=document.getElementById('bldno');var m=e&&String(e.textContent||'').match(/(\d+)/);if(m)return m[1];}catch(x){}try{var c=window.cur||window.BUILD;if(c)return String(c);}catch(x){}return '?';})();var t='Botzaar \u00b7 build '+((window.__bzBuild)||bzB);if(e.textContent!==t)e.textContent=t;try{var st=document.getElementById('xSet');if(st){var f=document.getElementById('xVerF');if(!f){var sty=document.createElement('style');sty.textContent='#xSet #ver{display:none!important}#xVerF{text-align:center;color:#7f8db0;font-size:11px;padding:0 0 10px;letter-spacing:.04em}';document.head.appendChild(sty);f=document.createElement('div');f.id='xVerF';f.setAttribute('dir','ltr');}/* v345: the build number sits at the top of Settings, where it is seen without scrolling. */if(st.children[1]!==f)st.insertBefore(f,st.children[1]||null);if(f.textContent!==t)f.textContent=t;}}catch(x){}}
 setInterval(v,900);setTimeout(v,600);setTimeout(v,2000);})();
 
 /* v92: the BOTZAAR badge is one notch smaller everywhere, in every language. */
@@ -4179,7 +4185,8 @@ setInterval(function(){if(document.hidden)return;var els=document.querySelectorA
  var c='';try{c=(typeof cur!=='undefined'&&cur)?String(cur):String(window.cur||'');}catch(e){}
  if(!c)return;
  try{window.BUILD=c;}catch(e){}
- function paintVer(){try{var e=document.getElementById('ver');if(e)e.textContent='Botzaar v0.7 \u00b7 build '+c;}catch(e){}}
+ /* v752: the footer shows the real build marker from the page, so it can never drift from what is deployed. */
+ function paintVer(){try{var e=document.getElementById('ver');if(e){var n='';try{n=window.__bzBuild||'';}catch(x){}var t='Botzaar \u00b7 build '+(n||c||'?');if(e.textContent!==t)e.textContent=t;}}catch(e){}}
  paintVer();
  setTimeout(paintVer,1500);
  function check(){
