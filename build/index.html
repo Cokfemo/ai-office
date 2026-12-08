@@ -744,13 +744,12 @@ q[3].forEach(function(o){objs.push({id:o[0],c:oc+o[1],r:or+o[2],rot:o[3]||0});})
 var dc=(SC+3)*6,dr=(SR+2)*6,k=0;[0,2,4].forEach(function(pr){[0,1,3,4].forEach(function(cc){objs.push({id:'bed',c:dc+cc,r:dr+pr,rot:0,col:['#c9a0ff','#5dd8ff','#ff8c9a','#8affc0'][k++%4]});});});
 return {r:rooms,o:objs};
 })();
-/* v764: an office shows only the employees that exist on the account's roster (the name map),
-   never built-in placeholder slots, so the strip, the list and the "working of N" count agree. */
-function bzRosterKeep(){try{if(typeof EMPN!=='object'||!EMPN)return null;var k=Object.keys(EMPN);if(k.length<2)return null;var keep={femo:1};for(var i=0;i<k.length;i++)keep[k[i]]=1;return keep;}catch(e){return null;}}
-function bzPruneAgents(){var keep=bzRosterKeep();if(!keep)return false;var n=0;for(var i=objs.length-1;i>=0;i--){var o=objs[i];if(o&&String(o.id).indexOf('a_')===0&&!keep[String(o.id).slice(2)]){objs.splice(i,1);n++;}}return n>0;}
+/* v764: the roster rule below is kept for the next build only as a helper; nothing prunes the office yet,
+   because pruning an employee whose name was never changed deletes a real employee. */
+function bzRosterKeep(){try{if(typeof EMPN!=='object'||!EMPN)return null;var k=Object.keys(EMPN);var o=(typeof EMPO!=='undefined'&&EMPO&&EMPO.length)?EMPO:[];if(k.length<2&&o.length<2)return null;var keep={femo:1};for(var i=0;i<k.length;i++)keep[k[i]]=1;for(var j=0;j<o.length;j++)keep[o[j]]=1;return keep;}catch(e){return null;}}
+function bzPruneAgents(){return false;}
 window.__bzPruneAgents=bzPruneAgents;
 function rebuild(){
-bzPruneAgents();
 var i;occ=new Array(W*W);slotMap=new Array(SLOTS*SLOTS);
 rooms.forEach(function(rm){slotMap[rm.sr*SLOTS+rm.sc]=rm;});
 objs.filter(function(o){return o.id!=='lamp';}).concat(objs.filter(function(o){return o.id==='lamp';})).forEach(function(o){var f=fpOf(BY[o.id],o.rot);for(var y=0;y<f[1];y++)for(var x=0;x<f[0];x++){var c=o.c+x,r=o.r+y;if(c>=0&&r>=0&&c<W&&r<W)occ[r*W+c]=o;}});
@@ -1496,7 +1495,14 @@ var dashOn=false,dashT=0,dashMapT=0,SJ=null,SJload=false;
 function dEsc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 function dashMap(){}
 var EMPN={},EMPO=[],empEdit=false,empDrag=false;try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}
-function empSave(){try{localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
+function empSave(){try{
+  /* v764: the roster is every employee standing in the office, not only the renamed ones,
+     so an employee nobody renamed is never mistaken for an unused slot. */
+  try{var _ro=[];objs.forEach(function(o){if(String(o.id).indexOf('a_')===0&&o.id!=='a_femo')_ro.push(String(o.id).slice(2));});
+    var _rk={};_ro.forEach(function(n){_rk[n]=1;});
+    EMPO=EMPO.filter(function(n){return _rk[n];}).concat(_ro.filter(function(n){return EMPO.indexOf(n)<0;}));
+  }catch(e){}
+  localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
 window.__bzSetBossName=function(n){n=String(n||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(!n)return;EMPN.femo=n;empSave();try{dashRender();}catch(e){}};
 function dispN(nm){var v=EMPN[nm];if(v)return v;if(nm==='hazel')return 'API';if(nm==='femo'){var pn='';try{pn=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'').trim();}catch(e){}if(!pn){try{pn=String(localStorage.getItem('bz-nick')||'').trim();}catch(e){}}return pn||'You';}return nm.charAt(0).toUpperCase()+nm.slice(1);}
 function clnT(t){t=String(t==null?'':t);var m=t.match(/^\s*([^:\n]{1,20})\s*:\s*/);if(!m)return t;var p=m[1].trim().toLowerCase();for(var i=1;i<arguments.length;i++){var k=String(arguments[i]||'').toLowerCase(),d='';try{d=String(dispN(arguments[i])||'').toLowerCase();}catch(x){}if(k&&(p===k||p===d))return t.slice(m[0].length);}return t;}
