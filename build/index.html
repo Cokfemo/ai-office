@@ -1507,7 +1507,7 @@ function empSave(){try{
     var _rk={};_ro.forEach(function(n){_rk[n]=1;});
     EMPO=EMPO.filter(function(n){return _rk[n];}).concat(_ro.filter(function(n){return EMPO.indexOf(n)<0;}));
   }catch(e){}
-  localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
+  /* v765: at boot this ran before the account copy arrived and blanked the saved names. Keep the stored map until the first sync. */var _old=null;try{_old=localStorage.getItem('femo-empn-v1');}catch(e){}if(!(window.__bzSyncDone!==true&&Object.keys(EMPN).length===0&&_old&&_old!=='{}')){localStorage.setItem('femo-empn-v1',JSON.stringify(EMPN));}localStorage.setItem('femo-empo-v1',JSON.stringify(EMPO));}catch(e){}try{persistQuiet();}catch(e){}}
 window.__bzSetBossName=function(n){n=String(n||'').replace(/[<>&"]/g,'').trim().slice(0,20);if(!n)return;EMPN.femo=n;empSave();try{dashRender();}catch(e){}};
 function dispN(nm){var v=EMPN[nm];if(v)return v;if(nm==='hazel')return 'API';if(nm==='femo'){var pn='';try{pn=String(JSON.parse(localStorage.getItem('femo-profile-v1')||'{}').name||'').trim();}catch(e){}if(!pn){try{pn=String(localStorage.getItem('bz-nick')||'').trim();}catch(e){}}return pn||'You';}return nm.charAt(0).toUpperCase()+nm.slice(1);}
 function clnT(t){t=String(t==null?'':t);var m=t.match(/^\s*([^:\n]{1,20})\s*:\s*/);if(!m)return t;var p=m[1].trim().toLowerCase();for(var i=1;i<arguments.length;i++){var k=String(arguments[i]||'').toLowerCase(),d='';try{d=String(dispN(arguments[i])||'').toLowerCase();}catch(x){}if(k&&(p===k||p===d))return t.slice(m[0].length);}return t;}
@@ -1937,7 +1937,7 @@ return FB;}).catch(function(e){fbLoading=null;throw e;});return fbLoading;}
 function cloudCollect(){var o={};CLK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
 var IDK=/^femo-(profile-v1|profile-extra|bossfig|photo-v1|handle-v1|handle-st-v1|figchosen-v1|listed-v1)$/;
 function cleanProj(v){try{var a=JSON.parse(v);if(!Array.isArray(a))return v;var me=cUser&&cUser.uid;a=a.filter(function(p){return p&&(!p.uid||p.uid===me);});return JSON.stringify(a);}catch(e){return null;}}
-function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(typeof d[k]!=='string')return;if(legacy&&IDK.test(k))return;var v=d[k];if(k==='femo-projects-v1'){v=cleanProj(v);if(v===null)return;}try{if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);ch=true;}}catch(e){}});return ch;}
+function cloudApply(d,legacy){var ch=false;CLK.forEach(function(k){if(typeof d[k]!=='string')return;if(legacy&&IDK.test(k))return;var v=d[k];if(k==='femo-projects-v1'){v=cleanProj(v);if(v===null)return;}try{if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);ch=true;}}catch(e){}});/* v765: the account copy used to land in localStorage only, so the name map the screen draws from kept the old names until something else rebuilt it. */try{EMPN=JSON.parse(localStorage.getItem('femo-empn-v1')||'{}')||{};EMPO=JSON.parse(localStorage.getItem('femo-empo-v1')||'[]')||[];}catch(e){}try{window.__bzSyncDone=true;}catch(e){}try{if(ch){dashRender();}}catch(e){}return ch;}
 function cloudSync(){if(!FB||!cUser||cBusy)return;cBusy=true;acSet('Syncing...');
 var ref=FB.F.doc(FB.db,'users',cUser.uid);
 FB.F.getDoc(ref).then(function(snap){
