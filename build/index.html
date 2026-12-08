@@ -749,6 +749,10 @@ return {r:rooms,o:objs};
 function bzRosterKeep(){try{if(typeof EMPN!=='object'||!EMPN)return null;var k=Object.keys(EMPN);var o=(typeof EMPO!=='undefined'&&EMPO&&EMPO.length)?EMPO:[];if(k.length<2&&o.length<2)return null;var keep={femo:1};for(var i=0;i<k.length;i++)keep[k[i]]=1;for(var j=0;j<o.length;j++)keep[o[j]]=1;return keep;}catch(e){return null;}}
 function bzPruneAgents(){return false;}
 window.__bzPruneAgents=bzPruneAgents;
+/* v764: the office shows the staff list, not the empty slots. An employee counts as staff when they are on the
+   account roster (a name or an order entry) or when they have ever sent a live update. Nothing is deleted here:
+   Edit mode still lists every employee in the office, so a hidden one can always be renamed back into the list. */
+function bzVisible(nm){try{nm=String(nm||'');if(typeof empEdit!=='undefined'&&empEdit)return true;var keep=bzRosterKeep();if(!keep)return true;if(keep[nm])return true;try{if(typeof LIVE==='object'&&LIVE&&LIVE.a&&LIVE.a[nm])return true;}catch(e){}return false;}catch(e){return true;}}
 function rebuild(){
 var i;occ=new Array(W*W);slotMap=new Array(SLOTS*SLOTS);
 rooms.forEach(function(rm){slotMap[rm.sr*SLOTS+rm.sc]=rm;});
@@ -1233,6 +1237,7 @@ var beds=objs.filter(function(o){return o.id==='bed';}).map(function(o,i){return
 sim=[];
 objs.forEach(function(o){
 if(o.id.indexOf('a_')!==0)return;
+if(!bzVisible(String(o.id).slice(2)))return;
 var dk=occ[(o.r+1)*W+o.c];var seated=!!(dk&&(dk.id==='desk'||dk.id==='bigdesk'));
 sim.push({o:o,spr:o.id.slice(2),hx:o.c+0.5,hy:o.r+0.5,x:o.c+0.5,y:o.r+0.5,seated:seated,sit:seated?1:0,spd:0,st:'work',t:3+Math.random()*10,path:[],dir:1,phase:Math.random()*6,bed:null,next:null,beds:beds,nodesk:false});
 });
@@ -1583,7 +1588,7 @@ if(!bzDashVis())return;
 /* v709: nothing that looks like a dead or contradictory office. Until the first live snapshot has arrived
    (and the office layout is loaded), the counters read "Connecting" instead of zeros and stand-by rows. */
 var _FEED=!!(isConn()&&LIVE.ok);var _CONN=!_FEED;var _PEND=!!(isConn()||(cUser&&!apiChecked));
-var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;});
+var ags=objs.filter(function(o){return o.id.indexOf('a_')===0;}).filter(function(o){return bzVisible(String(o.id).slice(2));});
 if(!ags.length&&isConn())_CONN=true;var rest=ags.filter(function(o){return o.id!=='a_femo';});rest.sort(function(a,b){var x=EMPO.indexOf(a.id.slice(2)),y=EMPO.indexOf(b.id.slice(2));if(x<0)x=999;if(y<0)y=999;return x-y;});ags=ags.filter(function(o){return o.id==='a_femo';}).concat(rest);
 var ST=stAg(),inp='',inO='',wt='',dn='',chips='',nR=0,nW=0;
 ags.forEach(function(o){var nm=o.id.slice(2),a=null;sim.forEach(function(x){if(x.spr===nm)a=x;});
