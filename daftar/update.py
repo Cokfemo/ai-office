@@ -115,6 +115,17 @@ def main():
     live_items = []
     live_numbers = []
 
+    # If a live source is unreachable (rate limit, network), keep the value the
+    # previous data.json carried, with its own time and source, rather than
+    # dropping the number. The page must never show a blank where a number was.
+    prev = {}
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            for n in json.load(f).get("numbers", []):
+                prev[n.get("repo") or n.get("label")] = n
+    except Exception:
+        prev = {}
+
     for spec in REPOS:
         try:
             ver, dt = github_number(spec["repo"])
@@ -129,6 +140,10 @@ def main():
             })
         except Exception as e:
             dropped.append("github %s: %s" % (spec["repo"], e))
+            kept = prev.get(spec["repo"])
+            if kept:
+                live_numbers.append(kept)
+                print("  محتفظ بالرقم القديم: %s = %s" % (kept.get("label"), kept.get("value")))
 
     try:
         title, dt, url = youtube_latest()
@@ -151,6 +166,10 @@ def main():
         })
     except Exception as e:
         dropped.append("youtube: %s" % e)
+        kept = prev.get("آخر فيديو على ليه كده")
+        if kept:
+            live_numbers.append(kept)
+            print("  محتفظ بالرقم القديم: %s = %s" % (kept.get("label"), kept.get("value")))
 
     def fill_auto(obj):
         if obj.get("as_of") == "auto":
