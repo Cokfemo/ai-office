@@ -67,7 +67,13 @@ def ar_date(dt):
 
 
 def get(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": "daftar/1.0"})
+    headers = {"User-Agent": "daftar/1.0", "Accept": "application/vnd.github+json"}
+    # In GitHub Actions the workflow passes its own token, which lifts the
+    # anonymous limit from 60 an hour to 5000. Locally it is simply absent.
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token and "api.github.com" in url:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
 
