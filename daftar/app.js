@@ -121,16 +121,19 @@
 
   function countLine(id) {
     var c = counts(id);
+    var rows = itemsOf(id).length;
     var bits = [];
     if (c.open) bits.push(c.open + ' شغال');
     if (c.waiting) bits.push(c.waiting + ' مستني');
     if (c.paused) bits.push(c.paused + ' واقف');
     if (c.done) bits.push(c.done + ' خلص');
+    bits.push(rows + ' بند');
     return bits.join(' · ');
   }
 
   function sectionCount(id) {
-    if (id === 'wip') return (DATA.items || []).filter(function (i) { return i.status === 'open' || i.status === 'waiting'; }).length;
+    if (id === 'wip') return (DATA.items || []).filter(function (i) { return i.status === 'open'; }).length;
+    if (id === 'paused') return (DATA.items || []).filter(function (i) { return i.status === 'paused'; }).length;
     if (id === 'waiting') return (DATA.items || []).filter(function (i) { return i.status === 'waiting'; }).length;
     if (id === 'projects') return (DATA.projects || []).length;
     if (id === 'decisions') return (DATA.decisions || []).length;
@@ -218,8 +221,9 @@
     main.textContent = '';
     var shown = 0;
 
-    if (id === 'wip') shown = renderStatusList(['open', 'waiting']);
+    if (id === 'wip') shown = renderStatusList(['open']);
     else if (id === 'waiting') shown = renderStatusList(['waiting']);
+    else if (id === 'paused') shown = renderStatusList(['paused']);
     else if (id === 'projects') shown = renderProjects();
     else if (id === 'decisions') {
       (DATA.decisions || []).forEach(function (d) {
