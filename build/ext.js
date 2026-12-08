@@ -4804,7 +4804,7 @@ new MutationObserver(fix0).observe(pv0,{childList:true,subtree:true});fix0();}
   if(!done)return;
   var g2=document.getElementById('gS2');if(g2&&g2.style.display!=='none')g2.style.display='none';
   var gt=document.getElementById('gate');if(gt&&gt.style.display!=='none')gt.style.display='none';
-  if(!landed){landed=true;try{var t=document.querySelector('[data-t="pr"]');if(t&&t.click)t.click();}catch(e){}}
+  /* v758: his rule is that a signed-in member opens on HQ. The profile auto-open from v636 is removed. */if(!landed){landed=true;}
  }
  setInterval(tickOn,1200);setTimeout(tickOn,2500);
 }catch(e){}})();
