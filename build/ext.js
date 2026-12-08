@@ -1763,7 +1763,10 @@ var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._s
  if(b.parentNode&&b.parentNode.classList.contains('ci')){if(!u)return;var inp=card.querySelector('.ci input'),ce=card.querySelector('.ce'),t=(inp.value||'').trim();if(!t)return;if(t.length>300)t=t.slice(0,300);ce.textContent='';var h=rd('femo-handle-v1','')||'member';
   if(pnl._ce){var eid=pnl._ce;fbq(function(F,db){return F.updateDoc(F.doc(db,'posts',p.__id,'comments',eid),{text:t,edited:true});}).then(function(){inp.value='';pnl._ce=null;cmLoad(p,pnl);}).catch(function(){ce.textContent='Not saved. The server did not allow it.';});return;}
   var rp=pnl._rp;
-  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts',p.__id,'comments'),F.where('uid','==',u.uid),F.limit(6))).then(function(sn){var used={};r2(sn).forEach(function(x){used[x.__id]=1;});var sl=-1,lo=rp?3:0;for(var k=lo;k<lo+3;k++){if(!used[u.uid+'_'+k]){sl=k;break;}}if(sl<0)throw 'full';var dd={uid:u.uid,handle:h,text:t,ts:Date.now()};if(rp)dd.reply=rp.id;return F.setDoc(F.doc(db,'posts',p.__id,'comments',u.uid+'_'+sl),dd).then(function(){var w=[];if(p.uid!==u.uid)w.push(F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_comment_'+p.__id),{to:p.uid,from:u.uid,fromHandle:h,kind:'comment',post:p.__id,ts:Date.now()}).catch(function(){}));if(rp){var tu=String(rp.id||'').split('_')[0];if(tu&&tu!==u.uid&&tu!==p.uid)w.push(F.setDoc(F.doc(db,'notes',u.uid+'_'+tu+'_reply_'+p.__id),{to:tu,from:u.uid,fromHandle:h,kind:'reply',post:p.__id,ts:Date.now()}).catch(function(){}));}return Promise.all(w);});});}).then(function(){inp.value='';pnl._rp=null;cmLoad(p,pnl);}).catch(function(x){ce.textContent=(x==='full')?(rp?'You can write up to 3 replies on one post.':'You can write up to 3 comments on one post.'):'Not sent. The server did not allow it.';});return;}
+  /* v752: a comment whose write never answered used to leave the panel with nothing on it at all. Bounded wait,
+     then a real reason, and the text stays in the box. */
+  var _cdone=false,_ct=setTimeout(function(){if(_cdone)return;_cdone=true;try{ce.textContent='No answer from the server yet. Your comment was not sent, and your text is still in the box.';}catch(e){}},12000);
+  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts',p.__id,'comments'),F.where('uid','==',u.uid),F.limit(6))).then(function(sn){var used={};r2(sn).forEach(function(x){used[x.__id]=1;});var sl=-1,lo=rp?3:0;for(var k=lo;k<lo+3;k++){if(!used[u.uid+'_'+k]){sl=k;break;}}if(sl<0)throw 'full';var dd={uid:u.uid,handle:h,text:t,ts:Date.now()};if(rp)dd.reply=rp.id;return F.setDoc(F.doc(db,'posts',p.__id,'comments',u.uid+'_'+sl),dd).then(function(){var w=[];if(p.uid!==u.uid)w.push(F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_comment_'+p.__id),{to:p.uid,from:u.uid,fromHandle:h,kind:'comment',post:p.__id,ts:Date.now()}).catch(function(){}));if(rp){var tu=String(rp.id||'').split('_')[0];if(tu&&tu!==u.uid&&tu!==p.uid)w.push(F.setDoc(F.doc(db,'notes',u.uid+'_'+tu+'_reply_'+p.__id),{to:tu,from:u.uid,fromHandle:h,kind:'reply',post:p.__id,ts:Date.now()}).catch(function(){}));}return Promise.all(w);});});}).then(function(){_cdone=true;try{clearTimeout(_ct);}catch(e){}inp.value='';pnl._rp=null;cmLoad(p,pnl);}).catch(function(x){_cdone=true;try{clearTimeout(_ct);}catch(e){}ce.textContent=(x==='full')?(rp?'You can write up to 3 replies on one post.':'You can write up to 3 comments on one post.'):'Not sent. The server did not allow it.';});return;}
 });
 function openSheet(){
  var pubs=rd('femo-projects-v1',[]).filter(function(p){return p.pub;});
@@ -2003,7 +2006,17 @@ var ta=$('xTlCT');ta.addEventListener('input',function(){$('xTlCN').textContent=
 $('xTlPX').onclick=function(){wr.style.display='none';};
 $('xTlCBP').onclick=function(){var u=me();if(!u)return;var in2=$('xTlCBIn'),t=(in2.value||'').trim();if(!t){wr.style.display='block';var t2=$('xTlCT');if(t2)t2.focus();return;}var h=rd('femo-handle-v1','');if(!h||rd('femo-handle-st-v1','')!=='claimed'){__bzToast('Pick your username first. Your post was not sent.');try{if(window.__bzOpenHandle)window.__bzOpenHandle();}catch(e){}return;}var b=$('xTlCBP');var id=u.uid+'_'+Date.now(),np={__id:id,uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now(),_cnt:1,_new:1};
  in2.value='';b.disabled=true;b.textContent='Publishing';showPost(np);
- fbq(function(F,db){return F.setDoc(F.doc(db,'posts',id),{uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now()});}).then(function(){b.disabled=false;b.textContent='Publish';}).catch(function(){b.disabled=false;b.textContent='Publish';FEED=FEED.filter(function(x){return x!==np;});renderFeed();__bzToast('Not published. The server did not allow it.');});};
+ /* v752: the button used to sit on Publishing for ever when the write never answered, with the text already
+    cleared out of the box. It now has a bounded wait with a real reason, and the text comes back if the write
+    fails or the server does not answer. */
+ var _done=false,_wd=0;
+ function _fin(ok,msg){if(_done)return;_done=true;try{clearTimeout(_wd);}catch(e){}b.disabled=false;b.textContent='Publish';
+  if(ok)return;
+  FEED=FEED.filter(function(x){return x!==np;});renderFeed();
+  try{if(!(in2.value||'').trim())in2.value=t;}catch(e){}
+  try{__bzToast(msg||'Not published. The server did not allow it.');}catch(e){}}
+ _wd=setTimeout(function(){_fin(false,'No answer from the server yet. Your text is back in the box; the post may still land, so check the timeline before sending it again.');},12000);
+ fbq(function(F,db){return F.setDoc(F.doc(db,'posts',id),{uid:u.uid,handle:h,kind:'text',text:t,ts:Date.now()});}).then(function(){_fin(true);}).catch(function(){_fin(false,'Not published. The server did not allow it.');});};
 window.__bzAvRefresh=function(){var av=$('xTlCBAv');if(av){var h=rd('femo-handle-v1','')||'?';av.innerHTML=window.__bzId?window.__bzId.av(h,38):'';}if(FEED.length&&tl.style.display==='block')renderFeed();if(window.__bzId)window.__bzId.refresh();};
 window.__bzAvRefresh();
 try{if(window.__bzPaintHead)window.__bzPaintHead();}catch(e){}
