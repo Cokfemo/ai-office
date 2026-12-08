@@ -34,7 +34,7 @@
   // Arabic runs RTL; a Latin token inside it must be isolated or the bidi
   // algorithm re-orders its letters (data.json renders as data . j son).
   function bdi(text) {
-    return escHtml(text).replace(/[A-Za-z][A-Za-z0-9@._:+\/#-]*/g, function (m) {
+    return escHtml(text).replace(/[A-Za-z][A-Za-z0-9@._:+\/#-]*(?: [A-Za-z][A-Za-z0-9@._:+\/#-]*)*/g, function (m) {
       return '<bdi dir="ltr">' + m + '</bdi>';
     });
   }
