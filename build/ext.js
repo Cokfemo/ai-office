@@ -792,8 +792,8 @@ var out={},inn={},loaded=false,busy=false,err='',lastLoad=0,cur=null,ops={},infl
 var st=document.createElement('style');st.textContent='#xFw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}#xFw button{padding:9px 14px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:13px;font-weight:bold}#xFw button.y{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xFw .s{font-size:11.5px;color:#8fa0c8}#xFw .e{flex-basis:100%;font-size:12px;color:#ff9c9c}#xFq .rw{display:flex;gap:10px;align-items:center;background:#131a2c;border:1px solid #232c44;border-radius:12px;padding:10px 12px;margin-top:8px}#xFq .rw b{flex:1;color:#fff;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis}#xFq .rw button{padding:8px 12px;border-radius:10px;border:1px solid #2b3560;background:#161c2e;color:#fff;font:inherit;font-size:12.5px;font-weight:bold}#xFq .rw .y{background:#5fd0c4;border-color:#5fd0c4;color:#000}#xFq h4{font-size:11px;letter-spacing:1px;color:#8fa0c8;margin:18px 0 6px}#xFq .xnote{font-size:12px;color:#8fa0c8;line-height:1.5}#xFw button.dn{background:transparent;border-color:transparent;color:#8fa0c8;font-size:12px;font-weight:normal;padding:9px 6px;text-decoration:underline}#xPv #xFw button.dn{flex:0 1 auto;max-width:none;padding:6px 4px;font-size:12px}#xFw button{transition:transform .12s ease,background-color .15s ease,color .15s ease,border-color .15s ease}#xFw button:active{transform:scale(.95)}#xFq .rw button{transition:transform .12s ease,background-color .15s ease}#xFq .rw button:active{transform:scale(.95)}@keyframes fwPop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}#xFw.chg button{animation:fwPop .18s ease}';
 document.head.appendChild(st);
 function fb(fn){return Z.fb().then(function(FB){return fn(FB.F,FB.db);});}
-function load(cb){var u=me();if(!u||!Z.fb||busy||inflight){if(cb)cb();return;}busy=true;lastLoad=Date.now();
- fb(function(F,db){var c=F.collection(db,'follows');return Promise.all([F.getDocs(F.query(c,F.where('follower','==',u.uid),F.limit(200))),F.getDocs(F.query(c,F.where('followee','==',u.uid),F.limit(200)))]);}).then(function(r){
+function load(cb){var u=me();if(!u||!Z.fb||busy||inflight){if(cb)cb();return;}/* v752: once loaded, do not re-read the graph for five minutes */if(loaded&&lastLoad&&(Date.now()-lastLoad)<300000){if(cb)cb();return;}busy=true;lastLoad=Date.now();
+ fb(function(F,db){var c=F.collection(db,'follows');return Promise.all([F.getDocs(F.query(c,F.where('follower','==',u.uid),F.limit(100))),F.getDocs(F.query(c,F.where('followee','==',u.uid),F.limit(100)))]);}).then(function(r){
   out={};inn={};r[0].forEach(function(d){var x=d.data();if(x)out[x.followee]={status:x.status,h:x.followeeHandle||''};});r[1].forEach(function(d){var x=d.data();if(x)inn[x.follower]={status:x.status,h:x.followerHandle||''};});
   loaded=true;err='';var fo=0,fi=0,p=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;else if(inn[k].status==='pending')p++;});
   window.__bzFolCnt={followers:fi,following:fo};window.__bzFolPend=p;
@@ -837,7 +837,11 @@ window.__bzFw={paint:paint};window.__bzFwLoad=function(cb){load(cb);};window.__b
 /* v354: follower/following counts are denormalized on the member's OWN profile doc, because the rules only let a member read their own follow rows. Each side writes only itself, so no rules change is needed. */
 window.__bzCntSync=function(){var u=me();if(!u||!Z.fb||!loaded)return;var fi=0,fo=0;Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo++;});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi++;});var pc=-1;try{var _pl=JSON.parse(localStorage.getItem('femo-projects-v1'));if(Array.isArray(_pl))pc=_pl.length;}catch(e){}var key='femo-cnt-v1',sig=fi+'/'+fo+'/'+pc;var old='';try{old=localStorage.getItem(key)||'';}catch(e){}if(old===sig)return;fb(function(F,db){var t=Date.now();return Promise.all([F.setDoc(F.doc(db,'publicProfiles',u.uid),{fcnt:fi,wcnt:fo,cntTs:t},{merge:true}),F.setDoc(F.doc(db,'profileCounts',u.uid),(pc>=0?{fcnt:fi,wcnt:fo,pcnt:pc,ts:t}:{fcnt:fi,wcnt:fo,ts:t}),{merge:true})]);}).then(function(){try{localStorage.setItem(key,sig);}catch(e){}}).catch(function(){});};setInterval(function(){try{window.__bzCntSync();}catch(e){}},5000);
 /* v353: the profile counts must read the same store as the lists. This module's fb() points at the database the follow rows actually live in; the profile screen used a different helper and counted nothing. */
-window.__bzFolCount=function(uid){return fb(function(F,db){var c=F.collection(db,'follows');return Promise.all([F.getDocs(F.query(c,F.where('follower','==',uid),F.limit(200))),F.getDocs(F.query(c,F.where('followee','==',uid),F.limit(200)))]);});};
+/* v752: the follow graph for a member is read at most once every five minutes, and at most a hundred rows each
+   way instead of two hundred. Opening the same profile twice used to cost the same reads twice. */
+var FOLC={};
+window.__bzFolCount=function(uid){var c0=FOLC[uid];if(c0&&(Date.now()-c0.t)<300000)return Promise.resolve(c0.v);
+ return fb(function(F,db){var c=F.collection(db,'follows');return Promise.all([F.getDocs(F.query(c,F.where('follower','==',uid),F.limit(100))),F.getDocs(F.query(c,F.where('followee','==',uid),F.limit(100)))]);}).then(function(v){FOLC[uid]={t:Date.now(),v:v};return v;});};
 window.__bzFwActs={follow:function(uid,h){put(uid,h,true);},accept:function(uid){if(!loaded){load(function(){acc(uid,true);});return;}acc(uid,true);},drop:function(a,b){del(a,b,true);}};
 window.__bzFwSync=function(pairs){var u=me();if(!u||!loaded||!pairs)return;pairs.forEach(function(P){if(!P||!P.uid||P.uid===u.uid)return;if(P.acceptIn&&inn[P.uid]&&inn[P.uid].status==='pending')acc(P.uid,true);if(P.createOut&&!out[P.uid])put(P.uid,P.h||((inn[P.uid]||{}).h)||'',true);});};
 window.__bzFwLists=function(){var fo=[],fi=[];Object.keys(out).forEach(function(k){if(out[k].status==='accepted')fo.push({uid:k,h:out[k].h});});Object.keys(inn).forEach(function(k){if(inn[k].status==='accepted')fi.push({uid:k,h:inn[k].h});});return {following:fo,followers:fi};};
@@ -1670,8 +1674,20 @@ window.__bzOpenPost=function(pid,kind){
  function attempt(n){var c=findCard();if(c){reveal(c);return;}if(n>0){setTimeout(function(){attempt(n-1);},400);return;}fetchAndShow();}
  attempt(6);
 };
-function paintRow(p){var u=me(),lb=row(p,'lk'),cb=row(p,'cm'),sb=row(p,'sh');if(!lb)return;var lk=(p._lk||[]).length,cm=(p._cm||[]).length,sh=(p._sh||[]).length;lb.querySelector('span').textContent=lk;cb.querySelector('span').textContent=cm;sb.querySelector('span').textContent=sh;lb.classList.toggle('on',!!(u&&(p._lk||[]).some(function(x){return x.__id===u.uid;})));sb.classList.toggle('on',!!(u&&(p._sh||[]).some(function(x){return x.__id===u.uid;})));}
-function loadCounts(p){p._cnt=1;fbq(function(F,db){var id=p.__id;return Promise.all([F.getDocs(F.query(F.collection(db,'posts',id,'likes'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'comments'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'shares'),F.limit(80)))]);}).then(function(r){p._lk=r2(r[0]);p._cm=r2(r[1]);p._sh=r2(r[2]);paintRow(p);}).catch(function(){});}
+function paintRow(p){var u=me(),lb=row(p,'lk'),cb=row(p,'cm'),sb=row(p,'sh');if(!lb)return;var C=p._c||null;var lk=(C&&typeof C.lk==='number')?C.lk:(p._lk||[]).length,cm=(C&&typeof C.cm==='number')?C.cm:(p._cm||[]).length,sh=(C&&typeof C.sh==='number')?C.sh:(p._sh||[]).length;lb.querySelector('span').textContent=lk;cb.querySelector('span').textContent=cm;sb.querySelector('span').textContent=sh;lb.classList.toggle('on',!!(u&&((C&&typeof C.mineLk==='boolean')?C.mineLk:(p._lk||[]).some(function(x){return x.__id===u.uid;}))));sb.classList.toggle('on',!!(u&&((C&&typeof C.mineSh==='boolean')?C.mineSh:(p._sh||[]).some(function(x){return x.__id===u.uid;}))));}
+/* v752: the three counts are asked for as counts, not as lists. Counting a collection bills one read per
+   thousand documents instead of one per document, so a post with 200 likes used to cost 200 reads and now
+   costs one. My own like and share are two single-document reads. If the counting call is not available the
+   old three-list version still runs, so nothing goes blank. */
+function loadCounts(p){p._cnt=1;fbq(function(F,db){var id=p.__id,u=me();
+ function n(path){try{if(typeof F.getCountFromServer!=='function')return Promise.resolve(null);return F.getCountFromServer(F.query(F.collection(db,'posts',id,path))).then(function(x){return x.data().count;}).catch(function(){return null;});}catch(e){return Promise.resolve(null);}}
+ function mine(path){try{if(!u||!u.uid)return Promise.resolve(false);return F.getDoc(F.doc(db,'posts',id,path,u.uid)).then(function(d){return !!(d&&d.exists&&d.exists());}).catch(function(){return false;});}catch(e){return Promise.resolve(false);}}
+ return Promise.all([n('likes'),n('comments'),n('shares'),mine('likes'),mine('shares')]);
+}).then(function(r){
+ if(r[0]==null||r[1]==null||r[2]==null){legacyCounts(p);return;}
+ p._c={lk:r[0],cm:r[1],sh:r[2],mineLk:!!r[3],mineSh:!!r[4]};paintRow(p);
+}).catch(function(){legacyCounts(p);});}
+function legacyCounts(p){fbq(function(F,db){var id=p.__id;return Promise.all([F.getDocs(F.query(F.collection(db,'posts',id,'likes'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'comments'),F.limit(80))),F.getDocs(F.query(F.collection(db,'posts',id,'shares'),F.limit(80)))]);}).then(function(r){p._lk=r2(r[0]);p._cm=r2(r[1]);p._sh=r2(r[2]);paintRow(p);}).catch(function(){});}
 var cntIO=null;
 function countsView(){var box=$('xTlF');if(!box)return;if(!('IntersectionObserver' in window)){FEED.slice(0,8).forEach(function(p){if(!p._cnt)loadCounts(p);});return;}
  if(!cntIO){cntIO=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;try{cntIO.unobserve(en.target);}catch(x){}var p=en.target._p;if(p&&!p._cnt)loadCounts(p);});},{root:null,rootMargin:'150px'});}
@@ -1696,8 +1712,12 @@ function renderFeed(err){tl._rzT=Date.now();var box=$('xTlF');if(!box)return;
 }
 function mergeFeed(a,full){var keep=FEED.filter(function(p){return (full?p._new:true)&&!a.some(function(q){return q.__id===p.__id;});});var out=a.concat(keep);out.sort(function(x,y){return (y.ts||0)-(x.ts||0);});return out;}
 function loadFeed(){
+ /* v752: the live listener already delivers the newest 20 posts and keeps them current. While it is running and
+    has delivered within the last minute, fetching the same posts again is 50 reads for nothing, so the fetch
+    steps aside. With the listener off, the old path runs unchanged. */
+ if(tlLiveState&&FEED.length&&tlLast&&(Date.now()-tlLast)<60000)return;
  fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.limit(10)));}).then(function(sn){var a=r2(sn);a.sort(function(x,y){return (y.ts||0)-(x.ts||0);});FEED=mergeFeed(a);renderFeed();feedCache(FEED);tlLast=Date.now();
-  setTimeout(function(){if(tl.style.display!=='block')return;fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.limit(40)));}).then(function(s2){var b=r2(s2);b.sort(function(x,y){return (y.ts||0)-(x.ts||0);});if(b.length!==FEED.length||b.some(function(q,qi){return !FEED[qi]||FEED[qi].__id!==q.__id;})){FEED=mergeFeed(b,true);renderFeed();feedCache(FEED);}}).catch(function(){});},1500);
+  setTimeout(function(){if(tlLiveState)return;if(tl.style.display!=='block')return;fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts'),F.limit(40)));}).then(function(s2){var b=r2(s2);b.sort(function(x,y){return (y.ts||0)-(x.ts||0);});if(b.length!==FEED.length||b.some(function(q,qi){return !FEED[qi]||FEED[qi].__id!==q.__id;})){FEED=mergeFeed(b,true);renderFeed();feedCache(FEED);}}).catch(function(){});},1500);
  }).catch(function(){if(FEED.length)return;renderFeed(true);});}
 function cmDraw(p,box){var u=me(),own=!!(u&&p.uid===u.uid),a=p._cm||[],cl=box.querySelector('.cl');
  var tops=a.filter(function(c){return !c.reply;}).sort(function(x,y){return (x.ts||0)-(y.ts||0);});
@@ -1710,7 +1730,7 @@ function cmDraw(p,box){var u=me(),own=!!(u&&p.uid===u.uid),a=p._cm||[],cl=box.qu
  cl.innerHTML=tops.length?tops.map(function(c){var rs=a.filter(function(r){return r.reply===c.__id;}).sort(function(x,y){return (x.ts||0)-(y.ts||0);});return item(c,false)+rs.map(function(r){return item(r,true);}).join('');}).join(''):'<div class="cr" style="color:#5d6a8c">No comments yet.</div>';
  var inp=box.querySelector('.ci input');if(inp)inp.placeholder=box._rp?('Reply to '+box._rp.h):'Write a comment';
  var bar=box.querySelector('.cg');if(bar){bar.style.display=(box._rp||box._ce)?'flex':'none';bar.firstChild.textContent=box._ce?'Editing your comment':(box._rp?'Replying to '+box._rp.h:'');}}
-function cmLoad(p,box){fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts',p.__id,'comments'),F.limit(20)));}).then(function(sn){var a=r2(sn);a.sort(function(x,y){return (x.ts||0)-(y.ts||0);});p._cm=a;paintRow(p);if(!box.querySelector('.cg')){var g=document.createElement('div');g.className='cg';g.style.display='none';g.innerHTML='<span></span><button type="button" data-a="cx">Cancel</button>';box.insertBefore(g,box.querySelector('.ci'));}cmDraw(p,box);
+function cmLoad(p,box){fbq(function(F,db){return F.getDocs(F.query(F.collection(db,'posts',p.__id,'comments'),F.limit(20)));}).then(function(sn){var a=r2(sn);a.sort(function(x,y){return (x.ts||0)-(y.ts||0);});p._cm=a;if(p._c)p._c.cm=a.length;paintRow(p);if(!box.querySelector('.cg')){var g=document.createElement('div');g.className='cg';g.style.display='none';g.innerHTML='<span></span><button type="button" data-a="cx">Cancel</button>';box.insertBefore(g,box.querySelector('.ci'));}cmDraw(p,box);
  return fbq(function(F,db){return Promise.all(a.slice(0,20).map(function(c){return F.getDocs(F.query(F.collection(db,'posts',p.__id,'comments',c.__id,'likes'),F.limit(80))).then(r2).catch(function(){return [];});}));}).then(function(ls){a.forEach(function(c,i){c._lk=ls[i]||[];});cmDraw(p,box);});}).catch(function(){box.querySelector('.ce').textContent='Could not load comments.';});}
 tl.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('button');var dx=e.target.closest&&e.target.closest('.dx');
@@ -1731,11 +1751,11 @@ tl.addEventListener('click',function(e){
  if(a==='ce'){var cid2=b.getAttribute('data-c'),c2=(p._cm||[]).filter(function(x){return x.__id===cid2;})[0];if(!c2)return;pnl._rp=null;pnl._ce=cid2;cmDraw(p,pnl);var i2=pnl.querySelector('.ci input');i2.value=c2.text||'';i2.focus();return;}
  if(a==='cx'){pnl._rp=null;pnl._ce=null;pnl.querySelector('.ci input').value='';cmDraw(p,pnl);return;}
  if(a==='cd'){var cid3=b.getAttribute('data-c');__bzConfirm('Delete this comment?','Delete',function(){fbq(function(F,db){return F.deleteDoc(F.doc(db,'posts',p.__id,'comments',cid3)).then(function(){var who=cid3.split('_')[0];if(who&&p.uid&&who!==p.uid){return F.deleteDoc(F.doc(db,'notes',who+'_'+p.uid+'_comment_'+p.__id)).catch(function(){});}});}).then(function(){cmLoad(p,pnl);}).catch(function(){__bzToast('Not deleted. The server did not allow it.');});});return;}
- if(a==='lk'){if(!u)return;var was=(p._lk||[]).some(function(x){return x.__id===u.uid;});p._lk=was?(p._lk||[]).filter(function(x){return x.__id!==u.uid;}):(p._lk||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){var ref=F.doc(db,'posts',p.__id,'likes',u.uid);var own=p.uid===u.uid,nref=F.doc(db,'notes',u.uid+'_'+p.uid+'_like_'+p.__id);if(was){return F.deleteDoc(ref).then(function(){if(!own)return F.deleteDoc(nref).catch(function(){});});}return F.setDoc(ref,{ts:Date.now()}).then(function(){if(!own)return F.setDoc(nref,{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'like',post:p.__id,ts:Date.now()}).catch(function(){});});}).catch(function(){loadCounts(p);});return;}
+ if(a==='lk'){if(!u)return;var was=(p._lk||[]).some(function(x){return x.__id===u.uid;});p._lk=was?(p._lk||[]).filter(function(x){return x.__id!==u.uid;}):(p._lk||[]).concat([{__id:u.uid}]);paintRow(p);if(p._c){p._c.lk=Math.max(0,(p._c.lk||0)+(was?-1:1));p._c.mineLk=!was;paintRow(p);}fbq(function(F,db){var ref=F.doc(db,'posts',p.__id,'likes',u.uid);var own=p.uid===u.uid,nref=F.doc(db,'notes',u.uid+'_'+p.uid+'_like_'+p.__id);if(was){return F.deleteDoc(ref).then(function(){if(!own)return F.deleteDoc(nref).catch(function(){});});}return F.setDoc(ref,{ts:Date.now()}).then(function(){if(!own)return F.setDoc(nref,{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'like',post:p.__id,ts:Date.now()}).catch(function(){});});}).catch(function(){loadCounts(p);});return;}
  if(a==='sh'){if(!u)return;var bzs=row(p,'sh'),bztx=((p.body||p.title||'').toString().slice(0,200)+' https://botzaar.github.io/').trim();
 try{if(navigator.share){navigator.share({title:'Botzaar',text:bztx}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(bztx).catch(function(){});}}catch(x){}
 if(bzs){var bzsp=bzs.querySelector('span');if(bzsp){var bzold=bzsp.textContent;bzsp.textContent='\u2713';setTimeout(function(){bzsp.textContent=bzold;},1500);}}
-var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._sh=(p._sh||[]).concat([{__id:u.uid}]);paintRow(p);fbq(function(F,db){return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){if(p.uid!==u.uid){return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}});}).catch(function(){loadCounts(p);});return;}
+var had=(p._sh||[]).some(function(x){return x.__id===u.uid;});if(had)return;p._sh=(p._sh||[]).concat([{__id:u.uid}]);if(p._c){p._c.sh=(p._c.sh||0)+1;p._c.mineSh=true;}paintRow(p);fbq(function(F,db){return F.setDoc(F.doc(db,'posts',p.__id,'shares',u.uid),{ts:Date.now()}).then(function(){if(p.uid!==u.uid){return F.setDoc(F.doc(db,'notes',u.uid+'_'+p.uid+'_share_'+p.__id),{to:p.uid,from:u.uid,fromHandle:rd('femo-handle-v1','')||'member',kind:'share',post:p.__id,ts:Date.now()}).catch(function(){});}});}).catch(function(){loadCounts(p);});return;}
  if(a==='cm'){var panel=card.querySelector('.tlCm');var open=panel.style.display==='block';panel.style.display=open?'none':'block';
   if(!open){cmLoad(p,panel);try{tlCmWatch(p,panel);}catch(e){}}else{try{if(tlCmSub[p.__id]){tlCmSub[p.__id]();delete tlCmSub[p.__id];}}catch(e){}}
   var fb0=$('xTlF');if(open&&fb0&&fb0._dirty){fb0._dirty=0;setTimeout(function(){renderFeed();},30);}
@@ -1806,7 +1826,7 @@ function tlLiveStart(){
  if(tlLiveState||!Z.fb)return;tlLiveState=1;
  try{fbq(function(F,db){
   var q=F.query(F.collection(db,'posts'),F.orderBy('ts','desc'),F.limit(20));
-  tlLiveQ=F.onSnapshot(q,function(sn){var a=[];sn.forEach(function(d){var x=d.data()||{};x.__id=d.id;a.push(x);});a.sort(function(x,y){return (y.ts||0)-(x.ts||0);});FEED=mergeFeed(a,true);renderFeed();feedCache(FEED);},function(){});
+  tlLiveQ=F.onSnapshot(q,function(sn){var a=[];sn.forEach(function(d){var x=d.data()||{};x.__id=d.id;a.push(x);});a.sort(function(x,y){return (y.ts||0)-(x.ts||0);});FEED=mergeFeed(a,true);tlLast=Date.now();renderFeed();feedCache(FEED);},function(){});
  }).catch(function(){tlLiveState=0;});}catch(e){tlLiveState=0;}
 }
 function tlCmWatch(p,panel){
@@ -1888,12 +1908,21 @@ function renderSearchNow(){
  if(h){h.style.display='block';var bits=[];if(srchPpl.length)bits.push(srchPpl.length+(srchPpl.length===1?' profile':' profiles'));if(srchPrj.length)bits.push(srchPrj.length+(srchPrj.length===1?' project':' projects'));if(srchRes.length)bits.push(srchRes.length+(srchRes.length===1?' post':' posts'));h.textContent=bits.join(' \u00b7 ');}
  countsView();
 }
+/* v752: a profile read is cached on the device for ten minutes, so a refresh, a view switch or a second visit
+   in the same ten minutes reads no profiles at all. Public profile fields only; nothing private is stored. */
+var PCK='bzpc:',PCT=10*60*1000;
+function pcGet(u){try{var r=JSON.parse(localStorage.getItem(PCK+u)||'null');if(!r||!r.t||(Date.now()-r.t)>PCT)return null;return r.v||null;}catch(e){return null;}}
+function pcSet(u,v){try{localStorage.setItem(PCK+u,JSON.stringify({t:Date.now(),v:v}));
+  var ks=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf(PCK)===0)ks.push(k);}
+  if(ks.length>60){ks.sort(function(a,b){var ta=0,tb=0;try{ta=JSON.parse(localStorage.getItem(a)||'{}').t||0;}catch(e){}try{tb=JSON.parse(localStorage.getItem(b)||'{}').t||0;}catch(e){}return ta-tb;});
+   ks.slice(0,ks.length-60).forEach(function(x){try{localStorage.removeItem(x);}catch(e){}});}}catch(e){}}
 function resolveNames(uids){
- var miss=uids.filter(function(u){return !(u in nmC);});
+ var miss=[];
+ uids.forEach(function(u){if(u in nmC)return;var c=pcGet(u);if(c){nmC[u]=c;return;}miss.push(u);});
  if(!miss.length)return Promise.resolve(nmC);
  return fbq(function(F,db){return Promise.all(miss.map(function(u){
    return F.getDoc(F.doc(db,'publicProfiles',u)).then(function(d){
-     var v=(d&&d.exists&&d.exists())?d.data():{};nmC[u]={name:v.name||'',handle:v.handle||'',bio:v.bio||'',robotColour:v.robotColour||''};
+     var v=(d&&d.exists&&d.exists())?d.data():{};nmC[u]={name:v.name||'',handle:v.handle||'',bio:v.bio||'',robotColour:v.robotColour||''};pcSet(u,nmC[u]);
    }).catch(function(){nmC[u]={name:'',handle:'',bio:'',robotColour:''};});
  }));}).then(function(){return nmC;});
 }
