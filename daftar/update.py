@@ -207,7 +207,7 @@ def main():
         "title": facts["title"],
         "subtitle": facts["subtitle"],
         "updated_at": iso(stamp),
-        "generated_by": "update.py",
+        "generated_by": "update.py" + (" + token" if (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")) else ""),
         "sections": facts["sections"],
         "projects": projects,
         "items": items,
