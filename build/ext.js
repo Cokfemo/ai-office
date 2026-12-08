@@ -1186,6 +1186,7 @@ try{
      clearInterval(_iv);_gBusy=false;
      try{_gen3.disabled=false;_gen3.style.opacity='';_gen3.textContent=_gL('تم إنشاء المفتاح','Key made');}catch(e){}
      _gSay(_gL('تم إنشاء المفتاح. كمّل الخطوة اللي بعدها.','Your key was made.'),'#5fd0c4');
+     try{if(window.__bzToast)window.__bzToast(_gL('تم إنشاء المفتاح. كمّل الخطوة اللي بعدها.','Your key was made.'));}catch(e){}
      setTimeout(_gRestore,2600);
      return;
     }
